@@ -290,7 +290,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     show(kind, fight || kind === 'tile' ? hex : (town ?? them).id, x, y, area(hex), delay)
   }
 
-  const targets = '[data-key], #stats > span, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, [data-verb=found], [data-verb=fortify], [data-verb=skip], [data-verb=sleep]'
+  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, [data-verb=found], [data-verb=fortify], [data-verb=skip], [data-verb=sleep]'
 
   const read = (el) => {
     const d = el.dataset
