@@ -6,7 +6,8 @@
     "baseDamage": 30, "roughDefence": 3, "fortify": 3, "levelStrength": 3, "flank": 2,
     "cityHealth": 70, "cityHeal": 4, "luxuryPercent": 4, "campEvery": 9, "maxCamps": 4, "campGold": 40, "plunderRest": 8, "quietTurns": 20, "quietRange": 6,
     "scorePerCity": 5, "scorePerCitizen": 2, "scorePerTech": 4, "scorePerWonder": 12, "culturePerPoint": 30, "moonPoints": 60, "tilesPerPoint": 4, "townProduction": 3, "townStock": 6,
-    "ambitionsPerRun": 3, "ambitionPoints": 25, "startFood": 6, "startScience": 8, "nearVillage": 4
+    "ambitionsPerRun": 3, "ambitionPoints": 25, "startFood": 6, "startScience": 8, "nearVillage": 4,
+    "level1": 15, "level2": 45, "level3": 90, "spearEdge": 8, "launchTurns": 5
   },
   "ambitions": [
     {"name": "Great Harbours", "text": "4 cities on the coast", "count": "coastCities", "amount": 4},

@@ -94,6 +94,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const strength = k.strength ? k.ranged ? `strength ${k.strength}, ranged ${k.ranged}` : `strength ${k.strength}` : 'defenceless'
     const lines = [line(`${u.health < 100 ? bad(`${u.health} health`) + ', ' : ''}${strength}${own ? `, ${u.moves} of ${k.move} moves` : ''}`)]
     if (own) lines.push(line(`${u.goal >= 0 ? 'Travelling' : u.rest ? 'Resting until you give an order' : u.moves ? 'Waiting for orders' : 'Done for this turn'}${k.name === 'Builder' ? `, ${u.charges} jobs left` : ''}`))
+    if (u.owner === state().nations.length) lines.push(line('Raiders belong to no nation and attack anyone they meet.'))
     const more = [role(k)]
     if (k.class !== 'civil' && u.level) more.push(`Level ${u.level} (+${u.level * rules.tuning.levelStrength} strength)${own && u.level < 3 ? `, next at ${levels[u.level]} experience (has ${u.xp})` : ''}`)
     if (own && u.upgrade) more.push(`Upgrade here for ${u.upgrade} gold`)

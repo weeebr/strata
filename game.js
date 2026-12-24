@@ -18,7 +18,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 const fine = matchMedia('(pointer: fine)')
 const beside = matchMedia('(min-width: 1200px) and (hover: hover)')
 
-const game = { rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: 0, queued: new Map(), route: [], passed: new Set(), moment: null, ticker: 0, glide: 0, glided: -1000, near: [], warned: new Set() }
+const game = { rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: 0, queued: new Map(), route: [], pair: null, passed: new Set(), moment: null, ticker: 0, glide: 0, glided: -1000, near: [], warned: new Set() }
 const labels = new Map()
 let tips = null
 const sound = createSound()
@@ -86,9 +86,14 @@ const beat = async () => {
   const alive = document.hidden && !link.back.length ? undefined : await fetch('/alive', { signal: AbortSignal.timeout(2500) }).then((r) => r.ok ? r.json() : r.status === 404 ? { run: game.state?.run } : null).catch(() => null)
   if (alive !== undefined) {
     const late = [...link.pending].some((sent) => Date.now() - sent.since > 3000)
-    $('link').hidden = !!alive && !late
-    $('link').textContent = alive ? 'The game is still working on it.' : 'The game\u2019s server is not answering. Trying again; your game is saved.'
+    const lost = !!alive && game.pair?.phase === 'lost'
+    $('link').hidden = !!alive && !late && !lost
+    paint($('link'), lost ? fill('link-lost', { name: otherName() }) : alive ? 'The game is still working on it.' : 'The game\u2019s server is not answering. Trying again; your game is saved.')
     if (alive) {
+      if (game.rules && alive.pair !== undefined) {
+        $('invite').hidden = false
+        pairing(alive.pair)
+      }
       const restarted = link.boot && link.boot !== alive.boot
       link.boot = alive.boot
       for (const done of link.back.splice(0)) done(alive)
@@ -96,7 +101,7 @@ const beat = async () => {
       if (restarted || elsewhere) await catchUp()
     }
   }
-  setTimeout(beat, link.pending.size || !$('link').hidden || game.following ? 1000 : 3000)
+  setTimeout(beat, link.pending.size || !$('link').hidden || game.following || game.pair ? 1000 : 3000)
 }
 
 const receive = (state) => {
@@ -301,11 +306,12 @@ const catchUp = async () => {
   if (state.run !== game.state.run) return await adopt(state)
   const before = game.state
   if (game.hand < 0) for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
-  const free = !pointers.size && performance.now() - game.hand > 5000 && !document.querySelector('dialog[open], #menu:popover-open') && !(game.sel && game.hand >= 0)
+  const free = !game.pair && !pointers.size && performance.now() - game.hand > 5000 && !document.querySelector('dialog[open], #menu:popover-open') && !(game.sel && game.hand >= 0)
   if (free) game.sel = null
   if (state.turn !== before.turn) game.news = []
   receive(state)
   draw()
+  if (game.pair && state.turn !== before.turn) sound.play('your turn')
   const was = new Map(before.units.map((u) => [u.id, u]))
   const [event] = [
     ...state.cities.filter((c) => before.cities.find((o) => o.id === c.id)?.owner !== c.owner),
@@ -329,6 +335,7 @@ const adopt = async (state) => {
 
 const say = async (words) => {
   const [verb, a] = words
+  if (hasEnded(0)) return refuse(`Your turn has ended. Waiting for ${otherName()}.`)
   if (game.busy) {
     if ([verbs.move, verbs.attack, verbs.strike, 'go'].includes(verb)) queue(verb === verbs.strike ? 'city' : 'unit', a, words[2])
     return
@@ -605,7 +612,7 @@ const unitPanel = (u) => {
   if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
   if (u.owner === 0 && kind.name === 'Builder') facts.push(['Charges', u.charges])
   const table = factLine(facts) + meter(u.health, 100)
-  if (u.owner !== 0) return fill('unit-other', { head, nation: nationName(u.owner), table })
+  if (u.owner !== 0) return fill('unit-other', { head, nation: u.owner === game.state.nations.length ? 'Raiders belong to no nation and attack anyone they meet.' : nationName(u.owner), table })
   if (game.state.ending) return fill('unit-over', { head, table })
   const mine = game.rules.nations[game.state.nations[0].type].name
   const better = game.rules.units.find((x) => x.nation === mine && x.replaces === kind.upgrade)?.name ?? kind.upgrade
@@ -789,7 +796,7 @@ const drawNews = () => {
 }
 
 const press = () => {
-  if (!game.busy && performance.now() - game.since > 300) nextStep().run()
+  if (!game.busy && performance.now() - game.since > 300) (pairWait() ?? nextStep()).run()
 }
 
 const hostile = (u) => u.owner !== 0 && game.rules.units[u.type].class !== 'civil' && (u.owner === game.state.nations.length || game.state.nations[u.owner].war)
@@ -840,14 +847,65 @@ const nextStep = () => {
   return { label: 'End turn', run: () => say([verbs.end, 0, 0]) }
 }
 
+const otherName = () => game.rules.nations[game.pair.nations[1 - game.pair.me]]?.name ?? 'the other player'
+
+const hasEnded = (other) => !!game.pair?.ended.includes(other ? 1 - game.pair.me : game.pair.me)
+
+const pairWait = () => {
+  if (['waiting', 'joining'].includes(game.pair?.phase)) return { label: 'Waiting for player', run: () => $('pair').showModal() }
+  if (hasEnded(0)) return { label: 'Take back', next: `Waiting for ${otherName()}`, run: () => pairAsk({ do: 'takeback' }) }
+}
+
+const pairing = (pair) => {
+  if (JSON.stringify(pair) === JSON.stringify(game.pair)) return
+  const before = game.pair?.phase
+  game.pair = pair
+  if (!pair || pair.phase === 'playing' && before !== 'playing') $('pair').close()
+  else drawPair()
+  if (pair && ['waiting', 'joining'].includes(pair.phase) && !['waiting', 'joining'].includes(before) && !document.querySelector('dialog[open]')) $('pair').showModal()
+  if (game.state) drawMain()
+}
+
+const drawPair = () => {
+  const { phase, role, invite, reply, error } = game.pair
+  if (!error && (phase === 'playing' || phase === 'lost')) return
+  $('pair-title').textContent = role === 'host' ? 'Play together' : 'Join the game'
+  const view = error ? 'pair-failed' : role === 'guest' ? reply ? 'pair-reply' : phase === 'waiting' ? 'pair-again' : 'pair-joining' : phase !== 'waiting' ? 'pair-joining' : reply === null ? 'pair-invite' : 'pair-invite-reply'
+  paint($('pair-body'), fill(view, { text: error, share: navigator.share ? fill('pair-share') : '' }))
+  if ($('pair-code')) $('pair-code').value = role === 'host' ? invite : reply
+}
+
+const invited = () => {
+  $('pair-title').textContent = 'Join the game'
+  paint($('pair-body'), fill('pair-join', { nations: game.rules.nations.map((n, i) => fill(i ? 'pick-nation' : 'pick-nation-on', { i, name: n.name, text: n.text })).join('') }))
+  $('pair').showModal()
+}
+
+const pairAsk = async (body) => {
+  try {
+    pairing((await request('/pair', body)).pair)
+  } catch (error) {
+    paint($('pair-body'), fill('pair-failed', { text: error.message }))
+    if (!$('pair').open) $('pair').showModal()
+  }
+}
+
+const note = (text) => {
+  game.news.push([0, -1, 0, text])
+  $('saves').close()
+  drawNews()
+}
+
 const drawMain = () => {
   $('main').disabled = false
   $('main').setAttribute('aria-disabled', game.busy)
-  const label = game.busy ? 'Working...' : nextStep().label
+  const wait = pairWait()
+  const label = game.busy ? 'Working...' : (wait ?? nextStep()).label
   const next = label === 'End turn' && game.state.turn < game.state.turns && coming().rows[0]
-  const count = !game.busy && !game.state.ending && waitingCount()
+  const count = !game.busy && !game.state.ending && !wait && waitingCount()
   $('main').style.setProperty('--waiting', count || 0)
-  const html = next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : count ? fill('main-count', { label, count }) : label
+  const counted = count ? fill('main-count', { label, count }) : label
+  const html = wait?.next && !game.busy ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
   if ($('main').shown !== html) game.since = performance.now()
   paint($('main'), html)
   document.body.classList.toggle('busy', game.busy)
@@ -1274,6 +1332,7 @@ const openNew = (mine = game.state.nations[0].type) => {
   $('pick-nation').innerHTML = game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, text: n.text })).join('')
   $('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === game.state.world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
   $('pick-seed').value = ''
+  $('kept-here').hidden = window.browserOnly !== true
   $('new').showModal()
   sound.play('theme')
 }
@@ -1286,7 +1345,7 @@ const openEnd = () => {
   const ranked = s.nations.map((n, i) => [n, i]).sort(([a, i], [b, k]) => (k === s.winner) - (i === s.winner) || b.alive - a.alive || b.score - a.score)
   const place = ranked.findIndex(([, i]) => !i) + 1
   const [rival, at] = ranked.find(([n, i]) => i && n.alive) ?? []
-  $('end-title').textContent = s.winner === 0 ? 'You won' : winner || gone ? 'You lost' : 'The game is over'
+  $('end-title').textContent = s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   $('end-line').textContent = `You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}. Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`
   $('end-world').textContent = `${nationName(0)} on a ${game.rules.worlds[s.world].name} world. Map ${s.seed}.`
   $('end').classList.toggle('short', !s.moments && !s.history)
@@ -1407,6 +1466,7 @@ const load = async (path, body) => {
 }
 
 const openSaves = async () => {
+  $('keep').hidden = window.browserOnly !== true
   paint($('saves-body'), fill('loading'))
   $('saves').showModal()
   try {
@@ -1551,6 +1611,40 @@ const actions = {
     openNew()
   },
   dismiss: (data, button) => button.closest('dialog').close(),
+  invite: async () => {
+    const form = new FormData($('new-form'))
+    $('new').close()
+    game.busy = true
+    drawMain()
+    try {
+      const { pair } = await request('/pair', { do: 'invite', seed: +form.get('seed') || 0, nation: +form.get('nation'), world: +form.get('world'), rivals: game.state.nations.length - 1 })
+      await adopt(await request('/game'))
+      game.busy = false
+      pairing(pair)
+      if (!$('pair').open) $('pair').showModal()
+    } catch (error) {
+      game.busy = false
+      refuse(error.message)
+      drawMain()
+    }
+  },
+  copy: async (data, button) => {
+    $('pair-code').select()
+    await navigator.clipboard?.writeText($('pair-code').value).catch(() => document.execCommand('copy'))
+    button.textContent = 'Copied'
+  },
+  share: () => navigator.share(game.pair.role === 'host' ? { url: game.pair.invite } : { text: game.pair.reply }).catch(() => {}),
+  unpair: () => {
+    $('pair').close()
+    pairAsk({ do: 'leave' })
+  },
+  alone: () => pairAsk({ do: 'alone' }),
+  export: async () => {
+    const blob = await fetch('/export').then((r) => r.blob())
+    Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'strata-games.json' }).click()
+    note('Games exported. Keep the file to bring them back.')
+  },
+  import: () => $('import-file').click(),
   view: ({ b }) => {
     $('research').dataset.view = b
     drawResearch()
@@ -1582,7 +1676,32 @@ $('new-form').addEventListener('submit', (e) => {
   e.preventDefault()
   const form = new FormData(e.target)
   $('new').close()
-  load('/new', { seed: +form.get('seed') || 0, nation: +form.get('nation'), world: +form.get('world'), rivals: game.state.nations.length - 1 })
+  const start = () => load('/new', { seed: +form.get('seed') || 0, nation: +form.get('nation'), world: +form.get('world'), rivals: game.state.nations.length - 1 })
+  if (game.pair) return confirmThen(`Start a new game and leave ${otherName()}?`, 'Start new game', start)
+  start()
+})
+
+addEventListener('hashchange', () => new URLSearchParams(location.hash.slice(1)).has('join') && invited())
+
+$('pair').addEventListener('submit', (e) => {
+  e.preventDefault()
+  const form = new FormData(e.target)
+  if (e.target.id === 'pair-answer') return pairAsk({ do: 'answer', code: form.get('code').trim() })
+  const code = new URLSearchParams(location.hash.slice(1)).get('join')
+  history.replaceState(null, '', location.pathname)
+  paint($('pair-body'), fill('pair-joining'))
+  pairAsk({ do: 'join', code, nation: +form.get('nation') })
+})
+
+$('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  e.target.value = ''
+  try {
+    note((await request('/import', { file: await file.text() })).text)
+  } catch (error) {
+    note(error.message)
+  }
 })
 
 const card = (e) => {
@@ -1803,7 +1922,8 @@ const [rules, state] = await Promise.all([request('/rules'), request('/game')]).
 game.rules = rules
 tips = createTips({ fill, rules, coming, state: () => game.state, tiles: () => game.tiles, sel: () => game.sel, place: (h, up) => game.world.place(h, up), pick: (x, y) => game.world.pick(x, y), way: wayTo, fine: () => fine.matches })
 begin(state)
-if (state.ending) openEnd()
+if (new URLSearchParams(location.hash.slice(1)).has('join')) invited()
+else if (state.ending) openEnd()
 else if (state.turn === 1 && !state.cities.length) {
   openNew()
   game.hint = 0
