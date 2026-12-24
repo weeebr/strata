@@ -1,0 +1,437 @@
+import { $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, water, yieldNames, yields } from './page.js'
+import { arrival, frontier, gap, goldDots, hostile, neighbours, route, turnsAlong, wayTo } from './play.js'
+
+export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
+
+export const factLine = (facts) => fill('facts', { list: facts.map(([name, value]) => fill('fact', { name, value })).join('') })
+
+export const panelHead = (owner, symbol, title, under) => fill('owner-head', { nation: nationStyle(owner), icon: icon(symbol), title, extra: '', under })
+
+export const spendPanel = () => {
+  const s = game.state
+  const rows = ownCities().flatMap((c) => [
+    (c.buyable.length || s.tilePrice > s.gold) && { act: 'spendland', b: c.id, price: s.tilePrice, can: s.tilePrice <= s.gold, text: `${c.name}: buy land (${s.tilePrice} gold)` },
+    c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn (${c.price} gold)` : `${c.name}: finish ${itemName(c.item)} now (${c.price} gold)` },
+  ]).filter(Boolean).sort((a, b) => a.price - b.price)
+  const list = rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, text: r.text, note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) }))
+  return fill('ask-panel', { head: fill('head', { title: 'Spend your gold' }), text: rows.length ? `You have ${s.gold} gold.` : 'Choose something for a city to build. Gold can then finish it at once.', rows: list.join('') })
+}
+
+export const minorAt = (hex) => game.state.cityStates?.find((c) => c.hex === hex)
+
+export const minorPanel = (minor) => {
+  const envoys = game.state.envoys ?? 0
+  const standIn = { Amphitheater: 'colosseum', Armory: 'barracks' }
+  const rows = minor.gives.map((text, i) => {
+    const need = [1, 3, 6][i], reached = minor.mine >= need
+    return fill('minor-step', { need: need === 1 ? '1 envoy' : `${need} envoys`, text, art: `b-${standIn[/every (\w+)/.exec(text)?.[1]] ?? (/every (\w+)/.exec(text)?.[1] ?? 'monument').toLowerCase()}.webp`, reached: reached ? 'yes' : 'no', held: reached ? 'Yours' : '' })
+  })
+  const others = minor.sent.map(([n, sent]) => `, ${nationName(n)} ${sent}`).join('')
+  const led = minor.led < 0 ? 'No nation leads it yet: that takes 3 envoys and more than anyone else.' : minor.led === 0 ? 'It follows you.' : `It follows ${nationName(minor.led)}.`
+  return fill('minor-panel', {
+    head: fill('head', { title: minor.name }), picture: `cs-${minor.type.toLowerCase()}.webp`, type: minor.type, rows: rows.join(''), envoys: `Envoys: you ${minor.mine}${others}`, led,
+    button: fill(envoys && minor.mine ? 'minor-send' : 'minor-wait', { i: minor.i, text: envoys ? `Send envoy (${envoys} to give)` : 'No envoy to send yet' }),
+  })
+}
+
+export const askPanel = () => {
+  const { kind, id } = game.sel
+  if (kind === 'spend') return spendPanel()
+  const city = kind !== 'pick' && ownCities().find((c) => c.id === id)
+  const pick = kind === 'pick' && game.state.picks[id]
+  const study = game.state.studies.find(([t]) => t === game.state.research)
+  const named = game.state.nations[pick?.nation]?.type >= 0 && nationName(pick.nation)
+  const title = pick ? { village: 'Village', camp: 'Raider camp', town: 'Taken town', promise: 'Your promise' }[pick.kind] ?? (named || 'Travellers') : city.name
+  const notes = { nation: [`You see their capital. No war from them until turn ${game.state.turn + 30}.`, 'You learn no more for now.'] }[pick?.kind]
+  const text = pick ? pick.text : kind === 'offer' ? `${city.name} can take more land. Choose a tile.` : `${game.state.tilePrice} gold each. Choose a tile.`
+  const war = ['demand', 'plea'].includes(pick?.kind)
+  const rows = pick ? pick.options.map((o, k) => {
+    if (!o.name) return ''
+    const why = !o.suggested && o.gold < 0 ? game.rules.techs.some((t, i) => game.state.techs.includes(i) && o.name.startsWith(`Learn ${t.name} (`)) ? 'Already known' : barred(-o.gold, ['nation', 'trade'].includes(pick.kind) ? pick.nation : -1) : ''
+    const note = why || (pick.kind === 'village' ? o.science && study ? `Counts towards ${game.rules.techs[study[0]].name}` : 'Yours at once' : o.note ?? notes?.[k] ?? (war && !k ? 'The war goes on.' : ''))
+    return fill(`${war ? 'war-' : pick.kind === 'nation' ? 'meet-' : ''}answer${why ? '-off' : ''}`, { mood: k ? '' : 'act', pick: pick.id ?? id, option: k, name: o.name, suggested: o.suggested ? fill('suggested') : '', note: note ? fill('answer-note', { text: note }) : '' })
+  })
+    : city[kind === 'offer' ? 'offer' : 'buyable'].filter((hex) => game.tiles[hex]).map((hex) => fill('offered-tile', { act: kind === 'offer' ? 'border' : 'buytile', hex, verb: kind === 'offer' ? 'Take' : 'Buy', name: tileName(game.tiles[hex]), yields: yields(game.tiles[hex].yields) }))
+  if (pick?.kind === 'nation') {
+    const greetings = {
+      Rome: 'Rome greets you. May our roads meet in peace.',
+      Egypt: 'The river has told us of you. Come, you are welcome.',
+      Mongolia: 'You have found the riders of the steppe. Choose your words well.',
+      Greece: 'A new neighbour! Sit, and tell us how your people are ruled.',
+      Norway: 'Strangers on our shore. Do you come to trade, or to fight?',
+      China: 'You stand before the Middle Kingdom. We receive you.',
+      France: 'Enchanté. Our court has been curious about you.',
+      Ottomans: 'Peace be with you. Our gates are open, for now.',
+      Nubia: 'The land of the bow welcomes you. Come in friendship.',
+      'Gran Colombia': 'Welcome, neighbour. Free people should know each other.',
+      Sumeria: 'Greetings. Uruk has walls, and a table for a guest.',
+      Aztec: 'You stand before Tenochtitlan. Speak well.',
+      Persia: 'The King of Kings receives you.',
+      Japan: 'Welcome. Let us measure each other with courtesy.',
+    }
+    return fill('meet-card', { type: game.state.nations[pick.nation].type, name: named || 'A distant people', greeting: greetings[named] ?? 'Greetings, stranger.', text, rows: rows.join('') })
+  }
+  return war ? fill('war-card', { type: game.state.nations[pick.nation].type, name: named, text, tally: pick.tally ?? '', rows: rows.join('') }) : fill('ask-panel', { head: fill('head', { title }), text, rows: rows.join('') })
+}
+
+export const tileName = (t) => {
+  const r = game.rules
+  return [r.terrains[t.terrain].name + (t.hills ? ' hills' : ''), t.feature && r.features[t.feature].name, t.river >= 0 && 'River', t.resource >= 0 && r.resources[t.resource].name, t.improvement >= 0 && r.improvements[t.improvement].name].filter(Boolean).join(', ')
+}
+
+export const pending = () => [
+  ...ownCities().filter((c) => c.offer?.length).map((c) => ({ key: `offer${c.id}:${c.offer}`, label: 'Choose a tile', sel: { kind: 'offer', id: c.id }, hex: c.hex })),
+  ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: p.hex, of: p.kind }, hex: p.hex })),
+].filter((p) => !game.passed.has(p.key))
+
+export const barred = (price, nation) => {
+  const them = game.state.nations[nation]
+  if (them && !them.alive) return 'They are gone'
+  if (them?.war) return 'Not while at war'
+  return price > game.state.gold ? `You need ${price - game.state.gold} more gold` : ''
+}
+
+export const unitPanel = (u) => {
+  const kind = game.rules.units[u.type]
+  const head = panelHead(u.owner, kind.name === 'Settler' ? 'settler' : kind.class, kind.name)
+  const facts = [['Health', u.health + '\u2009/\u2009100']]
+  if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${kind.move}`])
+  if (kind.strength) facts.push(['Strength', kind.strength])
+  if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range}`])
+  if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
+  if (u.owner === 0 && kind.name === 'Builder') facts.push(['Charges', u.charges])
+  const table = factLine(facts) + meter(u.health, 100)
+  if (u.owner !== 0) return fill('unit-other', { head, nation: u.owner === game.state.nations.length ? 'Raiders belong to no nation and attack anyone they meet.' : nationName(u.owner), table })
+  if (game.state.ending) return fill('unit-over', { head, table })
+  const mine = game.rules.nations[game.state.nations[0].type].name
+  const better = game.rules.units.find((x) => x.nation === mine && x.replaces === kind.upgrade)?.name ?? kind.upgrade
+  const orders = []
+  const state = unitState(u)
+  const blocked = kind.name === 'Settler' && !u.found ? unsettled(u) : ''
+  if (kind.name === 'Settler' && u.moves) orders.push(u.found ? fill('order', { verb: 'found', label: 'Found city' }) : fill('order-found-off', { why: blocked }))
+  const site = u.owner === 0 ? errand(u) : -1
+  if (site >= 0) {
+    const turns = turnsAlong(u, route(u.hex, site))
+    orders.push(fill('order-on', { verb: 'goto', sign: 'goto', b: site, label: `Go to ${kind.name === 'Builder' ? 'a tile to build' : 'a city place'}, ${turns ? inTurns(turns) : 'this turn'}` }))
+  }
+  for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
+  if (u.pillage) orders.push(fill('order-on', { verb: 'pillage', sign: 'pillage', b: 0, label: 'Pillage' }))
+  if (u.labour) orders.push(fill('order-on', { verb: 'labour', sign: 'labour', b: 0, label: `Work on the wonder: +${u.labour} production` }))
+  if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
+  if (kind.class !== 'civil' && state !== 'rest') orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
+  if (u.asleep || u.canSleep) orders.push(fill('order-on', { verb: 'sleep', sign: u.asleep ? 'wake' : u.health < 100 ? 'heal' : 'sleep', b: u.asleep ? 1 : 0, label: u.asleep ? 'Wake' : u.health < 100 ? 'Heal' : 'Sleep' }))
+  if (kind.class !== 'civil') orders.push(u.exploring ? fill('order-on', { verb: 'goto', sign: 'stop', b: u.hex, label: 'Stop' }) : fill('order', { verb: 'explore', label: 'Explore' }))
+  if (idle(u)) orders.push(fill('order', { verb: 'skip', label: 'Skip turn' }))
+  if (kind.name !== 'Settler' || ownCities().length) orders.push(fill('disband'))
+  const way = u.goal >= 0 ? turnsAlong(u, route(u.hex, u.goal)) : 0
+  const stopped = { enemy: 'It stopped: it saw an enemy.', healed: 'It is healthy again.', blocked: 'It stopped exploring because the way is blocked.', explored: 'It has explored all it can reach.' }[u.woke]
+  const press = fine.matches ? 'Right-click' : 'Tap'
+  const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.class === 'scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : goldDots(u).length ? `${press} a tile with a gold dot.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
+  const hint = u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped || word
+  const text = {
+    can: hint,
+    half: hint,
+    done: u.moves ? 'Skipped, but it can still be moved.' : '',
+    rest: 'Move it or give it an order to wake it.',
+    asleep: u.health < 100 ? 'It wakes when healthy.' : 'Wakes for new work or a near enemy.',
+    explore: 'Stops when it sees an enemy.',
+    travel: `${u.moves ? 'To the marked tile' : 'Moves next turn'}, ${arrival(way)}. Any other order cancels it.`,
+  }[state]
+  const mark = fill('mark-' + state, { place: 'vertical-align:-2px' })
+  const note = narrow.matches && !text ? '' : fill('unit-state', { state, word: unitWord(u), text, mark })
+  const line = narrow.matches ? factLine([[`${mark} ${facts[0][0]}`, facts[0][1]], ...facts.slice(1)]) + meter(u.health, 100) : table
+  return fill('unit-panel', { head, table: line, note, found: blocked && fill('small', { text: site >= 0 || u.goal >= 0 || !barsCity(u.hex) ? blocked : `${blocked} No free place known. Send a scout to find one.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : ''), orders: orders.join('') })
+}
+
+export const buildSites = () => {
+  const r = game.rules
+  return game.tiles.flatMap((t) => {
+    if (t?.owner !== 0 || game.state.cities.some((c) => c.hex === t.hex)) return []
+    const ground = r.terrains[t.terrain].name
+    const flat = !t.hills && !t.feature && (['Grassland', 'Plains'].includes(ground) || ground === 'Desert' && t.river >= 0)
+    const wet = water.includes(t.terrain)
+    const wanted = t.resource >= 0 ? r.resources[t.resource].improvement : wet ? '' : t.hills && !t.feature ? 'Mine' : r.features[t.feature]?.name === 'Forest' ? 'Lumber Mill' : flat && 'Farm'
+    const which = r.improvements.findIndex((i) => i.name === wanted)
+    if (which < 0 || t.improvement === which) return []
+    const tech = r.techs.findIndex((x) => x.name === r.improvements[which].tech)
+    const hex = wet ? neighbours(t.hex).find((h) => game.tiles[h] && !water.includes(game.tiles[h].terrain) && !game.state.cities.some((c) => c.hex === h)) : t.hex
+    return hex === undefined ? [] : [{ hex, name: wanted, tech: r.techs[tech], known: game.state.techs.includes(tech), resource: t.resource >= 0 }]
+  })
+}
+
+export const idleBuilder = (hex) => {
+  const sites = buildSites(), ready = sites.filter((x) => x.known)
+  const here = sites.find((x) => x.hex === hex && !x.known)
+  if (here) return `A ${here.name} can be built here once you know ${here.tech.name}.${ready.length ? ` Or ${fine.matches ? 'right-click' : 'tap'} a tile with a gold dot.` : ''}`
+  if (ready.length) return `Nothing to build on this tile. ${fine.matches ? 'Right-click' : 'Tap'} a tile with a gold dot.`
+  const next = sites.sort((a, b) => a.tech.cost - b.tech.cost)[0]
+  return next ? `Nothing to build yet: ${next.tech.name} lets you build a ${next.name}.` : 'Nothing left to build in your land. New land brings new work.'
+}
+
+export const freeTiles = (unit) => game.tiles.filter((t) => t && !water.includes(t.terrain) && gap(unit.hex, t.hex) < 7 && !barsCity(t.hex))
+
+export const errand = (u) => {
+  const { name } = game.rules.units[u.type]
+  const dots = name === 'Builder' ? new Set(goldDots(u)) : null
+  if (u.goal >= 0 || (dots ? !dots.size || dots.has(u.hex) : name !== 'Settler' || u.found || !barsCity(u.hex))) return -1
+  if (u.site !== undefined) return u.site
+  for (const o of dots ? ownUnits() : []) if (o.id !== u.id && game.rules.units[o.type].name === name) dots.delete(o.goal >= 0 ? o.goal : o.hex)
+  const taken = new Set([...game.state.units, ...game.state.cities].filter((x) => x.owner !== 0).map((x) => x.hex))
+  taken.add(u.hex)
+  const foes = [...game.state.units.filter(hostile), ...game.tiles.filter((t) => t?.site > 1)]
+  const danger = (hex) => foes.some((f) => gap(f.hex, hex) < 3.6)
+  const open = frontier(u.hex)
+  let best = -1, value = -Infinity
+  for (let at; (at = open.pop()) !== undefined;) {
+    if (dots?.has(at) && !danger(at)) return u.site = at
+    const round = neighbours(at)
+    if (!dots) {
+      const worth = [at, ...round].reduce((sum, h) => sum + (game.tiles[h] ? game.tiles[h].yields[0] * 2 + game.tiles[h].yields[1] + game.tiles[h].yields[2] / 2 : 0), 0)
+        + (game.tiles[at]?.river >= 0 || round.some((h) => [1, 2].includes(game.tiles[h]?.terrain)) ? 8 : 0) - open.cost * 3
+      if (worth > value && at !== u.hex && !barsCity(at) && !round.some((h) => game.tiles[h]?.owner > 0) && !danger(at)) [best, value] = [at, worth]
+    }
+    for (const hex of round) {
+      if (taken.has(hex)) continue
+      taken.add(hex)
+      if (game.tiles[hex] && !water.includes(game.tiles[hex].terrain) && !danger(hex)) open.push(hex)
+    }
+  }
+  return u.site = best
+}
+
+export const barsCity = (hex) => {
+  const owner = game.tiles[hex]?.owner
+  if (owner > 0) return `This land belongs to ${nationName(owner)}.`
+  const town = game.state.cities.find((c) => gap(c.hex, hex) < 1.75 * (game.rules.tuning.cityDistance - .7))
+  return town ? `Too close to ${town.name}: a city needs ${game.rules.tuning.cityDistance - 1} tiles between.` : ''
+}
+
+export const unsettled = (u) => barsCity(u.hex) || (u.moves ? 'Too close to a city you have not seen.' : 'No moves left this turn. It can found next turn.')
+
+export const growth = (c) => c.surplus > 0 ? `Grows in ${inTurns(turnsFor(c.need - c.food, c.surplus))}${c.housing - c.people <= 1 ? '. Little room: growing slowly.' : ''}` : c.surplus < 0 ? 'Starving' : c.people >= c.housing ? 'No room to grow. A Granary or an Aqueduct makes room.' : 'No spare food. A farm would help.'
+
+export const effect = (item) => {
+  if (item < 100) {
+    const u = game.rules.units[item]
+    if (u.name === 'Settler') return 'Founds a new city. Needs 2 citizens.'
+    if (u.name === 'Builder') return 'Builds improvements on your tiles.'
+    const role = { scout: 'Fast explorer', melee: 'Melee', spear: 'Good against mounted', mounted: 'Mounted', ranged: 'Ranged', siege: 'Good against cities' }[u.class]
+    return `${role}, strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves`
+  }
+  const b = game.rules.buildings[item - 100]
+  const parts = []
+  if (b.victory && game.rules.tuning.moonPoints) parts.push(`+${game.rules.tuning.moonPoints + game.rules.tuning.scorePerWonder} points`)
+  b.yield?.forEach((v, i) => v && parts.push(`+${v} ${yieldNames[i]}`))
+  b.percent?.forEach((v, i) => v && parts.push(`+${v}% ${yieldNames[i]}`))
+  b.convert?.forEach((v, i) => v && parts.push(`${v}% of this city's production becomes ${yieldNames[i]}, turn after turn`))
+  if (b.housing) parts.push(`+${b.housing} housing`)
+  if (b.defence) parts.push(`+${b.defence} city defence, the city can strike`)
+  if (b.level) parts.push(`new units start at level ${b.level}`)
+  if (b.waterFood) parts.push(`+${b.waterFood} food on water tiles`)
+  if (b.builderCharges) parts.push(`builders work ${b.builderCharges} more tile`)
+  if (b.growth) parts.push(`cities grow ${b.growth}% faster`)
+  if (b.homeDefence) parts.push(`+${b.homeDefence} defence in your land`)
+  if (b.tiles) parts.push(`${b.tileYield.map((v, i) => v && `+${v} ${yieldNames[i]}`).filter(Boolean).join(' and ')} on every ${b.tiles.replace('|', ' and ')} tile ${b.empire ? 'your cities work' : 'this city works'}`)
+  if (b.wonder && b.routes) parts.push(`+${b.routes} trade route`)
+  if (b.routeBonus) parts.push(`routes from here +${b.routeBonus} gold per bonus resource of this city`)
+  if (b.promote) parts.push('all your soldiers gain a promotion')
+  if (b.slot) parts.push(`+${b.slot} military card slot`)
+  if (b.people) parts.push(`+${b.people} citizen in every city`)
+  if (b.allHousing) parts.push(`+${b.allHousing} housing in every city`)
+  if (b.freeCivics) parts.push(`${b.freeCivics} civics at once, chosen by chance`)
+  if (b.boostCivics) parts.push(`boosts ${b.boostCivics} Atomic civic`)
+  if (b.envoys) parts.push(`+${b.envoys} envoys`)
+  if (b.routeIn) parts.push(`+${b.routeIn} science for every trade route ending here`)
+  if (b.routeLuxury) parts.push(`foreign routes from here +${b.routeLuxury} gold per luxury at the other end`)
+  if (b.farPercent) parts.push(`${b.farPercent.map((v, i) => v && `+${v}% ${yieldNames[i]}`).filter(Boolean).join(', ')} in cities more than ${b.far} tiles from here`)
+  if (b.empirePercent) parts.push(`${b.empirePercent.map((v, i) => v && `+${v}% ${yieldNames[i]}`).filter(Boolean).join(', ')} in every city`)
+  if (b.upkeep) parts.push(`costs ${b.upkeep} gold per turn`)
+  if (b.text) parts.push(b.text[0].toLowerCase() + b.text.slice(1, -1))
+  return parts.join(', ')
+}
+
+export const cityPanel = (c) => {
+  const facts = [...(c.owner === 0 ? [] : [['Citizens', c.people]]), ['Defence', c.power]]
+  if (c.owner !== 0 || c.health < game.rules.tuning.cityHealth) facts.push(['Health', `${c.health}\u2009/\u2009${game.rules.tuning.cityHealth}`])
+  if (c.owner !== 0) return fill('city-other', { head: panelHead(c.owner, 'city', c.name), nation: nationName(c.owner), facts: factLine(facts) })
+  const prod = c.yield[1], rate = c.rate ?? prod
+  const launch = c.item >= 100 && game.rules.buildings[c.item - 100].victory && game.rules.tuning.launchTurns
+  const wonder = c.item >= 100 && game.rules.buildings[c.item - 100].wonder
+  const project = c.item >= 100 && !!game.rules.buildings[c.item - 100].convert
+  const why = c.buy ? `Buy now${c.item < 100 ? ', moves next turn' : ''}` : c.price > game.state.gold ? `Needs ${c.price - game.state.gold} more gold` : c.buyRefusal || 'Not possible this turn'
+  const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: c.stock, cost: c.cost, time: inTurns(turnsFor(c.cost - c.stock, rate)), meter: meter(c.stock, c.cost),
+    launch: launch ? fill('small', { text: `This work cannot be rushed: at least ${launch} turns.` }) : '', buy: wonder ? '' : fill(c.buy ? 'buy' : 'buy-off', { price: c.price, why, coin: icon(yieldNames[2]) }) })
+  const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), food: c.food, need: c.need, meter: meter(c.food, c.need) })
+  const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
+  const shop = new Map(c.shop?.map(([i, ...deal]) => [i, deal]))
+  const row = (i, note, off) => {
+    const button = fill(off ? 'produce-off' : 'produce', { item: i, chosen: String(i === (game.queuing === c.id ? c.next : c.item)), name: itemName(i), note, effect: effect(i) })
+    const [price, refusal] = shop.get(i) ?? []
+    return price === undefined ? button : fill(refusal ? 'option-off' : 'option', { row: button, item: i, price, why: refusal || 'Buy now', coin: icon(yieldNames[2]) })
+  }
+  const groups = [['Units', (i) => i < 100], ['Buildings', (i) => i >= 100 && !game.rules.buildings[i - 100].wonder && !game.rules.buildings[i - 100].convert], ['Projects', (i) => i >= 100 && !!game.rules.buildings[i - 100].convert], ['Wonders', (i) => i >= 100 && game.rules.buildings[i - 100].wonder]]
+  const then = c.item < 0 || project ? '' : fill('then', { on: String(game.queuing === c.id), text: game.queuing === c.id ? 'Pick what comes next below' : c.next < 0 ? 'Choose what comes next' : `Then: ${itemName(c.next)}` })
+  const list = groups.map(([title, fits]) => {
+    const rows = c.options.filter(([i]) => fits(i)).map(([i, cost]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - c.stock, prod))))
+    if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
+    return rows.length ? fill('group', { title, rows: rows.join('') }) : ''
+  }).join('')
+  const town = (id) => game.state.cities.find((o) => o.id === id)?.name ?? 'a distant city'
+  const carried = (id) => {
+    const owner = game.state.cities.find((o) => o.id === id)?.owner, t = game.rules.tuning
+    return owner === 0 ? `+${t.routeHomeFood} food, +${t.routeHomeProduction} production` : `+${t.routeGold + (game.state.nations[owner]?.friend ? t.friendGold : 0)} gold, +${t.routeScience} science`
+  }
+  const routes = (game.state.freeRoutes && c.targets?.length ? fill('group', { title: `Send a trade route (${game.state.freeRoutes} free)`, rows: c.targets.map((id) => fill('route', { target: id, name: town(id), note: `${carried(id)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') }) : '') + (c.routes ?? []).map(([id, turns]) => fill('small', { text: `Trades with ${town(id)}: ${carried(id)}, ${inTurns(turns)} left.` })).join('')
+  const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') })
+  const numbers = fill('yields', { list: yields(c.yield, true) })
+  const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
+  const about = `${land}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
+  const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => game.rules.buildings[b].name).join(', ')}` }) : ''
+  const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '')
+  if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + then, list: routes + list, built, focus })
+  return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + then, list: routes + list, about, built, focus })
+}
+
+export const tileText = (t) => {
+  const r = game.rules
+  const site = t.site ? t.site === 1 ? ', Village' : ', Raider camp' : ''
+  return fill('tile', { name: tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}` })
+}
+
+export const levelsUp = (u, hex) => {
+  const town = game.state.cities.some((c) => c.hex === hex && c.owner)
+  const foe = game.state.units.find((x) => x.hex === hex && x.owner && game.rules.units[x.type].class !== 'civil')
+  const [, dealt] = u.targets.find(([h]) => h === hex)
+  const gain = town ? 4 : Math.floor(dealt * .85) >= foe?.health ? 10 : 5
+  const { level1 = 15, level2 = 45, level3 = 90 } = game.rules.tuning
+  return u.level < 3 && u.xp + gain >= [level1, level2, level3][u.level]
+}
+
+export const forecast = (hex) => {
+  const unit = selectedUnit()
+  const hit = unit?.targets?.find(([h]) => h === hex)
+  if (hit) return fill('fight', { text: `Attack: you deal ${hit[1]}, take ${hit[2]}${levelsUp(unit, hex) ? '. A new level heals 25.' : ''}` })
+  return selectedCity()?.strikes?.includes(hex) ? fill('fight', { text: 'City strike' }) : ''
+}
+
+export const drawHover = () => {
+  const t = game.tiles[game.hover]
+  const aimed = game.aim >= 0 && game.aim === game.hover
+  $('hover').hidden = !t || game.armed !== game.hover && !aimed
+  if (!t) return
+  const fight = forecast(game.hover)
+  const keys = aimed ? fill('small', { text: fight ? 'Enter attacks. M picks the next target, Esc stops.' : `${wayTo(game.hover) || 'Arrows choose a tile.'} Esc stops.` }) : ''
+  const armed = game.armed === game.hover
+  paint($('hover'), fight + tileText(t) + (armed ? fill('again', { text: 'Tap again to attack.' }) : keys))
+}
+
+export const hintIds = ['found', 'danger', 'move', 'attack', 'research', 'build', 'village', 'camp', 'builder', 'resource', 'escort', 'wonder', 'buy', 'land', 'veteran']
+
+export const drawHint = () => {
+  const el = $('hint'), now = performance.now()
+  if (game.sim || !game.state) return hideHint()
+  const blocked = localStorage.hintsOff === '1' || game.state.ending || game.moment || game.busy || game.walking || game.error || document.querySelector($('research').open ? '#new[open]' : 'dialog[open], #menu:popover-open')
+  if (blocked) return hideHint()
+  if (!game.hint && hintIds.every((id) => JSON.parse(localStorage.hints ?? '[]').includes(id))) return hideHint()
+  const unit = selectedUnit(), city = selectedCity()
+  const mine = unit?.owner === 0 ? game.rules.units[unit.type] : null
+  const list = city?.owner === 0 && !!city.options.length && !!document.querySelector('#side [data-act=produce]')
+  const nearest = (hexes) => hexes.toSorted((a, b) => gap(a, unit.hex) - gap(b, unit.hex)).find(spotOf)
+  const inView = (site) => game.tiles.find((t) => t?.visible && site(t.site) && spotOf(t.hex))?.hex
+  const rows = {
+    found: ['Your first city becomes your capital.', () => !ownCities().length && mine?.name === 'Settler' && (narrow.matches ? '#main' : '#side [data-verb=found]')],
+    danger: ['A soldier inside the city helps defend it.', () => {
+      const { X, Z } = game.world
+      const foes = game.state.units.filter(hostile), soldiers = ownUnits().filter((u) => game.rules.units[u.type].class !== 'civil')
+      const town = ownCities().find((c) => foes.some((u) => Math.hypot(X[u.hex] - X[c.hex], Z[u.hex] - Z[c.hex]) < 8) && !soldiers.some((u) => u.hex === c.hex))
+      return town && `[data-key="c${town.id}"]`
+    }],
+    move: ['Tap a tile to move. Hold it to look.', () => narrow.matches && mine && unit.moves > 0 && !!unit.reach?.length && !unit.targets?.length && '#side .facts'],
+    attack: [fine.matches ? 'Right-click the red tile to attack.' : 'Tap the red tile to attack.', () => mine && unit.moves > 0 && goodTarget(unit)],
+    research: ['Technologies open new units, buildings and land work.', () => $('research').open ? game.branch === 'techs' && '#research .node[data-state=open]' : game.sel?.kind === 'research' && '#side [data-act=study]'],
+    build: ['Your city makes one thing at a time.', () => list && city.item < 0 && '#side [data-act=produce]'],
+    village: ['The first to walk in gets a gift.', () => inView((site) => site === 1)],
+    camp: ['Raiders come from here. Clear it for gold.', () => inView((site) => site > 1)],
+    builder: ['Walk here to improve this tile.', () => mine?.name === 'Builder' && unit.moves > 0 && !unit.improve?.length && nearest(buildSites().filter((x) => x.known).map((x) => x.hex))],
+    resource: ['A Builder on this tile makes its resource yours.', () => {
+      if (mine?.name !== 'Builder') return
+      return nearest(buildSites().filter((x) => x.known && x.resource).map((x) => x.hex))
+    }],
+    escort: ['Take a soldier along. Alone it can be captured.', () => mine?.name === 'Settler' && !!ownCities().length && `[data-key="u${unit.id}"]`],
+    wonder: ['Only one nation can finish each wonder.', () => {
+      const item = list && city.options.find(([i]) => i >= 100 && game.rules.buildings[i - 100].wonder)?.[0]
+      return item && `#side [data-act=produce][data-b="${item}"]`
+    }],
+    buy: ['Gold finishes this at once.', () => city?.owner === 0 && '#side [data-act=buy]:not([aria-disabled])'],
+    land: ['Pick the tile your city takes next.', () => game.sel?.kind === 'offer' && '#side [data-act=border]'],
+    veteran: ['A veteran fights better than a new unit.', () => mine && unit.level > 0 && '#side .state'],
+  }
+  let hint = game.hint, at = null
+  if (hint) {
+    hint.left -= el.matches('[data-over]') ? 0 : Math.min(500, now - hint.last)
+    at = rows[hint.id][1]()
+    if (hint.left <= 0 || !spotOf(at) || $('research').open && hint.id !== 'research') hint = game.hint = null
+  }
+  if (!hint) {
+    const seen = JSON.parse(localStorage.hints ?? '[]')
+    const id = Object.keys(rows).find((key) => !seen.includes(key) && (!$('research').open || key === 'research') && spotOf(at = rows[key][1]()))
+    if (id) {
+      hint = game.hint = { id, left: 3000 + 300 * rows[id][0].split(' ').length }
+    }
+  }
+  if (!hint) return hideHint()
+  if (hint.left < 1000 + 300 * rows[hint.id][0].split(' ').length + 1000) learn(hint.id)
+  hint.last = now
+  paint(el, fill('hint', { text: fine.matches ? rows[hint.id][0] : rows[hint.id][0].replace('Right-click', 'Tap') }))
+  el.hidden = false
+  if (!el.matches(':popover-open')) el.showPopover()
+  const parts = [$('main'), ...$('main').querySelectorAll('small')].map((e) => e.getBoundingClientRect()).filter((r) => r.width)
+  const dial = {
+    left: Math.min(...parts.map((r) => r.left)), top: Math.min(...parts.map((r) => r.top)),
+    right: Math.max(...parts.map((r) => r.right)), bottom: Math.max(...parts.map((r) => r.bottom)),
+  }
+  const spot = spotOf(at), w = el.offsetWidth, h = el.offsetHeight
+  const panel = typeof at === 'string' && document.querySelector(at).closest('#side')?.getBoundingClientRect(), aside = panel && panel.right + 10 + w <= document.documentElement.clientWidth - 8
+  const above = (panel || spot).top - h - 10 >= 8
+  let top = aside ? Math.max(8, Math.min(innerHeight - h - 8, (spot.top + spot.bottom - h) / 2)) : above ? (panel || spot).top - h - 10 : spot.bottom + 10
+  let left = aside ? panel.right + 10 : Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, (spot.left + spot.right - w) / 2))
+  const onDial = left < dial.right && left + w > dial.left && top < dial.bottom && top + h > dial.top
+  if (onDial && dial.left - w - 8 >= 8) left = dial.left - w - 8
+  else if (onDial) top = dial.top - h - 10
+  el.dataset.side = aside ? 'right' : above || top < spot.top ? 'above' : 'below'
+  el.style.left = `${Math.round(left)}px`
+  el.style.setProperty('--at', `${Math.max(14, Math.min(w - 14, (spot.left + spot.right) / 2 - left))}px`)
+  el.style.top = `${Math.round(top)}px`
+  el.toggleAttribute('data-over', !!game.pointer && game.pointer[0] >= left && game.pointer[0] <= left + w && game.pointer[1] >= top && game.pointer[1] <= top + h)
+}
+
+export const hideHint = () => {
+  $('hint').hidden = true
+  if ($('hint').matches(':popover-open')) $('hint').hidePopover()
+}
+
+export const learn = (...ids) => localStorage.hints = JSON.stringify([...new Set([...JSON.parse(localStorage.hints ?? '[]'), ...ids])])
+
+export const spotOf = (at) => {
+  if (typeof at === 'string') {
+    const el = document.querySelector(at), box = el?.getBoundingClientRect()
+    return box?.width && !el.closest('[hidden]') && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth ? box : null
+  }
+  if (typeof at !== 'number') return null
+  const [x, y, depth] = game.world.place(at, .2)
+  return depth > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight && $('map').contains(document.elementFromPoint(x, y)) ? { left: x - 14, right: x + 14, top: y - 14, bottom: y + 14 } : null
+}
+
+export const drawNews = () => {
+  const offers = game.state.ending ? [] : game.state.nations.flatMap((n, i) => n.offered && n.alive ? [[19, -4, 0, `${nationName(i)} offers peace.`]] : [])
+  if (!game.state.ending) game.state.nations.forEach((n, i) => {
+    if (i && n.study >= 0) offers.unshift([19, -4, 0, `${nationName(i)} wins by ${game.rules.techs.find((t) => t.victory).name} in ${inTurns(n.study)}: take ${game.state.cities.find((c) => c.hex === n.studyAt)?.name ?? game.rules.nations[n.type].cities[0]} to stop it.`])
+  })
+  const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => bad(b) - bad(a))]
+  const list = sorted.map((entry) => fill(entry[1] === -1 ? 'news-line-off' : 'news-line', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: entry[4] === 'gold' ? 'spend' : { 17: 'deeds', 18: 'spend', 19: 'nations' }[entry[0]] ?? 'news', hex: entry[1], text: entry[3] }))
+  if (list.length > 1) list.push(fill('news-more', { label: game.allNews ? 'Show one line' : 'Show all news', face: game.allNews ? 'Less' : '+' + (list.length - 1) }))
+  $('news').hidden = !list.length
+  $('news').classList.toggle('open', game.allNews)
+  $('news').classList.toggle('urgent', !!sorted.length && (bad(sorted[0]) || !!offers.length))
+  paint($('news'), list.join(''))
+}

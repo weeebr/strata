@@ -29,6 +29,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     b.victory && rules.tuning.moonPoints && `Worth ${rules.tuning.moonPoints + rules.tuning.scorePerWonder} points`,
     b.yield && plus(b.yield),
     b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).join(', '),
+    b.convert?.map((v, i) => v ? `${v}% of production becomes ${yieldNames[i]}, turn after turn` : '').filter(Boolean).join(', '),
     b.housing && `+${b.housing} room for citizens`,
     b.defence && `+${b.defence} city defence, the city can shoot`,
     b.level && `new soldiers start at level ${b.level}`,
@@ -51,12 +52,13 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   const unlocks = (name) => [
     ...rules.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine()) && !rules.units.some((o) => o.nation === mine() && o.replaces === u.name)).map((u) => u.name),
     ...rules.buildings.filter((b) => b.tech === name).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
-    ...rules.improvements.filter((i) => i.tech === name).map((i) => i.name),
+    ...rules.improvements.filter((i) => i.tech === name && (!i.nation || i.nation === mine())).map((i) => i.name),
     ...rules.improvements.filter((i) => i.better === name).map((i) => `better ${i.name} (${plus(i.extra)})`),
   ]
 
   const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvement && (t.resource >= 0 ? rules.resources[t.resource].improvement === i.name
     : i.name === 'Farm' ? !t.hills && !t.feature && (t.terrain === 3 || t.terrain === 4 || t.terrain === 5 && t.river >= 0)
+      : i.nation ? i.nation === mine() && !t.feature && (i.border || !t.hills)
       : i.name === 'Mine' ? t.hills && !t.feature : i.name === 'Lumber Mill' && t.feature === 1))
 
   const resource = (t) => {
@@ -126,14 +128,14 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       const theirs = town === enemy ? `Defence ${town.power}, ${town.health} health` : `Strength ${rules.units[them.type].strength ?? 0}, ${them.health} health`
       return { title: what, lines: [line(why), line(`${theirs}; yours ${k.ranged ?? k.strength}`), line(way(hex))], more: [] }
     }
-    const [, dealt, taken] = hit, low = (v) => v && Math.max(1, Math.floor(v * .85)), high = (v) => v && Math.max(1, Math.floor(v * 1.15))
+    const [, dealt, taken] = hit, sum = (side) => side?.length ? side.map(([name, value], i) => i ? `${name} ${value > 0 ? '+' : '−'}${Math.abs(value)}` : `${name} ${value}`).join(', ') : '', low = (v) => v && Math.max(1, Math.floor(v * .85)), high = (v) => v && Math.max(1, Math.floor(v * 1.15))
     const falls = low(dealt) >= enemy.health, may = high(dealt) >= enemy.health
     const left = Math.max(1, enemy.health - dealt), rises = levelsUp(me, hex), keep = Math.min(100, me.health - taken + (rises ? 25 : 0))
     const end = town === enemy
       ? falls && !k.range ? 'You take the city.' : may ? k.range ? 'Breaks its defence; a melee unit must take it.' : 'You may take the city.' : `The city holds, about ${left} health left.`
       : falls ? 'It dies.' : may ? 'It may die.' : `It survives with about ${left}.`
     const risk = low(taken) >= me.health ? bad(falls && town !== enemy ? 'You are left with 1 health.' : 'You will lose this unit.') : high(taken) >= me.health ? bad('You may lose this unit.') : rises ? `A new level heals 25: you keep about ${keep}.` : taken ? `You keep about ${keep}.` : 'You take no damage.'
-    return { title: 'Attack ' + what, lines: [line(`${end} ${risk}`), line(`Deal ${low(dealt)}–${high(dealt)}${taken ? `, take ${low(taken)}–${high(taken)}` : ''}`), fine() ? line('Right-click to attack.') : ''], more: [] }
+    return { title: 'Attack ' + what, lines: [line(`${end} ${risk}`), line(`Deal ${low(dealt)}–${high(dealt)}${taken ? `, take ${low(taken)}–${high(taken)}` : ''}`), hit[3]?.length ? line(`You: ${sum(hit[3])}`) : '', hit[4]?.length ? line(`They: ${sum(hit[4])}`) : '', fine() ? line('Right-click to attack.') : ''], more: [] }
   }
 
   const stat = (kind) => {
@@ -141,15 +143,17 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const at = { gold: 2, science: 3, culture: 4 }[kind]
     if (!at) {
       const best = Math.max(-1, ...s.nations.slice(1).map((n) => n.score))
-      return { title: `Turn ${s.turn} of ${s.turns}`, lines: [line(`Three ways to win: Spaceflight first, every capital, or most points after turn ${s.turns}`), line(`Yours ${s.nations[0].score}${best >= 0 ? `, best rival met ${best}` : ''}`)], more: [`Points: city ${rules.tuning.scorePerCity}, citizen ${rules.tuning.scorePerCitizen}, technology ${rules.tuning.scorePerTech}, wonder ${rules.tuning.scorePerWonder}, ${rules.tuning.culturePerPoint} culture 1, ${rules.tuning.tilesPerPoint} tiles of land 1`] }
+      const span = rules.tuning.ageTurns, deeds = s.nations[0].deeds, ageLines = span && deeds >= 0 ? [line(`${span - (s.turn - 1) % span} turns to the next age: ${Math.max(0, rules.tuning.ageGolden - deeds)} more deeds for a golden one`)] : []
+      return { title: `Turn ${s.turn} of ${s.turns}`, lines: [...ageLines, line(`Three ways to win: Spaceflight first, every capital, or most points after turn ${s.turns}`), line(`Yours ${s.nations[0].score}${best >= 0 ? `, best rival met ${best}` : ''}`)], more: [`Points: city ${rules.tuning.scorePerCity}, citizen ${rules.tuning.scorePerCitizen}, technology ${rules.tuning.scorePerTech}, wonder ${rules.tuning.scorePerWonder}, ${rules.tuning.culturePerPoint} culture 1, ${rules.tuning.tilesPerPoint} tiles of land 1`] }
     }
     const lines = cities.map((c) => line(`${signed(c.yield[at])} ${c.name}`))
     if (!cities.length) lines.push(line('No city yet. Found one with your Settler.'))
     if (s.weary) lines.push(bad(`War weariness: −${s.weary}% in every city`))
     if (kind === 'gold') {
       const units = s.units.filter((u) => u.owner === 0).length, free = rules.tuning.freeUnits + rules.tuning.freeUnitsPerCity * cities.length
-      const cost = Math.max(0, units - free)
-      lines.push(fill(cost ? 'tip-bad-line' : 'tip-line', { text: `${cost ? '−' + cost : 'No'} unit pay (${units} unit${units === 1 ? '' : 's'}, ${free} free)` }))
+      const off = (s.civics?.slots ?? []).flatMap(([, card]) => rules.cards[card]?.effects ?? []).reduce((sum, e) => sum + (e.does === 'freeUnits' ? e.amount : 0), 0)
+      const cost = rules.tuning.civRules ? s.units.filter((u) => u.owner === 0).reduce((sum, u) => sum + Math.max(0, (rules.units[u.type].upkeep ?? 0) - off), 0) : Math.max(0, units - free)
+      lines.push(fill(cost ? 'tip-bad-line' : 'tip-line', { text: `${cost ? '−' + cost : 'No'} unit pay (${units} unit${units === 1 ? '' : 's'}${rules.tuning.civRules ? '' : `, ${free} free`})` }))
       return { title: `Gold ${s.gold}, ${signed(s.income)} a turn`, lines, more: ['Each city shows its gold after paying for buildings. Gold buys production and upgrades.'] }
     }
     if (kind === 'culture') return { title: `Culture +${s.culture} a turn`, lines, more: [`Grows city borders. ${rules.tuning.culturePerPoint} culture = 1 point.`] }
@@ -170,16 +174,18 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       return { title: x.name, lines: [line('The first nation to learn it wins the game.'), ...s.techs.includes(t) ? [] : [line(where)]], more: [`${x.cost} science`] }
     }
     const gives = unlocks(x.name), after = rules.techs.filter((n) => n.needs.includes(x.name)).map((n) => n.name)
-    return { title: x.name, lines: [line(when), line(gives.length ? 'Gives ' + gives.join(', ') : 'Gives nothing by itself')], more: after.length ? ['Opens the way to ' + after.join(', ')] : [] }
+    const [have, need, done] = s.eurekas?.[t] ?? [], deed = x.eureka?.deed
+    const eureka = done ? [line(`Eureka earned: ${deed}`)] : need && !s.techs.includes(t) ? [line(`Eureka: ${deed}${need > 1 ? ` (${have} of ${need})` : ''}, gives ${rules.tuning.boostPercent + (rules.nations[s.nations[0].type].boost ?? 0) + (s.nations[0].age > 0 && s.nations[0].vows >> 1 & 1 ? 10 : 0)}% at once`)] : []
+    return { title: x.name, lines: [line(when), ...eureka, line(gives.length ? 'Gives ' + gives.join(', ') : 'Gives nothing by itself')], more: after.length ? ['Opens the way to ' + after.join(', ')] : [] }
   }
 
   const item = (i) => {
     const c = sel()?.kind === 'city' && state().cities.find((x) => x.id === sel().id)
     const option = c && c.options?.find(([n]) => n === i)
-    const time = option ? line(`${soon(turns(option[1] - c.stock, c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
+    const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - c.stock, c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
     if (i >= 100) {
       const b = rules.buildings[i - 100]
-      return { title: `${b.name}${b.wonder ? ', wonder' : ''}`, lines: [time, line(perks(b))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`] }
+      return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [time, line(perks(b))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`] }
     }
     const u = rules.units[i]
     const facts = u.strength ? `Strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves` : `${u.move} moves`
@@ -205,7 +211,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   }
 
   const speaker = () => {
-    const on = localStorage.audio === 'on'
+    const on = localStorage.audio !== 'off'
     return { title: on ? 'Sound is on' : 'Sound is off', lines: [line(on ? 'Click to switch it off' : 'Music and the sounds of your land. Click to switch on')], more: ['Volume is in the menu'] }
   }
 
@@ -218,11 +224,15 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   const gold = () => fine() ? [line('Key: Enter'), line('N next unit. M, arrows, Enter: move or attack'), line('?: all keys')] : []
 
-  const main = () => ({ title: 'Next step', lines: gold(), more: [] })
+  const main = () => {
+    const waiting = +document.getElementById('main').style.getPropertyValue('--waiting')
+    return { title: 'Next step', lines: [waiting ? line(waiting > 1 ? `${waiting} things still want an order` : 'One thing still wants an order') : '', ...gold()], more: [] }
+  }
 
   const order = (verb) => ({ title: { found: 'Found city', fortify: 'Fortify', skip: 'Skip turn', sleep: 'Sleep, heal or wake', explore: 'Explore', upgrade: 'Upgrade' }[verb], lines: [line(`Key: ${{ found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'R', upgrade: 'U' }[verb]}`)], more: [] })
 
-  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order }
+  const label = (el) => ({ title: el.querySelector('span').innerHTML, lines: el.dataset.why ? [bad(el.dataset.why)] : [], more: [] })
+  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label }
 
   const area = (hex) => {
     const [x, y] = place(hex, .2), next = place(hex + 1, .2)
@@ -250,18 +260,12 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const rect = now.rect ?? { left: x - 14, right: x + 14, top: y - 14, bottom: y + 14 }
     const w = card.offsetWidth, h = card.offsetHeight, W = document.documentElement.clientWidth, H = innerHeight, gap = look.gap
     const fit = (v, size, max) => Math.max(gap, Math.min(max - size - gap, v))
-    let left = rect.right + gap, top = fit(rect.top, h, H)
-    if (left + w > W - gap) left = rect.left - gap - w
-    if (left < gap) {
-      left = fit((rect.left + rect.right - w) / 2, w, W)
-      top = rect.bottom + gap + h > H - gap && rect.top - gap - h >= gap ? rect.top - gap - h : fit(rect.bottom + gap, h, H)
-    }
-    if (matchMedia('(max-width: 700px)').matches) {
-      const sheetTop = document.querySelector('#side:not([hidden])')?.getBoundingClientRect().top ?? H
-      const floor = sheetTop > h + 2 * gap ? Math.min(sheetTop, document.getElementById('main').getBoundingClientRect().top) : document.getElementById('main').getBoundingClientRect().top
-      left = gap
-      top = rect.bottom + gap + h <= floor - gap ? rect.bottom + gap : rect.top - gap - h >= gap && rect.top - gap <= floor ? rect.top - gap - h : Math.max(gap, floor - gap - h)
-    }
+    const mid = (rect.left + rect.right) / 2, middle = (rect.top + rect.bottom) / 2, under = fit(mid - w / 2, w, W)
+    const keep = ['#main', '#side:not([hidden])'].map(name => document.querySelector(name)?.getBoundingClientRect()).filter(box => box?.height && !(mid >= box.left && mid <= box.right && middle >= box.top && middle <= box.bottom))
+    const beside = [[rect.right + gap, fit(rect.top, h, H)], [rect.left - gap - w, fit(rect.top, h, H)]], stacked = [[under, rect.top - gap - h], [under, rect.bottom + gap]]
+    let [left, top] = (matchMedia('(max-width: 700px)').matches ? [...stacked, ...beside] : [...beside, ...stacked.reverse()])
+      .find(([l, t]) => l >= gap && t >= gap && l + w <= W - gap && t + h <= H - gap && !keep.some(box => l < box.right && l + w > box.left && t < box.bottom && t + h > box.top))
+      ?? [under, Math.max(gap, Math.min(rect.top, ...keep.map(box => box.top), H) - gap - h)]
     if (rect.top < 64 && rect.height <= 48) {
       left = fit(rect.left, w, W)
       top = rect.bottom + gap
@@ -297,7 +301,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     show(kind, fight || kind === 'tile' ? hex : (town ?? them).id, x, y, area(hex), delay)
   }
 
-  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, [data-verb=found], [data-verb=fortify], [data-verb=skip], [data-verb=sleep], [data-verb=explore], [data-verb=upgrade]'
+  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon)'
 
   const read = (el) => {
     const d = el.dataset
@@ -309,7 +313,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     }
     if (el.id === 'sound') return ['speaker', 0]
     if (el.id === 'main') return el.querySelector('small') ? ['next', 0] : fine() ? ['main', 0] : null
-    if (d.verb) return fine() ? ['order', d.verb] : null
+    if (el.matches('.orders button')) return !fine() ? ['label', el] : ['found', 'fortify', 'skip', 'sleep', 'explore', 'upgrade'].includes(d.verb) ? ['order', d.verb] : null
     if (el.id === 'nations-button') return ['winning', el.querySelector('.near') ? 1 : 0]
     if (d.act === 'study') return ['tech', +d.b]
     if (d.act === 'produce') return ['item', +d.b]

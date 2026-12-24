@@ -61,4 +61,7 @@
   }
 
   navigator.storage?.persist?.().catch(() => {})
+  addEventListener('load', () => setTimeout(() => {
+    if (!navigator.connection?.saveData) navigator.serviceWorker?.ready.then(({ active }) => active.postMessage('rest'))
+  }, 8000))
 }

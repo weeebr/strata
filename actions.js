@@ -1,0 +1,301 @@
+import { openPedia, pickKind, pickPedia } from './pedia.js'
+import { draw, drawSide, place } from './hud.js'
+import { leaveSim } from './input.js'
+import { catchUp, say } from './link.js'
+import { endMoment, showMoment, soundOn, wake } from './moments.js'
+import { $, beside, game, inTurns, nationName, selectedCity, selectedUnit, sound, still, tips, verbs } from './page.js'
+import { drawHint, drawNews } from './panels.js'
+import { choose, nextIdle, note } from './play.js'
+import { confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
+import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch } from './tree.js'
+
+export const actions = {
+  reload: () => location.reload(),
+  home: () => {
+    $('menu').hidePopover()
+    if (!stopSim()) return openHome()
+    leaveSim()
+  },
+  'home-new': () => {
+    $('home').close()
+    openNew()
+  },
+  'home-single': () => {
+    $('home').close()
+    if (game.own) return confirmThen(`Leave your game with ${partner()} and continue your own?`, 'Continue my game', () => load('/resume', { run: game.own }))
+    if (game.state.ending) openEnd()
+  },
+  'home-result': () => {
+    $('home').close()
+    if (game.state.ending) openEnd()
+  },
+  simulate: () => {
+    $('home').close()
+    game.sim = { timer: 0 }
+    document.body.classList.add('sim')
+    simulate({ do: 'start' })
+  },
+  watch: ({ b }) => simulate({ do: 'view', seat: +b }),
+  pace: ({ b }) => {
+    localStorage.simPace = b
+    drawSim()
+    clearTimeout(game.sim.timer)
+    pulse()
+  },
+  allnews: () => {
+    game.allNews = !game.allNews
+    drawNews()
+  },
+  sound: () => {
+    localStorage.audio = soundOn() ? 'off' : 'on'
+    if (soundOn()) wake()
+    else sound.stop()
+    drawSound()
+    tips.hide()
+  },
+  saves: () => {
+    $('menu').hidePopover()
+    openSaves()
+  },
+  resume: ({ run }) => load('/resume', { run }),
+  fromturn: (data, button) => {
+    button.hidden = true
+    button.nextElementSibling.hidden = false
+    button.nextElementSibling.querySelector('input').focus()
+  },
+  rewind: ({ run }, button) => {
+    const input = button.previousElementSibling
+    if (input.reportValidity()) load('/resume', { run, turn: +input.value })
+  },
+  grow: () => {
+    game.full = !game.full
+    drawSide()
+  },
+  yields: () => {
+    localStorage.yields = localStorage.yields === 'on' ? 'off' : 'on'
+    sound.play('select')
+    place()
+  },
+  offer: () => choose({ kind: 'offer', id: selectedCity().id }, -1),
+  land: () => choose({ kind: 'land', id: selectedCity().id }, -1),
+  border: ({ b }) => say([verbs.border, game.sel.id, +b]),
+  buytile: ({ b }) => say([verbs.buytile, game.sel.id, +b]),
+  answer: ({ b, verb }) => say([verbs.answer, +b, +verb]),
+  still: () => nextIdle(),
+  order: ({ verb, b }) => say(verb === 'explore' || verb === 'goto' ? ['go', selectedUnit().id, verb === 'goto' ? +b : -1] : [verbs[verb], selectedUnit().id, +(b ?? 0)]),
+  spend: () => {
+    $('log').close()
+    choose({ kind: 'spend' }, -1)
+  },
+  spendland: ({ b }) => choose({ kind: 'land', id: +b }, game.state.cities.find((c) => c.id === +b).hex),
+  finish: ({ b }) => say([verbs.buy, +b, 0]),
+  disband: () => {
+    const id = selectedUnit().id
+    confirmThen('Disband this unit? It is gone for good.', 'Disband', () => say([verbs.disband, id, 0]))
+  },
+  produce: ({ b }) => {
+    const city = selectedCity(), queued = game.queuing === city.id
+    game.queuing = undefined
+    $('side').querySelector('.scroll').scrollTo(0, 0)
+    say(queued ? [verbs.next, city.id, +b === city.next ? -1 : +b] : [verbs.produce, city.id, +b])
+  },
+  buy: () => say([verbs.buy, selectedCity().id, 0]),
+  buyrow: ({ b }) => say([verbs.shop, selectedCity().id, +b]),
+  focus: ({ b }) => say([verbs.focus, selectedCity().id, +b]),
+  then: () => {
+    game.queuing = game.queuing === selectedCity().id ? undefined : selectedCity().id
+    draw()
+  },
+  route: ({ b }) => say([verbs.route, selectedCity().id, +b]),
+  friend: ({ b }) => say([verbs.friend, +b, 0]),
+  open: ({ b }) => say([verbs.open, +b, 0]),
+  envoy: ({ b }) => say([verbs.envoy, +b, 0]),
+  news: ({ b }) => game.world.focus(+b),
+  log: () => {
+    $('menu').hidePopover()
+    openLog()
+  },
+  place: ({ b }, button) => {
+    button.closest('dialog').close()
+    game.world.focus(+b)
+  },
+  research: () => openResearch(),
+  keys: () => {
+    $('menu').hidePopover()
+    $('keys').showModal()
+  },
+  ages: () => showMoment(game.state, game.state, true),
+  dedicate: (d) => say([verbs.dedicate, +d.b, 0]),
+  gomoment: () => {
+    const { hex, open } = game.moment
+    endMoment()
+    if (hex >= 0) game.world.focus(hex)
+    else open?.()
+  },
+  moments: () => {
+    localStorage.moments = { full: 'short', short: 'off', off: 'full' }[localStorage.moments ?? 'full']
+    if (localStorage.moments === 'off') endMoment()
+    drawSwitches()
+  },
+  hints: () => {
+    localStorage.hintsOff = localStorage.hintsOff === '1' ? '0' : '1'
+    drawSwitches()
+    drawHint()
+  },
+  follow: () => {
+    localStorage.follow = localStorage.follow === 'off' ? 'on' : 'off'
+    drawSwitches()
+  },
+  rehint: () => {
+    localStorage.removeItem('hints')
+    localStorage.hintsOff = '0'
+    game.hint = null
+    $('menu').hidePopover()
+    drawSwitches()
+    drawHint()
+  },
+  nations: () => {
+    game.way = ''
+    openNations()
+  },
+  deeds: () => {
+    $('log').close()
+    game.way = 'score'
+    openNations()
+    $('nations').querySelector('[aria-expanded=true]').scrollIntoView()
+  },
+  way: ({ b }, button) => {
+    if (beside.matches && !game.way) return
+    game.way = game.way === b ? '' : b
+    drawNations()
+    if (game.way) $('nations').querySelector('[aria-expanded=true]').scrollIntoView()
+  },
+  new: () => {
+    $('menu').hidePopover()
+    openNew()
+  },
+  era: ({ b }) => $('tree').scrollTo({ top: $('tree').querySelector(`.band[data-era="${b}"]`).offsetTop, behavior: still.matches ? 'auto' : 'smooth' }),
+  studying: () => $('tree').querySelector('[data-state=studied], [data-state=open]')?.scrollIntoView({ block: 'center' }),
+  dismiss: (data, button) => button.closest('dialog').close(),
+  together: () => {
+    $('home').close()
+    const look = () => {
+      $('pair-title').textContent = 'Play together'
+      $('pair').showModal()
+      return pairAsk({ do: 'look' })
+    }
+    if (!['playing', 'lost'].includes(game.pair?.phase)) return look()
+    confirmThen(`Leave your game with ${partner()} and look for a new one?`, 'Leave game', async () => {
+      await pairAsk({ do: 'leave' })
+      await catchUp()
+      $('home').close()
+      look()
+    })
+  },
+  meet: ({ verb, b }) => pairAsk({ do: verb, id: b }),
+  create: () => pairAsk({ do: 'create' }),
+  copy: async (data, button) => {
+    await navigator.clipboard?.writeText(game.pair.link).catch(() => {})
+    button.textContent = 'Copied'
+  },
+  unpair: () => {
+    $('pair').close()
+    if (!['playing', 'lost'].includes(game.pair?.phase)) pairAsk({ do: 'leave' })
+  },
+  alone: async () => {
+    await pairAsk({ do: 'alone' })
+    if (game.pair?.me !== 1) return
+    game.news.push([16, -1, 0, `If ${partner()} plays on too, their game counts, not yours.`])
+    drawNews()
+  },
+  export: async () => {
+    const response = await fetch('/export')
+    if (!response.ok) return note('Export failed. Your games are still here.')
+    const blob = await response.blob()
+    Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'strata-games.json' }).click()
+    note('Games exported. This file works only with this build.')
+  },
+  import: () => $('import-file').click(),
+  study: ({ b }) => {
+    const tech = +b, open = game.state.studies.some(([t]) => t === tech)
+    if (game.state.techs.includes(tech)) return
+    if (open) {
+      $('research').close()
+      if (tech !== game.state.research) say([verbs.research, tech, 0])
+      return
+    }
+    return say([verbs.goal, tech, 0]).then(drawResearch)
+  },
+  tab: ({ b }) => {
+    if (b === 'government') {
+      if ($('government').open) return
+      $('research').close()
+      return openGovernment(culture().government < 0)
+    }
+    if ($('government').open) {
+      $('government').close()
+      return openResearch(b)
+    }
+    game.branch = b
+    drawResearch()
+    actions.studying()
+  },
+  civics: () => openResearch('civics'),
+  civic: ({ b }) => {
+    const c = culture()
+    if (c.known.includes(+b)) return
+    if (!c.open.some(([id]) => id === +b)) return say([verbs.civic, +b, 1]).then(drawResearch)
+    $('research').close()
+    if (+b !== c.current) say([verbs.civic, +b, 0])
+  },
+  slot: ({ b }) => {
+    const c = culture()
+    if (game.slot === +b && game.draft[+b] >= 0 && (c.free || c.slots[+b][1] < 0)) game.draft[+b] = -1
+    game.slot = +b
+    drawGovernment()
+  },
+  lay: ({ b }) => layCard(+b, $('government-body').querySelector(`.hand [data-b="${b}"]`)),
+  seat: async () => {
+    if (game.busy || !game.draft) return
+    const want = [...game.draft], had = culture().slots.map((slot) => slot[1])
+    for (const [i, card] of had.entries()) if (card >= 0 && want[i] !== card && !await say([verbs.card, i, -1])) return
+    for (const [i, card] of want.entries()) if (card >= 0 && had[i] !== card && !await say([verbs.card, i, card])) return
+    game.draft = undefined
+    drawGovernment()
+  },
+  cardkind: ({ b }) => {
+    game.cardKind = b
+    drawGovernment()
+  },
+  unlock: () => say([verbs.unlock, 0, 0]),
+  govern: () => {
+    game.governing = !game.governing
+    drawGovernment()
+  },
+  take: ({ b }) => {
+    const c = culture(), turns = c.unrestIfTaken[b]
+    const back = () => {
+      game.governing = false
+      drawGovernment()
+    }
+    if (+b === c.government) return back()
+    const change = () => say([verbs.government, +b, 0]).then(back)
+    if (turns) return confirmThen(`Going back to ${game.rules.governments[+b].name} means unrest for ${inTurns(turns)}.`, 'Change anyway', change)
+    change()
+  },
+  war: ({ b }) => confirmThen(`Declare war on ${nationName(+b)}?`, 'Declare war', () => say([verbs.war, +b, 0])),
+  peace: ({ b }) => say([verbs.peace, +b, 0]),
+  gift: ({ b }) => confirmThen(`Send ${nationName(+b)} a gift of ${game.state.nations[+b].giftPrice} gold?`, 'Send gift', () => say([verbs.give, +b, 0])),
+  again: ({ b }) => {
+    $('end').close()
+    const s = game.state
+    if (b === 'new') return openNew(game.suggest ?? s.nations[0].type)
+    load('/new', { seed: s.seed, nation: s.nations[0].type, world: s.world, rivals: s.nations.length - 1 })
+  },
+  pedia: () => {
+    $('menu').hidePopover()
+    openPedia()
+  },
+  pediakind: ({ b }) => pickKind(b),
+  pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'Units'),
+}

@@ -6,7 +6,9 @@ const sides = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]
 const ocean = 0, coast = 1, lake = 2, grassland = 3, plains = 4, desert = 5, tundra = 6, snow = 7, mountains = 8
 const forest = 1, rainforest = 2, marsh = 3, oasis = 4
 const animals = { Cattle: 'cow', Sheep: 'sheep', Deer: 'deer', Horses: 'horse', Furs: 'fox', Ivory: 'elephant' }
-const fruit = { Grapes: 'vine', Spices: 'spice', Cotton: 'cotton' }
+const twins = { cow: 'cowPied', horse: 'horseGrey', deer: 'doe' }
+const fruit = { Grapes: 'vine', Spices: 'spice', Cotton: 'cotton', Bananas: 'bush', Citrus: 'bush', Cocoa: 'spice', Coffee: 'spice', Dyes: 'flower', Honey: 'flower', Incense: 'spice', Olives: 'vine', Silk: 'cotton', Sugar: 'reeds', Tea: 'vine', Tobacco: 'cotton', Truffles: 'bush', Maize: 'grain', Rice: 'reeds' }
+const ores = { Iron: 'ironRock', 'Gold ore': 'goldRock', Silver: 'ironRock', Copper: 'goldRock', Amber: 'goldRock', Diamonds: 'ironRock', Jade: 'rock', Marble: 'ashlar', Gypsum: 'ashlar', Mercury: 'ironRock', Salt: 'ashlar', Niter: 'ashlar', Coal: 'ironRock', Oil: 'ironRock', Aluminium: 'rock', Uranium: 'goldRock' }
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x))
 const pack = (hex) => (255 << 24 | (hex & 255) << 16 | (hex >> 8 & 255) << 8 | hex >> 16) >>> 0
 const white = pack(0xcccccc)
@@ -22,6 +24,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const hexes = q.length, X = q.map((a, h) => root3 * (a + r[h] / 2)), Z = r.map((b) => 1.5 * b)
   const at = (a, b) => Math.max(Math.abs(a), Math.abs(b), Math.abs(a + b)) > radius ? -1 : offset[a + radius] + b
   const near = q.map((a, h) => sides.map(([da, db]) => at(a + da, r[h] + db)))
+  // UI searches break ties by hex ID. Terrain and overlays need direction order.
+  const adjacent = near.map(row => row.filter(h => h >= 0).sort((a, b) => a - b))
   const hexAt = (x, z) => {
     const fa = x * root3 / 3 - z / 3, fb = z * 2 / 3, fc = -fa - fb
     let a = Math.round(fa), b = Math.round(fb); const c = Math.round(fc), da = Math.abs(a - fa), db = Math.abs(b - fb), dc = Math.abs(c - fc)
@@ -35,6 +39,17 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
 
   const tiles = new Array(hexes).fill(null)
   const level = (t) => t.terrain === ocean ? -.6 : t.terrain === coast ? -.26 : t.terrain === lake ? -.24 : t.terrain === mountains ? .72 + (t.height - 14) * .035 : t.hills ? .33 : .11
+  let natural = new Map()
+  const near01 = (v) => clamp(v, 0, 1), cone = (dx, dz, reach) => Math.max(0, 1 - Math.hypot(dx, dz) / reach)
+  const massif = {
+    'Mount Everest': (dx, dz, y) => y + 1.05 * cone(dx, dz, .95) ** 1.5 + .34 * cone(dx + .46, dz - .2, .42) + .28 * cone(dx - .48, dz - .08, .4),
+    'Mount Kilimanjaro': (dx, dz, y) => { const w = near01((1 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .8) + w * (.58 + Math.min(.82 * cone(dx, dz, .98), .58) - .3 * cone(dx, dz, .34)) },
+    Matterhorn: (dx, dz, y) => { const lean = .2 * cone(dx, dz, .7) ** 2, across = (dx - lean) * .9 + dz * .35, along = dz * .9 - (dx - lean) * .35, p = Math.max(0, 1 - (Math.abs(across) * (across > 0 ? 1.7 : .85) + Math.abs(along) * (along > 0 ? .8 : 1.35)) / .92), w = near01((.95 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .85) + w * .5 + 1.7 * p ** 1.5 },
+    'Torres del Paine': (dx, dz, y) => { const w = near01((1 - Math.hypot(dx, dz)) / .3); return y * (1 - w * .7) + w * .5 + Math.max(1.0 * cone(dx + .34, dz + .06, .27) ** .6, 1.3 * cone(dx, dz + .16, .29) ** .6, .9 * cone(dx - .33, dz - .01, .25) ** .6) },
+    Yosemite: (dx, dz, y) => { const side = Math.abs(dx + .12 * Math.sin(dz * 3.2)), w = near01((1.02 - Math.hypot(dx, dz)) / .25), wall = near01((side - .24) / .13); return y * (1 - w) + w * (.3 + wall * (dx < 0 ? 1.0 : .72) + .34 * cone(dx - .5, dz + .2, .3) ** .5 + (noise(dx * 7, dz * 7) - .5) * .12 * wall) },
+    'Crater Lake': (dx, dz, y) => { const r = Math.hypot(dx, dz), w = near01((.62 - r) / .14); return y * (1 - w) + w * .42 + .32 * Math.exp(-(((r - .58) / .15) ** 2)) * (.7 + .6 * noise(dx * 5, dz * 5)) },
+    'Piopiotahi': (dx, dz, y) => { const side = Math.abs(dx + .1 * Math.sin(dz * 2.6)), reach = near01((1.05 - Math.hypot(dx, dz)) / .25), w = near01((.36 - side) / .12) * reach; return y * (1 - w) + w * .1 + .7 * Math.max(0, 1 - Math.abs(side - .5) / .26) * reach },
+  }
   const sample = (x, z) => {
     const wx = x + (noise(x * 1.25 + 40, z * 1.25) - .5) * .5, wz = z + (noise(x * 1.25, z * 1.25 + 70) - .5) * .5, home = hexAt(wx, wz), found = []
     if (home < 0) return { found, sum: 0 }
@@ -55,6 +70,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (peak) { const n = 1 - Math.abs(2 * noise(x * 2.1, z * 2.1) - 1), m = 1 - Math.abs(2 * noise(x * 4.7 + 9, z * 4.7) - 1); y += peak ** 1.6 * (n * n * .8 + m * .3 - .42) }
     if (hill) y += hill ** 2 * ((1 - Math.abs(2 * noise(x * 1.5 + 5, z * 1.5) - 1)) ** 2 * .44 - .12) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .07
     if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
+    if (natural.size) for (const [t] of found) { const form = massif[natural.get(t.hex)]; if (form) y = form(x - X[t.hex], z - Z[t.hex], y) }
     return y > 0 ? y + (noise(x * 1.6, z * 1.6 + 30) - .5) * .045 * Math.min(1, y * 10) : y
   }
 
@@ -119,6 +135,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   }
 
   const hexSize = radius * 2 + 3, hexData = new Uint8Array(hexSize * hexSize * 4)
+  let hexDirty = false, priorFlags = new Map()
   const hexSlot = (h) => ((r[h] + radius + 1) * hexSize + q[h] + radius + 1) * 4
   const sendHexes = () => { gl.activeTexture(gl.TEXTURE3); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, hexSize, hexSize, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, hexData) }
 
@@ -178,13 +195,21 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   }
   const riverSize = 512, riverData = new Uint8Array(riverSize * riverSize * 4), banks = new Float32Array(riverSize * riverSize), texel = extent * 2 / riverSize
   const cell = (v) => clamp(Math.floor((v + extent) / texel), 0, riverSize - 1)
+  let tracks = [], paved = ''
   const digRivers = (x0 = 0, z0 = 0, x1 = riverSize - 1, z1 = riverSize - 1) => {
-    for (let j = z0; j <= z1; j++) for (let i = x0, k = j * riverSize + x0; i <= x1; i++, k++) { banks[k] = .3; riverData[k * 4 + 1] = riverData[k * 4 + 2] = riverData[k * 4 + 3] = 128 }
+    for (let j = z0; j <= z1; j++) for (let i = x0, k = j * riverSize + x0; i <= x1; i++, k++) { banks[k] = .3; riverData[k * 4 + 1] = riverData[k * 4 + 2] = 128; riverData[k * 4 + 3] = 255 }
     for (const lines of courses) for (const { points } of lines ?? []) for (let s = 1; s < points.length; s++) {
       const [ax, az, aw] = points[s - 1], [bx, bz, bw] = points[s], dx = bx - ax, dz = bz - az, long = dx * dx + dz * dz || 1e-6, way = Math.sqrt(long), reach = .3 + bw
       for (let j = Math.max(z0, cell(Math.min(az, bz) - reach)), end = Math.min(z1, cell(Math.max(az, bz) + reach)); j <= end; j++) for (let i = Math.max(x0, cell(Math.min(ax, bx) - reach)), stop = Math.min(x1, cell(Math.max(ax, bx) + reach)); i <= stop; i++) {
         const x = (i + .5) * texel - extent, z = (j + .5) * texel - extent, u = clamp(((x - ax) * dx + (z - az) * dz) / long, 0, 1), ox = x - ax - dx * u, oz = z - az - dz * u, d = Math.sqrt(ox * ox + oz * oz) - aw - (bw - aw) * u, k = j * riverSize + i
         if (d < banks[k]) { banks[k] = d; riverData[k * 4 + 1] = 128 + dx / way * 127; riverData[k * 4 + 2] = 128 + dz / way * 127 }
+      }
+    }
+    for (const [ax, az, bx, bz] of tracks) {
+      const dx = bx - ax, dz = bz - az, long = dx * dx + dz * dz || 1e-6
+      for (let j = Math.max(z0, cell(Math.min(az, bz) - .4)), end = Math.min(z1, cell(Math.max(az, bz) + .4)); j <= end; j++) for (let i = Math.max(x0, cell(Math.min(ax, bx) - .4)), stop = Math.min(x1, cell(Math.max(ax, bx) + .4)); i <= stop; i++) {
+        const x = (i + .5) * texel - extent, z = (j + .5) * texel - extent, u = clamp(((x - ax) * dx + (z - az) * dz) / long, 0, 1), k = (j * riverSize + i) * 4 + 3
+        riverData[k] = Math.min(riverData[k], Math.hypot(x - ax - dx * u, z - az - dz * u) / .4 * 255)
       }
     }
     for (let j = z0; j <= z1; j++) for (let k = j * riverSize + x0, end = j * riverSize + x1; k <= end; k++) riverData[k * 4] = clamp(banks[k] / .6 + .5, 0, 1) * 255
@@ -228,16 +253,18 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     }
   }
 
-  const ages = [['Library', 'Market', 'Temple', 'Aqueduct', 'Colosseum', 'Great Library'], ['University', 'Bank', 'Workshop', 'Oxford University', 'Taj Mahal'], ['Factory', 'Public School', 'Power Plant', 'Eiffel Tower', 'Moon Landing']]
+  const ages = [['Library', 'Market', 'Temple', 'Aqueduct', 'Colosseum', 'Great Library'], ['University', 'Bank', 'Workshop', 'Oxford University', 'Taj Mahal'], ['Factory', 'Public School', 'Eiffel Tower', 'Zoo', 'Ferris Wheel', 'Water Park'], ['Research Lab', 'Broadcast Centre', 'Aerodrome', 'Refinery', 'Seaport', 'Food Market', 'Power Plant', 'Moon Landing', 'Data Centre', 'Nuclear Plant', 'Network Hub', 'AI Institute', 'Arcology', 'Airfield', 'War College', 'Laser Defence', 'Fusion Plant', 'Floating Farm', 'Cell Works', 'Cybernetics Lab', 'Forecasting Office', 'Hangar', 'Airport', 'Shopping Mall', 'Aquatics Center', 'Hydroelectric Dam']]
   const age = (city) => { const names = city.built.map((b) => rules.buildings[b].name); return 1 + ages.findLastIndex((group) => group.some((name) => names.includes(name))) }
   const grade = (city) => city.people < 3 ? 0 : city.people < 7 ? 1 : city.people < 13 ? 2 : 3
 
   const scenery = new Array(hexes).fill(null), dirty = new Set()
   let troops = new Map(), cityAt = new Map(), crowd = new Map(), army = [], play = null, drifting = null, markedAt = -9, markedKey = '', markedHex = 0, held = null, shakeAt = 0
   const flying = new Set(), busy = new Set()
-  const mounts = new Set(['horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank'])
+  const mounts = new Set(['batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
   const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
   const sacked = new Set()
+  let razed = new Set(), kin = [], minors = new Map()
+  let sieged = new Map()
   const furnish = (h) => {
     const t = tiles[h], out = new Map()
     if (!t) return out
@@ -253,13 +280,24 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const roll = (i, k) => chance(h, i, k), spot = (i, k, reach = .8) => { const a = roll(i, k) * Math.PI * 2, d = Math.sqrt(roll(i, k + 1)) * reach; return [X[h] + Math.cos(a) * d, Z[h] + Math.sin(a) * d] }
     const roam = (kind, x, z, scale, range) => { const y = heightOf(x, z), e = .1; put(kind, x, z, scale, 0, { mode: 1, range, from: [(heightOf(x + e, z) - y) / e, (heightOf(x, z + e) - y) / e, 0, 0], tint: kind === 'walker' || kind === 'worker' ? ink(t.owner) : white }) }
     const ink = (owner) => owner >= 0 ? pack(colours[owner]) : white
-    const resource = t.resource >= 0 ? rules.resources[t.resource].name : '', work = t.improvement >= 0 ? rules.improvements[t.improvement].name : ''
+    const foe = sieged.get(h)
+    if (foe && t.visible) {
+      const away = Math.atan2(Z[h] - foe[1], X[h] - foe[0])
+      for (const [turn, reach, size] of [[-.75, .66, 1.7], [0, .74, 2.1], [.75, .66, 1.7]]) { const x = X[h] + Math.cos(away + turn) * reach, z = Z[h] + Math.sin(away + turn) * reach; if (stream(h, x, z) > .12) put('warTent', x, z, size, -(away + turn)) }
+      put('fire', X[h] + Math.cos(away + .4) * .42, Z[h] + Math.sin(away + .4) * .42, 1.6)
+    }
+    const resource = t.resource >= 0 ? rules.resources[t.resource].name : '', work = t.improvement >= 0 && !razed.has(h) ? rules.improvements[t.improvement].name : ''
+    if (razed.has(h) && !cityAt.has(h)) {
+      put('scorch', X[h], Z[h], 1.2, roll(0, 71) * 6)
+      for (let k = 0; k < 3; k++) { const [x, z] = spot(k, 72, .45); put(k ? 'ruin' : 'fire', x, z, k ? .9 : 1.6, k * 2); for (let j = 0; !k && j < 5; j++) put('plume', x, z, 3 - j * .25, 0, { y: heightOf(x, z) + .2 + j * .09, phase: j / 5 }) }
+    }
     const wet = t.terrain <= lake, city = cityAt.get(h)
     const heading = Math.floor(roll(0, 50) * 6) * Math.PI / 3, along = (x, z) => [X[h] + Math.cos(heading) * x + Math.sin(heading) * z, Z[h] - Math.sin(heading) * x + Math.cos(heading) * z]
     if (wet) {
       if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
-      if (resource === 'Fish') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } }
-      if (t.owner >= 0 && t.terrain === coast && (resource || roll(0, 21) < .34)) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
+      if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } }
+      if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.34, .18, .5, 1], [.3, -.22, -2.2, .85], [.16, .36, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size, heading + turn, { mode: 8, y: .01, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .5, turn) }
+      else if (t.owner >= 0 && t.terrain === coast && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
       if (roll(0, 22) < .16) for (let i = 0; i < 3; i++) put('bird', X[h] + i * .09, Z[h] + i * .05, .9, 0, { mode: 4, range: .5 + i * .06, y: .55 + i * .05, phase: roll(1, 22) + i * .004 })
       return out
     }
@@ -275,16 +313,18 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
       const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
       for (let k = 0; k < guards; k++) { const a = [5, 4, 1, 2][k] * Math.PI / 3 + Math.PI / 6, d = .36 + size * .05, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14 && heightOf(x, z) > .02) { put('watch', x, z, .85 + size * .1, 0, { tint }); taken.push([x, z, .07]) } }
-      const special = [['Monument', 'obelisk'], ['Granary', 'storehouse'], ['Library', 'hall'], ['Market', 'market'], ['Water Mill', 'windmill'], ['Workshop', 'brickhouse'], ['University', 'college'], ['Factory', 'works'], ['Power Plant', 'works'], ['Barracks', 'barracks'], ['Aqueduct', 'aqueduct'], ['Bank', 'bank'], ['Public School', 'college']].filter(([name]) => has(name))
+      const special = [['Monument', 'obelisk'], ['Granary', 'storehouse'], ['Library', 'hall'], ['Market', 'market'], ['Water Mill', 'windmill'], ['Workshop', 'brickhouse'], ['University', 'college'], ['Factory', 'works'], ['Power Plant', 'works'], ['Barracks', 'barracks'], ['Aqueduct', 'aqueduct'], ['Bank', 'bank'], ['Public School', 'college'], ['Shrine', 'shrine'], ['Stable', 'stable'], ['Armory', 'armory'], ['Military Academy', 'academy'], ['Customs House', 'bank'], ['Stock Exchange', 'exchange'], ['Pumping Works', 'waterTower'], ['Sewer', 'waterTower'], ['Research Lab', 'lab'], ['Aerodrome', 'hangar'], ['Refinery', 'refinery'], ['Food Market', 'market'], ['Broadcast Centre', 'mast'], ['Airfield', 'airfield'], ['War College', 'warCollege'], ['Data Centre', 'dataCentre'], ['Nuclear Plant', 'nuclear'], ['Network Hub', 'networkHub'], ['Laser Defence', 'laser'], ['Fusion Plant', 'fusion'], ['Floating Farm', 'floatingFarm'], ['AI Institute', 'aiInstitute'], ['Cell Works', 'cellWorks'], ['Cybernetics Lab', 'cyberLab'], ['Arcology', 'arcology'], ['Forecasting Office', 'forecast'], ['Arena', 'fightHall'], ['Amphitheater', 'odeon'], ['Museum of Art', 'museum'], ['Stadium', 'stadium'], ['Archaeological Museum', 'museum'], ['Zoo', 'zoo'], ['Hangar', 'flightShed'], ['Airport', 'airport'], ['Shopping Mall', 'mall'], ['Water Park', 'slides'], ['Ferris Wheel', 'ferris'], ['Aquatics Center', 'pools'], ['Hydroelectric Dam', 'dam']].filter(([name]) => has(name))
       if (has('Temple')) special.push(['Temple', 'temple'])
+      const own = { Rome: ['Aqueduct', 'bath'], Greece: ['Monument', 'acropolis'], Mongolia: ['Stable', 'ordu'], Norway: ['Temple', 'staveChurch'], Ottomans: ['Bank', 'bazaar'] }[kin[city.owner]]
+      for (const entry of special) if (entry[0] === own?.[0]) entry[1] = own[1]
       const sites = [[.44, 1], [.44, 5], [.44, 7], [.44, 11], [.44, 9], [.55, 0], [.55, 6], [.55, 8], [.55, 10], [.55, 2], [.55, 4], [.69, 7], [.69, 11], [.69, 9], [.69, 1], [.69, 5]], site = (kind, i, scale) => build(kind, sites[i % sites.length][0], sites[i % sites.length][1] * Math.PI / 6, scale)
-      const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'rampart', 'Oxford University': 'college', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket' })[b.name])
-      const tall = ['spire', 'rocket', 'dome', 'college', 'library', 'pyramid', 'rampart', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
+      const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'rampart', 'Oxford University': 'college', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket', 'Great Lighthouse': 'pharos', Colossus: 'colossus', Petra: 'petra', 'Hagia Sophia': 'sophia', 'Potala Palace': 'potala', 'Forbidden City': 'forbidden', 'Big Ben': 'bigBen', 'Golden Gate Bridge': 'goldenGate', 'Satellite Launch': 'satellite', Biosphere: 'biosphere', 'Mars Colony': 'marsColony', 'Deep Space Array': 'spaceArray', 'Monument to Tomorrow': 'tomorrow', Etemenanki: 'ziggurat', 'Great Bath': 'greatBath', 'Temple of Artemis': 'artemis', Oracle: 'oracle', Apadana: 'apadana', 'Mausoleum at Halicarnassus': 'mausoleum', 'Jebel Barkal': 'barkal', 'Machu Picchu': 'machu', Hermitage: 'hermitage', 'Estadio do Maracana': 'maracana', 'Terracotta Army': 'terracotta', Alhambra: 'alhambra', 'Chichen Itza': 'chichen', 'Mont St Michel': 'montStMichel', 'Huey Teocalli': 'teocalli', 'Angkor Wat': 'angkor', 'Great Zimbabwe': 'zimbabwe', 'Ruhr Valley': 'ruhr', 'Bolshoi Theatre': 'bolshoi', 'Broadway': 'broadway', 'Cristo Redentor': 'redentor', 'Sydney Opera House': 'opera', 'Kotoku-in': 'buddha', 'Meenakshi Temple': 'gopuram', 'University of Sankore': 'sankore', 'Kilwa Kisiwani': 'kilwa', 'Casa de Contratacion': 'contratacion', "St. Basil's Cathedral": 'basil', 'Torre de Belem': 'belem', 'Orszaghaz': 'orszaghaz', 'Statue of Liberty': 'liberty', 'Amundsen-Scott Research Station': 'amundsen' })[b.name]).filter(Boolean)
+      const tall = ['zimbabwe', 'ruhr', 'bolshoi', 'broadway', 'redentor', 'opera', 'buddha', 'gopuram', 'sankore', 'kilwa', 'contratacion', 'basil', 'belem', 'orszaghaz', 'liberty', 'amundsen', 'angkor', 'chichen', 'montStMichel', 'teocalli', 'hermitage', 'maracana', 'alhambra', 'terracotta', 'ziggurat', 'machu', 'mausoleum', 'apadana', 'barkal', 'artemis', 'oracle', 'greatBath', 'spire', 'tomorrow', 'rocket', 'satellite', 'spaceArray', 'marsColony', 'biosphere', 'bigBen', 'dome', 'potala', 'sophia', 'pharos', 'colossus', 'college', 'library', 'forbidden', 'goldenGate', 'pyramid', 'petra', 'rampart', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
       wonders.sort((p, q) => tall.indexOf(p) - tall.indexOf(q))
-      if (grand) wonders.forEach((kind, i) => build(kind, .57, (9 + [0, -1, 1, -2, 2, -3, 3, -4, 4, 5][i] * 1.12) * Math.PI / 6, wonders.length > 7 ? .84 : .95))
+      if (grand) wonders.forEach((kind, i) => build(kind, i < 10 ? .57 : .8, (9 + [0, -1, 1, -2, 2, -3, 3, -4, 4, 5][i % 10] * 1.12) * Math.PI / 6, wonders.length > 7 ? .84 : .95))
       const minor = special.filter(([, kind], i) => special.findIndex((other) => other[1] === kind) === i && !(grand && (kind === 'obelisk' || kind === 'hall')))
-      if (grand) minor.forEach(([, kind], i) => build(kind, .7, (9 + [.55, -.55, 1.7, -1.7, 2.8, -2.8, 3.9, -3.9, 5, -5, 0][i % 11]) * Math.PI / 6, .46))
-      else { minor.forEach(([, kind], i) => site(kind, i, size ? .72 : .55)); wonders.forEach((kind, i) => site(kind, minor.length + i, 1)) }
+      if (grand) minor.slice(-11).forEach(([, kind], i) => build(kind, .7, (9 + [.55, -.55, 1.7, -1.7, 2.8, -2.8, 3.9, -3.9, 5, -5, 0][i % 11]) * Math.PI / 6, .46))
+      else { const shown = minor.slice(wonders.length - 16); shown.forEach(([, kind], i) => site(kind, i, kind === own?.[1] ? 1.05 : size ? .72 : .55)); wonders.forEach((kind, i) => site(kind, shown.length + i, 1)) }
       const water = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].terrain <= lake ? d : -1).filter((d) => d >= 0)
       if (water.length) {
         const piers = water.slice(0, size >= 2 ? 2 : 1)
@@ -296,8 +336,9 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
           if (size) { const [kx, kz] = place(.7, .3); if (heightOf(kx, kz) > .02) put('barrels', kx, kz, 1, a) }
         }
         if (has('Lighthouse')) { const a = water[water.length - 1] * Math.PI / 3 - .3; put('lighthouse', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, 1.1); taken.push([X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, .08]) }
+        for (const [kind, turn, list] of [['dockCrane', .36, ['Harbour', 'Seaport']], ['shipway', -.36, ['Slipway', 'Shipyard', 'Admiralty']]]) if (list.some(has)) { const a = water[0] * Math.PI / 3 + turn, x = X[h] + Math.cos(a) * .74, z = Z[h] + Math.sin(a) * .74; put(kind, x, z, 1.15, Math.atan2(Math.cos(a), Math.sin(a)), { y: .01 }); taken.push([x, z, .1]) }
       }
-      const styles = [['hut', 'roundhouse', 'longhouse', 'cottage', 'hut'], ['villa', 'court', 'wing', 'townhouse', 'villa'], ['timber', 'gabled', 'narrow', 'timber', 'wing'], ['tenement', 'flats', 'brickhouse', 'narrow', 'flats']][era]
+      const styles = [['hut', 'roundhouse', 'longhouse', 'cottage', 'hut'], ['villa', 'court', 'wing', 'townhouse', 'villa'], ['timber', 'gabled', 'narrow', 'timber', 'wing'], ['tenement', 'flats', 'brickhouse', 'narrow', 'flats'], ['tower', 'slab', 'office', 'flats', 'office']][era]
       const lots = []
       for (let k = 0; k < 6; k++) {
         for (const side of [-1, 1]) for (let step = 0; step < 4; step++) { const d = .29 + step * .13, a = k * Math.PI / 3 + side * Math.atan(.11 / d); lots.push([d, a, k * Math.PI / 3]) }
@@ -314,7 +355,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         if (d < (Math.sin(a) < .25 ? .24 : .34) || street(x, z) || !free(x, z, .056) || spoke(x, z) < .075) continue
         const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
         const kind = size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
-        put(burnt && n % 3 ? 'ruin' : kind === 'tenement' && d > .5 ? 'brickhouse' : kind, x, z, (size ? d < .42 ? 1.02 : .86 : .84) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .05]); n++
+        put(burnt && n % 3 ? 'ruin' : kind === 'tenement' && d > .5 ? 'brickhouse' : kind === 'tower' && d > .5 ? 'slab' : kind, x, z, (size ? d < .42 ? 1.12 : .95 : .93) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .05]); n++
       }
       for (let k = 0; k < (grand ? 34 : 12); k++) {
         const d = .34 + .4 * Math.sqrt(roll(k, 34)), a = roll(k, 35) * Math.PI * 2, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d
@@ -330,9 +371,9 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         if (!street(x, z) && !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < .022 + o * .8) && heightOf(x, z) > 0) { put(k % 3 ? 'oak' : 'linden', x, z, .3 + roll(k, 66) * .12, k); taken.push([x, z, .022]) }
       }
       if (era >= 2) for (let k = 0; k < 6; k++) for (const d of era > 2 ? [.3, .52] : [.24]) { const a = k * Math.PI / 3 + .065 / d, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (d < reach && free(x, z, .012)) put('lamp', x, z, 1) }
-      if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, 1.72, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, city.capital ? 1.3 : 1.1, 0, { tint }) }
+      if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1), 0, { tint }) }
       if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h] - .12, .6, 1) }
-      if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 2) }
+      if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 2); for (let j = 0; k < 2 && j < 5; j++) put('plume', x, z, 4.4 - j * .3, 0, { y: heightOf(x, z) + .22 + j * .1, phase: j / 5 + k * .43 }) }
       if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
       for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * .2, z = Z[h] + .2; put('banner', x, z, city.capital ? 1.3 + size * .2 : .8 + size * .2, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
       for (const flag of out.get('banner')) flag[10] = flag[1]
@@ -341,6 +382,18 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     }
     const trees = (kinds, count, reach = .92, scale = 1) => { for (let i = 0; i < count; i++) { const a = i * 2.39996 + roll(0, 40) * 6, d = reach * Math.sqrt((i + .4) / count), x = X[h] + Math.cos(a) * d + (roll(i, 41) - .5) * .3, z = Z[h] + Math.sin(a) * d + (roll(i, 42) - .5) * .3; if (stream(h, x, z) > .13 && heightOf(x, z) > .03 && !(resource === 'Spices' && d < .6) && !((resource === 'Furs' || resource === 'Deer') && d < .48)) put(kinds[Math.floor(roll(i, 43) * kinds.length)], x, z, scale * (.7 + roll(i, 44) * .9), roll(i, 45) * 6) } }
     for (const { points, spring } of courses[h] ?? []) if (spring) for (let i = 0; i < 5; i++) { const a = i * 1.45 + roll(i, 48); put('rock', points[0][0] + Math.cos(a) * .09, points[0][1] + Math.sin(a) * .09, .55 + roll(i, 49) * .35, a) }
+    const marvel = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Cliffs of Dover': 'dover', 'Crater Lake': 'crater', 'Dead Sea': 'deadSea', Pantanal: 'pantanal', 'Mount Everest': 'everest', Yosemite: 'yosemite', 'Tsingy de Bemaraha': 'tsingy', Piopiotahi: 'piopiotahi', Uluru: 'uluru' }[natural.get(h)]
+    if (marvel) { const sea = near[h].findIndex((n) => n >= 0 && tiles[n] && tiles[n].terrain <= lake), a = sea * Math.PI / 3; put(marvel, X[h], Z[h], 1.05, massif[natural.get(h)] ? 0 : marvel === 'dover' && sea >= 0 ? Math.atan2(Math.cos(a), Math.sin(a)) : roll(0, 73) * 6); return out }
+    const minor = !city && minors.get(h)
+    if (minor) {
+      const tint = pack({ Scientific: 0x3f8fd2, Cultural: 0x8a55b5, Trade: 0xe0ac2b, Industrial: 0xd9702a, Militaristic: 0xb5322c }[minor.type] ?? 0xcfc8ba)
+      for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d === 1 ? 'gate' : 'wall', X[h] + Math.cos(a) * .42, Z[h] + Math.sin(a) * .42, .95, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .48, Z[h] + Math.sin(c) * .48, .8, 0, { tint }) }
+      put('seat1', X[h], Z[h] - .06, .95, 0, { tint })
+      for (let i = 0; i < 7; i++) { const a = -.5 + i * .68, x = X[h] + Math.cos(a) * .27, z = Z[h] + Math.sin(a) * .27; if (Math.abs(x - X[h]) > .07 || z < Z[h]) put(['cottage', 'gabled', 'villa', 'timber'][i % 4], x, z, .72, -a, { tint }) }
+      for (const side of [-1, 1]) { const x = X[h] + side * .2, z = Z[h] + .24; put('banner', x, z, 2.5, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
+      for (const flag of out.get('banner')) flag[10] = flag[1]
+      return out
+    }
     if (t.terrain === mountains) { if (roll(0, 46) < .4) put('eagle', X[h], Z[h], 1, 0, { mode: 4, range: .6, y: 1.75 }); return out }
     if (t.site === 1) { for (let i = 0; i < 5; i++) { const a = i * 1.257; put('hut', X[h] + Math.cos(a) * .3, Z[h] + Math.sin(a) * .3, 1, -a + Math.PI / 2) } put('fire', X[h], Z[h], 1.1); for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 47, .3); roam('walker', x, z, .7, .16) } }
     if (t.site === 2) { for (let i = 0; i < 4; i++) { const a = i * 1.571 + .4; put('warTent', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.15, -a) } put('fire', X[h] + .28, Z[h], 1.4) }
@@ -383,7 +436,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (work === 'Pasture') {
       for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (i !== 3) put('fence', X[h] + Math.cos(a) * .7, Z[h] + Math.sin(a) * .7, .96, -a + Math.PI / 2) }
       const [bx, bz] = along(-.05, .48); put('barn', bx, bz, 1.15, heading); const [tx, tz] = along(.34, .3); put('hay', tx, tz, .55)
-      if (!animals[resource]) for (let i = 0; i < 6; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : 'cow', x, z, .75, .12) }
+      if (!animals[resource]) for (let i = 0; i < 6; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : i % 2 ? 'cowPied' : 'cow', x, z, .75, .12) }
     }
     if (work === 'Mine') {
       const [mx, mz] = along(0, -.12); put('headframe', mx, mz, 1.55, heading)
@@ -391,17 +444,26 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       const [rx, rz] = along(.16, .14); put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
     }
     if (work === 'Quarry') { put('crane', X[h] + .1, Z[h] - .05, 1.6, heading); for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 51, .6); put('block', x, z, 1.2, roll(i, 52) * 6) } const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2) }
+    if (work === 'Fort') put('fort', X[h], Z[h], 1.2, 0, { tint: ink(t.owner) })
+    if (['Nubian Pyramid', 'Château', 'Hacienda'].includes(work)) { put({ 'Nubian Pyramid': 'nubianPyramid', 'Château': 'chateau', Hacienda: 'hacienda' }[work], X[h], Z[h], 1.5, 0, { tint: ink(t.owner) }) }
+    if (work === 'Sphinx') { put('sphinx', X[h], Z[h], 1.25, -Math.PI / 2 + .35); for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 51, .65); if (Math.hypot(x - X[h], z - Z[h]) > .42) put('rock', x, z, .5, i) } }
+    if (work === 'Nubian Pyramid') put('sphinx', X[h], Z[h], 1, 0)
+    if (work === 'Château') put('hall', X[h], Z[h], 1, 0)
+    if (work === 'Ziggurat') put('stepTemple', X[h], Z[h], 1.5, 0)
+    if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
+    if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)
+    if (work === 'Border Wall') { const rim = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].owner !== t.owner ? d : -1).filter((d) => d >= 0); for (const d of rim.length ? rim : [1]) { const a = d * Math.PI / 3; put('borderWall', X[h] + Math.cos(a) * .8, Z[h] + Math.sin(a) * .8, 1.05, -a + Math.PI / 2, { tint: ink(t.owner) }) } }
     if (work === 'Camp') {
       for (let i = 0; i < 4; i++) { const a = heading + i * 1.35, x = X[h] + Math.cos(a) * .4, z = Z[h] + Math.sin(a) * .4; if (stream(h, x, z) > .12) put('tent', x, z, 1.35, -a + Math.PI) }
       put('fire', X[h], Z[h], 1.5); const [kx, kz] = along(.05, .6); put('rack', kx, kz, 1.2, heading); const [lx, lz] = along(-.55, -.15); put('rack', lx, lz, 1.2, heading + 1.4); const [gx, gz] = along(.18, -.12); put('logs', gx, gz, .7, heading); roam('walker', X[h] + .16, Z[h] + .1, .65, .14)
     }
     if (work === 'Lumber Mill') { const [x, z] = along(.2, .1); put('barn', x, z, 1, heading); const [lx, lz] = along(-.12, .12); put('logs', lx, lz, 1.2, heading); const [wx, wz] = along(0, .35); roam('worker', wx, wz, .68, .15) }
-    if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 3 : 5); i++) { const [x, z] = spot(i, 53, .36); roam(animals[resource], x, z, .66 + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }
+    if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 3 : 5); i++) { const [x, z] = spot(i, 53, .36); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, .66 + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }
     if (resource === 'Wheat') for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 55, .6); if (stream(h, x, z) > .14) put('sheaf', x, z, 1.5, roll(i, 57) * 6) }
     if (resource === 'Wheat' && !work) trees(['grain'], 11, .7, 1)
     if (fruit[resource]) for (let i = 0; i < 7; i++) { const a = i * 2.39996, d = .62 * Math.sqrt((i + .4) / 7), x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14) put(fruit[resource], x, z, resource === 'Spices' ? (i % 2 ? .6 : .85) : 1.35, resource === 'Grapes' ? heading : roll(i, 57) * 6) }
     if (resource === 'Stone') for (let i = 0; i < 3; i++) { const a = i * 2.1 + heading, x = X[h] + Math.cos(a) * .36, z = Z[h] + Math.sin(a) * .36; if (stream(h, x, z) > .14) put('ashlar', x, z, 1.05, roll(i, 59) * 6) }
-    if (resource === 'Iron' || resource === 'Gold ore') for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(resource === 'Iron' ? 'ironRock' : 'goldRock', x, z, 1.35, roll(i, 61) * 6) }
+    if (ores[resource]) for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(ores[resource], x, z, 1.35, roll(i, 61) * 6) }
     if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }
     if (work || t.site || t.feature) return out
     if (t.terrain === desert) { for (let i = 0; i < 8; i++) { const [x, z] = spot(i, 62); if (stream(h, x, z) > .15) put(i < 2 ? (roll(i, 63) < .55 ? 'cactus' : 'rock') : i < 5 ? 'stones' : 'tuft', x, z, .9 + roll(i, 64) * .4, roll(i, 65) * 6) } if (roll(0, 66) < .13) for (let i = 0; i < 2; i++) roam('camel', X[h] + i * .2, Z[h], .82, .3) }
@@ -412,12 +474,15 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       drift(t.terrain === tundra ? ['stones', 'tuft'] : t.terrain === plains ? ['tuft', 'meadow', 'tuft'] : ['flower', 'meadow', 'flower'], 8, 2, .2, 1.1)
       drift(roll(0, 74) < .5 ? ['stones', 'tuft', 'stones'] : ['bush', 'tuft', 'bush'], 5, 3, .14, t.terrain === plains ? 1 : .9)
       if (roll(0, 67) < .3) trees(cool ? ['fir', 'spruce'] : t.terrain === plains ? ['birch', 'linden'] : ['oak', 'birch', 'elm'], 4, .75, .68)
-      if (!resource && roll(0, 68) < .17) { const kind = t.terrain === tundra ? 'deer' : t.terrain === plains ? 'horse' : roll(1, 68) < .5 ? 'deer' : 'sheep'; for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 69, .35); roam(kind, x, z, .62, .22) } }
+      if (!resource && roll(0, 68) < .17) { const kind = t.terrain === tundra ? 'deer' : t.terrain === plains ? 'horse' : roll(1, 68) < .5 ? 'deer' : 'sheep'; for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 69, .35); roam(i % 2 && twins[kind] || kind, x, z, .62, .22) } }
       if (roll(0, 70) < .08) for (let i = 0; i < 4; i++) put('bird', X[h] + i * .07, Z[h] - i * .06, .75, 0, { mode: 4, range: .7 + i * .05, y: .75, phase: roll(1, 70) + i * .003 })
     }
     return out
   }
 
+  // One bit per hex for each scenery kind. Visit in hex order regardless of
+  // refit order so unchanged instance buffers still compare byte for byte.
+  const locations = new Map()
   const gather = (spend = 10) => {
     const begun = performance.now()
     for (const kind of [...dirty].sort((a, b) => urgent.has(b) - urgent.has(a))) {
@@ -425,11 +490,14 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       dirty.delete(kind)
       const still = [], moving = []
       const sort = (list) => { for (const i of list) (i[6] ? moving : still).push(i) }
-      for (let h = 0; h < hexes; h++) {
-        const list = scenery[h]?.get(kind)
-        if (!list || kind === 'banner' && flying.has(h)) continue
-        const spots = clutter.has(kind) && crowd.get(h)
-        sort(spots ? list.filter((i) => spots.every(([x, z]) => Math.hypot(i[0] - x, (i[2] - z) * (i[2] > z ? .6 : 1)) > .4)) : list)
+      const words = locations.get(kind)
+      if (words) for (let w = 0; w < words.length; w++) {
+        for (let bits = words[w]; bits; bits &= bits - 1) {
+          const h = w * 32 + 31 - Math.clz32(bits & -bits)
+          if (kind === 'banner' && flying.has(h)) continue
+          const list = scenery[h].get(kind), spots = clutter.has(kind) && crowd.get(h)
+          sort(spots ? list.filter((i) => spots.every(([x, z]) => Math.hypot(i[0] - x, (i[2] - z) * (i[2] > z ? .6 : 1)) > .4)) : list)
+        }
       }
       sort(troops.get(kind) ?? [])
       const k = kinds[kind], data = new Float32Array((still.length + moving.length) * slotFloats), raw = new Uint32Array(data.buffer)
@@ -443,9 +511,10 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         list.forEach((i, at) => { const slot = next[home[at]]++; data.set(i, slot * slotFloats); raw[slot * slotFloats + 8] = i[8] })
         n += list.length
       }
-      const before = k.raw, same = (end) => { for (let i = 0; i < end; i++) if (before[i] !== raw[i]) return false; return true }
-      const kept = k.still === still.length && same(still.length * slotFloats)
-      if (kept && k.moving === moving.length && same(raw.length)) continue
+      const before = k.raw, same = (start, end) => { for (let i = start; i < end; i++) if (before[i] !== raw[i]) return false; return true }
+      const split = still.length * slotFloats
+      const kept = k.still === still.length && same(0, split)
+      if (kept && k.moving === moving.length && same(split, raw.length)) continue
       if (!kept && kind !== 'shade' && kind !== 'plume') reshadow = true
       k.still = still.length; k.moving = moving.length; k.raw = raw
       gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
@@ -453,9 +522,17 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     urgent.clear()
   }
   const refit = (h) => {
-    for (const kind of scenery[h]?.keys() ?? []) dirty.add(kind)
+    const word = h >>> 5, bit = 1 << (h & 31)
+    for (const kind of scenery[h]?.keys() ?? []) {
+      dirty.add(kind)
+      locations.get(kind)[word] &= ~bit
+    }
     scenery[h] = furnish(h)
-    for (const kind of scenery[h].keys()) dirty.add(kind)
+    for (const kind of scenery[h].keys()) {
+      dirty.add(kind)
+      if (!locations.has(kind)) locations.set(kind, new Uint32Array(Math.ceil(hexes / 32)))
+      locations.get(kind)[word] |= bit
+    }
   }
   let order = [], reached = 0, seenFrom = null, gathered = 0
   const settle = (spend) => {
@@ -484,9 +561,14 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     stirred = clock
     const touched = new Set(), rebuilt = new Set(), oldCities = cityAt
     let flowed = false, unveiled = false
+    const scorched = new Set(state.burnt ?? []), relit = [...scorched, ...razed].filter((h) => scorched.has(h) !== razed.has(h) && tiles[h])
+    razed = scorched
+    if (state.nations) kin = state.nations.map((n) => rules.nations[n.type]?.name)
     cityAt = new Map(state.cities.map((c) => [c.hex, c]))
-    for (const t of state.changed) {
-      const before = tiles[t.hex]
+    if (state.wonders) natural = new Map(state.wonders)
+    if (state.cityStates) minors = new Map(state.cityStates.map((c) => [c.hex, c]))
+    for (const sent of state.changed) {
+      const t = natural.has(sent.hex) && sent.terrain === mountains && !massif[natural.get(sent.hex)] ? { ...sent, terrain: grassland } : sent, before = tiles[t.hex]
       tiles[t.hex] = t
       if (!before || before.visible !== t.visible) unveiled = true
       if (before ? before.river !== t.river : t.river >= 0 || near[t.hex].some((n) => n >= 0 && tiles[n]?.river >= 0)) flowed = true
@@ -494,19 +576,30 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (!before || before.feature !== t.feature) for (const h of [t.hex, ...near[t.hex]]) if (h >= 0) rebuilt.add(h)
       if (!before || ['improvement', 'owner', 'site', 'resource', 'feature'].some((k) => before[k] !== t[k])) touched.add(t.hex)
     }
-    for (const t of state.changed) if (!cityAt.has(t.hex)) { const code = { Farm: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
+    for (const t of state.changed) if (!cityAt.has(t.hex)) { const code = razed.has(t.hex) ? 150 : { Farm: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
     for (const hex of oldCities.keys()) if (!cityAt.has(hex)) { hexData[hexSlot(hex) + 2] = 0; touched.add(hex) }
     for (const c of state.cities) {
       const was = oldCities.get(c.hex), key = (x) => [x.owner, x.people, x.built.join(), x.health < rules.tuning.cityHealth * .85].join('/')
       if (was && was.owner !== c.owner) sacked.add(c.hex)
       if (sacked.has(c.hex) && c.health >= rules.tuning.cityHealth) sacked.delete(c.hex)
       if (!was || key(was) !== key(c) || was.health >= rules.tuning.cityHealth !== c.health >= rules.tuning.cityHealth) touched.add(c.hex)
-      hexData[hexSlot(c.hex) + 2] = 1 + age(c) + 4 * grade(c); hexData[hexSlot(c.hex) + 3] = c.capital ? 1 : 0
+      hexData[hexSlot(c.hex) + 2] = 1 + Math.min(age(c), 3) + 4 * grade(c); hexData[hexSlot(c.hex) + 3] = c.capital ? 1 : 0
     }
     const known = [...rebuilt].filter((h) => tiles[h])
-    if (flowed) { reflow(); tops.fill(NaN) }
+    if (flowed) { reflow(); tops.fill(NaN); shots.clear() }
+    if (String(state.roads ?? '') !== paved) {
+      paved = String(state.roads ?? '')
+      const laid = new Set(state.roads)
+      tracks = [...laid].flatMap((a) => near[a].filter((b) => b > a && laid.has(b) && !near[a].some((c) => c >= 0 && c < a && laid.has(c) && near[b].includes(c))).flatMap((b) => {
+        const bend = (chance(a, b, 90) - .5) * .34, x = (X[a] + X[b]) / 2 - (Z[b] - Z[a]) * bend / root3, z = (Z[a] + Z[b]) / 2 + (X[b] - X[a]) * bend / root3
+        return [[X[a], Z[a], x, z], [x, z, X[b], Z[b]]]
+      }))
+      digRivers()
+    }
     for (const h of known) touched.add(h)
+    for (const h of relit) { touched.add(h); if (!cityAt.has(h)) { const code = razed.has(h) ? 150 : { Farm: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[tiles[h].improvement]?.name]; hexData[hexSlot(h) + 2] = code ? code + Math.floor(chance(h, 0, 50) * 6) : 0 } }
     for (const h of known) { unlaid.add(h); tops[h] = NaN }
+    if (known.length) shots.clear()
     if (touched.size > many) for (const h of touched) bare.add(h)
     else for (const h of touched) { bare.delete(h); refit(h) }
     seenFrom = null
@@ -520,6 +613,10 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     }
     const passed = state.units.some((u) => u.owner === 0 && u.moves > prior.get(u.id)?.moves)
     const acts = !prior.size || still ? [] : (state.acts ?? derive(prior, seen, oldCities, state.cities, !passed)).concat(state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })))
+    const camped = sieged
+    sieged = new Map()
+    for (const u of state.units) if (rules.units[u.type].class !== 'civil' && tiles[u.hex]?.terrain > lake) for (const c of state.cities) if (c.owner !== u.owner && c.health < rules.tuning.cityHealth && apart(u.hex, c.hex) <= 2 && u.hex !== c.hex) sieged.set(u.hex, [X[c.hex], Z[c.hex]])
+    for (const h of new Set([...camped.keys(), ...sieged.keys()])) if (String(camped.get(h)) !== String(sieged.get(h)) && !bare.has(h) && !unlaid.has(h)) refit(h)
     spots = seen
     before = prior
     army = state.units
@@ -530,7 +627,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (acts.length) start(acts)
     else muster()
     if (reshadow && !dirty.size && !unlaid.size) { reshadow = false; sceneChanged = true }
-    sendHexes(); wake()
+    hexDirty = true
+    wake()
   }
 
   let before = new Map()
@@ -539,11 +637,12 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const armed = (type) => rules.units[type].class !== 'civil'
   const lift = (x, z) => Math.max(.01, heightOf(x, z))
   const figures = (u, health = u.health) => {
-    const squad = squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
+    const sail = rules.techs.find((t) => t.name === rules.units[u.type].tech)?.era ?? 0
+    const squad = tiles[u.hex]?.terrain <= lake ? [[sail > 3 ? 'steamer' : sail > 2 ? 'caravel' : 'galley', 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
     const out = [], town = cityAt.has(u.hex) ? .5 : 1
     const rank = (kind, dx, dz, size, at) => {
-      const loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0
-      out.push({ kind, at, dx: (dx + jx) * 1.5 * town, dz: (dz + jz) * 1.5 * town, skew: own * .7, size: size * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
+      const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0
+      out.push({ kind, at, dx: (dx + jx) * 1.35 * town, dz: (dz + jz) * 1.35 * town, skew: own * .7, size: size * scale * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
     }
     squad.forEach(([kind, dx, dz, size], i) => { rank(kind, dx, dz, size * 1.35, i); rank('shade', dx, dz, size * 1.3 * (mounts.has(kind) ? 1.5 : .65), i) })
     if (armed(u.type)) rank('banner', -.17, .16, 1.2, 0)
@@ -552,7 +651,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const stand = (f, x, z, turn) => { const c = Math.cos(turn), s = Math.sin(turn), px = x + f.dx * c + f.dz * s, pz = z + f.dz * c - f.dx * s; return [px, lift(px, pz), pz] }
 
   const muster = () => {
-    for (const kind of troops.keys()) { dirty.add(kind); urgent.add(kind) }
+    const prior = troops
     troops = new Map()
     for (const u of army) {
       if (busy.has(u.id)) continue
@@ -564,7 +663,12 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         troops.get(f.kind).push([x, y, z, v.turn + f.skew, f.size, f.phase, 2, f.mounted + (f.figure ? (v.done ? 2 : 0) + (v.rest ? 4 : 0) + (v.sleeps ? 8 : 0) + (v.goes ? 16 : 0) : 0), f.tint, x, y, z, -9])
       }
     }
-    for (const kind of troops.keys()) { dirty.add(kind); urgent.add(kind) }
+    for (const kind of new Set([...prior.keys(), ...troops.keys()])) {
+      const before = prior.get(kind), next = troops.get(kind)
+      if (before && next && before.length === next.length && before.every((row, i) => row.every((v, k) => v === next[i][k]))) continue
+      dirty.add(kind)
+      urgent.add(kind)
+    }
     if (bare.size <= many) gather(4)
   }
 
@@ -704,7 +808,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (!follows) walkers.set(last, { nodes, when: when + .03, long })
       const land = tiles[last]?.terrain
       segment = null
-      if (land > lake && land !== snow) { puff('dust', nodes[0][0], nodes[0][1], 1.1, when, .32); puff('dust', end[0], end[1], 1.1, when + long * .7, .32) }
+      if (land > lake && land !== snow) { puff('dust', nodes[0][0], nodes[0][1], 1.1, when, .32); puff('dust', end[0], end[1], 1.1, when + long * .7, .32); for (let i = 1; i < nodes.length; i++) puff('dust', (nodes[i - 1][0] + nodes[i][0]) / 2, (nodes[i - 1][1] + nodes[i][1]) / 2, 1.3, when + long * (i - .5) / (nodes.length - 1), .4) }
       Object.assign(u, { hex: last, x: end[0], z: end[1], turn: turns.at(-1) })
       if (now && now.hex === last) now.turn = u.turn
     }
@@ -717,7 +821,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const ring = (hex, when) => { for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; puff('dust', X[hex] + Math.cos(a) * .6, Z[hex] + Math.sin(a) * .6, 1.7, when + i * .015, .6, .02) } }
     const against = (a) => theirs && (a.k === 'hit' && a.foe === 0)
     const longest = acts.reduce((n, a) => Math.max(n, a.k === 'move' && !against(a) ? a.path.length - 1 : 0), 0)
-    const rest = Math.min(.4, .11 * longest * pace + .06)
+    const rest = Math.min(.7, .2 * longest * pace + .06)
     let end = 0, tail = 0, clashed = 0, queue = 0, started = 0, fought = 0
     for (const [n, act] of acts.entries()) {
       segment = null
@@ -726,7 +830,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       const when = t + Math.max(slot * pace, ready.get(act.id) ?? 0)
       if (act.k === 'move') {
         if (act.path.length < 2) continue
-        const long = Math.min(theirs ? .45 : .6, .11 * (act.path.length - 1)) * pace
+        const long = Math.min(theirs ? .7 : .9, .2 * (act.path.length - 1)) * pace
         march(act, when, long)
         ready.set(act.id, when - t + long)
         end = Math.max(end, when - t + long + .06)
@@ -759,14 +863,16 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (act.k !== 'hit') continue
       const attacker = act.id >= 0 ? unit(act.id, act.type, act.by, act.from) : null, victim = act.target >= 0 ? unit(act.target, act.foeType, act.foe, act.at) : null
       const town = act.city >= 0, shooting = !!act.ranged
-      const name = attacker ? rules.units[attacker.type].name : '', siege = !!attacker && rules.units[attacker.type].class === 'siege', gun = name === 'Cannon' || name === 'Tank', heavy = siege || name === 'Tank'
-      const contact = (shooting ? siege || gun ? .34 : .3 : heavy ? .27 : .2) * pace, hold = .06 * pace
+      const name = attacker ? rules.units[attacker.type].name : '', siege = !!attacker && rules.units[attacker.type].class === 'siege', gun = /Cannon|Bombard|Artillery|Anti-Tank|Tank/.test(name), heavy = siege || name === 'Tank'
+      const pole = /Spearman|Pikeman|Hoplite|Knight/.test(name)
+      const rifle = /Musketman|Infantry|Ranger|Machine Gun|Special Forces|Anti-Tank/.test(name), aims = shooting || rifle
+      const contact = (aims ? siege || gun ? .34 : .3 : heavy ? .27 : .2) * pace, hold = .06 * pace
       const vx = victim ? victim.x : X[act.at], vz = victim ? victim.z : Z[act.at]
       const source = attacker ? [attacker.x, attacker.z] : act.from >= 0 ? [X[act.from], Z[act.from]] : [vx + 1.7, vz - .4]
       const [ax, az] = source, face = heading(ax, az, vx, vz), strike = when + contact
       const moveIn = attacker && acts.slice(n + 1).find((a) => a.k === 'move' && a.id === act.id && a.path.at(-1) === act.at && a.path[0] === act.from)
       if (attacker) {
-        const mounted = !!squads[name]?.some(([k]) => mounts.has(k)), share = town ? .52 : mounted ? .62 : .56
+        const mounted = !!squads[name]?.some(([k]) => mounts.has(k)), share = rifle ? 0 : town ? .52 : mounted ? .62 : .56
         const sx = ax + (vx - ax) * share, sz = az + (vz - az) * share
         const had = hp.get(act.id), after = act.dead === 2 ? 0 : had - act.taken
         const { list, alive } = figures(attacker, had), left = after > 0 ? figures(attacker, after).alive : 0
@@ -776,10 +882,10 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         for (const f of list) {
           if (f.at >= alive) continue
           const [hx, hy, hz] = stand(f, ax, az, face), turned = spin(attacker.turn, face)
-          if (shooting) put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 15, f.mounted + 4 * waits + 8 * turned, f.tint, hx, hy, hz, when, contact)
-          else { const [px, py, pz] = stand(f, sx, sz, face); put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 12, f.mounted + 4 * waits + 8 * turned, f.tint, px, py, pz, when, contact + hold) }
+          if (aims) put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 15, f.mounted + 4 * waits + 8 * turned, f.tint, hx, hy, hz, when, contact)
+          else { const [px, py, pz] = stand(f, sx, sz, face); put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 12, f.mounted + (pole ? 2 : 0) + 4 * waits + 8 * turned, f.tint, px, py, pz, when, contact + hold) }
           if (!falls(f)) continue
-          const lost = segment.items.at(-1), [fx, fy, fz] = shooting ? [hx, hy, hz] : stand(f, sx, sz, face), group = segment
+          const lost = segment.items.at(-1), [fx, fy, fz] = aims ? [hx, hy, hz] : stand(f, sx, sz, face), group = segment
           lost[8] = (lost[8] & 0xffffff | Math.round((contact + hold) * 100) << 24) >>> 0
           segment = null
           if (f.kind !== 'shade') put(f.kind, fx, fy, fz, face + f.skew, f.size, f.phase, 14, f.mounted + 2, f.tint, fx, fy, fz, strike + hold)
@@ -794,12 +900,16 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
           march(moveIn, strike + hold, .2 * pace, true)
         }
         segment = null
-        if (shooting) {
+        if (aims) {
           const from = [ax, lift(ax, az) + .2, az], y = lift(vx, vz) + (town ? .3 : .1)
           if (siege || gun) {
             for (let i = 0; i < 2; i++) flight('shot', from, [vx + (i - .5) * .12, y, vz], 1.5, when + (contact - .22 * pace) + i * .03, .22 * pace, gun ? .08 : .6, i)
             if (gun) puff('muzzle', ax + (vx - ax) * .14, az + (vz - az) * .14, 2.4, strike - .22 * pace, .35, .05)
             if (gun) puff('blast', ax + (vx - ax) * .12, az + (vz - az) * .12, 1.1, strike - .22 * pace, .14, .06)
+          } else if (rifle) for (let i = 0; i < 5; i++) {
+            const x = ax + (vx - ax) * .13 + (chance(act.at, i, 84) - .5) * .42, z = az + (vz - az) * .13 + (chance(act.at, i, 85) - .5) * .42, at = strike - .2 * pace + i * .025 * pace
+            puff('muzzle', x, z, 1.7, at, .4, .12)
+            puff('blast', x, z, 1, at, .14, .13)
           } else for (let i = 0; i < 9; i++) {
             const dx = (chance(act.at, i, 82) - .5) * .32, dz = (chance(act.at, i, 83) - .5) * .32
             flight('arrow', [from[0] + dx * .6, from[1], from[2] + dz * .6], [vx + dx, y, vz + dz], .62, strike - .2 * pace + (i % 5) * .008, .2 * pace, .32, i / 9)
@@ -826,7 +936,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         if (now && now.hex === act.at) now.turn = back
       }
       segment = null
-      const mx = attacker && !shooting ? ax + (vx - ax) * .66 : vx, mz = attacker && !shooting ? az + (vz - az) * .66 : vz
+      const mx = attacker && !aims ? ax + (vx - ax) * .66 : vx, mz = attacker && !aims ? az + (vz - az) * .66 : vz
       if (shooting) puff('clash', mx, mz, .8, strike, .16, .08)
       puff('dust', mx + .09, mz + .06, heavy ? 1.5 : .9, strike, .3)
       puff('dust', mx - .1, mz - .02, .7, strike + .03, .3)
@@ -855,7 +965,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const own = acts.find((a) => a.k === 'hit' && (a.by === 0 || a.foe === 0)), cue = own && cues.find(([a]) => a === own)?.[1]
     const ends = own ? [own.at, own.from >= 0 ? own.from : own.at] : [], middle = own && { x: (X[ends[0]] + X[ends[1]]) / 2, z: (Z[ends[0]] + Z[ends[1]]) / 2 }
     const inside = (h, side, edge) => { const [sx, sy] = project(X[h], lift(X[h], Z[h]), Z[h]); return sx > side && sy > edge && sx < canvas.clientWidth - side && sy < canvas.clientHeight - edge }
-    const seen = cue !== undefined && ends.some((h) => inside(h, 0, 0))
+    const seen = cue !== undefined
     if (seen && !ends.every((h) => inside(h, 56, 96))) Object.assign(goal, middle)
     const close = seen && goal.away > 8 ? { from: performance.now() + Math.max(0, cue - 200), until: performance.now() + cue + 650, ...middle } : null
     const lasts = Math.max(tail * 1000, ms + 60, close ? cue + 650 : 0)
@@ -898,8 +1008,16 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     for (const [h, f] of flags) if (f & 4 && !(f & 8)) { key += h + ' '; at = h }
     if (key && key !== markedKey && !still) { markedAt = clock; markedHex = at }
     markedKey = key
-    for (let h = 0; h < hexes; h++) hexData[hexSlot(h) + 1] = flags.get(h) ?? 0
-    sendHexes(); wake()
+    for (const h of priorFlags.keys()) if (!flags.has(h)) {
+      hexData[hexSlot(h) + 1] = 0
+      hexDirty = true
+    }
+    for (const [h, f] of flags) if (priorFlags.get(h) !== f) {
+      hexData[hexSlot(h) + 1] = f
+      hexDirty = true
+    }
+    priorFlags = flags
+    wake()
   }
 
   const camera = { x: 0, z: 0, away: 11, turn: 0, tilt: .92 }, goal = { ...camera }
@@ -911,22 +1029,24 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const sunFrom = [-.66, .56, -.36], sunLength = Math.hypot(...sunFrom), sun = sunFrom.map((v) => v / sunLength), wide = extent + .5
   const sunView = multiply(new Float32Array([1 / wide, 0, 0, 0, 0, 1 / wide, 0, 0, 0, 0, -2 / 120, 0, 0, 0, -1, 1]), look(sun.map((v) => v * 60), [0, 0, 0]))
   const eye = () => { const flat = Math.cos(camera.tilt) * camera.away; return [camera.x + Math.sin(camera.turn) * flat, Math.sin(camera.tilt) * camera.away, camera.z + Math.cos(camera.turn) * flat] }
-  let view = sunView, viewer = [0, 0, 0], ratio = 1, quality = 1
+  let view = sunView, viewer = [0, 0, 0], ratio = 1, quality = 1, boxW = canvas.clientWidth, boxH = canvas.clientHeight
+  const shots = new Map()
   const aim = () => {
     const width = canvas.clientWidth, height = canvas.clientHeight, pixels = Math.min(devicePixelRatio, Math.sqrt(maxPixels / Math.max(1, width * height))) * quality
     const w = Math.max(1, Math.round(width * pixels)), h = Math.max(1, Math.round(height * pixels))
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
-    ratio = width / Math.max(1, height)
+    ratio = width / Math.max(1, height); boxW = width; boxH = height
     const near = play?.close, now = performance.now(), k = near ? smooth(clamp((now - near.from) / 200, 0, 1)) * smooth(clamp((near.until - now) / 250, 0, 1)) : 0
     const tall = ratio < .75, cx = camera.x + k * (tall ? .9 : .5) * ((near?.x ?? camera.x) - camera.x), cz = camera.z + k * (tall ? .9 : .5) * ((near?.z ?? camera.z) - camera.z)
     viewer = eye().map((v, i) => { const to = [cx, .15, cz][i]; return to + (v - [camera.x, .15, camera.z][i]) * (1 - (tall ? .38 : .3) * k) })
     const jolt = performance.now() - shakeAt, shake = shakeAt && jolt < 130 ? Math.sin(jolt * .09) * (1 - jolt / 130) * .022 : 0
     const f = 1 / Math.tan(.31) * Math.min(1, ratio / .75), low = .3, high = 140
     view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look([viewer[0] + shake, viewer[1], viewer[2]], [cx + shake, .15, cz]))
+    shots.clear()
   }
-  const project = (x, y, z) => { const c = [0, 1, 3].map((i) => view[i] * x + view[4 + i] * y + view[8 + i] * z + view[12 + i]); return [(c[0] / c[2] + 1) / 2 * canvas.clientWidth, (1 - c[1] / c[2]) / 2 * canvas.clientHeight, c[2]] }
+  const project = (x, y, z) => { const c = [0, 1, 3].map((i) => view[i] * x + view[4 + i] * y + view[8 + i] * z + view[12 + i]); return [(c[0] / c[2] + 1) / 2 * boxW, (1 - c[1] / c[2]) / 2 * boxH, c[2]] }
   const groundUnder = (px, py) => {
-    const nx = px / canvas.clientWidth * 2 - 1, ny = 1 - py / canvas.clientHeight * 2, from = eye()
+    const nx = px / boxW * 2 - 1, ny = 1 - py / boxH * 2, from = eye()
     const solve = (level) => {
       const a = view[0] - nx * view[3], b = view[8] - nx * view[11], c = view[1] - ny * view[3], d = view[9] - ny * view[11]
       const e = nx * (view[7] * level + view[15]) - view[4] * level - view[12], g = ny * (view[7] * level + view[15]) - view[5] * level - view[13], det = a * d - b * c
@@ -1004,6 +1124,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
 
   const render = () => {
     const begun = performance.now()
+    if (hexDirty) { sendHexes(); hexDirty = false }
     aim(); measure(); cull()
     spent = 0; allowed = stats.frames ? 8 : 30; owed = false
     const timed = timer && !query && ++frames % 20 === 0
@@ -1140,7 +1261,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const glide = (h, away, dx = 0, dy = 0) => { goal.x = X[h]; goal.z = Z[h]; goal.away = away; slide(dx, dy) }
 
   return {
-    update, recolour, mark, wake, stats, hexes, X, Z, play: show, finish, fighting: (h) => !!play?.fights.has(h),
+    update, recolour, mark, wake, stats, hexes, X, Z, near, adjacent, play: show, finish, fighting: (h) => !!play?.fights.has(h),
     pick: (px, py) => hexAt(...groundUnder(px, py)),
     place: (h, up = 0) => {
       const walker = !cityAt.has(h) && crowd.get(h)?.length === 1 && play?.walkers.get(h)
@@ -1149,7 +1270,11 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         const x = nodes[i][0] + (nodes[i + 1][0] - nodes[i][0]) * k + X[h] - ox, z = nodes[i][1] + (nodes[i + 1][1] - nodes[i][1]) * k + Z[h] - oz
         return project(x, Math.max(0, heightOf(x, z)) + up, z)
       }
-      return project(X[h], (tiles[h] ? (Number.isNaN(tops[h]) ? tops[h] = Math.max(0, heightOf(X[h], Z[h])) : tops[h]) : 0) + up, Z[h])
+      const key = h + ':' + up, hit = shots.get(key)
+      if (hit) return hit
+      const at = project(X[h], (tiles[h] ? (Number.isNaN(tops[h]) ? tops[h] = Math.max(0, heightOf(X[h], Z[h])) : tops[h]) : 0) + up, Z[h])
+      shots.set(key, at)
+      return at
     },
     focus: (h, away = goal.away, dx, dy) => { if (play && performance.now() < play.until) held = [h, away, dx, dy]; else glide(h, away, dx, dy) },
     drift: (on) => {

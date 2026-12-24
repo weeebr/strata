@@ -39,6 +39,10 @@ const nations = [
   { lead: 'flute', second: 'oboe', beat: .65, motif: 'D5:.5 E5:.5 F5 E5:.5 D5:.5 C5:.5 D5:.5 E5:.5 G5 F5:.5 E5:1.5 A5 G5:.5 F5 E5:.5 D5:.5 E5:.5 C5 A4:.5 D5:2.5', answer: 'F5:.5 G5:.5 A5 G5:.5 F5:.5 E5:.5 D5:.5 E5:.5 F5 D5:.5 C5:1.5 E5 F5:.5 G5 E5:.5 D5:.5 C5:.5 E5 C#5:.5 D5:2.5', chords: ['D2 F3+A3', 'C2 E3+G3', 'F2 A3+C4', 'D2 F3+A3'], pulse: '' },
   { lead: 'horns', second: 'cellos', beat: .9, motif: 'A4:2 E4:2 D4:4 A4 G4 E4:2 D4:4', answer: 'D5:2 A4:2 G4:4 C5 A4 G4:2 A4:4', chords: ['D2 A2+D3', 'D2 A2+D3', 'C2 G2+E3', 'D2 A2+D3'], pulse: '' },
   { lead: 'flute', second: 'violins', beat: .8, motif: 'D5:1.5 E5:.5 F#5 A5 B5:2 A5:2 F#5 E5 D5 E5 D5:4', answer: 'A5:1.5 B5:.5 D6 B5 A5:2 F#5:2 E5 F#5 A5 E5 D5:4', chords: ['D2 A2+F#3', 'B1 F#2+D3', 'G1 D3+B3', 'D2 A2+F#3'], pulse: '', shade: { F: 'F#', G: 'A' } },
+  { lead: 'trumpets', second: 'oboe', beat: .65, motif: 'D4:1.5 D4:.5 F#4 A4 D5:2 C#5 B4 A4:1.5 G4:.5 F#4 G4 A4:4', answer: 'B4:1.5 B4:.5 C#5 D5 E5:2 D5 B4 A4:1.5 F#4:.5 G4 E4 D4:4', chords: ['D2 A2+F#3', 'D2 A2+F#3', 'G1 D3+B3', 'A1 C#3+E3'], pulse: 'snare', shade: { F: 'F#', C: 'C#' } },
+  { lead: 'reed', second: 'horns', beat: .55, motif: 'D4:.5 D#4:.5 F#4 G4 A4:2 A#4:.5 A4:.5 G4 F#4:1.5 D#4:.5 D4 F#4 G4 F#4 D#4 D4:2', answer: 'A4:.5 A#4:.5 C5 D5:2 C5:.5 A#4:.5 A4:2 G4 F#4:.5 G4:.5 A4 G4 F#4 D#4 D4:3', chords: ['D2 A2+D3', 'D2 A2+D3', 'G1 A#2+D3', 'D2 A2+D3'], pulse: 'taiko', shade: { F: 'F#', E: 'D#' } },
+  { lead: 'oboe', second: 'flute', beat: .7, motif: 'A4 C5:.5 D5:1.5 A4 G4 F4:.5 G4:.5 A4:2 D5 C5:.5 A4:1.5 G4 F4 D4:3', answer: 'D5 F5:.5 G5:1.5 F5 D5 C5:.5 D5:.5 A4:2 C5 A4:.5 G4:1.5 F4 G4 D4:3', chords: ['D2 A2+D3', 'D2 A2+D3', 'F2 A2+C3', 'D2 A2+D3'], pulse: 'taiko' },
+  { lead: 'violins', second: 'flute', beat: .55, motif: 'F#4:.5 A4:.5 D5:1.5 C#5:.5 B4 A4:2 B4:.5 A4:.5 G4:1.5 B4:.5 E4 F#4:1.5 A4:.5 G4 E4 D4:2', answer: 'A4:.5 D5:.5 F#5:1.5 E5:.5 D5 C#5:2 D5:.5 C#5:.5 B4:1.5 D5:.5 G4 A4:1.5 C#5:.5 B4 C#5 D5:2', chords: ['D2 A2+F#3', 'G1 D3+B3', 'A1 C#3+G3', 'D2 A2+F#3'], pulse: '', shade: { F: 'F#', C: 'C#' } },
 ]
 
 const theme = { beat: .833, lines: {
@@ -99,8 +103,14 @@ const moments = {
     drum: 'r:6 @1 x',
     tamtam: 'r:6 @.6 x',
   } },
-  village: { length: 1.8, weight: 1.3, beat: .3, lines: { reed: '%.5 @.6 D4 F#4 A4 B4 A4:2.5', harp: '@.55 D3+A3+D4:2 G3+D4+B4:2', wood: 'r:.5 @.5 x x' } },
-  camp: { length: 2.2, weight: 1.2, beat: .3, lines: { wood: '@.7 x:.5 x:.5 x', leather: '@.6 x x', horns: 'r:1 @.6 A3:.5 D4:3', taiko: 'r:1 @.55 x', cellos: 'r:1 @.4 D2+A2:3' } },
+  village: { length: 1.8, weight: 1.3, beat: .3, lines: { reed: '%.5 @.6 D4 F#4 A4 B4 A4:2.5', harp: '@.55 D3+A3+D4:2 G3+D4+B4:2', wood: 'r:.5 @.5 x x' }, else: [
+    { reed: '%.5 @.6 A4 B4 D5 E5 D5:2.5', harp: '@.55 G3+B3+D4:2 D3+A3+D4:2', wood: 'r:.5 @.5 x x' },
+    { flute: '%.5 @.45 F#5 E5 D5 F#5 A5:2.5', harp: '@.55 D3+F#3+A3:2 A3+C#4+E4:2', wood: 'r @.45 x:.5 x' },
+  ] },
+  camp: { length: 2.2, weight: 1.2, beat: .3, lines: { wood: '@.7 x:.5 x:.5 x', leather: '@.6 x x', horns: 'r:1 @.6 A3:.5 D4:3', taiko: 'r:1 @.55 x', cellos: 'r:1 @.4 D2+A2:3' }, else: [
+    { wood: '@.7 x x:.5 x:.5', leather: 'r:.5 @.6 x x', horns: 'r:1 @.6 D4:.5 A3:.5 D4:2.5', taiko: 'r:1 @.55 x', cellos: 'r:1 @.4 D2+A2:3' },
+    { wood: '@.65 x:.5 x', leather: '@.6 x:1.5 x', horns: 'r:1 @.55 F4:.5 D4:3', taiko: 'r:1.5 @.55 x', cellos: 'r:1 @.4 A#1+F2:3' },
+  ] },
   plunder: { length: 1.6, weight: 1.1, beat: .22, lines: { wood: '@.8 x:.6 @.6 x:.4 x', metal: 'r:.5 @.5 x r:.5 @.35 x', leather: '@.5 x r @.4 x', basses: 'r @.55 A#1:1 A1:3' } },
   'city lost': { length: 5, weight: 1.05, beat: .42, full: true, lines: {
     taiko: '@.9 x x:.5 x:.5 x @1 x x:4',
@@ -136,8 +146,11 @@ const moments = {
     timpani: '@.55 D2 A2 @.8 D2',
     cymbal: 'r:2 @.55 x',
   } },
-  civic: { length: 3, weight: 1.05, beat: .42, lines: { harp: '%.25 @.55 D3 A3 D4 F#4 A4', choir: 'r @.4 D3+A3+F#4:2^ @.3 G3+B3+D4:2 @.35 D3+A3+F#4:2', oboe: 'r @.55 A4:.5 B4:.5 D5:1.5 B4:.5 A4:2', cellos: 'r @.35 D3:2 G2:2 D3:2' } },
-  government: { length: 5, weight: 1.05, beat: .5, full: true, lines: { drum: '@.7 x r x:.5 x:.5 @.9 x', brass: '@.55 D2+A2:2 @.65 G2+D3+B3:2 A2+E3+C#4:1 @.8 D2+A2+F#3:4', horns: '@.65 D4 D4:.5 D4:.5 G4:2 A4 @.8 F#4+D5:4', trumpets: 'r:5 @.7 A4+D5:4', choir: 'r:5 @.55 D3+A3+F#4:4', violins: 'r:5 @.5 F#5+A5:4^', timpani: 'r:5 @.7 D2', cymbal: 'r:5 @.45 x' } },
+  civic: { length: 3, weight: 1.05, beat: .42, lines: { harp: '%.25 @.55 D3 A3 D4 F#4 A4', choir: 'r @.4 D3+A3+F#4:2^ @.3 G3+B3+D4:2 @.35 D3+A3+F#4:2', oboe: 'r @.55 A4:.5 B4:.5 D5:1.5 B4:.5 A4:2', cellos: 'r @.35 D3:2 G2:2 D3:2' }, else: [
+    { harp: '%.25 @.55 G3 B3 D4 G4 B4', choir: 'r @.4 G3+B3+D4:2^ @.3 C4+E4+G4:2 @.35 G3+B3+D4:2', oboe: 'r @.55 D5:1.5 E5:.5 B4 D5:3', cellos: 'r @.35 G2:2 C2:2 G2:2' },
+    { harp: '%.25 @.55 A3 C#4 E4 A4 C#5', choir: 'r @.4 A3+C#4+E4:2^ @.3 D4+F#4+A4:2 @.35 A3+C#4+E4:2', reed: 'r @.55 E4:.5 F#4:.5 A4 C#5 B4:.5 A4:3', cellos: 'r @.35 A2:2 D2:2 A2:2' },
+  ] },
+  government: { length: 5, weight: .72, beat: .5, full: true, lines: { drum: '@.7 x r x:.5 x:.5 @.9 x', brass: '@.55 D2+A2:2 @.65 G2+D3+B3:2 A2+E3+C#4:1 @.8 D2+A2+F#3:4', horns: '@.65 D4 D4:.5 D4:.5 G4:2 A4 @.8 F#4+D5:4', trumpets: 'r:5 @.7 A4+D5:4', choir: 'r:5 @.55 D3+A3+F#4:4', violins: 'r:5 @.5 F#5+A5:4^', timpani: 'r:5 @.7 D2', cymbal: 'r:5 @.45 x' } },
   era: { length: 3.2, weight: 1.1, beat: .45, lines: {
     timpani: '@.45 A2~1.5 r:.5 @.6 D2',
     horns: 'r @.65 A3:.5 D4:.5 E4:.5 F#4:.5 A4:4^',
@@ -153,7 +166,10 @@ const moments = {
   'era 6': { length: 4.6, weight: 1.1, beat: .55, lines: { tamtam: '@.5 x', brass: '@.6 D2+G#2:2^ @.75 C#2+A2:2 D2+A2+F#3:4', muted: '@.6 r G#4:1^ A4:2', violins: 'r @.35 D5+G#5:3^ D5+F#5:4', timpani: '@.4 D2~3 r:1 @.6 D2' } },
   'era 7': { length: 3.6, weight: 1.1, beat: .3, lines: { harp: '@.55 D4:.5 A4:.5 E5:.5 A4:.5 F#4:.5 B4:.5 F#5:.5 B4:.5 G4:.5 D5:.5 A5:.5 D5:.5 A4:.5 E5:.5 D6:3', violins: '@.35 D4+A4:4^ E4+B4:2 F#4+D5:5', flute: 'r:6 @.5 A5 D6:4', basses: '@.4 D2:4 G2:2 D2:5' } },
   'era 8': { length: 4.8, weight: 1.1, beat: .55, lines: { choir: '@.45 D3+A3+E4:3^ E3+B3+G#4:2^ D3+A3+F#4+C#5:4', violins: '@.3 A5:3 B5:2 C#6+E6:4^', horns: 'r @.45 D4 A4:2 G#4:1 A4:3', harp: 'r:4 %.25 @.45 D4 F#4 A4 C#5 E5 A5 C#6', cellos: '@.35 D2+A2:5 D2+A2+F#3:4' } },
-  boost: { length: 1.2, weight: 1.15, beat: .18, lines: { harp: '@.65 A4 E5:4', flute: 'r @.55 E6:3.5', metal: 'r @.2 x' } },
+  boost: { length: 1.2, weight: 1.15, beat: .18, lines: { harp: '@.65 A4 E5:4', flute: 'r @.55 E6:3.5', metal: 'r @.2 x' }, else: [
+    { harp: '@.65 D4 A4:4', flute: 'r @.55 A5:3.5', metal: 'r @.2 x' },
+    { harp: '@.65 F#4 D5:4', flute: 'r @.55 D6:3.5', metal: 'r @.2 x' },
+  ] },
   'space goal': { length: 1.8, weight: 1.05, beat: .3, lines: { harp: '%.3 @.5 D4 A4 D5 E5', flute: 'r @.45 A5:.5 E6:3', metal: 'r:.5 @.2 x' } },
   'space begun': { length: 5.6, weight: 1.1, beat: .45, full: true, lines: {
     metal: '@.3 x x x x @.45 x',
@@ -183,6 +199,56 @@ const moments = {
     choir: 'r:4 @.6 D3+A3:4^ D3+A3+D4:2',
   } },
   peace: { length: 4.5, weight: 1, beat: .75, lines: { violins: '@.4 B4+D5:2 A4+C#5:1.5 A4+D5:3^', cellos: '@.4 G2+D3+B3:2 A2+E3:1.5 D2+A2+F#3:3', horns: '@.4 D4:2 E4:1.5 F#4:3', harp: 'r:3.5 %.25 @.5 D3 A3 D4 F#4 A4' } },
+  hurt: { length: 1.4, weight: 1.1, beat: .22, lines: { horns: '@.6 A3:.7 D#4:2.5', drum: '@.5 x r:.5 x', metal: '@.3 x' }, else: [
+    { horns: '@.6 D4:.7 G#3:2.5', drum: '@.5 x:.5 x', metal: 'r:.5 @.3 x' },
+  ] },
+  fire: { length: 1.8, weight: 1.15, beat: .25, lines: { boom: '@.45 x r:2 @.25 x', muted: '@.65 D3+G#3:1 D3+A3:3', drum: 'r:1 @.45 x x', wood: 'r:2 @.45 x:.5 x' } },
+  'build coast': { length: 1.6, weight: 1.1, beat: .24, lines: { wood: '@.8 x @.6 x r:.5 @.75 x', leather: 'r:1.5 @.45 x:.5 x', bird: 'r:2 @.45 x r:1.5 @.3 x', flute: 'r:3 @.35 A5:.6 D6:2' }, else: [
+    { wood: '@.7 x:1.5 @.8 x x:.5 x', leather: 'r @.45 x', bird: 'r:1 @.4 x', harp: 'r:3 @.45 D4 A4:2' },
+  ] },
+  'trade route': { length: 1.8, weight: 1, beat: .25, lines: { wood: '@.5 x:.6 @.3 x:.4 x:1.2 @.5 x:.6 @.3 x', metal: 'r:3 @.3 x:.5 @.25 x', harp: 'r:1 %.5 @.5 D4 F#4 A4 D5:2', reed: 'r:3 @.35 A4 D5:2' } },
+  'route cut': { length: 2.2, weight: 1.1, beat: .25, lines: { wood: '@.85 x:.5 x @.6 x:.5', leather: 'r:1 @.7 x:.4 x:.6', horns: 'r:2 @.55 D4:.5 G#3:3', harp: 'r:2 @.45 A4 D#4 A3:2', cellos: 'r:2 @.35 D3 G#2:3' } },
+  marvel: { length: 4.2, weight: 1.05, beat: .42, lines: { harp: '%.3 @.45 D3 A3 E4 A4 D5 E5 A5 D6', flute: 'r:2 @.5 E5:1 A5:1 B5:1 A5:4', choir: 'r:1 @.35 D3+A3+E4:5^', violins: 'r:1 @.3 A5+E6:6^', metal: 'r:5 @.2 x' } },
+  'work sphinx': { length: 2, weight: .95, beat: .28, lines: { metal: '@.45 x r @.4 x', wood: 'r:.5 @.45 x', reed: 'r:1.5 @.45 D4:.5 D#4:.5 F#4:.5 G4 F#4:2' } },
+  'work border wall': { length: 1.6, weight: .95, beat: .24, lines: { drum: '@.6 x r @.5 x r @.7 x', wood: 'r:1 @.6 x r @.5 x', metal: 'r:4 @.3 x' } },
+  'wonder late': { length: 7.4, weight: .95, beat: .46, full: true, from: 6, lines: { timpani: '@.7 D2~6 @1 D2:2', harp: '%.25 @.5 D4 A4 E5 A5 D5 A5 E6 A6', brass: 'r:2 @.6 D3+A3:2 E3+B3+G#4:2^ @.9 D2+A2+F#3+A3:6', horns: 'r:2 @.6 A4:2 B4:2 D4+A4:6^', violins: '@.35 A5:4 B5:2^ @.8 F#5+C#6+E6:6', choir: 'r:4 @.45 D3+B3+G#4:2^ @.9 D3+A3+F#4+E5:6', cellos: '@.4 D2+A2:4 E2+B2:2 @.8 D2+A2+F#3:6', cymbal: 'r:6 @.8 x', tamtam: 'r:6 @.5 x' } },
+  deed: { length: 1.8, weight: 1, beat: .26, lines: { drum: '@.45 x r:.5 @.35 x', horns: 'r:.5 @.4 A3:.5 D4:.5 D#4:3', cellos: 'r:.5 @.3 D3+A3:4' } },
+  stuck: { length: 1.2, weight: .9, beat: .25, lines: { wood: '@.55 x r @.4 x', reed: 'r:.5 @.35 F4:.5 D4:2' } },
+  promoted: { length: 2.2, weight: 1.15, beat: .2, lines: { metal: '@.5 x r:2 @.4 x', drum: '@.5 x:.5 x:.5 x', trumpets: 'r:1.5 @.55 D4:.5 F#4:.5 A4:.5 D5:3', horns: 'r:3 @.4 D4+F#4:3' } },
+  'route ended': { length: 1.4, weight: 1, beat: .3, lines: { wood: '@.4 x', harp: '@.45 A4 F#4 D4:2', cellos: '@.3 D3:3' } },
+  friendship: { length: 2.8, weight: 1.1, beat: .3, lines: { harp: '%.4 @.5 D3 A3 D4 F#4 A4 D5', flute: 'r:1 @.45 F#5:1 A5:1 B5:1 A5:4', violins: 'r:2 @.3 F#4+A4:2 G4+B4:2 F#4+A4:4^', horns: 'r:2 @.3 D4:6' } },
+  coins: { length: 1, weight: 1, beat: .2, lines: { metal: '@.35 x:.5 @.25 x:.5 x:.4 @.4 x', harp: 'r:1.5 @.35 A4:2' } },
+  fortify: { length: 1, weight: .8, beat: .2, lines: { wood: '@.8 x @.6 x', leather: 'r:2 @.45 x x', metal: 'r:3 @.25 x' } },
+  sleep: { length: 1.2, weight: .7, beat: .25, lines: { paper: '@.3 x', leather: 'r:1 @.25 x', cellos: '@.25 D3+A3:4' } },
+  disband: { length: 1.6, weight: .9, beat: .25, lines: { leather: '@.55 x x', drum: 'r:2 @.3 x', cellos: '@.45 A3 F3 D3:3' } },
+  upgrade: { length: 1.4, weight: 1, beat: .2, lines: { metal: '@.55 x r:.5 @.45 x', wood: '@.4 x', horns: 'r:2 @.45 A3:.5 D4:3' } },
+  chosen: { length: 1.2, weight: .8, beat: .2, lines: { paper: '@.45 x', harp: 'r:.5 @.45 D4 A4:3' } },
+  'work field': { length: 1.4, weight: .9, beat: .22, lines: { leather: '@.6 x r @.5 x', paper: 'r:.5 @.5 x r @.4 x', wood: 'r:4 @.45 x' } },
+  'work stone': { length: 1.4, weight: .9, beat: .22, lines: { metal: '@.55 x r @.45 x r @.55 x', wood: 'r:1 @.3 x' } },
+  'work herd': { length: 1.4, weight: .9, beat: .22, lines: { wood: '@.65 x x:.5 x:.5 r @.5 x', leather: 'r:2 @.45 x r x' } },
+  'city-state met': { length: 1.8, weight: 1.05, beat: .25, lines: { reed: '@.55 D4 A4:.5 G4:.5 A4:3', harp: '@.45 D3+A3:2 G3+D4:3', wood: 'r:2 @.3 x' } },
+  envoy: { length: 1.4, weight: 1, beat: .22, lines: { paper: '@.45 x', flute: 'r @.45 A5:.5 D6:2', harp: '@.45 D4 F#4 A4:2' } },
+  'golden age': { length: 4.6, weight: 1.05, beat: .45, full: true, lines: { harp: '%.2 @.55 D3 A3 D4 F#4 A4 D5 F#5 A5', horns: 'r:2 @.65 D4 A4 D5:4', violins: 'r:3 @.45 F#5+A5:5^', choir: 'r:3 @.45 D3+A3+F#4:5^', timpani: 'r:2 @.55 D2' } },
+  'dark age': { length: 4.2, weight: 1.05, beat: .55, full: true, lines: { muted: '@.55 D3+A3:2 D3+A#3:2 C#3+G3:3', cellos: '@.45 D2+A2:4 A#1+F2:3', choir: 'r:2 @.3 D3+F3:4^', tamtam: '@.3 x' } },
+  pillage: { length: 2.4, weight: 1.1, beat: .25, lines: { wood: '@.85 x:.5 x:.5 x @.6 x:.5 x:1.5', paper: 'r:1.5 @.7 x:.4 x:.3 x:.5 x:.3 x:.6 x', leather: 'r @.55 x r @.4 x', taiko: '@.6 x r:2 @.4 x', basses: 'r:2 @.5 D2:1 C2:4' } },
+  'peace bought': { length: 2.8, weight: 1.1, beat: .3, lines: { metal: '@.4 x:.5 @.3 x:.5 x:.4 @.45 x', harp: 'r:2 %.3 @.55 G3 B3 D4 A3 D4 F#4:3', violins: 'r:2 @.3 B4+D5:1 A4+D5:4^', cellos: 'r:2 @.35 G2+D3:1 D2+A2:4' } },
+  'peace refused': { length: 2.6, weight: 1.1, beat: .4, lines: { muted: '@.65 D3+G#3:1.5 r:.5 C#3+G3:3', drum: '@.55 x r x', basses: 'r:2 @.45 C#2:3' } },
+  embark: { length: 3, weight: 1.05, beat: .35, lines: { horns: '@.55 A3:1 D4:1 A4:3', flute: 'r:2 @.35 D5:.5 E5:.5 F#5 A5:3', wood: '@.45 x:2 x:2 x', cellos: '@.4 D2+A2:3 G2+D3:3', drum: '@.3 x r x r x' } },
+  disembark: { length: 2.2, weight: 1.05, beat: .28, lines: { wood: '@.8 x:1.5 @.5 x:.5', leather: 'r:2 @.65 x x x:.5 x:.5 x', trumpets: 'r:3 @.5 D4:.5 A4:2.5', cellos: 'r:3 @.4 D2+A2:3', drum: '@.45 x' } },
+  'select civil': { length: .4, weight: .5, beat: .1, lines: { leather: '@.45 x', paper: 'r:1 @.3 x' } },
+  'select builder': { length: .4, weight: .5, beat: .1, lines: { wood: '@.45 x:1.2 @.3 x', leather: '@.25 x' } },
+  'select blade': { length: .4, weight: .5, beat: .1, lines: { leather: '@.4 x', metal: 'r:.6 @.45 x r:.6 @.25 x' } },
+  'select bow': { length: .4, weight: .5, beat: .1, lines: { wood: '@.35 x', arrow: 'r:.8 @.3 x', leather: '@.3 x' } },
+  'select gun': { length: .5, weight: .5, beat: .1, lines: { metal: '@.3 x:.5 @.35 x', leather: '@.4 x' } },
+  'select horse': { length: .6, weight: .5, beat: .1, lines: { hoof: '@.45 x:1 @.35 x:1.4 @.5 x', leather: 'r @.25 x' } },
+  'select wheels': { length: .6, weight: .5, beat: .12, lines: { wood: '@.4 x:.8 x:.8 @.3 x', rumble: '@.12 x' } },
+  'select tank': { length: .6, weight: .5, beat: .12, lines: { rumble: '@.5 x', metal: 'r @.3 x' } },
+  'select city': { length: .7, weight: .45, beat: .12, lines: { wood: 'r @.35 x:1.2 x', metal: 'r:2.5 @.2 x', harp: '@.25 D4+A4:3' } },
+  'turn breath': { length: .9, weight: .4, beat: .3, lines: { timpani: '@.22 D2', harp: 'r:.5 @.22 A4:2' }, else: [
+    { timpani: '@.2 A2', harp: 'r:.5 @.22 F#4:2' },
+    { timpani: '@.22 D2', harp: 'r:.5 @.2 D5:2' },
+    { timpani: '@.18 A2', harp: 'r:.5 @.22 E4:2' },
+  ] },
   'your turn': { length: 1.6, weight: 1, beat: .35, lines: { horns: '@.5 A3 D4:2.5', harp: 'r @.55 D4:.3 A4' }, else: [
     { harp: '%.3 @.5 D4 F#4 A4:2' },
     { cellos: '@.4 A2 D3:2.5', harp: 'r @.35 F#4' },
@@ -190,7 +256,10 @@ const moments = {
     { flute: '@.35 A5:.6 D5:2', harp: 'r @.3 D4' },
     { horns: '@.35 D4 A3:2.5' },
   ] },
-  'unit lost': { length: 3, weight: 1, beat: .6, lines: { cellos: '@.6 A3 F3 D3:2.5', basses: '@.45 r:2 D2:2.5', drum: '@.35 r:2 x' } },
+  'unit lost': { length: 3, weight: 1, beat: .6, lines: { cellos: '@.6 A3 F3 D3:2.5', basses: '@.45 r:2 D2:2.5', drum: '@.35 r:2 x' }, else: [
+    { cellos: '@.6 F3 D3 C#3:2.5', basses: '@.45 r:2 A1:2.5', drum: '@.35 r:2 x' },
+    { cellos: '@.6 G3 F3 D3:2.5', basses: '@.45 r:2 D2:2.5', drum: '@.35 r x' },
+  ] },
   grow: { length: .9, weight: 1.2, beat: .2, lines: { harp: '@.65 D4 A4 D5:2', flute: 'r @.55 F#5:2' }, else: [
     { harp: '@.65 A4 D5 F#5:2', flute: 'r @.55 A5:2' },
     { harp: '@.65 F#4 B4 D5:2', flute: 'r @.55 E5:2' },
@@ -210,9 +279,23 @@ const moments = {
   'hit stone': { length: 1.3, weight: 1, beat: .1, lines: { wood: '@.8 x @.5 x', arrow: 'r:2 @.45 x', boom: 'r:6 @.4 x', leather: 'r:6 @.9 x x' } },
 }
 
+const scenes = {
+  menu: { beat: .9, lines: { cellos: '@.24 D2+A2:4 B1+F#2:4 G1+D3:4 A1+E3:4', violins: '@.16 F#4+A4:4^ D4+F#4:4 B3+D4:4^ C#4+E4:4', harp: '%.5 @.26 D3 A3 D4 F#4 A4 F#4 D4 A3 B2 F#3 B3 D4 F#4 D4 B3 F#3 G2 D3 G3 B3 D4 B3 G3 D3 A2 E3 A3 C#4 E4 C#4 A3 E3', flute: 'r:8 @.28 D5:1.5 E5:.5 F#5:2 E5:3 C#5' }, else: [
+    { basses: '@.22 D2:8 A#1:4 A1:4', cellos: '@.2 A2+F3:8 F2+D3:4 E2+C#3:4', muted: 'r:2 @.4 D4:1.5 A4:2.5 G4 F4 E4:2 D4:4', harp: 'r:8 @.2 D3 A3 F4 A3 D3 A3 E4 A3' },
+  ] },
+  war: { beat: .65, lines: { basses: '@.3 D2:4 D2:4 A#1:4', cellos: '@.24 D2+A2:4^ D#2+A#2:4 D2+A2:4', muted: 'r:2 @.45 A3:3^ A#3 A3:4', timpani: '@.22 D2~2 r:3 D2 r:3 @.3 A1' } },
+  peace: { beat: .8, lines: { cellos: '@.26 D2+A2:4 G2+D3:4 D2+A2:4', harp: '%.5 @.28 D3 A3 F#4 A3 D4 A3 F#4 A3 G3 B3 G4 B3 D4 B3 G4 B3 D3 A3 F#4 A3 D4:2', flute: '@.28 A5:2 F#5:2 B5:1.5 A5:.5 G5:2 F#5:4', violins: 'r:4 @.16 B4+D5:4^ A4+D5:4' } },
+  'city lost': { beat: .85, lines: { basses: '@.24 D2:4 A#1:4 A1:4', cellos: '@.4 D3:2 C3:2 A#2:2 D3:2 C#3:4', reed: 'r:2 @.38 F4:2 E4 D4 F4:2 E4:4', drum: '@.16 x r:5 x' } },
+  won: { beat: .85, lines: { basses: '@.3 D2:4 G1:4 A1:2 D2:4', choir: '@.26 D3+A3+F#4:4^ D3+B3+G4:4 E3+A3+E4:2 D3+A3+F#4:4', horns: 'r:2 @.3 A3:2 B3:2 D4:2 C#4:2 D4:4', harp: '%.5 @.26 D3 F#3 A3 D4 F#4 A4 D5 A4 G3 B3 D4 G4' } },
+  lost: { beat: 1, lines: { basses: '@.26 D2:4 A#1:4 D2:4', cellos: '@.26 D2+A2:4 A#1+F2:4 D2+A2:4', muted: '@.34 A3:3 A#3 A3:2 F3:2 D3:4', oboe: 'r:6 @.2 A4:3 F4:3' } },
+}
+
+for (const [name, same] of [['burn', 'pillage'], ['cut', 'pillage'], ['refused', 'peace refused'], ['trade', 'envoy'], ['space', 'space goal'], ['ahead', 'boost'], ['lead', 'deed'], ['moonstop', 'deed'], ['gold', 'coins'], ['close', 'deed']]) moments[name] = moments[same]
+
 const beds = {
   surf: { noise: 'brown', rate: .9, type: 'lowpass', freq: 640, q: .4, level: .25, every: [5, 6], rise: [1.2, 1.4], fall: 1.4, sway: [.35, 1.7], bend: 1.3 },
   wind: { noise: 'pink', rate: .7, type: 'bandpass', freq: 430, q: .9, level: .38, every: [2.5, 6], rise: [.8, 1.8], fall: 1.6, sway: [.55, 1.6], bend: .5 },
+  river: { noise: 'pink', rate: 1.3, type: 'bandpass', freq: 1700, q: .7, level: .16, every: [.5, 1.4], rise: [.2, .4], fall: .5, sway: [.7, 1.4], bend: .4 },
   town: { noise: 'brown', rate: 1.7, type: 'bandpass', freq: 480, q: .8, level: .2, every: [.35, .8], rise: [.1, .2], fall: .2, sway: [.7, 1.35], bend: .2 },
 }
 
@@ -220,8 +303,12 @@ const units = {
   Warrior: [], Swordsman: [], Spearman: [], Pikeman: [], Hoplite: [], Legionary: [], Berserker: [],
   Archer: [, 'bow'], Crossbowman: [, 'bow'], 'Repeating Crossbow': [, 'bow'],
   Horseman: ['horse'], Knight: ['horse'], Cavalry: ['horse'], 'War Chariot': ['horse'], 'Horse Archer': ['horse', 'bow'],
-  Musketman: [, 'gun'], Rifleman: [, 'gun'],
-  Catapult: ['wheels', 'stone'], Cannon: ['wheels', 'cannon'], Tank: ['tank', 'cannon'],
+  Musketman: [, 'gun'], Rifleman: [, 'gun'], 'Pike and Shot': [, 'gun'], 'Man-at-Arms': [], Skirmisher: [, 'bow'], Courser: ['horse'],
+  'Garde Impériale': [, 'gun'], Janissary: [, 'gun'], 'Pítati Archer': [, 'bow'], Llanero: ['horse'], 'War-Cart': ['horse'], 'Eagle Warrior': [, 'blade'], Immortal: [, 'bow'], Samurai: [, 'blade'],
+  Cuirassier: ['horse'], Ranger: [, 'gun'], Infantry: [, 'gun'], 'Anti-Tank Crew': [, 'gun'],
+  Catapult: ['wheels', 'stone'], Trebuchet: ['wheels', 'stone'], Cannon: ['wheels', 'cannon'], Bombard: ['wheels', 'cannon'], 'Field Cannon': ['wheels', 'cannon'], Artillery: ['wheels', 'cannon'], Tank: ['tank', 'cannon'],
+  'Line Infantry': [, 'gun'], 'Machine Gun': [, 'gun'], 'Special Forces': [, 'gun'], 'Mechanized Infantry': ['tank', 'gun'], Helicopter: ['rotor', 'gun'],
+  'Rocket Artillery': ['wheels', 'cannon'], 'Modern Armour': ['tank', 'cannon'], 'Modern Anti-Tank': [, 'cannon'], 'Giant Death Robot': ['tank', 'cannon'], 'Battering Ram': ['wheels'], 'Siege Tower': ['wheels'],
 }
 
 const forge = () => {
@@ -527,6 +614,7 @@ const forge = () => {
     make('step:hoof', .1, .55, (k) => [[hooves(k), 0, 1]])
     make('step:wheels', .16, .46, (k) => [[knock(.15, [[88 * k, 1, .05, .01], [590 * k, .2, .02]], [['low', 320, .7, 2, .06, .02]]), 0, 1], [crack(k * .55), .05, .3]])
     make('step:tank', .16, .55, (k) => [[knock(.15, [[47 * k, 1, .07, .012]], [['low', 240, .7, 2, .07, .02]]), 0, 1], [clang(k * .55, .018), .02, .25], [clang(k * .62, .014), .08, .18]])
+    make('step:rotor', .14, .5, (k) => [[knock(.11, [[58 * k, 1, .032, .006]], [['low', 380, .7, 2, .035, .008]]), 0, 1], [air(.12, 240 * k, 820 * k, 1.4, flying), .01, .55]])
 
     const slide = (from, to) => air(.09, from, to, 1.3, (u) => Math.sin(Math.PI * u) ** 1.5)
     const tap = (k, f) => knock(.07, [[f * k, 1, .013], [f * 2.4 * k, .4, .007]], [['band', f * 3.6 * k, 1.4, .7, .004]])
@@ -544,6 +632,9 @@ const forge = () => {
     make('ui:end turn', .11, .52, (k) => [[tap(k, 230), 0, 1], [thud(k, 115), 0, .7], [slide(2400, 1100), .015, .3]])
     make('ui:next turn', .11, .4, (k) => [[slide(1400 * k, 3000 * k), 0, .6], [tap(k, 640), .02, .8], [chink(k * .8), .055, .5]])
     make('ui:card', .11, .45, (k) => [[slide(4200 * k, 1500 * k), 0, .7], [knock(.07, [[190 * k, 1, .014]], [['band', 2100 * k, .9, 1.6, .006]]), .045, 1], [tap(k, 420), .05, .3]])
+    make('ui:culture', .5, .3, (k) => [[slide(900 * k, 2600 * k), 0, .7], [tap(k, 392), .05, .5], [tap(k, 588), .14, .4], [chink(k * .7), .22, .18]])
+    make('ui:council', .5, .3, (k) => [[thud(k, 98), 0, .7], [tap(k, 294), .09, .5], [tap(k, 440), .2, .4], [slide(2200 * k, 1200 * k), .02, .25]])
+    make('ui:card out', .11, .34, (k) => [[slide(1500 * k, 4400 * k), 0, .7], [tap(k, 330), .012, .45], [knock(.05, [], [['band', 3200 * k, 1.2, 1, .004]]), .055, .35]])
     make('ui:built', .11, .48, (k) => [[tap(k, 410), 0, .8], [tap(k, 480), .045, 1], [chink(k * .9), .06, .35]])
   }
 
@@ -601,11 +692,11 @@ export const createSound = () => {
   let ctx = null, out = null, hall = null, music = null, stage = null, land = null, piece = null, worker = null, timer = 0, offline = false
   const parts = { music: 1, moments: 1, land: 1 }
   let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, told = false, quiet = false, warred = false
-  let queue = [], musicAt = 0, bigAt = 0, ending = null, finished = null, live = [], foe = null, racing = 0
-  const weights = { sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
+  let queue = [], musicAt = 0, bigAt = 0, ending = null, finished = null, live = [], foe = null, racing = 0, held = null
+  const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
   const buffers = new Map(), own = new Map(), running = {}, recent = {}
   const next = { bird: 0, cricket: 0, hammer: 0 }
-  let fights = [], sounding = [], foughtAt = -9, movedAt = -9, duckedUntil = 0, blowAt = -9
+  let fights = [], sounding = [], foughtAt = -9, movedAt = -9, duckedUntil = 0, blowAt = -9, landAt = -9
   const last = {}
 
   const bus = (into, gain) => {
@@ -758,8 +849,18 @@ export const createSound = () => {
 
   const compose = (kind) => {
     const n = nations[nation], count = turn++
+    const scene = scenes[kind.slice(4)]
+    if (kind.startsWith('bed ') && scene) return { beat: scene.beat, lines: [scene.lines, ...scene.else ?? []][count % (1 + (scene.else?.length ?? 0))] }
     if (kind === 'theme') return theme
-    if (kind === 'war') return weights.war > .8 ? war : { beat: war.beat, lines: { ...war.lines, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
+    if (kind === 'war') {
+      const lines = { ...war.lines, ...[
+        {},
+        { brass: 'r', choir: 'r', horns: '@.65 D4:1.5 E4:.5 F4:2 r:4 A#3:1.5 C4:.5 D4:2 r:4 G4:2 F4:2 E4:2 D4:2 r:2 C#4:2 E4:4^', cellos: '@.5 r:16 D3:4 D#3:4 D3:4 C#3:4' },
+        { horns: 'r', trumpets: 'r:6 @.55 A4:.5 A4:.5 D5:3 r:6 @.6 A#4:.5 A#4:.5 D#5:3 r:6 @.65 A4:.5 A4:.5 C#5:3', timpani: '@.55 D2 r:7 D2 r:7 A1 r:7 @.7 D2~2' },
+        { horns: 'r', violins: '@.4 D5:4^ D#5:4 D5:4^ C#5:4 D5:4^ F5:4 E5:4^ C#5:4' },
+      ][count % 4] }
+      return { beat: war.beat, lines: weights.war > .8 ? lines : { ...lines, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
+    }
     const phrase = count % 2 ? n.answer : n.motif
     const total = beats(phrase), bar = total / n.chords.length
     const [floor, pad] = harmony(n, total)
@@ -793,14 +894,19 @@ export const createSound = () => {
       const tones = [low.replace(/\d/, (o) => +o + 1), ...high.split('+')]
       return Array.from({ length: Math.round(bar * 2) }, (_, i) => `${tones[[0, 1, 2, 1][i % 4] % tones.length]}:.5`).join(' ')
     }).join(' ')
-    return { beat: n.beat, lines: {
-      basses: `@.4 ${floor}`,
-      cellos: `@.38 ${pad}`,
-      [lead]: `@.6 ${phrase}`,
-      ...count % 4 > 1 && { harp: `@.35 ${harp}` },
-      ...era > 1 && count % 3 === 2 && { horns: `@.3 ${pad}` },
-      ...n.pulse && era > 0 && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') },
-    } }
+    const stage = Math.min(3, era >> 1)
+    const pulse = n.pulse && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') }
+    const run = harp.replace(/:\.5/g, ':.25')
+    const late = era > 6 && [
+      { basses: `@.4 ${floor}`, cellos: `@.35 ${pad}`, [lead]: `@.55 ${phrase}`, [`${n.second}.2`]: `r:${bar} @.35 ${phrase}`, harp: `@.3 ${run} ${run}`, ...pulse },
+      { basses: `@.35 ${floor}`, choir: `@.35 ${pad}`, 'violins.3': `@.25 ${pad}`, [lead]: `r:${bar} @.5 ${phrase}`, harp: `@.25 ${harp}`, metal: `@.15 r:${total - 1} x` },
+    ][era - 7]
+    return { beat: n.beat, lines: late ? { ...late, ...count % 4 === 3 && { [lead]: 'r' } } : [
+      { basses: `@.2 ${floor}`, [lead]: `@.6 ${phrase}` },
+      { basses: `@.4 ${floor}`, cellos: `@.38 ${pad}`, [lead]: `@.6 ${phrase}`, ...count % 2 && { harp: `@.35 ${harp}` } },
+      { basses: `@.4 ${floor}`, cellos: `@.4 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.4 ${phrase}`, 'horns.4': `@.3 ${pad}`, harp: `@.35 ${harp}`, ...pulse },
+      { basses: `@.45 ${floor}`, cellos: `@.45 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.45 ${phrase}`, 'violins.3': `@.5 ${phrase}`, 'horns.4': `@.35 ${pad}`, brass: `@.3 ${floor}`, choir: `@.25 ${pad}`, harp: `@.35 ${harp}`, timpani: `@.3 D2 r:${total - 3} @.2 A2~2`, ...pulse },
+    ][stage] }
   }
 
   const begin = (kind, at) => {
@@ -817,7 +923,7 @@ export const createSound = () => {
     queue = written(lines, at, beat)
     const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)
     const resting = (kind === 'opening' || kind === 'growth') && turn % 4 === 0 ? 30 + Math.random() * 40 : 0
-    musicAt = tail + ({ war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? 4 + Math.random() * 14) + resting
+    musicAt = tail + (kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? 4 + Math.random() * 14) + resting
   }
 
   const critters = {
@@ -829,16 +935,38 @@ export const createSound = () => {
       note([t, 'cricket', 0, 0, w], land)
       return .7 + Math.random() * 2
     }],
-    hammer: [() => weights.city * (1 - weights.height * .5), (t, w) => {
-      const tool = Math.random() < .6 ? 'wood' : 'metal', strikes = 2 + Math.floor(Math.random() * 3)
-      for (let i = 0; i < strikes; i++) note([t + i * .44, tool, 0, 0, w * .3], land)
-      return 2.5 + Math.random() * 5 / w
-    }],
+    hammer: [() => weights.city * (1 - weights.height * .5), (t, w) => [
+      () => {
+        const tool = Math.random() < .6 ? 'wood' : 'metal', strikes = 2 + Math.floor(Math.random() * 3)
+        for (let i = 0; i < strikes; i++) note([t + i * .44, tool, 0, 0, w * .3], land)
+        return 2.5 + Math.random() * 5 / w
+      },
+      () => {
+        const strikes = 2 + Math.floor(Math.random() * 3)
+        if (Math.random() < .4) for (let i = 0; i < strikes; i++) note([t + i * .9, 'harp', 79, 2.5, w * .22], land)
+        else for (let i = 0; i < strikes; i++) note([t + i * .3, 'wood', 0, 0, w * .22], land)
+        return 3 + Math.random() * 5 / w
+      },
+      () => {
+        if (Math.random() < .3) {
+          note([t, 'flute', 81, .9, w * .16], land)
+          note([t, 'flute', 76, .9, w * .12], land)
+          return 6 + Math.random() * 8 / w
+        }
+        for (let i = 0; i < 6; i++) note([t + i * .32, 'leather', 0, 0, w * (i % 2 ? .18 : .3)], land)
+        return 3 + Math.random() * 5 / w
+      },
+      () => {
+        note([t, 'rumble', 0, 0, w * .2], land)
+        if (Math.random() < .35) for (let i = 0; i < 3; i++) note([t + .5 + i * .18, 'metal', 0, 0, w * .12], land)
+        return 2.5 + Math.random() * 4 / w
+      },
+    ][Math.min(3, era >> 1)]()],
   }
 
   const layer = () => {
     const t = ctx.currentTime
-    const wanted = { surf: weights.sea, wind: Math.max(weights.cold, weights.desert * .7, weights.height, weights.forest * .5, .2), town: weights.city * (1 - weights.height * .6) }
+    const wanted = { surf: weights.sea, wind: Math.max(weights.cold, weights.desert * .7, weights.height, weights.forest * .5, .2), town: weights.city * (1 - weights.height * .6), river: weights.river * (1 - weights.height * .7) }
     for (const name in beds) {
       const spec = beds[name], w = Math.min(1, wanted[name]), buffer = buffers.get(spec.noise)
       let node = running[name]
@@ -877,15 +1005,17 @@ export const createSound = () => {
 
   const pump = () => {
     const now = ctx.currentTime, until = offline ? ctx.length / ctx.sampleRate : now + 1.2
-    if (!quiet && !ending) {
+    if (!quiet && held) {
+      if (now >= musicAt - 1) begin(`bed ${held}`, Math.max(musicAt, now + .15))
+    } else if (!quiet && !ending) {
       const wanted = weights.war >= .4 ? 'war' : warred ? 'relief' : weights.race >= .5 ? 'race' : weights.rival >= .5 ? 'rivalry' : era > 0 || weights.settled >= .5 ? 'growth' : 'opening'
       const urgent = (kind) => kind === 'war' || kind === 'race'
-      if (piece && piece.kind !== wanted && (urgent(wanted) || urgent(piece.kind))) begin(wanted, now + (wanted === 'war' ? 1.5 : wanted === 'relief' ? 6 : 3))
+      if (piece && piece.kind !== wanted && !piece.kind.startsWith('bed ') && (urgent(wanted) || urgent(piece.kind))) begin(wanted, now + (wanted === 'war' ? 1.5 : wanted === 'relief' ? 6 : 3))
       if (!piece || now >= musicAt - 1) {
         begin(told ? wanted : 'theme', Math.max(musicAt, now + .15))
         told = true
       }
-    } else if (!quiet && now >= musicAt - 1) begin('after', Math.max(musicAt, now + .15))
+    } else if (!quiet && now >= musicAt - 1) begin(piece?.kind === `bed ${ending.scene}` ? 'after' : `bed ${ending.scene}`, Math.max(musicAt, now + .15))
     while (queue.length && queue[0][0] < until) {
       const event = queue.shift()
       if (event[0] > now - .3) note(event, piece)
@@ -951,7 +1081,11 @@ export const createSound = () => {
       const make = (shelf) => {
         if (ctx !== mine) return
         const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' })), made = []
-        worker = new Worker(url)
+        try {
+          worker = new Worker(url)
+        } catch {
+          return done()
+        }
         worker.onmessage = ({ data }) => {
           if (!data.done) {
             made.push(data)
@@ -1010,7 +1144,7 @@ export const createSound = () => {
     queue = []
     live = []
     musicAt = bigAt = duckedUntil = 0
-    foughtAt = movedAt = blowAt = -9
+    foughtAt = movedAt = blowAt = landAt = -9
     fights = []
     sounding = []
     buffers.clear()
@@ -1025,12 +1159,12 @@ export const createSound = () => {
     const now = ctx.currentTime
     fights = fights.filter((at) => at > now - 1.2)
     const crowd = fights.length
-    if (crowd >= 6) return none
+    if (crowd >= 4) return none
     fights.push(now)
     foughtAt = now
     const [gait, missile] = units[by] ?? [, 'bow']
     const weapon = missile === 'bow' ? 'arrow' : missile ?? (gait === 'horse' ? 'hoof' : ['Spearman', 'Pikeman', 'Hoplite'].includes(by) ? 'spear' : 'blade')
-    const level = .74 ** crowd
+    const level = .62 ** crowd
     const wind = crowd < 3 && shot(`wind:${weapon}`, .8 * level, side, .1)
     const blow = shot(`hit:${weapon}`, level, side, .14)
     const wall = city && shot('hit:stone', .45 * level, side, .14)
@@ -1064,18 +1198,18 @@ export const createSound = () => {
   const move = (unit, tiles, ms, side = 0, wait = 0) => {
     const none = { stop: () => {} }
     if (!ctx || !tiles?.length || !offline && ctx.state !== 'running') return none
-    const now = ctx.currentTime, long = Math.min(600, ms ?? 110 * tiles.length) / 1000, gait = units[unit]?.[0] ?? 'foot'
-    const [pace, gain] = { foot: [.058, .34], horse: [.042, .28], wheels: [.09, .3], tank: [.085, .3] }[gait]
+    const now = ctx.currentTime, long = Math.min(900, ms ?? 110 * tiles.length) / 1000, gait = units[unit]?.[0] ?? 'foot'
+    const [pace, gain] = { foot: [.058, .34], horse: [.042, .28], wheels: [.09, .3], tank: [.085, .3], rotor: [.07, .32] }[gait]
     movedAt = now
     const steps = []
     for (let at = 0; at < long - .02; at += pace * (.85 + Math.random() * .3)) {
       const tile = tiles[Math.floor(at / long * tiles.length)]
       const ground = typeof tile === 'string' ? tile : tile.terrain < 3 || tile.feature >= 3 ? 'water' : tile.hills || tile.terrain === 8 ? 'stone' : tile.terrain >= 5 ? 'sand' : 'grass'
-      const step = shot(`step:${ground === 'water' || gait === 'foot' ? ground : gait === 'horse' ? 'hoof' : gait}`, gain, side)
+      const step = shot(`step:${gait !== 'rotor' && (ground === 'water' || gait === 'foot') ? ground : gait === 'horse' ? 'hoof' : gait}`, gain, side)
       if (!step) continue
       step.start(now + wait + at)
       steps.push(step.source)
-      const under = gait !== 'foot' && ground !== 'water' && shot(`step:${ground}`, gain * .45, side)
+      const under = gait !== 'foot' && gait !== 'rotor' && ground !== 'water' && shot(`step:${ground}`, gain * .45, side)
       if (under) {
         under.start(now + wait + at)
         steps.push(under.source)
@@ -1100,7 +1234,8 @@ export const createSound = () => {
     if (!ctx || !list?.length || !offline && ctx.state !== 'running') return heard
     const theirs = list.some((a) => (a.k === 'move' ? a.owner : a.k === 'hit' ? a.by : 0) !== 0)
     const pace = (fast ? .6 : 1) * (theirs ? .85 : 1)
-    const rest = Math.min(.4, .11 * pace * Math.max(0, ...list.map((a) => a.k === 'move' ? a.path.length - 1 : 0)) + .06)
+    const against = (a) => theirs && a.k === 'hit' && a.foe === 0
+    const rest = Math.min(.7, .2 * pace * Math.max(0, ...list.map((a) => a.k === 'move' ? a.path.length - 1 : 0)) + .06)
     const touch = (name, gain, side, at) => {
       const one = shot(name, gain, side, .2)
       if (!one) return
@@ -1108,42 +1243,70 @@ export const createSound = () => {
       touched.push(one.source)
     }
     const ready = new Map()
-    let queue = 0, started = 0, fought = 0
-    for (const act of list) {
-      const slot = !theirs ? queue : act.k === 'hit' && act.foe === 0 ? rest + Math.min(.24, .12 * fought++) : Math.min(.3, .05 * started++) * pace
+    let queue = 0, started = 0, fought = 0, clashed = 0
+    const merged = new Set()
+    const lands = (at) => landAt = Math.max(landAt, ctx.currentTime + at)
+    for (const [n, act] of list.entries()) {
+      if (merged.has(act)) continue
+      const slot = !theirs ? queue : against(act) ? ((list.some((a) => a.k === 'move') ? rest : 0) + Math.min(.24, .12 * fought++)) * pace : Math.min(.3, .05 * started++) * pace
       const at = Math.max(slot, ready.get(act.id) ?? 0)
       const side = where(act.k === 'move' ? act.path.at(-1) : act.k === 'hit' ? act.at : act.hex)
       const unseen = side === null || side === undefined
       if (act.k === 'move' && act.path.length > 1) {
-        const long = Math.min(theirs ? .45 : .6, .11 * (act.path.length - 1)) * pace
+        const long = Math.min(theirs ? .7 : .9, .2 * (act.path.length - 1)) * pace
+        if (!unseen) lands(at + long)
         if (!unseen) moving.push(move(rules?.units[act.type]?.name, act.path.map((hex) => tiles[hex] ?? 'grass'), long * 1000, side, at))
         ready.set(act.id, at + long)
+        const wet = (hex) => tiles[hex]?.terrain < 3, sails = wet(act.path.at(-1))
+        if (!unseen && act.owner === 0 && tiles[act.path[0]] && wet(act.path[0]) !== sails) {
+          const cue = moments[sails ? 'embark' : 'disembark'], to = bus(stage, .8)
+          for (const event of written(cue.lines, ctx.currentTime + at, cue.beat)) note(event, to)
+          setTimeout(() => [to.dry, to.wet].forEach((g) => g.disconnect()), (at + cue.length + 6) * 1000)
+        }
         queue = at + long + .04
       } else if (act.k === 'hit') {
-        const contact = (act.ranged ? .3 : .2) * pace
+        const name = rules?.units[act.type]?.name ?? '', siege = rules?.units[act.type]?.class === 'siege', gun = /Cannon|Bombard|Artillery|Anti-Tank|Tank/.test(name)
+        const aims = !!act.ranged || /Musketman|Infantry|Ranger|Machine Gun|Special Forces|Anti-Tank/.test(name)
+        const contact = (aims ? siege || gun ? .34 : .3 : siege || name === 'Tank' ? .27 : .2) * pace
+        const onward = list.slice(n + 1).find((a) => a.k === 'move' && a.id === act.id && a.path.at(-1) === act.at && a.path[0] === act.from)
+        const over = at + contact + (act.ranged ? .2 : onward ? .28 : .25) * pace
+        clashed = Math.max(clashed, at + contact + .1)
+        if (onward) {
+          merged.add(onward)
+          if (!unseen) moving.push(move(name, onward.path.map((hex) => tiles[hex] ?? 'grass'), .2 * pace * 1000, side, at + contact + .06 * pace))
+        }
+        if (!unseen) lands(over)
         const lost = act.dead === 1 && act.foe === 0 || act.dead === 2 && act.by === 0
-        if (!unseen) blows.push({ act, sound: fight({ by: act.tower >= 0 ? undefined : rules?.units[act.type]?.name ?? 'Warrior', result: lost ? 'loss' : act.dead ? 'kill' : 'stand', side, city: act.city >= 0, after: Math.max(0, at + contact - .2) }) })
-        ready.set(act.id, at + contact + .25 * pace)
+        if (!unseen) blows.push({ act, sound: fight({ by: act.tower >= 0 ? undefined : rules?.units[act.type]?.name ?? 'Warrior', result: lost ? 'loss' : act.dead ? 'kill' : 'stand', side, city: act.city >= 0, after: Math.max(0, at + contact - (siege || gun ? .22 : .2) * pace) }) })
+        ready.set(act.id, over)
         if (!unseen) blowAt = Math.max(blowAt, ctx.currentTime + at + contact)
-        queue = at + contact + .25 * pace
-      } else if (!unseen && (act.k === 'found' || act.k === 'taken')) touch(`act:${act.k}`, 1, side, at + (act.k === 'taken' ? .2 * pace : 0))
+        queue = over
+      } else if (!unseen && (act.k === 'found' || act.k === 'taken')) {
+        const when = act.k === 'taken' ? Math.max(at, clashed) + .2 * pace : at
+        touch(`act:${act.k}`, 1, side, when)
+        lands(when)
+      }
       else if (!unseen && act.k === 'gone' && act.owner === 0) touch('end:loss', .35, side, at)
     }
     return heard
   }
 
   return {
-    start: ({ seed: run = 1, nation: who = 0, era: age = 0, context, music: wanted = true } = {}) => {
+    start: ({ seed: run = 1, nation: who = 0, era: age = 0, context, music: wanted = true, over } = {}) => {
       const changed = asked && run !== seed
       asked = true
       seed = run
       nation = (who % nations.length + nations.length) % nations.length
       era = Math.max(0, Math.min(8, age))
       quiet = !wanted
+      if (ctx && ending && over === false) {
+        ending = null
+        musicAt = ctx.currentTime + 1
+      }
       if (ctx && changed) {
         ending = foe = null
         warred = false
-        musicAt = ctx.currentTime + 1
+        if (!piece || piece.kind === 'bed menu') musicAt = ctx.currentTime + 1
       }
       if (context) muted = false
       if (!ctx && !muted) {
@@ -1188,7 +1351,12 @@ export const createSound = () => {
       if (!ctx || !offline && ctx.state !== 'running') return
       const brief = !!cue?.endsWith(' short'), name = brief ? cue.slice(0, -6) : cue
       const now = ctx.currentTime + .03
-      if (buffers.has(`ui:${name}:0`)) return shot(`ui:${name}`, 1, side)?.start()
+      const picked = name?.match(/^select (.+)$/)?.[1], worked = name?.match(/^work (.+)$/)?.[1]
+      if (picked) shot('ui:select', 1, side)?.start()
+      else if (buffers.has(`ui:${name}:0`)) {
+        shot(`ui:${name}`, 1, side)?.start()
+        if (name !== 'end turn') return
+      }
       if (name?.startsWith('hit') && now - foughtAt < 1.5 || name?.startsWith('march') && now - movedAt < .8) return
       if (name === 'theme' || name?.endsWith(' music')) {
         ending = null
@@ -1201,7 +1369,7 @@ export const createSound = () => {
       const chosen = name?.match(/^nation theme (\d)$/)
       const [, deed, unit] = name?.match(/^(march|hit) (.+)$/) ?? []
       const closing = ['victory', 'domination', 'defeat', 'space won', 'space lost'].includes(name)
-      const n = nations[(heard ?? chosen)?.[1] ?? nation]
+      const n = nations[((heard ?? chosen)?.[1] ?? nation) % nations.length]
       const tune = beats(n.motif)
       const entry = heard ? { length: tune * n.beat, weight: 1.5, beat: n.beat, lines: { [n.lead]: `@.6 ${n.motif}`, basses: `@.35 D2:${tune}` } }
         : chosen ? (() => {
@@ -1295,9 +1463,12 @@ export const createSound = () => {
           harp: 'r:8 %.33 @.35 D4 E4 F#4 A4 B4 D5 E5 F#5 A5 B5 D6 E6',
           timpani: 'r:10 @.35 A2~2 @.55 A2',
         } }
+        : picked ? moments[`select ${picked === 'city' || picked === 'Builder' ? picked.toLowerCase() : units[picked]?.[0] ?? units[picked]?.[1] ?? (units[picked] ? 'blade' : 'civil')}`]
+        : name === 'end turn' ? moments['turn breath']
+        : worked ? moments[`work ${worked.toLowerCase()}`] ?? moments[`work ${/Mine|Quarry/.test(worked) ? 'stone' : /Camp|Pasture/.test(worked) ? 'herd' : 'field'}`]
         : deed ? moments[`${deed} ${units[unit]?.[deed === 'march' ? 0 : 1]}`] ?? moments[deed]
-        : moments[name === 'era' && moments[`era ${era}`] ? `era ${era}` : name?.replace(/^(moon|cap|army|lost|score)\d$/, '$1')]
-      if (!entry) return
+        : moments[name === 'wonder' && era > 5 ? 'wonder late' : name === 'era' && moments[`era ${era}`] ? `era ${era}` : name?.replace(/^(moon|cap|army|lost|score|space|lead|ahead) ?\d+$/, '$1')]
+      if (!entry || name === 'hit' && (blowAt > now - .1 || recent.hit?.some((at) => at > now - 2))) return
       const { weight, beat, full, lead = 0, from = 0 } = entry
       const lines = entry.else ? [entry.lines, ...entry.else][(rounds[name] = (rounds[name] ?? -1) + 1) % (entry.else.length + 1)] : entry.lines
       const events = written(lines, 0, beat).filter(([at]) => !brief || closing || at >= from * beat - .05 && at < (from + 2) * beat - .05)
@@ -1310,7 +1481,7 @@ export const createSound = () => {
       const length = brief && !closing ? 2 * beat + .6 : entry.length
       const past = recent[name] = (recent[name] ?? []).filter((s) => s > now - 2)
       const big = length > 2
-      const after = name === 'unit lost' || name === 'victory near' ? blowAt + .35 : 0
+      const after = ['unit lost', 'victory near', 'hurt'].includes(name) ? blowAt + .35 : ['camp', 'village', 'city lost', 'city taken', 'capital lost'].includes(name) ? landAt : 0
       let t = Math.max(now, after, past.length ? past.at(-1) + (big ? length * .8 : Math.max(.13, length * .6)) : now)
       if (big && !closing) t = Math.max(t, bigAt)
       if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : 3.5 : .7) || past.length > 4 || ending && big)) return
@@ -1330,6 +1501,7 @@ export const createSound = () => {
         to.dry.connect(place).connect(stage.dry)
       }
       if (closing) {
+        to.scene = ['victory', 'domination', 'space won'].includes(name) ? 'won' : 'lost'
         ending = to
         musicAt = t + lead + length + 8
       }
@@ -1345,6 +1517,21 @@ export const createSound = () => {
         note(event, to)
       }
       setTimeout(() => [to.dry, to.wet].forEach((g) => g.disconnect()), (t - now + lead + length + 8) * 1000)
+      const painted = name === 'capital lost' ? 'city lost' : name
+      if (big && !held && !quiet && !ending && scenes[painted]) begin(`bed ${painted}`, t + lead + length - .5)
+    },
+    bed: (name) => {
+      const next = scenes[name] ? name : null
+      if (next === held) return
+      held = next
+      if (!ctx) return
+      if (held) begin(`bed ${held}`, ctx.currentTime + .3)
+      else if (piece?.kind === 'bed menu') {
+        queue = []
+        fade(piece, 0, ctx.currentTime, .6)
+        musicAt = ctx.currentTime + 1.5
+      }
+      if (offline) for (const event of queue.splice(0)) note(event, piece)
     },
     fight,
     move,

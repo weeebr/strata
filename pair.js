@@ -164,8 +164,8 @@ export const createPair = (engine) => {
       if (ws === room) fail('That game has already started.')
     }
     if (data.k === 'accept' && state?.asked === id) {
-      state.old = !data.role
-      await connect(ws, id, data.role ?? 'guest', message.name)
+      if (!data.role) return fail(older)
+      await connect(ws, id, data.role, message.name)
     }
     if (data.k === 'offer' && state?.phase === 'joining' && state.with === id) await answer(ws, id, data.sdp)
     if (data.k === 'answer' && state?.with === id && peer?.signalingState === 'have-local-offer') await peer.setRemoteDescription(data.sdp)
@@ -214,7 +214,6 @@ export const createPair = (engine) => {
       answered.clear()
       pause = 4000
       heard = ticked = Date.now()
-      if (!two && state.old) return fail(older)
       clearInterval(beat)
       beat = setInterval(() => {
         const now = Date.now()
@@ -346,21 +345,15 @@ export const createPair = (engine) => {
       orders.get(message.id)?.(done)
       orders.delete(message.id)
     } else if (k === 'differs') {
-      const { commands, setup } = await run({ do: 'log' })
-      say({ k: 'log', commands, setup, take: true })
+      return fail('The two games no longer match. No orders were merged.')
     } else if (k === 'log') {
       const own = await run({ do: 'log' })
       if (message.setup.program !== own.setup.program || message.setup.rules !== own.setup.rules) return fail('The two devices run different versions of the game. Reload both.')
       const mine = own.commands, theirs = message.commands
       let shared = 0
       while (shared < mine.length && mine[shared] === theirs[shared]) shared++
-      const turn = (command) => +(command?.split(' ').at(-4) ?? 1)
-      const played = (log) => log.slice(shared).some((command) => !/^@[01] (away|here) /.test(command) || turn(command) > turn(log[shared - 1]))
-      const split = !message.take && shared < mine.length && shared < theirs.length
-      const both = split && played(mine) && played(theirs)
-      const take = message.take || (split ? (played(mine) === played(theirs) ? two.seat === 1 : played(theirs)) : theirs.length > mine.length)
-      if (take) await run({ do: 'load', commands: theirs, setup: message.setup })
-      if (take && both) await run({ do: 'split', turn: turn(theirs.at(-1)) })
+      if (shared < mine.length && shared < theirs.length) return fail('The two games have different orders. No orders were merged.')
+      if (theirs.length > mine.length) await run({ do: 'load', commands: theirs, setup: message.setup })
       state.phase = 'playing'
       shut(room)
       room = null

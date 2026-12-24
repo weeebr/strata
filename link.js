@@ -1,0 +1,282 @@
+import { createWorld } from './world.js'
+import { draw, drawFrame, drawLabels, float, inSight, place, strike } from './hud.js'
+import { pointers } from './input.js'
+import { endMoment, hear, showMoment } from './moments.js'
+import { $, bad, fill, fixedColours, floats, game, idle, itemName, keep, labels, logged, narrow, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, sound, spareColours, tips, verbs } from './page.js'
+import { hideHint, learn } from './panels.js'
+import { drawMain, order, refuse } from './play.js'
+import { hasEnded, openEnd, otherName, pairing } from './screens.js'
+
+export const link = { pending: new Set(), back: [], boot: null }
+
+export const request = async (path, body) => {
+  const sent = { since: Date.now() }
+  link.pending.add(sent)
+  try {
+    for (let again = false;; again = true) {
+      const response = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(again ? { ...body, again } : body) }).catch(() => null)
+      const answer = await response?.json().catch(() => null)
+      if (response?.ok && answer) return answer
+      if (answer?.error) throw new Error(answer.error)
+      const alive = await new Promise((done) => link.back.push(done))
+      if (body && path !== '/play' && game.state && alive.run !== game.state.run) return await request('/game')
+    }
+  } finally {
+    link.pending.delete(sent)
+  }
+}
+
+export const beat = async () => {
+  const asks = game.asks
+  const alive = document.hidden && !link.back.length ? undefined : await fetch('/alive', { signal: AbortSignal.timeout(2500) }).then((r) => r.ok ? r.json() : r.status === 404 ? { run: game.state?.run } : null).catch(() => null)
+  if (alive !== undefined) {
+    const late = [...link.pending].some((sent) => Date.now() - sent.since > 3000)
+    const lost = !!alive && game.pair?.phase === 'lost'
+    if (alive?.files) {
+      link.files ??= alive.files
+      if (alive.stale || alive.files !== link.files) link.update ??= { turn: game.state?.turn, server: alive.stale }
+    }
+    const update = !!alive && !!link.update && !link.pending.size && game.state?.turn !== link.update.turn
+    $('link').hidden = !!alive && !late && !lost && !update
+    paint($('link'), lost ? fill(game.pair.elsewhere ? 'link-elsewhere' : game.pair.left ? 'link-left' : 'link-lost', { name: otherName() }) : !alive ? 'The game\u2019s server is not answering. Trying again; your game is saved.' : late ? 'The game is still working on it.' : update ? fill(link.update.server ? 'link-server' : 'link-update') : '')
+    if (alive) {
+      if (game.rules && alive.pair !== undefined && asks === game.asks) {
+        $('home-multi').hidden = false
+        pairing(alive.pair)
+      }
+      const restarted = link.boot && link.boot !== alive.boot
+      link.boot = alive.boot
+      for (const done of link.back.splice(0)) done(alive)
+      const elsewhere = alive.rev && game.state && !game.sim && !game.busy && !link.pending.size && (alive.run !== game.state.run || alive.rev !== game.state.rev)
+      if (restarted || elsewhere) await catchUp()
+    }
+  }
+  setTimeout(beat, link.pending.size || !$('link').hidden || game.following || game.pair ? 1000 : 3000)
+}
+
+export const receive = (state) => {
+  const before = game.state
+  game.state = state
+  game.sounds?.stop()
+  const sounds = game.sounds = sound.acts(state.acts, { rules: game.rules, tiles: game.tiles, where: (hex) => { const [x, y, depth] = game.world?.place(hex) ?? [0, 0, 0]; return depth > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight ? x / innerWidth * 2 - 1 : null } })
+  hear(state, before)
+  game.heard = false
+  const met = state.nations.map((n, i) => [n.type < 0 ? null : fixedColours[game.rules.nations[n.type].name], i]).filter(([colour, i]) => colour && game.colours[i] !== colour)
+  for (const [colour, i] of met) {
+    game.colours[i] = colour
+    sound.play('nation ' + state.nations[i].type)
+  }
+  if (met.length) game.world.recolour(game.colours)
+  const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, out]) => ({ hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, yields: out }))
+  for (const t of changed) game.tiles[t.hex] = t
+  if (changed.length || before?.cities.length !== state.cities.length || state.cities.some((c, i) => c.hex !== before.cities[i]?.hex || c.owner !== before.cities[i]?.owner || c.capital !== before.cities[i]?.capital)) game.mapRev = (game.mapRev ?? 0) + 1
+  game.dots = game.settle = null
+  const blows = !!game.world.play && !!state.acts?.some((a) => a.k === 'hit')
+  const onHit = ({ at, from, dealt, taken, by, foe, id }) => {
+    sounds.hit({ at })
+    if (by >= 0 && from >= 0 && from !== at) strike(from, at, by)
+    const mine = by === 0 ? state.units.find((u) => u.id === id)?.hex : undefined
+    if (dealt && mine !== at) float(at, dealt, from)
+    if (taken && from >= 0) float(mine ?? from, taken, at)
+  }
+  game.world.update({ changed, units: state.units, cities: state.cities, roads: state.roads, burnt: state.burnt, nations: state.nations, wonders: state.wonders, cityStates: state.cityStates })
+  game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
+  game.motion?.then(place)
+  for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
+  const fresh = state.news.filter(([kind]) => kind !== 14)
+  if (state.turn === 1 && state.ambitions?.length && ![...fresh, ...game.news].some(([kind]) => kind === 17)) fresh.push([17, -2, 0, `Three great deeds in this world, ${state.ambitions[0].points} points each to the first nation: ${state.ambitions.map((a) => `${a.name} (${a.text})`).join(', ')}.`])
+  const work = state.cities.filter((c) => c.owner === 0 && c.buy && c.item >= 0).sort((a, b) => b.price - a.price)[0]
+  const nagged = game.log.findLast(([, hex]) => hex === -3)?.[0] ?? 0
+  if (work && state.gold >= 150 && before?.turn < state.turn && state.turn - Math.max(nagged, game.bought) >= 8) fresh.push([18, -3, 0, `You have ${state.gold} gold, enough to finish the ${itemName(work.item)} in ${work.name}.`])
+  const span = game.rules.tuning.ageTurns, mine = state.nations[0]
+  if (span && mine.age !== undefined && before?.run === state.run && Math.floor((state.turn - 1) / span) > Math.floor((before.turn - 1) / span)) fresh.push([17, -1, 0, `A new age: yours is ${['a dark one', 'a normal one', 'golden', 'heroic'][mine.age + 1]}.`])
+  for (const u of state.units) {
+    if (u.owner !== 0 || !u.upgrade || game.told.has(u.type)) continue
+    game.told.add(u.type)
+    const { name, upgrade } = game.rules.units[u.type], mine = game.rules.nations[state.nations[0].type].name
+    fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.find((x) => x.nation === mine && x.replaces === upgrade)?.name ?? upgrade} for ${u.upgrade} gold.`])
+  }
+  game.news.push(...fresh)
+  const lines = fresh.map((entry) => [state.turn, entry[1], entry[3], bad(entry)]).filter(([turn, , text]) => before?.run === state.run || !game.log.some(([t, , s]) => t === turn && s === text))
+  if (lines.length) {
+    game.log = [...game.log, ...lines].slice(-400)
+    if (!game.sim) keep(state.run, game.log)
+  }
+  if (game.sel?.kind === 'unit') {
+    const u = selectedUnit()
+    if (!u || u.type !== game.sel.type || u.owner !== game.sel.owner) game.sel = null
+  }
+  if (game.sel?.kind === 'city' && selectedCity()?.owner !== 0) game.sel = null
+  if (game.sel?.kind === 'research' && (state.research >= 0 || !state.studies.length)) game.sel = null
+  if (game.sel?.kind === 'pick' && (state.picks?.[game.sel.id]?.hex !== game.sel.hex || state.picks[game.sel.id].kind !== game.sel.of)) game.sel = null
+  if (['offer', 'land'].includes(game.sel?.kind) && !ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'offer' ? 'offer' : 'buyable']?.length) game.sel = null
+  game.armed = game.aim = -1
+  if (game.motion) game.motion.then(() => game.state === state && showMoment(state, before))
+  else showMoment(state, before)
+}
+
+export const catchUp = async () => {
+  if (!game.state || game.busy || game.sim) return
+  const alive = await request('/alive').catch(() => null)
+  if (alive && alive.run === game.state.run && alive.rev === game.state.rev) return
+  const state = await request('/game').catch(() => null)
+  if (!state || game.busy || game.sim || state.run === game.state.run && state.rev === game.state.rev && !state.news.some(([kind]) => kind === 16)) return
+  game.following = true
+  if (state.run !== game.state.run) return await adopt(state)
+  const before = game.state
+  if (game.hand < 0) for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
+  const free = !game.pair && !pointers.size && performance.now() - game.hand > 5000 && !document.querySelector('dialog[open], #menu:popover-open') && !(game.sel && game.hand >= 0)
+  if (free) game.sel = null
+  if (state.turn !== before.turn) game.news = []
+  receive(state)
+  draw()
+  if (game.pair && state.turn !== before.turn) sound.play('your turn')
+  const was = new Map(before.units.map((u) => [u.id, u]))
+  const [event] = [
+    ...state.cities.filter((c) => before.cities.find((o) => o.id === c.id)?.owner !== c.owner),
+    ...before.units.filter((u) => !state.units.some((o) => o.id === u.id)),
+    ...state.units.filter((u) => was.has(u.id) && was.get(u.id).hex !== u.hex).sort((a, b) => a.owner - b.owner),
+    ...state.units.filter((u) => !was.has(u.id)),
+    ...state.cities.filter((c) => before.cities.some((o) => o.id === c.id && o.people < c.people)),
+  ]
+  if (free && event && !inSight(event.hex)) game.world.focus(event.hex)
+  if (state.ending && !game.ended) {
+    game.ended = true
+    sound.play(game.state.ending === 2 ? game.state.winner === 0 ? 'space won' : 'space lost' : game.state.winner !== 0 ? 'defeat' : game.state.ending === 1 ? 'domination' : 'victory', game.state.winner)
+    openEnd()
+  }
+}
+
+export const adopt = async (state) => {
+  Object.assign(game.rules, await request('/rules'))
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
+  begin(state)
+}
+
+export const say = async (words, carried) => {
+  if (game.sim) return
+  const [verb, a] = words
+  if (hasEnded(0)) return refuse(`Your turn has ended. Waiting for ${otherName()}.`)
+  if (game.busy) {
+    if ([verbs.move, verbs.attack, verbs.strike, 'go'].includes(verb)) queue(verb === verbs.strike ? 'city' : 'unit', a, words[2])
+    return
+  }
+  if (verb === verbs.end) sound.play('end turn')
+  const held = game.sel, unit = game.state.units.find((u) => u.id === a)
+  const picked = game.sel?.kind === 'unit' && game.sel.id === a
+  game.busy = true
+  game.following = false
+  game.error = ''
+  game.hover = game.aim = -1
+  clearTimeout(game.glide)
+  if (!carried) endMoment()
+  drawMain()
+  try {
+    let state = await request('/play', { say: words, run: game.state.run, rev: game.state.rev })
+    const cancelled = verb === 'go' && words[2] === unit?.hex
+    if (state.run !== game.state.run) {
+      await adopt(state)
+      game.busy = false
+      return drawMain()
+    }
+    // A refusal still carries the current board, but must not complete an action.
+    if (state.refused || cancelled) {
+      if (state.turn !== game.state.turn) game.news = []
+      if (state.refused && !state.changed && state.rev !== game.state.rev) game.queued.clear()
+      receive(state)
+      game.due = 0
+      game.busy = false
+      if (state.refused) refuse(state.refused)
+      draw()
+      sendQueued()
+      return !state.refused
+    }
+    if (verb === verbs.end) game.news = []
+    const moved = game.sel !== held
+    if ([verbs.move, 'go'].includes(verb) && words[2] >= 0 && state.units.find((u) => u.id === a)?.hex !== unit.hex) game.passed.add(`moved${a}:${state.turn}`)
+    const woke = verb === verbs.sleep && !!words[2]
+    if (woke) game.passed.delete(`stay${a}:${state.turn}`)
+    else if ([verbs.skip, verbs.fortify, verbs.sleep].includes(verb)) game.passed.add(`stay${a}:${state.turn}`)
+    const lessons = { [verbs.found]: ['found'], [verbs.research]: ['research'], [verbs.produce]: ['build'], [verbs.attack]: ['attack'], [verbs.improve]: ['builder', 'resource'], [verbs.buy]: ['buy'], [verbs.border]: ['land'] }
+    learn(...lessons[verb] ?? [])
+    if (verb === verbs.upgrade && game.sel?.id === a) game.sel.type = state.units.find((u) => u.id === a)?.type
+    const eurekas = (s) => s.eurekas?.filter((e) => e?.[2]).length, earned = eurekas(game.state)
+    receive(state)
+    if (game.motion) {
+      drawLabels()
+      // Keep the previous panel locked until the new selection is drawn.
+      game.walking = true
+      hideHint()
+      try { await game.motion } finally { game.walking = false }
+    }
+    if (verb === 'go' && words[2] >= 0 && unit?.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex) refuse('There is no way there.')
+    const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.friend ? '' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
+    sound.play(eurekas(state) > earned ? 'boost' : cue)
+    const founded = verb === verbs.found && state.cities.find((c) => c.hex === unit.hex)
+    if (founded) {
+      game.sel = { kind: 'city', id: founded.id }
+      game.full = narrow.matches
+    }
+    if (verb === verbs.produce) game.full = false
+    if (verb === verbs.buy || verb === verbs.buytile) {
+      game.bought = state.turn
+      game.news = game.news.filter(([kind]) => kind !== 18)
+    }
+    const done = picked && !(verb === 'go' && !unit.moves) && !state.units.some((u) => u.id === a && idle(u))
+    if (done) sound.play('done')
+    if (verb === verbs.buytile && !moved) game.sel = { kind: 'city', id: a }
+    game.at = unit?.hex ?? state.cities.find((c) => c.id === a)?.hex ?? game.at
+    game.worked = [verbs.move, verbs.attack, verbs.improve, verbs.upgrade, 'go'].includes(verb) ? a : -1
+    if (!moved && verb !== verbs.focus) game.due = performance.now() + 250
+  } catch (error) {
+    game.error = error.message
+    game.queued.clear()
+  }
+  game.busy = false
+  draw()
+  if (game.state.ending && !game.ended) {
+    game.ended = true
+    sound.play(game.state.ending === 2 ? game.state.winner === 0 ? 'space won' : 'space lost' : game.state.winner !== 0 ? 'defeat' : game.state.ending === 1 ? 'domination' : 'victory', game.state.winner)
+    openEnd()
+  }
+  sendQueued()
+  return !game.error
+}
+
+export const queue = (kind, id, hex) => game.queued.set(kind + id, { kind, id, hex })
+
+export const sendQueued = () => {
+  for (const [key, { kind, id, hex }] of game.queued) {
+    if (game.busy) return
+    game.queued.delete(key)
+    const who = (kind === 'unit' ? game.state.units : game.state.cities).find((x) => x.id === id)
+    if (who) order(hex, kind === 'city' ? who : null, kind === 'unit' ? who : null)
+  }
+}
+
+export const begin = (state) => {
+  document.body.classList.remove('loading')
+  game.world?.stop()
+  const canvas = document.createElement('canvas')
+  $('world').replaceWith(canvas)
+  canvas.id = 'world'
+  let spare = 0
+  game.colours = [...state.nations.map((n) => n.type < 0 ? spareColours[spare++ % spareColours.length] : fixedColours[game.rules.nations[n.type].name]), raiderColour]
+  game.queued.clear()
+  Object.assign(game, { back: null, queuing: undefined, going: -1, worked: -1, routesAsked: 0, draft: undefined, armed: -1, aim: -1, route: [], chart: null })
+  Object.assign(game, { tiles: [], sel: null, hover: -1, news: [], error: '', ended: !!state.ending, full: false, allNews: false, way: '', bought: state.turn, log: logged(state.run), passed: new Set(), due: 0, at: -1, near: [], warned: new Set(), told: new Set() })
+  clearTimeout(game.glide)
+  for (const { el } of labels.values()) el.remove()
+  labels.clear()
+  for (const f of floats) f.el.remove()
+  floats.clear()
+  game.world = createWorld(canvas, { radius: state.radius, seed: state.seed, colours: game.colours, rules: game.rules, onView: () => { game.heard = false; drawFrame(); place(); tips.moved() } })
+  game.mapRev = (game.mapRev ?? 0) + 1
+  receive(state)
+  const first = state.units.find((u) => u.owner === 0)
+  game.world.jump(first?.hex ?? state.cities.find((c) => c.owner === 0)?.hex ?? state.start, narrow.matches ? 13 : 11)
+  const settler = !ownCities().length && ownUnits().find((u) => u.found && idle(u))
+  if (settler && !game.sim) game.sel = { kind: 'unit', id: settler.id, type: settler.type, owner: 0 }
+  else if (!game.sim) game.due = performance.now()
+  draw()
+}
