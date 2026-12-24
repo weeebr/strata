@@ -229,9 +229,14 @@ dialog::backdrop { background: var(--shade); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); margin-top: var(--s4); }
 .people { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s2); }
 .people .row > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#pair-fallback summary { min-height: var(--tap); align-content: center; color: var(--quiet); cursor: pointer; }
+#pair-body .fields { margin-top: 0; }
+#pair-body .fields label { flex: 1 1 128px; min-width: 0; }
+#pair-body .fields select { width: 100%; }
+.digits { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+.digits small { width: 100%; }
+.digits b { font: 400 34px var(--serif); letter-spacing: .12em; font-variant-numeric: lining-nums tabular-nums; }
+.people button.row { background: var(--fill); justify-content: center; }
 #pair-enter .actions input { flex: 1; }
-#join-nation label:has(:disabled) { opacity: .45; }
 #pair-body input:not([type=radio]) { width: 100%; min-height: var(--tap); background: var(--fill); border: 0; border-radius: var(--r1); padding: var(--s2) var(--s3); }
 #home { width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; padding: var(--s4); border-radius: 0; background: #faf6ecd9; backdrop-filter: blur(8px); box-shadow: none; }
 #home[open] { display: flex; }
@@ -250,13 +255,13 @@ dialog::backdrop { background: var(--shade); }
 #simbar button i { width: 10px; height: 10px; border-radius: 50%; background: var(--nation); }
 body.sim :is(#main, #hover, #side .scroll h3, #side [data-act]:not([data-act=dismiss], [data-act=close], [data-act=all]), #nations-body :is([data-act=war], [data-act=peace]), #end.sim footer, #end-next) { display: none; }
 #link button { pointer-events: auto; margin-left: var(--s2); }
-:is(#pick-nation, #join-nation) { display: grid; gap: var(--s2); margin-top: var(--s1); }
-:is(#pick-nation, #join-nation) label { display: flex; flex-direction: row; align-items: flex-start; gap: var(--s2); border-radius: var(--r2); background: var(--fill); padding: var(--s3); cursor: pointer; }
-:is(#pick-nation, #join-nation) label > span { display: flex; flex-direction: column; justify-content: flex-start; }
-:is(#pick-nation, #join-nation) label:hover { background: var(--over); }
-:is(#pick-nation, #join-nation) label:has(:checked) { background: var(--over); box-shadow: inset 0 0 0 2px var(--ox); }
-:is(#pick-nation, #join-nation) b { font: 400 20px var(--serif); }
-:is(#pick-nation, #join-nation) em { font-style: normal; font-size: var(--t1); color: var(--quiet); }
+#pick-nation { display: grid; gap: var(--s2); margin-top: var(--s1); }
+#pick-nation label { display: flex; flex-direction: row; align-items: flex-start; gap: var(--s2); border-radius: var(--r2); background: var(--fill); padding: var(--s3); cursor: pointer; }
+#pick-nation label > span { display: flex; flex-direction: column; justify-content: flex-start; }
+#pick-nation label:hover { background: var(--over); }
+#pick-nation label:has(:checked) { background: var(--over); box-shadow: inset 0 0 0 2px var(--ox); }
+#pick-nation b { font: 400 20px var(--serif); }
+#pick-nation em { font-style: normal; font-size: var(--t1); color: var(--quiet); }
 input[type=radio] { flex: none; width: 15px; height: 15px; accent-color: var(--ox); margin: var(--s1) 0 0; }
 .fields { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
 .fields label { display: flex; flex-direction: column; gap: var(--s1); }
@@ -488,23 +493,23 @@ button.row:is([data-act=produce][data-b="122"])::before { background: url(b-oxfo
 button.row:is([data-act=produce][data-b="123"])::before { background: url(b-taj-mahal.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row:is([data-act=produce][data-b="124"])::before { background: url(b-eiffel-tower.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row:is([data-act=produce][data-b="125"])::before { background: url(b-moon-landing.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-:is(#pick-nation, #join-nation) label { position: relative; align-items: center; gap: var(--s3); }
-:is(#pick-nation, #join-nation) input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
-:is(#pick-nation, #join-nation) label:focus-within { outline: 2px solid var(--ox); outline-offset: 2px; }
-:is(#pick-nation, #join-nation) label::before { content: ""; flex: none; width: 76px; height: 76px; border-radius: var(--r1); background: linear-gradient(#fdfaf3, var(--sand)); }
-:is(#pick-nation, #join-nation) label > span { flex: 1; }
-:is(#pick-nation, #join-nation) label:has(input[value="0"])::before { background: url(nation-0.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-:is(#pick-nation, #join-nation) label:has(input[value="1"])::before { background: url(nation-1.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-:is(#pick-nation, #join-nation) label:has(input[value="2"])::before { background: url(nation-2.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-:is(#pick-nation, #join-nation) label:has(input[value="3"])::before { background: url(nation-3.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-:is(#pick-nation, #join-nation) label:has(input[value="4"])::before { background: url(nation-4.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-:is(#pick-nation, #join-nation) label:has(input[value="5"])::before { background: url(nation-5.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label { position: relative; align-items: center; gap: var(--s3); }
+#pick-nation input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+#pick-nation label:focus-within { outline: 2px solid var(--ox); outline-offset: 2px; }
+#pick-nation label::before { content: ""; flex: none; width: 76px; height: 76px; border-radius: var(--r1); background: linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label > span { flex: 1; }
+#pick-nation label:has(input[value="0"])::before { background: url(nation-0.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="1"])::before { background: url(nation-1.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="2"])::before { background: url(nation-2.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="3"])::before { background: url(nation-3.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="4"])::before { background: url(nation-4.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="5"])::before { background: url(nation-5.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .swatch:has(use:is([href="#i-city"], [href="#i-capital"])) { width: 36px; height: 36px; }
 #research { width: min(600px, calc(100% - 24px)); }
 #research[data-view=all] { width: min(1180px, calc(100% - 24px)); }
 #new { width: min(760px, calc(100% - 24px)); }
-:is(#pick-nation, #join-nation) { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-@media (max-width: 700px) { :is(#pick-nation, #join-nation) { grid-template-columns: minmax(0, 1fr); gap: var(--s1); } :is(#pick-nation, #join-nation) label { padding: var(--s2); } :is(#pick-nation, #join-nation) label::before { width: 52px; height: 52px; } :is(#pick-nation, #join-nation) b { font-size: 17px; } }
+#pick-nation { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+@media (max-width: 700px) { #pick-nation { grid-template-columns: minmax(0, 1fr); gap: var(--s1); } #pick-nation label { padding: var(--s2); } #pick-nation label::before { width: 52px; height: 52px; } #pick-nation b { font-size: 17px; } }
 button.row[data-act=study] { position: relative; min-height: 60px; padding-left: 68px; justify-content: center; }
 button.row[data-act=study]::before { content: ""; position: absolute; left: 6px; top: 50%; translate: 0 -50%; width: 52px; height: 52px; border-radius: var(--r1); background: linear-gradient(#fdfaf3, var(--sand)); }
 button.row:is([data-act=study][data-b="0"])::before { background: url(b-stonehenge.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
@@ -578,10 +583,10 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
   #minimap { display: none; }
   #new { width: calc(100% - 24px); max-width: 820px; }
   #new h3 { margin: 0; }
-  :is(#pick-nation, #join-nation) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); }
-  :is(#pick-nation, #join-nation) label { padding: var(--s2); gap: var(--s2); }
-  :is(#pick-nation, #join-nation) label::before { width: 40px; height: 40px; }
-  :is(#pick-nation, #join-nation) b { font-size: 17px; }
+  #pick-nation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); }
+  #pick-nation label { padding: var(--s2); gap: var(--s2); }
+  #pick-nation label::before { width: 40px; height: 40px; }
+  #pick-nation b { font-size: 17px; }
   #new .fields { margin-top: var(--s2); }
   #new .actions { margin-top: var(--s2); padding-block: var(--s2); }
   #end > header { padding: var(--s2) var(--s4) 0; }
@@ -812,20 +817,17 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
 <script type="text/x-template" id="t-save-resume"><button data-act="resume" data-run="{run}">Continue</button></script>
 <script type="text/x-template" id="t-save-rewind"><button class="quiet" data-act="fromturn">From turn…</button><span class="rewind" hidden><input type="number" min="1" max="{turn}" value="{before}" name="turn" aria-label="Turn"><button data-act="rewind" data-run="{run}">Continue from turn</button></span></script>
 <script type="text/x-template" id="t-link-lost">{name} is not connected. <button data-act="alone" title="Go on without waiting; the computer plays {name}">Computer takes over</button></script>
+<script type="text/x-template" id="t-link-elsewhere">This game is open in another window.</script>
 <script type="text/x-template" id="t-link-left">{name} has left. <button data-act="alone" title="Go on alone; the computer plays {name}">Computer takes over</button></script>
-<script type="text/x-template" id="t-pair-lobby"><div class="people">{list}</div><p><small>Others see you as {name}.</small></p><div class="actions">{create}</div></script>
+<script type="text/x-template" id="t-pair-lobby"><div class="fields"><label>Nation<select name="nation">{nations}</select></label><label>World<select name="world">{worlds}</select></label><label>Difficulty<select name="level">{levels}</select></label></div><p><small>{text}</small></p><div class="people">{list}</div>{create}<p><small>Others see you as {name}.</small></p></script>
 <script type="text/x-template" id="t-pair-person"><button class="row" data-act="meet" data-verb="invite" data-b="{id}"><span title="Play with {name}">Play with <b>{name}</b></span></button></script>
-<script type="text/x-template" id="t-pair-open"><button class="row" data-act="meet" data-verb="join" data-b="{id}"><span title="Join the game of {name}">Join <b>{name}</b></span></button></script>
+<script type="text/x-template" id="t-pair-open"><button class="row" data-act="meet" data-verb="join" data-b="{id}"><span title="Join the {level} game of {name}">Join <b>{name}</b> · {level}</span></button></script>
 <script type="text/x-template" id="t-pair-empty"><p>Open the game on the other device in the same wifi.</p></script>
 <script type="text/x-template" id="t-pair-down"><p>Looking for other devices does not work right now. Playing alone still works.</p></script>
-<script type="text/x-template" id="t-pair-create"><button data-act="create">Create a game</button></script>
-<script type="text/x-template" id="t-pair-created"><small>Your game is open. It waits while this window is.</small></script>
-<script type="text/x-template" id="t-pair-asking"><p><b>{name}</b> wants to play with you.</p><div class="actions"><button class="quiet" data-act="meet" data-verb="refuse" data-b="{id}">No</button><button class="act" data-act="meet" data-verb="accept" data-b="{id}">Play</button></div></script>
+<script type="text/x-template" id="t-pair-create"><div class="actions"><button class="act" data-act="create">Create a game</button></div></script>
+<script type="text/x-template" id="t-pair-created"><p class="digits"><small>Enter on the other device:</small><b id="pair-code">{code}</b><button class="quiet" data-act="copy">Copy link</button></p></script>
+<script type="text/x-template" id="t-pair-asking"><p><b>{name}</b> wants to play with you. Difficulty: {level}.</p><div class="actions"><button class="quiet" data-act="meet" data-verb="refuse" data-b="{id}">No</button><button class="act" data-act="meet" data-verb="accept" data-b="{id}">Play</button></div></script>
 <script type="text/x-template" id="t-pair-asked"><p>Waiting for {name} to accept.</p><div class="actions"><button class="quiet" data-act="unpair">Cancel</button></div></script>
-<script type="text/x-template" id="t-pair-choose"><form><div id="join-nation">{nations}</div>{world}<div class="actions"><button type="button" class="quiet" data-act="unpair">Cancel</button><button class="act">Ready</button></div></form></script>
-<script type="text/x-template" id="t-pair-world"><div class="fields"><label>World<select name="world">{options}</select></label><label>Difficulty<select name="level">{levels}</select></label></div></script>
-<script type="text/x-template" id="t-pair-level"><p>Difficulty: <b>{name}</b></p></script>
-<script type="text/x-template" id="t-pair-ready"><p>Waiting for the other player to pick…</p><div class="actions"><button class="quiet" data-act="unpair">Cancel</button></div></script>
 <script type="text/x-template" id="t-pair-joining"><p>Connecting…</p></script>
 <script type="text/x-template" id="t-pair-failed"><p class="fight">{text}</p><div class="actions"><button class="act" data-act="unpair">Close</button></div></script>
 <script type="text/x-template" id="t-load-error"><li class="bad"><button disabled>{text}</button></li></script>
@@ -898,7 +900,7 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
   <header><h1 id="pair-title"></h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
   <div id="pair-body">
     <div id="pair-view"></div>
-    <details id="pair-fallback"><summary>Other device not in the list?</summary><p id="pair-mine">Enter <b id="pair-code"></b> on the other device, or send it this link.</p><input id="pair-link" readonly aria-label="Invitation link"><div class="actions"><button data-act="copy">Copy link</button></div><form id="pair-enter"><p>Or enter the four digits it shows:</p><div class="actions"><input name="code" required inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" aria-label="Four digits"><button class="act">Connect</button></div></form></details>
+    <form id="pair-enter"><div class="actions"><input name="code" required inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" placeholder="Enter code" aria-label="Enter the four digits of the other device"><button>Join</button></div></form>
   </div>
 </dialog>
 <dialog id="confirm">

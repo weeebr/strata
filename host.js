@@ -25,7 +25,7 @@ export const createHost = ({ store, open, program, rules }) => {
   const replay = async (run) => {
     const older = run.setup.program ? [run.setup.program] : (await store.keys('files')).filter((key) => key.startsWith('program-'))
     let reached = 0
-    for (const name of new Set([program.name, ...older])) {
+    for (const name of new Set(run.setup.two ? older : [program.name, ...older])) {
       try {
         const { engine, opening } = await launch(run.setup, name)
         if (opening.hash !== run.setup.start) continue
@@ -61,7 +61,7 @@ export const createHost = ({ store, open, program, rules }) => {
   }
 
   const change = async (run) => {
-    if (current && current.id !== run.id && !current.commands.length) await store.del('runs', current.id)
+    if (current && current.id !== run.id && !current.commands.length && !current.setup.two) await store.del('runs', current.id)
     current = run
     await save(run)
     await store.put('files', 'last', run.id)
@@ -89,8 +89,8 @@ export const createHost = ({ store, open, program, rules }) => {
 
   const randomSeed = () => 1 + Math.floor(Math.random() * 99999)
 
-  const resumeLast = async () => {
-    const last = await store.get('files', 'last'), saved = await runs()
+  const resumeLast = async (alone) => {
+    const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !(alone && setup.two))
     const tried = saved.length ? [] : JSON.parse(rules.replace(/^\uFEFF/, '')).worlds[0].first ?? []
     for (const run of saved.sort((a, b) => (b.id === last) - (a.id === last))) {
       try {
@@ -187,6 +187,10 @@ export const createHost = ({ store, open, program, rules }) => {
     if (body.do === 'start') {
       const { seed, nation, guest, world, rivals, level } = body.setup
       await newRun(seed, nation, world, rivals, level, { guest, seat: body.two.seat, two: body.two })
+      const { nations } = JSON.parse(rules.replace(/^\uFEFF/, ''))
+      const taken = body.taken == null ? '' : `You both chose ${nations[body.taken].name}. ${body.two.seat ? 'You lead' : 'The other player leads'} ${nations[guest].name}. `
+      const told = taken + (body.two.seat ? `The other player set the game to ${['Easy', 'Hard'][level]}.` : '')
+      if (told) missed.push([taken ? 16 : 0, -1, 0, told.trim()])
       return { hash: current.setup.start, rules: current.setup.rules, program: current.setup.program, two: current.setup.two }
     }
     await recover()
@@ -198,8 +202,19 @@ export const createHost = ({ store, open, program, rules }) => {
     }
     if (body.do === 'log') return { setup: current.setup, commands: current.commands }
     if (body.do === 'forget') {
-      delete current.setup.two
+      current.setup.left = true
       await save(current)
+      current = null
+      await resumeLast(true)
+      return {}
+    }
+    if (body.do === 'gone') {
+      current.setup.two.gone = true
+      await save(current)
+      return {}
+    }
+    if (body.do === 'split') {
+      missed.push([16, -1, 0, `You both played on alone. The other player\u2019s game counts, so you continue from turn ${Math.trunc(+body.turn)}.`])
       return {}
     }
     if (body.do === 'load') {
@@ -245,7 +260,7 @@ export const createHost = ({ store, open, program, rules }) => {
     return look()
   }
 
-  const list = async () => (await runs()).slice(0, 10).map(({ id, setup, commands, used }) => {
+  const list = async () => (await runs()).filter(({ setup }) => !setup.two).slice(0, 10).map(({ id, setup, commands, used }) => {
     const words = commands.at(-1)?.split(' ')
     const ending = words ? +words.at(-2) : 0
     let result = ending ? `${+words.at(-1) ? 'lost' : 'won'} ${endings[ending]}` : 'running'
@@ -256,7 +271,7 @@ export const createHost = ({ store, open, program, rules }) => {
 
   const pack = async () => {
     await recover()
-    const saved = (await runs()).filter((run) => run.commands.length).map(({ id, setup, commands, used }) => ({ id, setup, commands, used }))
+    const saved = (await runs()).filter((run) => run.commands.length && !run.setup.two).map(({ id, setup, commands, used }) => ({ id, setup, commands, used }))
     const files = {}
     for (const name of new Set(saved.flatMap(({ setup }) => [`rules-${setup.rules}`, setup.program]))) {
       const data = await store.get('files', name)

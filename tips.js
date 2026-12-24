@@ -145,6 +145,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     }
     const lines = cities.map((c) => line(`${signed(c.yield[at])} ${c.name}`))
     if (!cities.length) lines.push(line('No city yet. Found one with your Settler.'))
+    if (s.weary) lines.push(bad(`War weariness: −${s.weary}% in every city`))
     if (kind === 'gold') {
       const units = s.units.filter((u) => u.owner === 0).length, free = rules.tuning.freeUnits + rules.tuning.freeUnitsPerCity * cities.length
       const cost = Math.max(0, units - free)

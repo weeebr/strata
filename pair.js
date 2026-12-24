@@ -1,6 +1,8 @@
 const meet = ['localhost', '127.0.0.1'].includes(location.hostname) ? `ws://${location.hostname}:8787` : 'wss://strata-meet.chchch.workers.dev'
 const moods = ['Calm', 'Bright', 'Quiet', 'Swift', 'Bold', 'Kind', 'Green', 'Amber']
 const animals = ['Otter', 'Falcon', 'Lynx', 'Heron', 'Badger', 'Ibex', 'Fox', 'Stork']
+const piece = 60000
+const older = 'The other device runs an older version of the game. Reload it and try again.'
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
 export const createPair = (engine) => {
@@ -11,9 +13,9 @@ export const createPair = (engine) => {
     return answer
   }
   let name = `${pick(moods)} ${pick(animals)}`
-  let state = null, net = null, room = null, peer = null, channel = null, two = null
-  let heard = 0, beat = 0, retry = 0, sent = 0, queue = Promise.resolve()
-  const orders = new Map(), asking = new Map()
+  let state = null, net = null, room = null, peer = null, channel = null, two = null, wish = null, release = null
+  let heard = 0, ticked = 0, beat = 0, retry = 0, limit = 0, pause = 4000, started = 0, sent = 0, unsure = null, parts = '', queue = Promise.resolve()
+  const orders = new Map(), asking = new Map(), answered = new Map()
 
   try {
     name = localStorage.pairName ||= name
@@ -41,7 +43,7 @@ export const createPair = (engine) => {
   }
 
   const forget = () => {
-    for (const done of orders.values()) done(null)
+    for (const done of orders.values()) done()
     orders.clear()
   }
 
@@ -55,23 +57,34 @@ export const createPair = (engine) => {
 
   const stop = () => {
     clearTimeout(retry)
+    clearTimeout(limit)
     drop()
     hang()
     forget()
     asking.clear()
-    state = two = null
+    release?.()
+    release = state = two = null
   }
 
   const fail = (error) => {
+    clearTimeout(limit)
     drop()
     hang()
     if (state) state = { ...state, error }
   }
 
+  const claim = () => release || !navigator.locks ? true : new Promise((done) => {
+    navigator.locks.request('strata-two', { ifAvailable: true }, (lock) => {
+      done(!!lock)
+      return lock && new Promise((free) => release = free)
+    }).catch(() => done(true))
+  })
+
   const to = (ws, id, data) => ws?.say({ t: 'to', id, data })
 
   const build = () => {
     hang()
+    started = Date.now()
     peer = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] })
     peer.onconnectionstatechange = () => peer?.connectionState === 'failed' && lose()
     return peer
@@ -104,7 +117,14 @@ export const createPair = (engine) => {
     state = { ...state, phase: 'joining', role, me: role === 'host' ? 0 : 1, other, with: id }
     delete state.ask
     delete state.asked
+    clearTimeout(limit)
+    limit = setTimeout(() => state?.phase === 'joining' && fail('The other device did not answer. Close this and try again.'), 20000)
     if (role === 'host') await offer(ws, id)
+  }
+
+  const agree = async (ws, id, role, other) => {
+    to(ws, id, { k: 'accept', role: role === 'host' ? 'guest' : 'host' })
+    await connect(ws, id, role, other)
   }
 
   const signal = async (message, ws) => {
@@ -115,26 +135,52 @@ export const createPair = (engine) => {
       const gone = (id) => asking.get(id) === net && !message.list.some((p) => p.id === id)
       if (state.ask && gone(state.ask.id)) delete state.ask
       if (state.asked && gone(state.asked)) delete state.asked
+      for (const p of message.list) if (p.open && !(p.id in state.levels)) {
+        state.levels[p.id] = null
+        to(net, p.id, { k: 'what' })
+      }
       return
     }
     const { id, data } = message
     asking.set(id, ws)
-    if ((data.k === 'invite' || data.k === 'join') && state?.phase === 'lobby') {
-      if (state.ask) return to(ws, id, { k: 'refuse' })
-      state.ask = { id, name: String(message.name), kind: data.k }
+    const free = state?.phase === 'lobby' && !state.error
+    if (data.k === 'what' && free) to(ws, id, { k: 'level', level: wish.level })
+    if (data.k === 'level' && free) state.levels[id] = data.level
+    if (data.k === 'join') {
+      if (!free) return to(ws, id, { k: 'refuse' })
+      await agree(ws, id, 'host', message.name)
     }
-    if (data.k === 'refuse' && state?.asked === id) delete state.asked
-    if (data.k === 'accept' && state?.asked === id) await connect(ws, id, state.role, message.name)
+    if (data.k === 'invite') {
+      if (!free) return to(ws, id, { k: 'refuse' })
+      if (state.asked === id) {
+        if (state.draw > data.draw) await agree(ws, id, 'host', message.name)
+        return
+      }
+      if (state.ask) return to(ws, id, { k: 'refuse' })
+      state.ask = { id, name: String(message.name), level: data.level }
+    }
+    if (data.k === 'refuse' && state?.asked === id) {
+      delete state.asked
+      if (ws === room) fail('That game has already started.')
+    }
+    if (data.k === 'accept' && state?.asked === id) {
+      state.old = !data.role
+      await connect(ws, id, data.role ?? 'guest', message.name)
+    }
     if (data.k === 'offer' && state?.phase === 'joining' && state.with === id) await answer(ws, id, data.sdp)
     if (data.k === 'answer' && state?.with === id && peer?.signalingState === 'have-local-offer') await peer.setRemoteDescription(data.sdp)
   }
 
   const lobby = () => {
     stop()
-    const mine = state = { phase: 'lobby', name, here: [], nations: [null, null], ended: [] }
-    net = socket('/net', () => !!state?.open, signal, () => mine.down = true)
-    const hold = () => {
-      const code = String(1000 + Math.floor(Math.random() * 9000))
+    const mine = state = { phase: 'lobby', name, here: [], levels: {}, nations: [null, null], ended: [] }
+    let wait = 1000
+    const again = (open) => setTimeout(() => state === mine && mine.phase === 'lobby' && open(), wait = Math.min(30000, wait * 2))
+    const look = () => net = socket('/net', () => !!state?.open, signal, () => {
+      mine.down = true
+      again(look)
+    })
+    const hold = (code = String(1000 + Math.floor(Math.random() * 9000))) => {
       room = socket(`/code/${code}`, () => true, (message, ws) => {
         if (message.t !== 'here') return signal(message, ws)
         if (mine.code) return
@@ -144,35 +190,56 @@ export const createPair = (engine) => {
         }
         mine.code = state.code = code
         state.link = `${location.origin}${location.pathname}#join=${code}`
-      })
+      }, () => state?.phase === 'lobby' && again(() => hold(state.code)))
     }
+    look()
     hold()
   }
 
-  const say = (value) => channel?.readyState === 'open' && channel.send(JSON.stringify(value))
+  const say = (value) => {
+    if (channel?.readyState !== 'open') return
+    const text = JSON.stringify(value)
+    if (text.length <= piece) return channel.send(text)
+    for (let at = 0; at < text.length; at += piece) channel.send(JSON.stringify({ k: 'part', text: text.slice(at, at + piece), last: at + piece >= text.length }))
+  }
 
   const use = (opened) => {
     channel = opened
     channel.onopen = async () => {
       clearTimeout(retry)
+      clearTimeout(limit)
       drop()
-      heard = Date.now()
+      parts = ''
+      unsure = null
+      answered.clear()
+      pause = 4000
+      heard = ticked = Date.now()
+      if (!two && state.old) return fail(older)
       clearInterval(beat)
       beat = setInterval(() => {
+        const now = Date.now()
+        if (now - ticked > 5000) heard = now
+        ticked = now
         say({ k: 'ping' })
-        if (Date.now() - heard > 7000) lose()
+        if (now - heard > 7000) lose()
       }, 2000)
       if (!two) {
-        state.phase = 'choose'
-        if (state.role === 'host') options({})
+        if (state.role === 'guest') say({ k: 'nation', nation: wish.nation, of: wish.of })
         return
       }
       const { commands, setup } = await run({ do: 'log' })
-      say({ k: 'log', commands, setup })
+      say({ k: 'log', commands, setup, alone: state.phase === 'alone' })
     }
     channel.onmessage = ({ data }) => {
       heard = Date.now()
-      queue = queue.then(() => receive(JSON.parse(data))).catch((error) => console.warn(error.message))
+      let message = JSON.parse(data)
+      if (message.k === 'part') {
+        parts += message.text
+        if (!message.last) return
+        message = JSON.parse(parts)
+        parts = ''
+      }
+      queue = queue.then(() => receive(message)).catch((error) => console.warn(error.message))
     }
     channel.onclose = () => lose()
   }
@@ -185,17 +252,28 @@ export const createPair = (engine) => {
     rejoin()
   }
 
-  const rejoin = () => {
+  const rejoin = async () => {
     clearTimeout(retry)
     if (!two || channel?.readyState === 'open') return
+    if (!await claim()) {
+      state.elsewhere = true
+      retry = setTimeout(rejoin, 3000)
+      return
+    }
+    if (!two) return
+    delete state.elsewhere
+    if (peer && ['new', 'connecting'].includes(peer.connectionState) && Date.now() - started < 20000) {
+      retry = setTimeout(rejoin, 4000)
+      return
+    }
     shut(room)
     const guest = two.seat === 1
-    let tried = false
+    let tried = null
     room = socket(`/code/${two.room}`, () => !guest, async (message, ws) => {
       if (message.t === 'here') {
         const host = message.list.find((p) => p.open)
-        if (guest && host && !tried) {
-          tried = true
+        if (guest && host && tried !== host.id) {
+          tried = host.id
           to(ws, host.id, { k: 'back' })
         }
         return
@@ -205,7 +283,18 @@ export const createPair = (engine) => {
       else if (data.k === 'offer' && guest) await answer(ws, id, data.sdp)
       else if (data.k === 'answer' && peer?.signalingState === 'have-local-offer') await peer.setRemoteDescription(data.sdp)
     })
-    retry = setTimeout(rejoin, 8000)
+    retry = setTimeout(rejoin, pause)
+    pause = Math.min(30000, pause * 2)
+  }
+
+  const wake = () => {
+    if (document.hidden || !two) return
+    if (channel?.readyState === 'open') {
+      heard = ticked = Date.now()
+      return say({ k: 'ping' })
+    }
+    pause = 4000
+    rejoin()
   }
 
   const apply = async (words, view) => {
@@ -216,31 +305,30 @@ export const createPair = (engine) => {
 
   const sequencer = () => two.seat === 0 || state.phase === 'alone'
 
-  const options = ({ world = state.world ?? 0, level = state.level ?? +(localStorage.level ?? 1) }) => {
-    Object.assign(state, { world, level })
-    say({ k: 'options', world, level })
-  }
-
-  const begin = async () => {
-    const [nation, guest] = state.nations
-    if (state.role !== 'host' || nation == null || guest == null || two) return
-    const setup = { seed: 1 + Math.floor(Math.random() * 99999), nation, guest, world: state.world, level: state.level, rivals: 1 }
+  const begin = async ({ nation: theirs, of }) => {
+    if (state.role !== 'host' || two) return
+    if (!of) return fail(older)
+    const nation = wish.nation, taken = theirs === nation ? nation : null
+    const guest = taken === null ? theirs : (nation + 1 + Math.floor(Math.random() * (of - 1))) % of
+    state.nations = [nation, guest]
+    const setup = { seed: 1 + Math.floor(Math.random() * 99999), nation, guest, world: wish.world, level: wish.level, rivals: 1 }
     const code = `g${crypto.randomUUID().replaceAll('-', '')}`
-    const opened = await run({ do: 'start', setup, two: { seat: 0, room: code, nations: state.nations, other: state.other } })
+    await claim()
+    const opened = await run({ do: 'start', setup, taken, two: { seat: 0, room: code, nations: state.nations, other: state.other } })
     two = opened.two
-    say({ k: 'start', setup, room: code, hash: opened.hash, rules: opened.rules, program: opened.program })
+    say({ k: 'start', setup, taken, nations: state.nations, room: code, hash: opened.hash, rules: opened.rules, program: opened.program })
     state.phase = 'playing'
   }
 
   const receive = async (message) => {
     const { k } = message
-    if (k === 'options') {
-      Object.assign(state, { world: message.world, level: message.level })
-    } else if (k === 'nation') {
-      state.nations[1 - state.me] = message.nation
-      await begin()
+    if (k === 'nation') {
+      await begin(message)
     } else if (k === 'start') {
-      const opened = await run({ do: 'start', setup: message.setup, two: { seat: 1, room: message.room, nations: state.nations, other: state.other } })
+      if (!message.nations) return fail(older)
+      state.nations = message.nations
+      await claim()
+      const opened = await run({ do: 'start', setup: message.setup, taken: message.taken, two: { seat: 1, room: message.room, nations: state.nations, other: state.other } })
       if (opened.hash !== message.hash || opened.rules !== message.rules || opened.program !== message.program) {
         await run({ do: 'forget' })
         return fail('The two devices run different versions of the game. Reload both and try again.')
@@ -249,10 +337,11 @@ export const createPair = (engine) => {
       state.phase = 'playing'
     } else if (k === 'order') {
       if (!sequencer()) return
-      const done = await apply(message.words, false)
-      say({ k: 'line', id: message.id, words: message.words, hash: done.hash })
+      if (!answered.has(message.id)) answered.set(message.id, { k: 'line', id: message.id, words: message.words, hash: (await apply(message.words, false)).hash })
+      say(answered.get(message.id))
     } else if (k === 'line') {
-      const done = await apply(message.words, true)
+      if (unsure?.id === message.id) unsure = null
+      const done = await apply(message.words, orders.has(message.id))
       if (done.hash !== message.hash) say({ k: 'differs' })
       orders.get(message.id)?.(done)
       orders.delete(message.id)
@@ -261,21 +350,32 @@ export const createPair = (engine) => {
       say({ k: 'log', commands, setup, take: true })
     } else if (k === 'log') {
       const own = await run({ do: 'log' })
-      const theirs = message.commands
-      const newer = theirs.length > own.commands.length || two.seat === 1 && (theirs.length !== own.commands.length || theirs.at(-1) !== own.commands.at(-1))
-      if (message.take || newer) await run({ do: 'load', commands: theirs, setup: message.setup })
+      if (message.setup.program !== own.setup.program || message.setup.rules !== own.setup.rules) return fail('The two devices run different versions of the game. Reload both.')
+      const mine = own.commands, theirs = message.commands
+      let shared = 0
+      while (shared < mine.length && mine[shared] === theirs[shared]) shared++
+      const turn = (command) => +(command?.split(' ').at(-4) ?? 1)
+      const played = (log) => log.slice(shared).some((command) => !/^@[01] (away|here) /.test(command) || turn(command) > turn(log[shared - 1]))
+      const split = !message.take && shared < mine.length && shared < theirs.length
+      const both = split && played(mine) && played(theirs)
+      const take = message.take || (split ? (played(mine) === played(theirs) ? two.seat === 1 : played(theirs)) : theirs.length > mine.length)
+      if (take) await run({ do: 'load', commands: theirs, setup: message.setup })
+      if (take && both) await run({ do: 'split', turn: turn(theirs.at(-1)) })
       state.phase = 'playing'
       shut(room)
       room = null
       clearTimeout(retry)
       if (two.seat === 0) {
-        const done = await apply('@1 here', false)
-        say({ k: 'line', words: '@1 here', hash: done.hash })
+        for (const seat of [0, 1]) {
+          const done = await apply(`@${seat} here`, false)
+          say({ k: 'line', words: `@${seat} here`, hash: done.hash })
+        }
       }
     } else if (k === 'bye') {
       state.phase = 'lost'
       state.left = true
       hang()
+      await run({ do: 'gone' })
     }
   }
 
@@ -287,11 +387,12 @@ export const createPair = (engine) => {
     }
     if (channel?.readyState !== 'open') return null
     return new Promise((done) => {
-      const id = ++sent
+      const id = unsure?.words === words ? unsure.id : `${Date.now()}-${++sent}`
+      unsure = { id, words }
       orders.set(id, done)
       say({ k: 'order', id, words })
       setTimeout(() => {
-        orders.get(id)?.(null)
+        orders.get(id)?.()
         orders.delete(id)
       }, 6000)
     })
@@ -308,9 +409,9 @@ export const createPair = (engine) => {
 
   const ask = (kind, id) => {
     state.asked = id
-    state.role = kind === 'invite' ? 'host' : 'guest'
+    state.draw = Math.random()
     asking.set(id, net)
-    to(net, id, { k: kind })
+    to(net, id, { k: kind, level: wish.level, draw: state.draw })
   }
 
   const acts = {
@@ -328,9 +429,7 @@ export const createPair = (engine) => {
     join: ({ id }) => ask('join', id),
     accept: async ({ id }) => {
       if (state.ask?.id !== id) return
-      const ws = asking.get(id), { kind, name: other } = state.ask
-      to(ws, id, { k: 'accept' })
-      await connect(ws, id, kind === 'join' ? 'host' : 'guest', other)
+      await agree(asking.get(id), id, 'guest', state.ask.name)
     },
     refuse: ({ id }) => {
       to(asking.get(id), id, { k: 'refuse' })
@@ -339,29 +438,22 @@ export const createPair = (engine) => {
     code: ({ code }) => {
       if (two) throw new Error('A game for two is already running here.')
       if (!/^\d{4}$/.test(code ?? '')) throw new Error('Enter the four digits the other device shows.')
-      if (state?.phase !== 'lobby') lobby()
+      if (state?.phase !== 'lobby' || state.error) lobby()
       if (code === state.code) throw new Error('These are the digits of this device. Enter them on the other one.')
-      let tried = false
+      let tried = null
       shut(room)
       room = socket(`/code/${code}`, () => false, (message, ws) => {
         if (message.t !== 'here') return signal(message, ws)
-        if (tried) return
-        tried = true
         const host = message.list.find((p) => p.open)
+        if (tried) {
+          if (state.phase === 'lobby' && !message.list.some((p) => p.id === tried)) fail('The other device closed the game. Ask for new digits.')
+          return
+        }
         if (!host) return fail('Nobody is waiting with these digits. Check them on the other device.')
-        state.asked = host.id
-        state.role = 'guest'
+        tried = state.asked = host.id
         asking.set(host.id, ws)
         to(ws, host.id, { k: 'join' })
       }, () => state?.phase === 'lobby' && fail('The meeting point does not answer. Try again in a moment.'))
-    },
-    options: (body) => {
-      if (state?.role === 'host' && !two) options(body)
-    },
-    nation: async (body) => {
-      state.nations[state.me] = body.nation
-      say({ k: 'nation', nation: body.nation })
-      await begin()
     },
     takeback: () => send(`@${two.seat} back`),
     alone: async () => {
@@ -372,17 +464,19 @@ export const createPair = (engine) => {
     leave,
   }
 
-  const shown = () => state && { ...state, phase: state.phase === 'alone' ? 'playing' : state.phase }
+  const shown = () => state && { ...state, wish, phase: state.phase === 'alone' ? 'playing' : state.phase }
 
   const resume = async () => {
     const found = await run({ do: 'info' })
     if (!found.two || state) return
     two = found.two
-    state = { phase: 'lost', role: two.seat ? 'guest' : 'host', me: two.seat, name, other: two.other, nations: two.nations, ended: found.ended ?? [], here: [] }
+    state = { phase: 'lost', role: two.seat ? 'guest' : 'host', me: two.seat, name, other: two.other, nations: two.nations, ended: found.ended ?? [], here: [], levels: {}, left: two.gone }
     rejoin()
   }
 
   const ready = resume().catch((error) => console.warn(error.message))
+  document.addEventListener('visibilitychange', wake)
+  addEventListener('online', wake)
 
   return {
     state: async () => {
@@ -391,15 +485,18 @@ export const createPair = (engine) => {
     },
     handle: async (body) => {
       await ready
+      wish = body.wish ?? wish
       await acts[body.do]?.(body)
       return { pair: shown() }
     },
     play: async (say) => {
       await ready
-      if (!two || state.left && state.phase !== 'alone') return null
+      if (!two) return null
+      if (state.elsewhere) throw new Error('This game is open in another window. Your order was not given.')
+      if (state.left && state.phase !== 'alone') throw new Error('The other player has left. Press Computer takes over to go on.')
       const done = await send([`@${two.seat}`, ...say, 0, 0].slice(0, 4).join(' '))
       if (done) return done
-      throw new Error('The other device is not connected. Your order was not given.')
+      throw new Error(done === null ? 'The other device is not connected. Your order was not given.' : 'No answer from the other device yet. Your order is unconfirmed.')
     },
     leave: async () => {
       await ready
