@@ -18,7 +18,7 @@
   }
   if (!window.WebAssembly || !window.Worker) document.querySelector('#splash p').textContent = 'This browser cannot run the game. Use a current Chrome, Edge or Firefox.'
 
-  const paths = ['/game', '/rules', '/runs', '/alive', '/new', '/play', '/resume', '/export', '/import', '/sim']
+  const paths = ['/game', '/rules', '/runs', '/finished', '/alive', '/new', '/play', '/resume', '/export', '/import', '/sim']
   const engine = new Worker('worker.js', { type: 'module' })
   const waiting = new Map()
   const network = window.fetch.bind(window)

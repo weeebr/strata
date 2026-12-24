@@ -3,6 +3,8 @@ const kept = 50
 const earlier = 'This game was saved by an earlier version. It continues with that version, so it plays exactly as before. New games use the newest one.'
 
 const unsaved = 'This browser cannot save your game. Export it before you close this page.'
+const restored = 'The game stopped and was restored from your save.'
+const moved = 'The version this run was played on stopped with an error, so it now continues on the newest one. Nothing was lost.'
 const order = /^(@[01] (back|away|here)|(@[01] )?(go|-?\d+) -?\d+ -?\d+) \d+ \w+ -?\d+ -?\d+$/
 
 const revOf = ({ setup, commands }) => `${commands.length}.${commands.length ? commands.at(-1).split(' ').at(-3) : setup.start}`
@@ -22,37 +24,51 @@ export const createHost = ({ store, open, program, rules }) => {
     return { engine, opening }
   }
 
-  const replay = async (run) => {
+  const replay = async (run, then) => {
     const older = run.setup.program ? [run.setup.program] : (await store.keys('files')).filter((key) => key.startsWith('program-'))
     let reached = 0
-    for (const name of new Set(run.setup.two ? older : [program.name, ...older])) {
-      try {
-        const { engine, opening } = await launch(run.setup, name)
-        if (opening.hash !== run.setup.start) continue
-        let matched = 1, same = true
-        for (const command of run.commands) {
-          const words = command.split(' ')
-          const state = JSON.parse(await engine.line(`quiet ${words.slice(0, -4).join(' ')}`))
-          same = state.turn === +words.at(-4) && state.hash === words.at(-3)
+    run.died = false
+    for (const name of new Set(run.setup.two ? older : run.setup.program ? [...older, program.name] : [program.name, ...older])) {
+      for (const again of [true, false]) {
+        try {
+          const { engine, opening } = await launch(run.setup, name)
+          if (opening.hash !== run.setup.start) break
+          let matched = 1, same = true
+          for (const command of run.commands) {
+            const words = command.split(' ')
+            const state = JSON.parse(await engine.line(`quiet ${words.slice(0, -4).join(' ')}`))
+            same = state.turn === +words.at(-4) && state.hash === words.at(-3)
+            if (!same) break
+            matched = state.turn
+          }
+          reached = Math.max(reached, matched)
           if (!same) break
-          matched = state.turn
+          let state = true
+          if (then) {
+            await engine.line('forget')
+            state = JSON.parse(await engine.line(then))
+          }
+          if (name !== program.name && !then) notices.push(earlier)
+          else if (name === program.name && run.died) notices.push(moved)
+          run.engine = engine
+          run.fresh = !then
+          run.setup = { ...run.setup, program: name }
+          return state
+        } catch (error) {
+          console.warn(`${run.id}: ${name}: ${error.message}`)
+          if (!again) run.died ||= !!await store.get('files', name)
         }
-        reached = Math.max(reached, matched)
-        if (!same) continue
-        if (name !== program.name) notices.push(earlier)
-        run.engine = engine
-        run.fresh = true
-        run.setup = { ...run.setup, program: name }
-        return true
-      } catch (error) {
-        console.warn(`${run.id}: ${name}: ${error.message}`)
       }
     }
     run.reached = reached
     return false
   }
 
-  const explain = (run) => `The saved run of ${run.setup.name} at turn ${run.commands.length ? turnOf(run.commands.at(-1)) : 1} cannot be continued exactly: the game has changed since it was saved. The save is kept.${run.reached ? ` It still matches up to turn ${run.reached}, and you can continue from there as a new run.` : ''}`
+  const explain = (run) => {
+    const start = `The saved run of ${run.setup.name} at turn ${run.commands.length ? turnOf(run.commands.at(-1)) : 1}`
+    if (run.died) return `${start} stops the game with an error. The save is kept, and a later version may open it.`
+    return `${start} cannot be continued exactly: the game has changed since it was saved. The save is kept.${run.reached ? ` It still matches up to turn ${run.reached}, and you can continue from there as a new run.` : ''}`
+  }
 
   const save = (run) => {
     const { id, setup, commands } = run
@@ -66,8 +82,12 @@ export const createHost = ({ store, open, program, rules }) => {
     await save(run)
     await store.put('files', 'last', run.id)
     const others = (await runs()).filter((other) => other.id !== run.id)
-    for (const other of others.splice(kept - 1)) await store.del('runs', other.id)
-    const used = new Set([run, ...others].flatMap(({ setup }) => [`rules-${setup.rules}`, setup.program]).concat(program.name, `rules-${digest}`, 'last'))
+    const reached = ({ commands }) => commands.length ? turnOf(commands.at(-1)) : 1
+    for (const other of others.slice(20).reverse().sort((a, b) => reached(a) - reached(b)).slice(0, Math.max(others.length - (kept - 1), 0))) {
+      await store.del('runs', other.id)
+      others.splice(others.indexOf(other), 1)
+    }
+    const used = new Set([run, ...others].flatMap(({ setup }) => [`rules-${setup.rules}`, setup.program]).concat(program.name, `rules-${digest}`, 'last', 'finished'))
     for (const key of await store.keys('files')) if (!used.has(key)) await store.del('files', key)
   }
 
@@ -80,11 +100,13 @@ export const createHost = ({ store, open, program, rules }) => {
   const newRun = async (seed, nation = 0, world = 0, rivals = 2, level = current?.setup.level ?? 1, together) => {
     await store.put('files', `rules-${digest}`, rules)
     await store.put('files', program.name, program.data)
-    const setup = { seed, nation, world, rivals, level: Math.min(level, 1), rules: digest, program: program.name, ...together }
+    const setup = { seed, nation, world, rivals, level: Math.min(level, 1), science: 1, rules: digest, program: program.name, ...together }
     const { engine, opening } = await launch(setup, program.name)
     setup.name = JSON.parse(rules.replace(/^\uFEFF/, '')).nations[opening.nations[0].type].name
     setup.start = opening.hash
     await change({ id: await freeId(), setup, commands: [], engine })
+    const stale = notices.indexOf(earlier)
+    if (stale >= 0) notices.splice(stale, 1)
   }
 
   const randomSeed = () => 1 + Math.floor(Math.random() * 99999)
@@ -114,7 +136,7 @@ export const createHost = ({ store, open, program, rules }) => {
     if (!await replay(current)) {
       notices.push(`${explain(current)} A new run was started instead.`)
       await newRun(randomSeed())
-    } else if (!moved) notices.push('The game stopped and was restored from your save.')
+    } else if (!moved && !current.died) notices.push(restored)
   }
 
   const answer = (state) => {
@@ -127,15 +149,28 @@ export const createHost = ({ store, open, program, rules }) => {
   }
 
   const look = async () => {
-    for (let again = true;; again = false) {
-      await recover()
-      try {
+    await recover()
+    try {
+      return answer(JSON.parse(await current.engine.line('full')))
+    } catch (error) {
+      console.warn(error.message)
+      current.engine = null
+      const state = await replay(current, 'full')
+      if (!state) {
+        notices.push(`${explain(current)} A new run was started instead.`)
+        await newRun(randomSeed())
         return answer(JSON.parse(await current.engine.line('full')))
-      } catch (error) {
-        current.engine = null
-        if (!again) throw error
       }
+      if (!current.died) notices.push(restored)
+      return answer(state)
     }
+  }
+
+  const record = async ({ turn, ending, winner, nations }) => {
+    const { name, seed, world, rivals, level } = current.setup
+    const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
+    const row = { run: current.id, date: new Date().toISOString(), turn, how: endings[ending], won: winner === 0, winner: table.nations[nations[winner]?.type]?.name ?? null, name, seed, world, rivals, level }
+    await store.put('files', 'finished', [...await store.get('files', 'finished') ?? [], row])
   }
 
   const play = async (body) => {
@@ -167,15 +202,21 @@ export const createHost = ({ store, open, program, rules }) => {
     } catch (error) {
       console.warn(error.message)
       current.engine = null
-      notices.push('Your last command was not applied.')
-      return look()
+      state = await replay(current, command)
+      if (!state) {
+        notices.push('The game stopped with an error on that order, so it was not applied. Your run is kept as it was before it.')
+        return look()
+      }
+      if (!current.died) notices.push(restored)
     }
     if (state.changed) {
       current.commands.push(`${command} ${state.turn} ${state.hash} ${state.ending} ${state.winner}`)
       try {
         await save(current)
+        if (state.ending) await record(state)
       } catch (error) {
-        notices.push(`Your last move could not be saved (${error.message}). It will be tried again with your next move.`)
+        console.warn(error.message)
+        notices.push('Your last move could not be saved. Free some disk space; it will be tried again with your next move.')
       }
     }
     state = answer(state)
@@ -260,14 +301,17 @@ export const createHost = ({ store, open, program, rules }) => {
     return look()
   }
 
-  const list = async () => (await runs()).filter(({ setup }) => !setup.two).slice(0, 10).map(({ id, setup, commands, used }) => {
+  const list = async () => Promise.all((await runs()).filter(({ setup }) => !setup.two).slice(0, 10).map(async ({ id, setup, commands, used }) => {
     const words = commands.at(-1)?.split(' ')
     const ending = words ? +words.at(-2) : 0
     let result = ending ? `${+words.at(-1) ? 'lost' : 'won'} ${endings[ending]}` : 'running'
     if (setup.program !== program.name) result += current?.id === id ? ', on an earlier version without newer fixes' : ', last played on an earlier version'
     const at = new Date(used), two = (value) => String(value).padStart(2, '0')
-    return { run: id, two: !!setup.two, nation: setup.name, level: setup.level ?? 1, turn: words ? +words.at(-4) : 1, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
-  })
+    const table = JSON.parse(String(await store.get('files', `rules-${setup.rules}`) ?? '{}').replace(/^\uFEFF/, ''))
+    const turn = words ? +words.at(-4) : 1
+    const text = `Turn ${turn}${table.tuning ? ` of ${table.tuning.turns}` : ''} on ${table.worlds?.[setup.world]?.name ?? 'an unknown world'}, ${setup.rivals} ${setup.rivals === 1 ? 'rival' : 'rivals'}, ${['Easy', 'Hard'][Math.min(setup.level ?? 1, 1)]}, map ${setup.seed}. ${result[0].toUpperCase()}${result.slice(1)}, last played ${at.getDate()} ${at.toLocaleDateString('en-GB', { month: 'short' })}, ${two(at.getHours())}:${two(at.getMinutes())}.${setup.from ? ` Continued from turn ${setup.from.turn}.` : ''}`
+    return { run: id, two: !!setup.two, nation: setup.name, level: setup.level ?? 1, turn, seed: setup.seed, world: setup.world, rivals: setup.rivals, text, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
+  }))
 
   const pack = async () => {
     await recover()
@@ -356,6 +400,7 @@ export const createHost = ({ store, open, program, rules }) => {
     '/two': share,
     '/game': look,
     '/runs': list,
+    '/finished': async () => (await store.get('files', 'finished') ?? []).slice(-200).reverse(),
     '/rules': async () => {
       await recover()
       return store.get('files', `rules-${current.setup.rules}`)
@@ -375,7 +420,7 @@ export const createHost = ({ store, open, program, rules }) => {
       return { status: 200, text: typeof result === 'string' ? result : JSON.stringify(result) }
     } catch (error) {
       console.error(error)
-      return { status: error instanceof RangeError ? 400 : 500, text: JSON.stringify({ error: `The game had a problem: ${error.message}. Your saves are kept.` }) }
+      return error instanceof RangeError ? { status: 400, text: JSON.stringify({ error: 'That did not work. Your run is safe.' }) } : { status: 500, text: JSON.stringify({ error: 'Something went wrong. Your saves are kept.' }) }
     }
   }
 }

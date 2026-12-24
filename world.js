@@ -1,7 +1,7 @@
 import { models, squads, stride } from './models.js'
 import * as shaders from './shaders.js'
 
-const root3 = Math.sqrt(3), detail = 6, patch = 3 * detail * (detail + 1) + 1, fastGap = 10, frameGap = 31, calmGap = 48, lateMs = 25, walkFor = 1.1, stirFor = 4, idleGap = 500, restAfter = 60000, burst = 2000, budgetMs = 10, slotFloats = 13, blocks = 7, farAway = 15, many = 40
+const root3 = Math.sqrt(3), detail = 6, patch = 3 * detail * (detail + 1) + 1, fastGap = 10, frameGap = 31, calmGap = 48, lateMs = 25, stirFor = 4, idleGap = 500, restAfter = 60000, burst = 2000, budgetMs = 10, slotFloats = 13, blocks = 7, farAway = 15, midAway = 7.5, many = 40
 const sides = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]
 const ocean = 0, coast = 1, lake = 2, grassland = 3, plains = 4, desert = 5, tundra = 6, snow = 7, mountains = 8
 const forest = 1, rainforest = 2, marsh = 3, oasis = 4
@@ -233,7 +233,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const grade = (city) => city.people < 3 ? 0 : city.people < 7 ? 1 : city.people < 13 ? 2 : 3
 
   const scenery = new Array(hexes).fill(null), dirty = new Set()
-  let troops = new Map(), cityAt = new Map(), fallen = [], blows = [], crowd = new Map()
+  let troops = new Map(), cityAt = new Map(), crowd = new Map(), army = [], play = null, drifting = null, markedAt = -9, markedKey = '', markedHex = 0, held = null, shakeAt = 0
+  const flying = new Set(), busy = new Set()
   const mounts = new Set(['horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank'])
   const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
   const sacked = new Set()
@@ -274,8 +275,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
       const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
       for (let k = 0; k < guards; k++) { const a = [5, 4, 1, 2][k] * Math.PI / 3 + Math.PI / 6, d = .36 + size * .05, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14 && heightOf(x, z) > .02) { put('watch', x, z, .85 + size * .1, 0, { tint }); taken.push([x, z, .07]) } }
-      const special = [['Monument', 'obelisk'], ['Granary', 'storehouse'], ['Library', 'hall'], ['Market', 'market'], ['Water Mill', 'windmill'], ['Workshop', 'brickhouse'], ['University', 'college'], ['Factory', 'works'], ['Power Plant', 'works'], ['Barracks', 'barn'], ['Bank', 'bank'], ['Public School', 'college']].filter(([name]) => has(name))
-      if (city.capital && has('Temple')) special.push(['Temple', 'temple'])
+      const special = [['Monument', 'obelisk'], ['Granary', 'storehouse'], ['Library', 'hall'], ['Market', 'market'], ['Water Mill', 'windmill'], ['Workshop', 'brickhouse'], ['University', 'college'], ['Factory', 'works'], ['Power Plant', 'works'], ['Barracks', 'barracks'], ['Aqueduct', 'aqueduct'], ['Bank', 'bank'], ['Public School', 'college']].filter(([name]) => has(name))
+      if (has('Temple')) special.push(['Temple', 'temple'])
       const sites = [[.44, 1], [.44, 5], [.44, 7], [.44, 11], [.44, 9], [.55, 0], [.55, 6], [.55, 8], [.55, 10], [.55, 2], [.55, 4], [.69, 7], [.69, 11], [.69, 9], [.69, 1], [.69, 5]], site = (kind, i, scale) => build(kind, sites[i % sites.length][0], sites[i % sites.length][1] * Math.PI / 6, scale)
       const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'rampart', 'Oxford University': 'college', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket' })[b.name])
       const tall = ['spire', 'rocket', 'dome', 'college', 'library', 'pyramid', 'rampart', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
@@ -309,11 +310,11 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       for (const [d, a, lane] of lots) {
         i++
         if (d > reach || n >= wanted) continue
-        const x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d
-        if (d < .34 || street(x, z) || !free(x, z, .056) || spoke(x, z) < .075) continue
+        const far = d + (roll(i, 36) - .5) * .08, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
+        if (d < (Math.sin(a) < .25 ? .24 : .34) || street(x, z) || !free(x, z, .056) || spoke(x, z) < .075) continue
         const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
         const kind = size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
-        put(burnt && n % 3 ? 'ruin' : kind === 'tenement' && d > .5 ? 'brickhouse' : kind, x, z, (size ? d < .42 ? 1.02 : .86 : .84) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]), { tint }); taken.push([x, z, .05]); n++
+        put(burnt && n % 3 ? 'ruin' : kind === 'tenement' && d > .5 ? 'brickhouse' : kind, x, z, (size ? d < .42 ? 1.02 : .86 : .84) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .05]); n++
       }
       for (let k = 0; k < (grand ? 34 : 12); k++) {
         const d = .34 + .4 * Math.sqrt(roll(k, 34)), a = roll(k, 35) * Math.PI * 2, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d
@@ -331,7 +332,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (era >= 2) for (let k = 0; k < 6; k++) for (const d of era > 2 ? [.3, .52] : [.24]) { const a = k * Math.PI / 3 + .065 / d, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (d < reach && free(x, z, .012)) put('lamp', x, z, 1) }
       if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, 1.72, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, city.capital ? 1.3 : 1.1, 0, { tint }) }
       if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h] - .12, .6, 1) }
-      if (city.health < 60) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 2) }
+      if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 2) }
       if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
       for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * .2, z = Z[h] + .2; put('banner', x, z, city.capital ? 1.3 + size * .2 : .8 + size * .2, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
       for (const flag of out.get('banner')) flag[10] = flag[1]
@@ -426,7 +427,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       const sort = (list) => { for (const i of list) (i[6] ? moving : still).push(i) }
       for (let h = 0; h < hexes; h++) {
         const list = scenery[h]?.get(kind)
-        if (!list) continue
+        if (!list || kind === 'banner' && flying.has(h)) continue
         const spots = clutter.has(kind) && crowd.get(h)
         sort(spots ? list.filter((i) => spots.every(([x, z]) => Math.hypot(i[0] - x, (i[2] - z) * (i[2] > z ? .6 : 1)) > .4)) : list)
       }
@@ -477,8 +478,9 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   }
 
   const unlaid = new Set(), bare = new Set(), urgent = new Set(), tops = new Float32Array(hexes).fill(NaN)
-  let walked = -9, reshadow = false, clock = 0, stirred = 0, sceneChanged = true, last = 0, awake = true, spots = new Map(), stopped = false
+  let reshadow = false, clock = 0, stirred = 0, sceneChanged = true, last = 0, awake = true, spots = new Map(), stopped = false
   const update = (state) => {
+    finish()
     stirred = clock
     const touched = new Set(), rebuilt = new Set(), oldCities = cityAt
     let flowed = false, unveiled = false
@@ -495,10 +497,10 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     for (const t of state.changed) if (!cityAt.has(t.hex)) { const code = { Farm: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
     for (const hex of oldCities.keys()) if (!cityAt.has(hex)) { hexData[hexSlot(hex) + 2] = 0; touched.add(hex) }
     for (const c of state.cities) {
-      const was = oldCities.get(c.hex), key = (x) => [x.owner, x.people, x.built.join(), x.health < 60].join('/')
+      const was = oldCities.get(c.hex), key = (x) => [x.owner, x.people, x.built.join(), x.health < rules.tuning.cityHealth * .85].join('/')
       if (was && was.owner !== c.owner) sacked.add(c.hex)
-      if (sacked.has(c.hex) && c.health >= 70) sacked.delete(c.hex)
-      if (!was || key(was) !== key(c) || was.health >= 70 !== c.health >= 70) touched.add(c.hex)
+      if (sacked.has(c.hex) && c.health >= rules.tuning.cityHealth) sacked.delete(c.hex)
+      if (!was || key(was) !== key(c) || was.health >= rules.tuning.cityHealth !== c.health >= rules.tuning.cityHealth) touched.add(c.hex)
       hexData[hexSlot(c.hex) + 2] = 1 + age(c) + 4 * grade(c); hexData[hexSlot(c.hex) + 3] = c.capital ? 1 : 0
     }
     const known = [...rebuilt].filter((h) => tiles[h])
@@ -510,79 +512,380 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     seenFrom = null
     if (unveiled) paintMask()
 
-    for (const kind of troops.keys()) { dirty.add(kind); urgent.add(kind) }
-    troops = new Map()
-    const seen = new Map()
-    const armed = (type) => rules.units[type].class !== 'civil'
-    const clash = new Map(), shooting = new Map(), present = new Set(state.units.map((u) => u.id))
-    const apart = (a, b) => Math.max(Math.abs(q[a] - q[b]), Math.abs(r[a] - r[b]), Math.abs(q[a] + r[a] - q[b] - r[b]))
-    const hurt = []
-    for (const u of state.units) { const was = spots.get(u.id); if (was && was.type === u.type && u.health < was.health) hurt.push({ id: u.id, hex: u.hex, owner: u.owner }) }
-    for (const [id, was] of spots) if (!present.has(id) && armed(was.type) && tiles[was.hex]?.visible) hurt.push({ id, hex: was.hex, owner: was.owner })
-    for (const c of state.cities) { const was = oldCities.get(c.hex); if (was && c.health < was.health && was.owner === c.owner) hurt.push({ hex: c.hex, owner: c.owner, city: true }) }
-    const struck = new Set(hurt.map((v) => v.id)), height = (hex) => Math.max(.02, heightOf(X[hex], Z[hex]))
-    blows = blows.filter((e) => clock - e.when < 5)
-    for (const v of still ? [] : hurt) {
-      const foes = state.units.filter((o) => o.owner !== v.owner && armed(o.type) && apart(o.hex, v.hex) <= 2)
-      const hand = foes.find((o) => apart(o.hex, v.hex) <= 1 && struck.has(o.id) && !rules.units[o.type].ranged)
-      const shooter = !hand && (foes.find((o) => rules.units[o.type].ranged && apart(o.hex, v.hex) === 2) ?? foes.find((o) => rules.units[o.type].ranged))
-      const close = hand ?? (!shooter && foes.find((o) => apart(o.hex, v.hex) <= 1))
-      const town = !shooter && !close && !v.city && state.cities.find((c) => c.owner !== v.owner && apart(c.hex, v.hex) <= 2)
-      const add = (kind, x, y, z, turn, scale, phase, mode, range, from = [0, 0, 0]) => blows.push({ kind, when: clock, data: [x, y, z, turn, scale, phase, mode, range, white, ...from, clock] })
-      if (close) {
-        clash.set(close.id, v.hex); if (v.id !== undefined) clash.set(v.id, close.hex)
-        const mx = (X[v.hex] + X[close.hex]) / 2, mz = (Z[v.hex] + Z[close.hex]) / 2
-        for (let i = 0; i < 3; i++) { const x = mx + (chance(v.hex, i, 80) - .5) * .5, z = mz + (chance(v.hex, i, 81) - .5) * .5; add('clash', x, Math.max(.02, heightOf(x, z)) + .03, z, i * 2, 1.8, i / 3, 10, i * .5) }
-      } else if (shooter || town) {
-        const source = shooter || town, siege = shooter && rules.units[shooter.type].class === 'siege', from = [X[source.hex], height(source.hex) + .14, Z[source.hex]]
-        const way = (x, z) => Math.atan2(-(z - from[2]), x - from[0]), y = height(v.hex)
-        if (shooter) shooting.set(shooter.id, v.hex)
-        if (siege) {
-          for (let i = 0; i < 2; i++) { add('shot', X[v.hex], y + (v.city ? .3 : .06), Z[v.hex], way(X[v.hex], Z[v.hex]), 1.3, i * .9, 9, .85, from); add('blast', X[v.hex], y + (v.city ? .26 : 0), Z[v.hex], i, v.city ? 2.4 : 1.8, i * .9, 10, .8) }
-          add('muzzle', from[0], from[1] - .06, from[2], 0, 1.3, 0, 10, 0)
-        } else for (let i = 0; i < 9; i++) {
-          const dx = (chance(v.hex, i, 82) - .5) * .34, dz = (chance(v.hex, i, 83) - .5) * .34
-          add('arrow', X[v.hex] + dx, y + .05, Z[v.hex] + dz, way(X[v.hex] + dx, Z[v.hex] + dz), 1.35, i / 9, 9, .42, [from[0] + dx * .6, from[1], from[2] + dz * .6])
-        }
-      }
-    }
-    for (const [id, was] of spots) {
-      was.id = id
-      if (present.has(id) || !armed(was.type) || !tiles[was.hex]?.visible || !state.units.some((o) => o.owner !== was.owner && (o.hex === was.hex || near[was.hex].includes(o.hex)))) continue
-      fallen.push({ ...was, when: clock })
-    }
-    fallen = still ? [] : fallen.filter((f) => clock - f.when < 4)
-    for (const e of blows) { if (!troops.has(e.kind)) troops.set(e.kind, []); troops.get(e.kind).push(e.data) }
-    for (const f of fallen) for (const [kind, dx, dz, size] of squads[rules.units[f.type].name] ?? squads.Warrior) {
-      if (!troops.has(kind)) troops.set(kind, [])
-      const c = Math.cos(f.turn), s = Math.sin(f.turn), px = f.x + (dx * c + dz * s) * 1.5, pz = f.z + (dz * c - dx * s) * 1.5
-      troops.get(kind).push([px, Math.max(.01, heightOf(px, pz)), pz, f.turn, size * 1.35, chance(f.id, Math.round(dx * 90), Math.round(dz * 90)), 6, 0, pack(colours[f.owner]), 0, 0, 0, f.when])
-    }
+    const seen = new Map(), prior = spots
     for (const u of state.units) {
-      const was = spots.get(u.id), same = was && was.type === u.type && was.owner === u.owner, home = cityAt.has(u.hex), civil = rules.units[u.type].class === 'civil', shared = state.units.some((o) => o.hex === u.hex && (rules.units[o.type].class === 'civil') !== civil), x = X[u.hex] + (home ? civil ? -.5 : .52 : shared ? civil ? .24 : -.22 : 0), z = Z[u.hex] + (home ? .4 : civil ? .3 : shared ? -.2 : 0)
-      const moved = same && was.hex !== u.hex && Math.hypot(was.x - x, was.z - z) < 9, facing = clash.get(u.id) ?? shooting.get(u.id), turn = facing !== undefined ? Math.atan2(-(Z[facing] - z), X[facing] - x) : moved ? Math.atan2(-(z - was.z), x - was.x) : same ? was.turn : u.owner * 1.3 + .4
-      if (moved && !still) walked = clock
-      seen.set(u.id, { type: u.type, owner: u.owner, hex: u.hex, health: u.health, x, z, turn })
-      const squad = squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * u.health / 100)) : squad.length
-      const press = clash.has(u.id) ? .3 : 0, ax = press && (X[facing] - X[u.hex]) * press, az = press && (Z[facing] - Z[u.hex]) * press
-      const rank = (kind, dx, dz, size) => {
-        const c = Math.cos(turn), s = Math.sin(turn), loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0, ox = (dx + jx) * c + (dz + jz) * s, oz = (dz + jz) * c - (dx + jx) * s, px = x + ax + ox * 1.5, pz = z + az + oz * 1.5, fx = moved ? was.x + ox * 1.5 : px, fz = moved ? was.z + oz * 1.5 : pz
-        if (!troops.has(kind)) troops.set(kind, [])
-        troops.get(kind).push([px, Math.max(.01, heightOf(px, pz)), pz, turn + own * .7, size * (1 + own * .14), chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), clash.has(u.id) && kind !== 'banner' && kind !== 'shade' ? 7 : 2, mounts.has(kind) ? 1 : 0, pack(colours[u.owner]), fx, Math.max(.01, heightOf(fx, fz)), fz, moved && !still ? clock : -9])
-      }
-      squad.slice(0, alive).forEach(([kind, dx, dz, size]) => { rank(kind, dx, dz, size * 1.35); rank('shade', dx, dz, size * 1.3 * (mounts.has(kind) ? 1.5 : .65)) })
-      if (rules.units[u.type].class !== 'civil') rank('banner', -.17, .16, 1.2)
+      const was = prior.get(u.id), same = was && was.type === u.type && was.owner === u.owner, home = cityAt.has(u.hex), civil = rules.units[u.type].class === 'civil', shared = state.units.some((o) => o.hex === u.hex && (rules.units[o.type].class === 'civil') !== civil), x = X[u.hex] + (home ? civil ? -.26 : .03 : shared ? civil ? .24 : -.22 : 0), z = Z[u.hex] + (home ? civil ? .26 : .4 : civil ? .3 : shared ? -.2 : 0)
+      const moved = same && was.hex !== u.hex && Math.hypot(was.x - x, was.z - z) < 9, turn = moved ? heading(was.x, was.z, x, z) : same ? was.turn : u.owner * 1.3 + .4
+      seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.health, moves: u.moves, x, z, turn, done: u.owner === 0 && u.moves === 0, rest: u.owner === 0 && !!u.rest && !u.exploring, sleeps: u.owner === 0 && !!u.asleep, goes: u.owner === 0 && u.goal >= 0 })
     }
+    const passed = state.units.some((u) => u.owner === 0 && u.moves > prior.get(u.id)?.moves)
+    const acts = !prior.size || still ? [] : (state.acts ?? derive(prior, seen, oldCities, state.cities, !passed)).concat(state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })))
     spots = seen
-    const before = crowd
+    before = prior
+    army = state.units
+    const stood = crowd
     crowd = new Map()
     for (const u of state.units) { const v = seen.get(u.id); if (!crowd.has(u.hex)) crowd.set(u.hex, []); crowd.get(u.hex).push([v.x, v.z]) }
-    for (const h of new Set([...before.keys(), ...crowd.keys()])) if (String(before.get(h)) !== String(crowd.get(h))) for (const kind of scenery[h]?.keys() ?? []) if (clutter.has(kind)) dirty.add(kind)
-    for (const kind of troops.keys()) { dirty.add(kind); urgent.add(kind) }
-    if (bare.size <= many) gather(4)
+    for (const h of new Set([...stood.keys(), ...crowd.keys()])) if (String(stood.get(h)) !== String(crowd.get(h))) for (const kind of scenery[h]?.keys() ?? []) if (clutter.has(kind)) dirty.add(kind)
+    if (acts.length) start(acts)
+    else muster()
     if (reshadow && !dirty.size && !unlaid.size) { reshadow = false; sceneChanged = true }
     sendHexes(); wake()
   }
+
+  let before = new Map()
+  const heading = (ax, az, bx, bz) => Math.atan2(-(bz - az), bx - ax)
+  const apart = (a, b) => Math.max(Math.abs(q[a] - q[b]), Math.abs(r[a] - r[b]), Math.abs(q[a] + r[a] - q[b] - r[b]))
+  const armed = (type) => rules.units[type].class !== 'civil'
+  const lift = (x, z) => Math.max(.01, heightOf(x, z))
+  const figures = (u, health = u.health) => {
+    const squad = squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
+    const out = [], town = cityAt.has(u.hex) ? .5 : 1
+    const rank = (kind, dx, dz, size, at) => {
+      const loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0
+      out.push({ kind, at, dx: (dx + jx) * 1.5 * town, dz: (dz + jz) * 1.5 * town, skew: own * .7, size: size * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
+    }
+    squad.forEach(([kind, dx, dz, size], i) => { rank(kind, dx, dz, size * 1.35, i); rank('shade', dx, dz, size * 1.3 * (mounts.has(kind) ? 1.5 : .65), i) })
+    if (armed(u.type)) rank('banner', -.17, .16, 1.2, 0)
+    return { list: out, alive }
+  }
+  const stand = (f, x, z, turn) => { const c = Math.cos(turn), s = Math.sin(turn), px = x + f.dx * c + f.dz * s, pz = z + f.dz * c - f.dx * s; return [px, lift(px, pz), pz] }
+
+  const muster = () => {
+    for (const kind of troops.keys()) { dirty.add(kind); urgent.add(kind) }
+    troops = new Map()
+    for (const u of army) {
+      if (busy.has(u.id)) continue
+      const v = spots.get(u.id), { list, alive } = figures(v)
+      for (const f of list) {
+        if (f.at >= alive) continue
+        const [x, y, z] = stand(f, v.x, v.z, v.turn)
+        if (!troops.has(f.kind)) troops.set(f.kind, [])
+        troops.get(f.kind).push([x, y, z, v.turn + f.skew, f.size, f.phase, 2, f.mounted + (f.figure ? (v.done ? 2 : 0) + (v.rest ? 4 : 0) + (v.sleeps ? 8 : 0) + (v.goes ? 16 : 0) : 0), f.tint, x, y, z, -9])
+      }
+    }
+    for (const kind of troops.keys()) { dirty.add(kind); urgent.add(kind) }
+    if (bare.size <= many) gather(4)
+  }
+
+  const route = (from, to) => {
+    const path = [from]
+    for (let at = from; at !== to && path.length < 9;) {
+      const off = (h) => Math.abs((X[h] - X[from]) * (Z[to] - Z[from]) - (Z[h] - Z[from]) * (X[to] - X[from]))
+      at = near[at].filter((h) => h >= 0).reduce((best, h) => apart(h, to) < apart(best, to) || apart(h, to) === apart(best, to) && off(h) < off(best) ? h : best, at)
+      if (at === path.at(-1)) break
+      path.push(at)
+    }
+    if (path.at(-1) !== to) path.push(to)
+    return path
+  }
+
+  const derive = (prior, seen, oldCities, cities, mine) => {
+    const blows = [], used = new Set(), took = new Set()
+    const after = (u) => { const now = seen.get(u.id); return now && now.type === u.type && now.owner === u.owner ? now : null }
+    const hurt = [...prior.values()].filter((u) => {
+      const now = after(u)
+      if (now) return now.health < u.health
+      return !seen.has(u.id) && armed(u.type) && !!tiles[u.hex]?.visible && [...prior.values()].some((o) => o.owner !== u.owner && apart(o.hex, u.hex) <= 2)
+    }).sort((a, b) => (a.owner === 0 === mine) - (b.owner === 0 === mine))
+    const reach = (o) => rules.units[o.type].range || 1
+    const worth = (o, v) => {
+      if (o.owner === v.owner || !armed(o.type) || used.has(o.id)) return 0
+      const now = after(o), d = apart(o.hex, v.hex), spent = now && o.owner === 0 && mine && now.moves < o.moves
+      if (d > Math.max(2, reach(o))) return 0
+      if (now && now.hex === v.hex && d === 1) return 6
+      if (spent && d <= reach(o)) return 5
+      if (d === 1 && hurt.includes(o)) return 4
+      if (rules.units[o.type].ranged && d <= reach(o)) return 2
+      return d === 1 ? 1 : 0
+    }
+    const blow = (o, v, more) => blows.push({ k: 'hit', id: o?.id ?? -1, type: o?.type ?? -1, by: o?.owner ?? -1, from: o?.hex ?? -1, target: v?.id ?? -1, foeType: v?.type ?? -1, foe: v?.owner ?? -1, at: v?.hex ?? -1, dealt: 0, taken: 0, ranged: o ? +!!rules.units[o.type].ranged : 1, dead: 0, city: -1, tower: -1, ...more })
+    const follow = (o, hex) => { took.add(o.id); blows.push({ k: 'move', id: o.id, type: o.type, owner: o.owner, path: [o.hex, hex] }) }
+    for (const v of hurt) {
+      if (used.has(v.id)) continue
+      const o = [...prior.values()].reduce((best, u) => worth(u, v) > (best ? worth(best, v) : 0) ? u : best, null), now = after(v)
+      const town = !o && [...oldCities.values()].find((c) => c.owner !== v.owner && apart(c.hex, v.hex) <= 2)
+      if (!o && !town && now) continue
+      used.add(v.id)
+      if (o) used.add(o.id)
+      const end = o && after(o)
+      blow(o, v, { from: o?.hex ?? (town ? town.hex : -1), dealt: v.health - (now?.health ?? 0), taken: o ? o.health - (end?.health ?? 0) : 0, dead: !now ? 1 : o && !end ? 2 : 0, tower: town ? town.id : -1 })
+      if (end && !now && end.hex === v.hex && o.hex !== v.hex) follow(o, v.hex)
+    }
+    const conquests = []
+    for (const c of cities) {
+      const was = oldCities.get(c.hex)
+      if (!was || !tiles[c.hex]?.visible || was.owner === c.owner && c.health >= was.health) continue
+      const score = (u) => u && u.owner !== was.owner && armed(u.type) && !used.has(u.id) && apart(u.hex, c.hex) <= 2 ? (after(u)?.hex === c.hex ? 5 : 0) + (after(u) && after(u).moves < u.moves ? 3 : 0) + (apart(u.hex, c.hex) === 1 || rules.units[u.type].ranged ? 1 : 0) : 0
+      const o = [...prior.values()].reduce((best, u) => score(u) > score(best) ? u : best, null)
+      if (o) {
+        used.add(o.id)
+        blow(o, null, { at: c.hex, foe: was.owner, city: c.id, dead: after(o) ? 0 : 2 })
+        if (after(o)?.hex === c.hex) follow(o, c.hex)
+      }
+      if (was.owner !== c.owner) conquests.push({ k: 'taken', city: c.id, hex: c.hex, owner: c.owner, from: was.owner })
+    }
+    const moves = []
+    for (const now of seen.values()) {
+      const was = prior.get(now.id)
+      if (!was || was.type !== now.type || was.owner !== now.owner || was.hex === now.hex || took.has(now.id) || Math.hypot(was.x - now.x, was.z - now.z) >= 9) continue
+      moves.push({ k: 'move', id: now.id, type: now.type, owner: now.owner, path: route(was.hex, now.hex) })
+    }
+    return [...moves, ...blows, ...conquests]
+  }
+
+  const quiet = () => {
+    const done = play
+    if (!done) return
+    play = null
+    seenWidth = -1
+    for (const timer of done.timers) clearTimeout(timer)
+    for (const k of Object.values(kinds)) k.acting = 0
+    busy.clear()
+    for (const h of flying) dirty.add('banner')
+    flying.clear()
+    urgent.add('banner')
+    muster()
+    done.resolve()
+    if (held) { glide(...held); held = null }
+    wake()
+  }
+  const finish = () => {
+    if (!play) return
+    for (const hit of play.hits.splice(0)) play.onHit?.(hit)
+    quiet()
+  }
+
+  const start = (acts, { fast = false, onHit } = {}) => {
+    quiet()
+    const t = clock, motions = new Map(), walkers = new Map(), tracks = new Map(), ready = new Map(), where = new Map(), hp = new Map(), hits = [], timers = [], cues = [], merged = new Set()
+    const theirs = acts.some((a) => (a.k === 'move' ? a.owner : a.k === 'hit' ? a.by : 0) !== 0)
+    const pace = (fast ? .6 : 1) * (theirs ? .85 : 1)
+    let resolve, segment = null
+    const promise = new Promise((done) => resolve = done)
+    const put = (kind, x, y, z, turn, size, phase, mode, range, tint, fx, fy, fz, from, long = 0) => {
+      if (!motions.has(kind)) motions.set(kind, [])
+      const item = [x, y, z, turn, size, phase, mode + Math.min(.999, long / 4), range, tint, fx, fy, fz, from]
+      motions.get(kind).push(item)
+      segment?.items.push(item)
+    }
+    const take = (id, at) => {
+      const follows = tracks.has(id)
+      if (!follows) tracks.set(id, [])
+      tracks.get(id).push(segment = { at, items: [] })
+      busy.add(id)
+      return follows
+    }
+    const unit = (id, type, owner, hex) => {
+      if (!where.has(id)) {
+        const v = before.get(id) ?? spots.get(id)
+        where.set(id, v && v.type === type && v.owner === owner ? { ...v } : { id, type, owner, hex, health: 100, x: X[hex], z: Z[hex], turn: owner * 1.3 + .4 })
+        hp.set(id, where.get(id).health)
+      }
+      const u = where.get(id)
+      if (u.hex !== hex) Object.assign(u, { hex, x: X[hex], z: Z[hex] })
+      return u
+    }
+    const spin = (from, to) => Math.round(((Math.atan2(Math.sin(from - to), Math.cos(from - to)) / (Math.PI * 2)) + .5) * 255)
+    const walk = (f, nodes, turns, old, when, long, waits) => {
+      const legs = nodes.length - 1, delay = waits ? 0 : .02 + f.phase * .04
+      for (let i = 0; i < legs; i++) {
+        const [ax, ay, az] = stand(f, nodes[i][0], nodes[i][1], i ? turns[i] : old), [bx, by, bz] = stand(f, nodes[i + 1][0], nodes[i + 1][1], turns[i])
+        put(f.kind, bx, by, bz, turns[i] + f.skew, f.size, f.phase, 11, f.mounted + 2 * i + 64 * legs + 2048 * (i ? 128 : spin(old, turns[0])) + (waits ? 524288 : 0), f.tint, ax, ay, az, when + delay, long)
+      }
+    }
+    const march = (act, when, long, follows) => {
+      const u = unit(act.id, act.type, act.owner, act.path[0]), last = act.path.at(-1), now = spots.get(act.id)
+      const end = now && now.hex === last && now.owner === act.owner ? [now.x, now.z] : [X[last], Z[last]]
+      const nodes = act.path.map((h, i) => i === 0 ? [u.x, u.z] : i === act.path.length - 1 ? end : [X[h], Z[h]])
+      const turns = nodes.slice(1).map(([x, z], i) => heading(nodes[i][0], nodes[i][1], x, z))
+      const waits = take(act.id, when), { list, alive } = figures({ ...u, hex: last }, hp.get(act.id))
+      for (const f of list) if (f.at < alive) walk(f, nodes, turns, u.turn, when, long, waits)
+      if (!follows) walkers.set(last, { nodes, when: when + .03, long })
+      const land = tiles[last]?.terrain
+      segment = null
+      if (land > lake && land !== snow) { puff('dust', nodes[0][0], nodes[0][1], 1.1, when, .32); puff('dust', end[0], end[1], 1.1, when + long * .7, .32) }
+      Object.assign(u, { hex: last, x: end[0], z: end[1], turn: turns.at(-1) })
+      if (now && now.hex === last) now.turn = u.turn
+    }
+    const puff = (kind, x, z, size, when, long, up = 0) => put(kind, x, lift(x, z) + up, z, chance(Math.round(x * 50), Math.round(z * 50)) * 6, size, chance(Math.round(x * 90), Math.round(z * 90)), 17, 0, white, 0, 0, 0, when, long)
+    const flight = (kind, a, b, size, when, long, arc, phase = 0) => put(kind, b[0], b[1], b[2], heading(a[0], a[2], b[0], b[2]), size, phase, 16, arc, white, a[0], a[1], a[2], when, long)
+    const banners = (hex, owner, kind, when, long, grow = 1) => {
+      const c = cityAt.get(hex), size = c ? grade(c) : 1
+      for (const side of c?.capital ? [-1, 1] : [-1]) { const x = X[hex] + side * .2, z = Z[hex] + .2; put('banner', x, lift(x, z), z, 0, (c?.capital ? 1.3 + size * .2 : .8 + size * .2) * grow, chance(hex, side + 2), 18, kind, pack(colours[owner]), 0, 0, 0, when, long) }
+    }
+    const ring = (hex, when) => { for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; puff('dust', X[hex] + Math.cos(a) * .6, Z[hex] + Math.sin(a) * .6, 1.7, when + i * .015, .6, .02) } }
+    const against = (a) => theirs && (a.k === 'hit' && a.foe === 0)
+    const longest = acts.reduce((n, a) => Math.max(n, a.k === 'move' && !against(a) ? a.path.length - 1 : 0), 0)
+    const rest = Math.min(.4, .11 * longest * pace + .06)
+    let end = 0, tail = 0, clashed = 0, queue = 0, started = 0, fought = 0
+    for (const [n, act] of acts.entries()) {
+      segment = null
+      if (merged.has(act)) continue
+      const slot = theirs ? against(act) ? (acts.some((a) => a.k === 'move') ? rest : 0) + Math.min(.24, .12 * fought++) : Math.min(.3, .05 * started++) : queue
+      const when = t + Math.max(slot * pace, ready.get(act.id) ?? 0)
+      if (act.k === 'move') {
+        if (act.path.length < 2) continue
+        const long = Math.min(theirs ? .45 : .6, .11 * (act.path.length - 1)) * pace
+        march(act, when, long)
+        ready.set(act.id, when - t + long)
+        end = Math.max(end, when - t + long + .06)
+        if (!theirs) queue = (when - t + long + .04) / pace
+        continue
+      }
+      if (act.k === 'found') {
+        flying.add(act.hex); dirty.add('banner'); urgent.add('banner')
+        banners(act.hex, act.owner, 1, when, .45 * pace, 1.25)
+        ring(act.hex, when)
+        tail = Math.max(tail, when - t + .8)
+        end = Math.max(end, when - t + .1)
+        continue
+      }
+      if (act.k === 'wonder') {
+        for (let i = 0; i < 12; i++) { const a = i * 2.4; puff('clash', X[act.hex] + Math.cos(a) * .3, Z[act.hex] + Math.sin(a) * .3, 1.3, when + i * .08, .5, .15 + i * .035) }
+        ring(act.hex, when)
+        tail = Math.max(tail, when - t + 1.5)
+        continue
+      }
+      if (act.k === 'taken') {
+        flying.add(act.hex); dirty.add('banner'); urgent.add('banner')
+        const from = Math.max(when, t + clashed)
+        ring(act.hex, from + .2 * pace)
+        banners(act.hex, act.from, 0, from, .32 * pace)
+        banners(act.hex, act.owner, 1, from + .32 * pace, .38 * pace)
+        end = Math.max(end, from - t + .7 * pace)
+        continue
+      }
+      if (act.k !== 'hit') continue
+      const attacker = act.id >= 0 ? unit(act.id, act.type, act.by, act.from) : null, victim = act.target >= 0 ? unit(act.target, act.foeType, act.foe, act.at) : null
+      const town = act.city >= 0, shooting = !!act.ranged
+      const name = attacker ? rules.units[attacker.type].name : '', siege = !!attacker && rules.units[attacker.type].class === 'siege', gun = name === 'Cannon' || name === 'Tank', heavy = siege || name === 'Tank'
+      const contact = (shooting ? siege || gun ? .34 : .3 : heavy ? .27 : .2) * pace, hold = .06 * pace
+      const vx = victim ? victim.x : X[act.at], vz = victim ? victim.z : Z[act.at]
+      const source = attacker ? [attacker.x, attacker.z] : act.from >= 0 ? [X[act.from], Z[act.from]] : [vx + 1.7, vz - .4]
+      const [ax, az] = source, face = heading(ax, az, vx, vz), strike = when + contact
+      const moveIn = attacker && acts.slice(n + 1).find((a) => a.k === 'move' && a.id === act.id && a.path.at(-1) === act.at && a.path[0] === act.from)
+      if (attacker) {
+        const mounted = !!squads[name]?.some(([k]) => mounts.has(k)), share = town ? .52 : mounted ? .62 : .56
+        const sx = ax + (vx - ax) * share, sz = az + (vz - az) * share
+        const had = hp.get(act.id), after = act.dead === 2 ? 0 : had - act.taken
+        const { list, alive } = figures(attacker, had), left = after > 0 ? figures(attacker, after).alive : 0
+        hp.set(act.id, after)
+        const falls = (f) => left === 0 || f.at >= left && f.figure
+        const waits = take(act.id, when)
+        for (const f of list) {
+          if (f.at >= alive) continue
+          const [hx, hy, hz] = stand(f, ax, az, face), turned = spin(attacker.turn, face)
+          if (shooting) put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 15, f.mounted + 4 * waits + 8 * turned, f.tint, hx, hy, hz, when, contact)
+          else { const [px, py, pz] = stand(f, sx, sz, face); put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 12, f.mounted + 4 * waits + 8 * turned, f.tint, px, py, pz, when, contact + hold) }
+          if (!falls(f)) continue
+          const lost = segment.items.at(-1), [fx, fy, fz] = shooting ? [hx, hy, hz] : stand(f, sx, sz, face), group = segment
+          lost[8] = (lost[8] & 0xffffff | Math.round((contact + hold) * 100) << 24) >>> 0
+          segment = null
+          if (f.kind !== 'shade') put(f.kind, fx, fy, fz, face + f.skew, f.size, f.phase, 14, f.mounted + 2, f.tint, fx, fy, fz, strike + hold)
+          segment = group
+        }
+        attacker.turn = face
+        const now = spots.get(act.id)
+        if (now && now.hex === act.from) now.turn = face
+        if (moveIn && left) {
+          merged.add(moveIn)
+          Object.assign(attacker, { x: sx, z: sz })
+          march(moveIn, strike + hold, .2 * pace, true)
+        }
+        segment = null
+        if (shooting) {
+          const from = [ax, lift(ax, az) + .2, az], y = lift(vx, vz) + (town ? .3 : .1)
+          if (siege || gun) {
+            for (let i = 0; i < 2; i++) flight('shot', from, [vx + (i - .5) * .12, y, vz], 1.5, when + (contact - .22 * pace) + i * .03, .22 * pace, gun ? .08 : .6, i)
+            if (gun) puff('muzzle', ax + (vx - ax) * .14, az + (vz - az) * .14, 2.4, strike - .22 * pace, .35, .05)
+            if (gun) puff('blast', ax + (vx - ax) * .12, az + (vz - az) * .12, 1.1, strike - .22 * pace, .14, .06)
+          } else for (let i = 0; i < 9; i++) {
+            const dx = (chance(act.at, i, 82) - .5) * .32, dz = (chance(act.at, i, 83) - .5) * .32
+            flight('arrow', [from[0] + dx * .6, from[1], from[2] + dz * .6], [vx + dx, y, vz + dz], .62, strike - .2 * pace + (i % 5) * .008, .2 * pace, .32, i / 9)
+          }
+        }
+      } else {
+        const from = [ax, lift(ax, az) + .5, az], y = lift(vx, vz) + .06
+        for (let i = 0; i < 9; i++) { const dx = (chance(act.at, i, 82) - .5) * .32, dz = (chance(act.at, i, 83) - .5) * .32; flight('arrow', from, [vx + dx, y, vz + dz], .62, when + .08 * pace + (i % 5) * .01, .22 * pace, .3, i / 9) }
+      }
+      if (victim) {
+        const health = hp.get(act.target), after = act.dead === 1 ? 0 : health - act.dealt
+        const { list, alive } = figures(victim, health), left = after > 0 ? figures(victim, after).alive : 0
+        hp.set(act.target, after)
+        const back = heading(vx, vz, ax, az), px = vx - (ax - vx) * .2, pz = vz - (az - vz) * .2
+        const waits = take(act.target, strike)
+        for (const f of list) {
+          if (f.at >= alive) continue
+          const [hx, hy, hz] = stand(f, vx, vz, back), turned = spin(victim.turn, back)
+          if (left && (f.at < left || !f.figure)) { const [bx, by, bz] = stand(f, px, pz, back); put(f.kind, hx, hy, hz, back + f.skew, f.size, f.phase, 13, f.mounted + 4 * waits + 8 * turned, f.tint, bx, by, bz, strike) }
+          else if (f.kind !== 'shade') put(f.kind, hx, hy, hz, back + f.skew, f.size, f.phase, 14, f.mounted + 2 * waits + 8 * turned, f.tint, hx, hy, hz, strike)
+        }
+        victim.turn = back
+        const now = spots.get(act.target)
+        if (now && now.hex === act.at) now.turn = back
+      }
+      segment = null
+      const mx = attacker && !shooting ? ax + (vx - ax) * .66 : vx, mz = attacker && !shooting ? az + (vz - az) * .66 : vz
+      if (shooting) puff('clash', mx, mz, .8, strike, .16, .08)
+      puff('dust', mx + .09, mz + .06, heavy ? 1.5 : .9, strike, .3)
+      puff('dust', mx - .1, mz - .02, .7, strike + .03, .3)
+      if (town) {
+        for (let i = 0; i < 4; i++) { const a = face + Math.PI + (i - 1.5) * .42, x = X[act.at] + Math.cos(a) * .55, z = Z[act.at] - Math.sin(a) * .55; puff('dust', x, z, 1.8, strike + i * .025, .42, .08); flight('shot', [x, lift(x, z) + .24, z], [x + Math.cos(a + i - 1.5) * .26, lift(x, z), z - Math.sin(a + i - 1.5) * .26], .75, strike + i * .02, .28, .22, i) }
+        if (siege || gun) puff('blast', vx, vz, 2.4, strike, .34, .2)
+        if (cityAt.has(act.at) && !acts.some((a) => a.k === 'taken' && a.hex === act.at)) banners(act.at, cityAt.get(act.at).owner, 2, strike, .26, 1.04)
+      }
+      hits.push(act)
+      cues.push([act, (strike - t) * 1000])
+      const over = strike - t + (shooting ? .2 : moveIn ? .28 : .25) * pace
+      clashed = Math.max(clashed, strike - t + .1)
+      end = Math.max(end, over)
+      ready.set(act.id, over)
+      if (act.dead) tail = Math.max(tail, strike - t + .95)
+      if (!theirs) queue = over / pace
+    }
+    for (const track of tracks.values()) {
+      track.sort((a, b) => a.at - b.at)
+      for (let i = 0; i + 1 < track.length; i++) for (const item of track[i].items) {
+        const ticks = clamp(Math.round((track[i + 1].at - item[12]) * 100), 0, 254)
+        item[8] = (item[8] & 0xffffff | ticks << 24) >>> 0
+      }
+    }
+    const ms = end * 1000
+    const own = acts.find((a) => a.k === 'hit' && (a.by === 0 || a.foe === 0)), cue = own && cues.find(([a]) => a === own)?.[1]
+    const ends = own ? [own.at, own.from >= 0 ? own.from : own.at] : [], middle = own && { x: (X[ends[0]] + X[ends[1]]) / 2, z: (Z[ends[0]] + Z[ends[1]]) / 2 }
+    const inside = (h, side, edge) => { const [sx, sy] = project(X[h], lift(X[h], Z[h]), Z[h]); return sx > side && sy > edge && sx < canvas.clientWidth - side && sy < canvas.clientHeight - edge }
+    const seen = cue !== undefined && ends.some((h) => inside(h, 0, 0))
+    if (seen && !ends.every((h) => inside(h, 56, 96))) Object.assign(goal, middle)
+    const close = seen && goal.away > 8 ? { from: performance.now() + Math.max(0, cue - 200), until: performance.now() + cue + 650, ...middle } : null
+    const lasts = Math.max(tail * 1000, ms + 60, close ? cue + 650 : 0)
+    seenWidth = -1
+    play = { fights: new Set(acts.flatMap((a) => a.k === 'hit' ? [a.at, a.from] : [])), close, promise, resolve, onHit, hits, timers, walkers, acts, until: performance.now() + ms }
+    for (const [act, at] of cues) timers.push(setTimeout(() => { const i = play.hits.indexOf(act); if (i >= 0) play.hits.splice(i, 1); if (!phone) shakeAt = performance.now(); play.onHit?.(act) }, at))
+    timers.push(setTimeout(() => { resolve(); if (held) { glide(...held); held = null } }, ms), setTimeout(quiet, lasts))
+    muster()
+    allowed = 1e9
+    for (const [name, list] of motions) {
+      const k = kinds[name], data = new Float32Array(list.length * slotFloats), raw = new Uint32Array(data.buffer)
+      list.forEach((i, at) => { data.set(i, at * slotFloats); raw[at * slotFloats + 8] = i[8] })
+      k.acting = list.length
+      gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
+      formOf(name, levelOf(quality < .8 ? .8 : 1))
+    }
+    last = Math.min(last, performance.now() - 16)
+    wake()
+    return promise
+  }
+
+  const show = (acts, { fast, onHit } = {}) => {
+    if (still) { finish(); for (const act of acts ?? []) if (act.k === 'hit') onHit?.(act); return Promise.resolve() }
+    if (acts) { if (acts.length) return start(acts, { fast, onHit }); quiet(); return Promise.resolve() }
+    if (!play) return Promise.resolve()
+    if (fast) return start(play.acts, { fast, onHit })
+    play.onHit = onHit
+    return play.promise
+  }
+
   const recolour = (next) => {
     colours = next
     tint()
@@ -590,7 +893,14 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     seenFrom = null
     wake()
   }
-  const mark = (flags) => { for (let h = 0; h < hexes; h++) hexData[hexSlot(h) + 1] = flags.get(h) ?? 0; sendHexes(); wake() }
+  const mark = (flags) => {
+    let key = '', at = -1
+    for (const [h, f] of flags) if (f & 4 && !(f & 8)) { key += h + ' '; at = h }
+    if (key && key !== markedKey && !still) { markedAt = clock; markedHex = at }
+    markedKey = key
+    for (let h = 0; h < hexes; h++) hexData[hexSlot(h) + 1] = flags.get(h) ?? 0
+    sendHexes(); wake()
+  }
 
   const camera = { x: 0, z: 0, away: 11, turn: 0, tilt: .92 }, goal = { ...camera }
   const multiply = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let w = 0; w < 4; w++) for (let k = 0; k < 4; k++) o[c * 4 + w] += a[k * 4 + w] * b[c * 4 + k]; return o }
@@ -607,9 +917,12 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const w = Math.max(1, Math.round(width * pixels)), h = Math.max(1, Math.round(height * pixels))
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
     ratio = width / Math.max(1, height)
-    viewer = eye()
+    const near = play?.close, now = performance.now(), k = near ? smooth(clamp((now - near.from) / 200, 0, 1)) * smooth(clamp((near.until - now) / 250, 0, 1)) : 0
+    const tall = ratio < .75, cx = camera.x + k * (tall ? .9 : .5) * ((near?.x ?? camera.x) - camera.x), cz = camera.z + k * (tall ? .9 : .5) * ((near?.z ?? camera.z) - camera.z)
+    viewer = eye().map((v, i) => { const to = [cx, .15, cz][i]; return to + (v - [camera.x, .15, camera.z][i]) * (1 - (tall ? .38 : .3) * k) })
+    const jolt = performance.now() - shakeAt, shake = shakeAt && jolt < 130 ? Math.sin(jolt * .09) * (1 - jolt / 130) * .022 : 0
     const f = 1 / Math.tan(.31) * Math.min(1, ratio / .75), low = .3, high = 140
-    view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look(viewer, [camera.x, .15, camera.z]))
+    view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look([viewer[0] + shake, viewer[1], viewer[2]], [cx + shake, .15, cz]))
   }
   const project = (x, y, z) => { const c = [0, 1, 3].map((i) => view[i] * x + view[4 + i] * y + view[8 + i] * z + view[12 + i]); return [(c[0] / c[2] + 1) / 2 * canvas.clientWidth, (1 - c[1] / c[2]) / 2 * canvas.clientHeight, c[2]] }
   const groundUnder = (px, py) => {
@@ -631,7 +944,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     gl.useProgram(p)
     const set = (name, how, a, b, c) => { if (places[name]) gl[how](places[name], a, b, c) }
     set('u_view', 'uniformMatrix4fv', false, view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
-    set('u_time', 'uniform1f', clock); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((clock - revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
+    set('u_time', 'uniform1f', clock); set('u_mark', 'uniform3f', X[markedHex], Z[markedHex], markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((clock - revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
     set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5)
     set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', camera.x, 0, camera.z); set('u_grid', 'uniform1f', clamp(1.5 - camera.away / 16, .12, .42))
   }
@@ -648,8 +961,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const things = (shadows) => {
     for (const name in kinds) {
       const k = kinds[name], detail = quality < .8 ? .8 : 1
-      if (name === 'shade' || name === 'plume' || !(shadows ? k.still : k.still + k.moving && camera.away < (tiny[name] ?? 99) * detail)) continue
-      const form = formOf(name, camera.away > farAway * detail)
+      if (name === 'shade' || name === 'plume' || !(shadows ? k.still : k.acting || k.still + k.moving && camera.away < (tiny[name] ?? 99) * detail)) continue
+      const form = formOf(name, levelOf(detail))
       if (!form) continue
       gl.bindVertexArray(form.array)
       if (shadows) { draw(k, form, 0, k.still); continue }
@@ -658,8 +971,10 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         if (open && from < 0) from = starts[b]
         if (!open && from >= 0) { if (starts[b] > from) draw(k, form, from, starts[b] - from); from = -1 }
       }
+      act(k, form)
     }
   }
+  const act = (k, form) => { if (!k.acting) return; gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); aimSlots(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, k.acting); stats.triangles += form.vertices / 3 * k.acting }
 
   let mistArray, timer, query = null, frames = 0, samples = 0, heavy = false
   let shadowsOwed = false
@@ -707,13 +1022,13 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     use(programs.model); things(false)
     use(programs.terrain); ground()
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
-    const s = kinds.shade, soft = s.moving && formOf('shade', false); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); draw(s, soft, 0, s.moving) }
-    const p = kinds.plume, puff = p.still && formOf('plume', false); if (puff) { use(programs.plume); gl.bindVertexArray(puff.array); draw(p, puff, 0, p.still) }
+    const s = kinds.shade, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); if (s.moving) draw(s, soft, 0, s.moving); act(s, soft) }
+    const p = kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(programs.plume); gl.bindVertexArray(puff.array); draw(p, puff, 0, p.still) }
     use(programs.mist); gl.bindVertexArray(mistArray); gl.drawArrays(gl.TRIANGLES, 0, 6)
     gl.depthMask(true); gl.bindVertexArray(null)
     if (timed) gl.endQuery(timer.TIME_ELAPSED_EXT)
     if (!owed && shadowsOwed) { shadowsOwed = false; sceneChanged = owed = true }
-    else if (!owed && !unlaid.size && !bare.size) { const name = Object.keys(kinds).find((n) => !kinds[n].close && kinds[n].still + kinds[n].moving); if (name) { allowed = 1e9; formOf(name, false) } }
+    else if (!owed && !unlaid.size && !bare.size) { const name = Object.keys(kinds).find((n) => !kinds[n][levelOf(1)] && kinds[n].still + kinds[n].moving); if (name) { allowed = 1e9; formOf(name, levelOf(1)) } }
     if (!stats.frames++) document.getElementById('splash')?.remove(); stats.cpuMs = stats.cpuMs * .9 + (performance.now() - begun) * .1
   }
   let programs, masks, shadowMap, shadowFrame, groundBuffer, groundArray
@@ -740,8 +1055,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     texture(5, gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, riverSize, riverSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, riverData)
     digRivers()
     for (const name in models) {
-      const k = kinds[name] ??= { still: 0, moving: 0, starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
-      k.close = k.far = null; k.instances = gl.createBuffer()
+      const k = kinds[name] ??= { still: 0, moving: 0, acting: 0, starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
+      k.close = k.mid = k.far = null; k.instances = gl.createBuffer(); k.actor = gl.createBuffer(); k.acting = 0
       if (k.raw) { gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); gl.bufferData(gl.ARRAY_BUFFER, k.raw, gl.DYNAMIC_DRAW) }
     }
     mistArray = gl.createVertexArray()
@@ -751,25 +1066,26 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   allocate()
 
   let spent = 0, allowed = 30, owed = false
-  const formOf = (name, distant) => {
-    const k = kinds[name], slot = distant ? 'far' : 'close'
-    if (k[slot]) return k[slot]
+  const levelOf = (reach) => camera.away > farAway * reach ? 'far' : camera.away > midAway * reach ? 'mid' : 'close'
+  const formOf = (name, level = 'close') => {
+    const k = kinds[name]
+    if (k[level]) return k[level]
     if (spent > allowed) { owed = true; return null }
-    const begun = performance.now(), mesh = distant ? models[name].far : models[name]
+    const begun = performance.now(), mesh = level === 'close' ? models[name] : models[name][level]
     if (mesh) {
       const array = gl.createVertexArray(), geometry = buffer(mesh.bytes)
       gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, geometry)
       attribute(0, 4, gl.FLOAT, false, stride, 0); attribute(1, 4, gl.BYTE, true, stride, 16); attribute(2, 4, gl.UNSIGNED_BYTE, true, stride, 20)
       gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); aimSlots(0)
       gl.bindVertexArray(null)
-      k[slot] = { array, vertices: mesh.count }
-    } else k[slot] = formOf(name, false)
+      k[level] = { array, vertices: mesh.count }
+    } else k[level] = formOf(name, level === 'far' && models[name].mid ? 'mid' : 'close')
     spent += performance.now() - begun
-    return k[slot]
+    return k[level]
   }
 
   const seenView = new Float32Array(16), axes = Object.keys(camera)
-  let seenWidth = 0, prior = 0, quick = false
+  let seenWidth = 0, prior = 0, quick = false, tour = null
   const tick = (now) => {
     if (stopped) return
     requestAnimationFrame(tick)
@@ -778,13 +1094,22 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     quick = false
     let moving = false
     for (const k of axes) moving ||= Math.abs(goal[k] - camera[k]) > .002
-    const fast = moving || clock - walked < walkFor, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
-    const gap = fast && active ? fastGap : loading || owed ? frameGap : !active ? idleGap : clock - stirred < stirFor ? frameGap : calmGap
+    const fast = moving || !!tour || !!play || clock - markedAt < .5, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
+    const gap = fast && active ? fastGap : loading || owed || drifting ? frameGap : !active ? idleGap : clock - stirred < stirFor ? frameGap : calmGap
     if (document.hidden || gl.isContextLost() || now - last < gap || (still && !awake)) return
     const passed = Math.min(.1, (now - last) / 1000); last = now
     clock += still ? 0 : passed
     let busy = false
     for (const k of axes) { const gap = goal[k] - camera[k]; if (Math.abs(gap) > .002) { camera[k] += gap * (still ? 1 : 1 - Math.exp(-passed * 11)); busy = true } else camera[k] = goal[k] }
+    if (drifting && !still) {
+      const s = (now - drifting.at) / 1000
+      camera.x = goal.x = drifting.x + Math.sin(s * .07) * 2.4; camera.z = goal.z = drifting.z + (1 - Math.cos(s * .07)) * 1.6; busy = true
+    }
+    if (tour !== null) {
+      const k = Math.min(1, (now - tour) / 3500), left = (1 - k) ** 3
+      camera.away = goal.away + left * 16; camera.tilt = goal.tilt + left * .22; busy = true
+      if (k === 1) tour = null
+    }
     if (unlaid.size || bare.size || dirty.size) {
       settle(loading ? 22 : 6)
       stats.pending = unlaid.size + bare.size + dirty.size
@@ -795,12 +1120,13 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     quick = fast && active && !loading
     let changed = seenWidth !== canvas.clientWidth
     for (let i = 0; i < 16; i++) changed ||= seenView[i] !== view[i]
-    if (changed) { seenView.set(view); seenWidth = canvas.clientWidth; onView() }
+    if (changed || play?.walkers.size) { seenView.set(view); seenWidth = canvas.clientWidth; onView() }
   }
   let used = performance.now()
   const wake = () => { awake = true; used = performance.now() }
   const listening = new AbortController()
   for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focus', 'visibilitychange']) addEventListener(type, wake, { capture: true, passive: true, signal: listening.signal })
+  for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { tour = null; finish() }, { capture: true, passive: true, signal: listening.signal })
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), { signal: listening.signal })
   canvas.addEventListener('webglcontextrestored', () => {
     allocate()
@@ -810,15 +1136,33 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   }, { signal: listening.signal })
   requestAnimationFrame(tick)
 
+  const slide = (dx, dy) => { const scale = goal.away * .62 / canvas.clientHeight, c = Math.cos(goal.turn), s = Math.sin(goal.turn), a = -dx * scale, b = -dy * scale / Math.sin(goal.tilt), limit = extent * .8; goal.x = clamp(goal.x + a * c + b * s, -limit, limit); goal.z = clamp(goal.z - a * s + b * c, -limit, limit); wake() }
+  const glide = (h, away, dx = 0, dy = 0) => { goal.x = X[h]; goal.z = Z[h]; goal.away = away; slide(dx, dy) }
+
   return {
-    update, recolour, mark, wake, stats, hexes, X, Z,
+    update, recolour, mark, wake, stats, hexes, X, Z, play: show, finish, fighting: (h) => !!play?.fights.has(h),
     pick: (px, py) => hexAt(...groundUnder(px, py)),
-    place: (h, up = 0) => project(X[h], (tiles[h] ? (Number.isNaN(tops[h]) ? tops[h] = Math.max(0, heightOf(X[h], Z[h])) : tops[h]) : 0) + up, Z[h]),
-    focus: (h, away = goal.away) => { goal.x = X[h]; goal.z = Z[h]; goal.away = away; wake() },
-    jump: (h, away) => { Object.assign(goal, { x: X[h], z: Z[h], away }); Object.assign(camera, goal); wake() },
-    pan: (dx, dy) => { const scale = goal.away * .62 / canvas.clientHeight, c = Math.cos(goal.turn), s = Math.sin(goal.turn), a = -dx * scale, b = -dy * scale / Math.sin(goal.tilt), limit = extent * .8; goal.x = clamp(goal.x + a * c + b * s, -limit, limit); goal.z = clamp(goal.z - a * s + b * c, -limit, limit); wake() },
-    zoom: (factor) => { goal.away = clamp(goal.away * factor, 4, 34); goal.tilt = clamp(.62 + (goal.away - 4) * .03, .62, 1.12); wake() },
-    spin: (angle) => { goal.turn += angle; wake() },
+    place: (h, up = 0) => {
+      const walker = !cityAt.has(h) && crowd.get(h)?.length === 1 && play?.walkers.get(h)
+      if (walker) {
+        const { nodes, when, long } = walker, legs = nodes.length - 1, done = (1 - (1 - clamp((clock - when) / long, 0, 1)) ** 2.2) * legs, i = Math.min(legs - 1, Math.floor(done)), k = done - i, [ox, oz] = nodes[legs]
+        const x = nodes[i][0] + (nodes[i + 1][0] - nodes[i][0]) * k + X[h] - ox, z = nodes[i][1] + (nodes[i + 1][1] - nodes[i][1]) * k + Z[h] - oz
+        return project(x, Math.max(0, heightOf(x, z)) + up, z)
+      }
+      return project(X[h], (tiles[h] ? (Number.isNaN(tops[h]) ? tops[h] = Math.max(0, heightOf(X[h], Z[h])) : tops[h]) : 0) + up, Z[h])
+    },
+    focus: (h, away = goal.away, dx, dy) => { if (play && performance.now() < play.until) held = [h, away, dx, dy]; else glide(h, away, dx, dy) },
+    drift: (on) => {
+      if (on === !!drifting) return
+      if (on) drifting = { at: performance.now(), x: goal.x, z: goal.z }
+      else { Object.assign(goal, { x: drifting.x, z: drifting.z }); Object.assign(camera, goal); drifting = null }
+      wake()
+    },
+    arrive: (h, away = goal.away) => { held = null; Object.assign(goal, { x: X[h], z: Z[h], away }); Object.assign(camera, goal); tour = still ? null : performance.now(); wake() },
+    jump: (h, away) => { held = null; Object.assign(goal, { x: X[h], z: Z[h], away }); Object.assign(camera, goal); wake() },
+    pan: (dx, dy) => { held = null; slide(dx, dy) },
+    zoom: (factor) => { held = null; goal.away = clamp(goal.away * factor, 4, 34); goal.tilt = clamp(.62 + (goal.away - 4) * .03, .62, 1.12); wake() },
+    spin: (angle) => { held = null; goal.turn += angle; wake() },
     memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(kinds).reduce((n, k) => n + (k.close?.vertices ?? 0) + (k.far && k.far !== k.close ? k.far.vertices : 0), 0) * stride / 1024), instances: Object.values(kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(kinds).reduce((n, k) => n + (k.still + k.moving) * (k.close?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),
     stop: () => { stopped = true; listening.abort(); gl.getExtension('WEBGL_lose_context')?.loseContext() },
   }

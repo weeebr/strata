@@ -37,7 +37,7 @@ layout(location=0) in vec3 a_pos; layout(location=1) in vec4 a_norm; layout(loca
 out vec3 v_pos; out vec3 v_norm; out vec4 v_ground, v_other;
 void main() { v_pos = a_pos; v_norm = a_norm.xyz; v_ground = a_ground; v_other = a_other; float y = max(a_pos.y, 0.) * smoothstep(.5, .92, known(a_pos.xz).r); gl_Position = u_view * vec4(a_pos.x, y, a_pos.z, 1.); }`,
 head + light + water + `
-uniform usampler2D u_hexes; uniform sampler2D u_river; uniform vec3 u_colours[17]; uniform float u_radius, u_grid;
+uniform usampler2D u_hexes; uniform sampler2D u_river; uniform vec3 u_colours[17]; uniform float u_radius, u_grid; uniform vec3 u_mark;
 in vec3 v_pos; in vec3 v_norm; in vec4 v_ground, v_other; out vec4 o;
 uvec4 hexData(vec2 h) { return texelFetch(u_hexes, ivec2(h + u_radius + 1.), 0); }
 void main() {
@@ -152,10 +152,10 @@ void main() {
       c = mix(c, earth * (.82 + .36 * fine.g), ground * (era < 1. ? .6 : .88));
       float garden = smoothstep(.58, .63, texture(u_noise, p.xz * 1.15).b) * step(.3, r);
       c = mix(c, grass * 1.1, garden * ground * (size < 3. ? .85 : .45));
-      float road = 1. - smoothstep(.042, .056, arm);
+      float road = (1. - smoothstep(.026, .062, arm + (fine.r - .5) * .03)) * (l.y > 0. && abs(l.x) < .07 ? 1. : .55);
       road = max(road, (1. - smoothstep(.028, .042, abs(r - .385))) * step(.5, size));
       road = max(road, (1. - smoothstep(.028, .042, abs(r - .60))) * step(1.5, size));
-      road = max(road, 1. - smoothstep(.20 + .02 * size, .225 + .02 * size, r));
+      road = max(road, 1. - smoothstep(.16 + .02 * size, .29 + .02 * size, r + (fine.g - .5) * .1));
       road *= smoothstep(reach + .17, reach - .04, r + (fine.g - .5) * .12) * (size < 1. ? .4 : 1.);
       vec3 paving = era < 1. ? vec3(.52, .40, .23) : era < 2. ? vec3(.55, .46, .31) : era < 3. ? vec3(.42, .37, .31) : vec3(.085, .09, .10);
       float joints = step(.14, fract(p.x * 19. + floor(p.z * 19.) * .5)) * step(.14, fract(p.z * 19.));
@@ -196,8 +196,15 @@ void main() {
     c = mix(c, vec3(.82, .76, .62), casing * .7 * (p.y < 0. ? .4 : 1.));
     c = mix(c, ink * .9, max(line * .9, .12 * (1. - smoothstep(.03, .12, gap))) * (p.y < 0. ? .5 : 1.));
   }
-  if ((here.g & 1u) > 0u && (hexData(k.xy + step1).g & 5u) == 0u) c = mix(c, vec3(.94, .97, 1.), .7 * (1. - smoothstep(.012, .012 + thin, gap)));
-  if ((here.g & 1u) > 0u) c = mix(c, vec3(.92, .97, 1.), .07);
+  float drawn = clamp((u_time - u_mark.z - length(p.xz - l - u_mark.xy) * .025) / .07, 0., 1.);
+  if ((here.g & 1u) > 0u && (hexData(k.xy + step1).g & 5u) == 0u) c = mix(c, vec3(.93, .95, .97), .5 * drawn * (1. - smoothstep(0., thin * 1.3, gap)));
+  if ((here.g & 1u) > 0u) c = mix(c, vec3(.92, .97, 1.), .11 * drawn);
+  if ((here.g & 64u) > 0u) {
+    float near_ = (here.g & 8u) > 0u ? 1. : 0., rim = 1. - smoothstep(.055 + .04 * near_, .055 + .04 * near_ + thin, abs(gap - .085));
+    c = mix(c, vec3(1.15, .86, .28), (.2 + .25 * near_ + .06 * sin(u_time * 4.)) * drawn);
+    c = mix(c, mix(vec3(1.3, .9, .12), vec3(1.4, 1.35, 1.1), near_), rim * drawn);
+    accent = max(accent, rim);
+  }
   if ((here.g & 2u) > 0u) {
     float out_ = abs(length(l) - .58 - .025 * sin(u_time * 4.)), arc = smoothstep(.3, .42, abs(sin(2. * atan(l.y, l.x))));
     float cross_ = max(abs(l.x), abs(l.y)), tick = (1. - smoothstep(.028, .028 + thin, min(abs(l.x), abs(l.y)))) * step(.44, cross_) * step(cross_, .74);
@@ -207,44 +214,118 @@ void main() {
     c = mix(c, vec3(1.15, .05, .03), target);
     accent = max(accent, target);
   }
-  if ((here.g & 4u) > 0u) c = mix(c, vec3(1., .9, .6) * 1.15, .85 * (1. - smoothstep(.009, .009 + thin, abs(gap - .075 - .008 * sin(u_time * 3.)))));
+  if ((here.g & 4u) > 0u) c = mix(c, vec3(1., .9, .6) * 1.15, .85 * step(fract(atan(l.x, l.y) / 6.2832), clamp((u_time - u_mark.z) / .12, 0., 1.)) * (1. - smoothstep(.009, .009 + thin, abs(gap - .075 - .008 * sin(u_time * 3.)))));
   if ((here.g & 8u) > 0u) c = c * 1.14 + .02;
   if ((here.g & 16u) > 0u) c = mix(c, vec3(1., .85, .4), .5 * (1. - smoothstep(.1, .1 + thin, length(l))));
+  if ((here.g & 32u) > 0u) { float d = length(l), spot = min(d - .085, abs(d - .19) - .028); c = mix(mix(c, vec3(.16, .09, .0), .55 * (1. - smoothstep(.022, .022 + thin, spot))), vec3(1.3, .74, .015), 1. - smoothstep(0., thin, spot)); }
   o = vec4(mix(veil, finish(c, mask.g, away, .5 + .22 * accent), smoothstep(.56, .94, mask.r + (soft.g - .5) * .24 + (mid.r - .5) * .1)), 1.);
 }`]
 
 const motion = `
 layout(location=0) in vec4 a_pos; layout(location=1) in vec4 a_norm; layout(location=2) in vec4 a_colour;
 layout(location=3) in vec4 i_place; layout(location=4) in vec4 i_act; layout(location=5) in vec4 i_tint; layout(location=6) in vec4 i_from;
+float dull, flash, swing;
 vec3 animate(out vec3 n) {
   vec3 p = a_pos.xyz, place = i_place.xyz; n = a_norm.xyz;
-  int part = int(a_norm.w * 127. + .5), mode = int(i_act.z + .5);
+  int part = int(a_norm.w * 127. + .5), mode = int(i_act.z + .001);
   float lever = a_pos.w, ph = i_act.y, r = i_act.w, t = u_time + ph * 61., turn = i_place.w, go = 0., wind = sin(u_time * 1.3 + place.x * .9 + place.z * .6) * .6 + sin(u_time * 2.7 + place.x * 2.1 + ph * 6.) * .4;
-  if (mode == 6) {
-    float k = max(u_time - i_from.w - ph * .35, 0.), tip = min(k * k * 2.6, 1.5);
-    p.xy = vec2(p.x * cos(tip) + p.y * sin(tip), p.y * cos(tip) - p.x * sin(tip));
-    place.y += .012 * tip - max(k - 2.2, 0.) * .09 - step(4.2, k) * 9.;
+  float since = u_time - i_from.w, lasts = fract(i_act.z) * 4., mounted = mod(r, 2.), tip = 0., shown = 1.;
+  dull = 0.; flash = 0.; swing = 0.;
+  if (mode >= 12 && mode <= 15) turn += (floor(r / 8.) / 255. - .5) * 6.2832 * step(.5, floor(r / 8.)) * (1. - clamp(since / .07, 0., 1.));
+  if (mode == 2) {
+    float done = mod(floor(r / 2.), 2.), rest = mod(floor(r / 4.), 2.), sleeps = mod(floor(r / 8.), 2.), goes = mod(floor(r / 16.), 2.), hip = .0995;
+    bool leg = part != 10 && p.y < hip && abs(p.z) < .032;
+    dull = done;
+    if (mounted > .5) p.y *= 1. - .12 * max(rest, sleeps);
+    else if (sleeps > .5) {
+      if (leg) { float u = max(p.y, 0.) / hip; p.x += (1. - u) * .075; p.y = p.y * .34 + sin(u * 3.1416) * .042; }
+      else { float a = -.32 - .04 * sin(t * 1.1), c = cos(a), s = sin(a), h = p.y - hip; p.xy = vec2(p.x * c - h * s, p.x * s + h * c + .036); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
+    } else if (rest > .5) {
+      if (leg) { float u = max(p.y, 0.) / hip; p.x += sin(u * 3.1416) * (part == 2 ? .05 : -.04); p.y *= .66; }
+      else { p.x += (p.y - hip) * .12; p.y -= hip * .34; }
+    } else if (done > .5) {
+      if (!leg) { float a = -.2, c = cos(a), s = sin(a), h = p.y - hip; p.xy = vec2(p.x * c - h * s, p.x * s + h * c + hip * .9); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
+      else p.y *= .9;
+    } else if (goes > .5) {
+      if (leg) p.x += (hip - p.y) * (part == 2 ? .55 : -.55);
+      else p.x += (p.y - hip) * .24;
+    }
+    p.y *= 1. + sin(t * mix(1.9, 1.1, sleeps)) * .012 - .05 * done * (1. - max(rest, sleeps));
   }
-  else if (mode == 7) {
-    float beat = pow(max(sin(t * 3.4), 0.), 4.), lean = beat * .45 - .06;
-    p.xy = vec2(p.x * cos(lean) + p.y * sin(lean), p.y * cos(lean) - p.x * sin(lean));
-    p.x += beat * .055; go = beat;
+  else if (mode == 11) {
+    float leg = mod(floor(r / 2.), 32.), legs = mod(floor(r / 64.), 32.), old = mod(floor(r / 2048.), 256.), waits = floor(r / 524288.);
+    float x = clamp(since / lasts, 0., 1.), w = (1. - pow(1. - x, 2.2)) * legs - leg;
+    if (w < 0. && (leg > 0. || (waits > .5 && since < 0.)) || w >= 1. && leg < legs - 1.) shown = 0.;
+    place = mix(i_from.xyz, place, clamp(w, 0., 1.)); go = since > 0. && x < 1. ? 1. : 0.;
+    if (leg < .5) turn += (old / 255. - .5) * 6.2832 * (1. - clamp((since + .05) / .08, 0., 1.));
+    float stride = sin(since * 34. + ph * 6.); p.x += p.y * .2 * go * (1. - mounted); p.y += (.6 - stride * stride) * (.02 + .012 * mounted) * go; p.z += stride * .006 * go * (1. - mounted);
+  }
+  else if (mode == 12) {
+    float contact = lasts - .06, wound = min(.08, contact * .4);
+    float rush = clamp((since - wound) / (contact - wound), 0., 1.), home = smoothstep(0., .18, since - lasts);
+    float k = since < wound ? -.16 * sin(clamp(since / wound, 0., 1.) * 3.1416) : rush * rush * (1. - home);
+    place = mix(place, i_from.xyz, k); go = since > wound && (since < contact || (since > lasts && home < 1.)) ? 1. : 0.;
+    place.y += sin(clamp(rush, 0., 1.) * 3.1416) * .035 * (1. - home); swing = mix(.8 * clamp(since / wound, 0., 1.), -1.25, rush * rush) * (1. - home); tip = max(k, 0.) * .3 + min(k, 0.) * .9;
+  }
+  else if (mode == 13) {
+    float k = since < 0. ? 0. : since < .05 ? since / .05 : max(0., 1. - (since - .2) / .16);
+    k = min(k, 1.); place = mix(place, i_from.xyz, k); tip = -.5 * k; flash = step(0., since) * max(0., 1. - since / .12) * .9;
+  }
+  else if (mode == 14) {
+    float waits = mod(floor(r / 2.), 2.), k = max(since - ph * .06, 0.);
+    if (waits > .5 && since < 0.) shown = 0.;
+    float give = smoothstep(0., .12, k), lay = smoothstep(.05, .27, k); lay *= lay;
+    float way = fract(ph * 7.31) < .28 ? -1. : 1.;
+    if (mounted > .5) {
+      float a = lay * (fract(ph * 3.7) < .5 ? -1.45 : 1.45), c = cos(a), s = sin(a);
+      if (part == 2 || part == 3) { p.y += lever * .65 * lay; p.x += (part == 2 ? -.45 : .45) * lever * lay; }
+      p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c);
+      place.y += .025 * lay;
+    } else {
+      float hip = .0995;
+      if (part == 10) { float a = -way * 1.9 * lay, c = cos(a), s = sin(a); vec2 q = vec2(p.x, p.y - .1605); p.xy = vec2(q.x * c - q.y * s, q.x * s + q.y * c + .1605); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
+      if (part != 10 && p.y < hip && abs(p.z) < .032) {
+        float flat_ = part == 2 ? .5 * lay : lay;
+        p.x += sin(p.y / hip * 3.1416) * .045 * give * (1. - flat_) - way * p.y * .85 * lay;
+        p.y = mix(p.y * (1. - .42 * give), p.y * .12 + .008, flat_);
+      } else {
+        float a = way * 1.5 * lay, c = cos(a), s = sin(a), h = p.y - hip;
+        p.xy = vec2(p.x * c - h * s - way * hip * .85 * lay, p.x * s + h * c + mix(hip * (1. - .42 * give), .03, lay));
+        n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c);
+      }
+    }
+    place.xz -= vec2(cos(turn), -sin(turn)) * .09 * min(k * 7., 1.) * (1. - waits * .5);
+    place.y -= max(k - .68, 0.) * .4; if (k > .84) shown = 0.; flash = step(0., since) * max(0., 1. - since / .12) * .9; dull = .7 * clamp(k * 5. - .8, 0., 1.);
+  }
+  else if (mode == 15) {
+    float k = since < 0. ? 0. : since < .1 ? -since / .1 : since < .14 ? -1. + (since - .1) / .02 : max(0., 1. - (since - .14) / .12);
+    p.x += k * .022; tip = k * .14;
+  }
+  else if (mode == 16) {
+    float c = since / lasts; vec3 way = place - i_from.xyz; float span = max(length(way.xz), .001), a = atan(way.y + cos(c * 3.1416) * 3.1416 * r, span);
+    place = i_from.xyz + way * c + vec3(0., sin(c * 3.1416) * r, 0.); p.xy = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
+    if (c < 0. || c > 1.) shown = 0.;
+  }
+  else if (mode == 17) { float c = since / lasts; shown = c < 0. || c > 1. ? 0. : (.45 + .75 * sqrt(c)) * (1. - c * c * c); place.y += clamp(c, 0., 1.) * .05; }
+  else if (mode == 18) {
+    float c = clamp(since / lasts, 0., 1.);
+    if (r < .5) { place.y -= c * c * .34; if (since >= lasts) shown = 0.; }
+    else if (r < 1.5) { place.y -= (1. - c) * (1. - c) * .34; if (since < 0.) shown = 0.; }
+    else { shown = since < 0. || since > lasts ? 0. : 1. + .4 * sin(c * 3.1416); flash = sin(c * 3.1416) * .5; }
   }
   else if (mode == 8) { place.y += sin(t * 1.7) * .006; p.y += p.x * sin(t * 1.3) * .05 + p.z * sin(t * 1.9) * .09; }
-  else if (mode == 9) {
-    float k = u_time - i_from.w - ph * .45, c = mod(k, 1.5) / .8; vec3 way = place - i_from.xyz; float span = max(length(way.xz), .001), a = atan(way.y + cos(c * 3.1416) * 3.1416 * r, span);
-    place = i_from.xyz + way * c + vec3(0., sin(c * 3.1416) * r, 0.); p.xy = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
-    if (k < 0. || k > 4.4 || c > 1.) p *= 0.;
-  }
-  else if (mode == 10) { float k = u_time - i_from.w - ph * .25 - r, c = mod(k, 1.5) / .75; p *= k < 0. || k > 4.4 || c > 1. ? 0. : (.45 + .75 * sqrt(c)) * (1. - c * c * c); place.y += c * .05; }
   else if (mode == 1) { float w = t * .22, q = w + sin(w); go = .5 + .5 * cos(w); vec2 move = r * vec2(cos(q), sin(q * 2.) * .5); place.xz += move; place.y += dot(i_from.xy, move); turn = atan(-cos(q * 2.), -sin(q)); }
-  else if (mode == 2) { float k = clamp((u_time - i_from.w) / .95, 0., 1.); go = k < 1. ? 1. : 0.; place = mix(i_from.xyz, place, k * k * (3. - 2. * k)); p.y *= 1. + sin(t * 1.9) * .012; float stride = sin(t * 9.); p.x += p.y * .13 * go * (1. - r); p.y += (.45 - stride * stride) * .009 * go; p.z += stride * .004 * go * (1. - r); }
   else if (mode == 3) { float q = t * .13; vec2 move = r * vec2(cos(q), sin(q)); place.xz += move; turn = atan(-cos(q), -sin(q)); place.y += sin(t * 1.4) * .008; p.y += p.x * sin(t * 1.1) * .06; }
   else if (mode == 4) { float q = t * .35; place += vec3(r * cos(q), sin(t * .6) * .05, r * sin(q)); turn = atan(-cos(q), -sin(q)); p.y += p.z * .35; }
   else if (mode == 5) { float c = fract(t * .07) * 9.; float k = clamp(c, 0., 1.), a = (k - .5) * 2.4; p.xy = vec2(p.x * cos(a) + p.y * sin(a), p.y * cos(a) - p.x * sin(a)); p.x += (k - .5) * r * 3.; p.y += sin(k * 3.1416) * r - .12; if (c > 1.) p.y -= 1.; turn = ph * 6.28 + floor(t * .07); }
+  if (mode >= 12 && mode <= 15 && mode != 14 && mod(floor(r / 4.), 2.) > .5 && since < 0.) shown = 0.;
+  if (mode >= 11 && mode <= 15 && i_tint.a < .999 && since >= i_tint.a * 2.55) shown = 0.;
+  p.xy = vec2(p.x * cos(tip) + p.y * sin(tip), p.y * cos(tip) - p.x * sin(tip)); p *= shown;
+  float step2 = mode >= 11 ? 30. : 9.;
+  if (part == 10 && swing != 0.) { float c = cos(swing), s = sin(swing); vec2 q = vec2(p.x, p.y - lever); p.xy = vec2(q.x * c - q.y * s, q.x * s + q.y * c + lever); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
   if (part == 1) p.xz += vec2(.8, .45) * wind * min(lever * .3, .035);
-  else if (part == 2) { p.x += sin(t * 9.) * lever * .34 * go; p.y += max(cos(t * 9.), 0.) * lever * .18 * go; }
-  else if (part == 3) { p.x -= sin(t * 9.) * lever * .34 * go; p.y += max(-cos(t * 9.), 0.) * lever * .18 * go; }
+  else if (part == 2) { p.x += sin(t * step2) * lever * .34 * go; p.y += max(cos(t * step2), 0.) * lever * .18 * go; }
+  else if (part == 3) { p.x -= sin(t * step2) * lever * .34 * go; p.y += max(-cos(t * step2), 0.) * lever * .18 * go; }
   else if (part == 4) p.y -= mode == 1 ? lever * 1.15 * smoothstep(.45, .08, go) * (.8 + .2 * sin(t * 2.3)) : 0.;
   else if (part == 5) { p.z += sin(u_time * 5. - lever * 30. + ph * 6.) * lever * .24; float grow = 1. + .9 * smoothstep(12., 26., distance(u_eye, i_place.xyz)); p.xy = vec2(p.x * grow, .34 + (p.y - .34) * grow); }
   else if (part == 6) { float a = t * .9, c = cos(a), s = sin(a); p.yz = vec2((p.y - lever) * c - p.z * s + lever, (p.y - lever) * s + p.z * c); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
@@ -261,9 +342,12 @@ out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out i
 void main() {
   v_pos = animate(v_norm);
   int code = int(a_colour.a * 255. + .5);
-  v_kind = code < 16 ? 1 : code < 64 ? 2 : code < 112 ? 3 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : 0;
-  vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
-  v_colour = pow(c, vec3(2.2)) * mix(.46, 1., smoothstep(-.01, .09, a_pos.y)); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
+  v_kind = code < 16 ? 1 : code < 64 ? 2 : code < 112 ? 3 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+  vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
+  c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
+  bool mote = int(i_act.z + .001) == 17;
+  if (mote && v_kind == 0) c = mix(c, vec3(.93, .87, .72), .55);
+  v_colour = pow(c, vec3(2.2)) * (mote ? 1. : mix(.46, 1., smoothstep(-.01, .09, a_pos.y))); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
 }`, head + light + `
 in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; out vec4 o;
 void main() {
@@ -275,6 +359,14 @@ void main() {
   n = normalize(n + (g.gbr - .5) * (leaf * 1.5));
   float sun = sunlit(v_pos + v_norm * .02, .0012) * cloudShade(v_pos.xz);
   vec3 c = shade(colour, n, sun);
+  if (v_kind >= 7) {
+    float weave = sin(v_pos.y * 900.) * sin((v_pos.x + v_pos.z) * 900.), grain = sin((v_pos.x + v_pos.z) * 420. + g.g * 9.), glint = max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.);
+    if (v_kind == 7) c += colour * vec3(.12, .03, .0) * (1. - max(dot(n, u_light), 0.));
+    else if (v_kind == 8) c *= 1. + .06 * weave * close;
+    else if (v_kind == 9) c += vec3(.10, .07, .05) * pow(glint, 8.) * sun;
+    else if (v_kind == 10 || v_kind == 13) c *= 1. + .16 * grain * close;
+    else c += (v_kind == 11 ? vec3(.75, .80, .88) : v_kind == 12 ? vec3(.85, .55, .25) : vec3(1.1, .80, .25)) * (pow(glint, 18.) * sun + .08 * glint);
+  }
   if (v_kind == 4) c += colour * vec3(.5, .55, .1) * pow(max(dot(normalize(v_pos - u_eye), u_light) * .5 + .5, 0.), 3.) * sun;
   float rim = pow(1. - abs(dot(n, normalize(u_eye - v_pos))), 3.);
   c += vec3(.10, .13, .18) * rim * (.3 + colour.g);
