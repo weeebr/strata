@@ -12,7 +12,7 @@ export const createPair = (engine) => {
   }
   let name = `${pick(moods)} ${pick(animals)}`
   let state = null, net = null, room = null, peer = null, channel = null, two = null
-  let world = 0, heard = 0, beat = 0, retry = 0, sent = 0, queue = Promise.resolve()
+  let heard = 0, beat = 0, retry = 0, sent = 0, queue = Promise.resolve()
   const orders = new Map(), asking = new Map()
 
   try {
@@ -162,7 +162,11 @@ export const createPair = (engine) => {
         say({ k: 'ping' })
         if (Date.now() - heard > 7000) lose()
       }, 2000)
-      if (!two) return state.phase = 'choose'
+      if (!two) {
+        state.phase = 'choose'
+        if (state.role === 'host') options({})
+        return
+      }
       const { commands, setup } = await run({ do: 'log' })
       say({ k: 'log', commands, setup })
     }
@@ -212,10 +216,15 @@ export const createPair = (engine) => {
 
   const sequencer = () => two.seat === 0 || state.phase === 'alone'
 
+  const options = ({ world = state.world ?? 0, level = state.level ?? +(localStorage.level ?? 1) }) => {
+    Object.assign(state, { world, level })
+    say({ k: 'options', world, level })
+  }
+
   const begin = async () => {
     const [nation, guest] = state.nations
     if (state.role !== 'host' || nation == null || guest == null || two) return
-    const setup = { seed: 1 + Math.floor(Math.random() * 99999), nation, guest, world, rivals: 1 }
+    const setup = { seed: 1 + Math.floor(Math.random() * 99999), nation, guest, world: state.world, level: state.level, rivals: 1 }
     const code = `g${crypto.randomUUID().replaceAll('-', '')}`
     const opened = await run({ do: 'start', setup, two: { seat: 0, room: code, nations: state.nations, other: state.other } })
     two = opened.two
@@ -225,7 +234,9 @@ export const createPair = (engine) => {
 
   const receive = async (message) => {
     const { k } = message
-    if (k === 'nation') {
+    if (k === 'options') {
+      Object.assign(state, { world: message.world, level: message.level })
+    } else if (k === 'nation') {
       state.nations[1 - state.me] = message.nation
       await begin()
     } else if (k === 'start') {
@@ -344,9 +355,11 @@ export const createPair = (engine) => {
         to(ws, host.id, { k: 'join' })
       }, () => state?.phase === 'lobby' && fail('The meeting point does not answer. Try again in a moment.'))
     },
+    options: (body) => {
+      if (state?.role === 'host' && !two) options(body)
+    },
     nation: async (body) => {
       state.nations[state.me] = body.nation
-      world = body.world
       say({ k: 'nation', nation: body.nation })
       await begin()
     },
@@ -372,7 +385,10 @@ export const createPair = (engine) => {
   const ready = resume().catch((error) => console.warn(error.message))
 
   return {
-    state: shown,
+    state: async () => {
+      await ready
+      return shown()
+    },
     handle: async (body) => {
       await ready
       await acts[body.do]?.(body)

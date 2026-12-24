@@ -44,7 +44,7 @@
       if (path === '/new' || path === '/resume') await (await two).leave()
       const { status, text } = await ask(path, init?.body)
       if (path !== '/alive' || status !== 200) return reply(text, status)
-      return reply(JSON.stringify({ ...JSON.parse(text), pair: (await two).state() }))
+      return reply(JSON.stringify({ ...JSON.parse(text), pair: await (await two).state() }))
     } catch (error) {
       return reply(JSON.stringify({ error: error.message }), 500)
     }

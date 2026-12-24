@@ -18,7 +18,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 const fine = matchMedia('(pointer: fine)')
 const beside = matchMedia('(min-width: 1200px) and (hover: hover)')
 
-const game = { rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: 0, queued: new Map(), route: [], pair: null, asks: 0, passed: new Set(), moment: null, ticker: 0, glide: 0, glided: -1000, near: [], warned: new Set(), sim: null }
+const game = { rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: 0, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), moment: null, ticker: 0, glide: 0, glided: -1000, near: [], warned: new Set(), sim: null }
 const labels = new Map()
 let tips = null
 const sound = createSound()
@@ -873,10 +873,11 @@ const pairing = (pair) => {
     if (calls && !document.querySelector('dialog[open]')) $('pair').showModal()
   }
   if (game.state) drawMain()
+  if ($('home').open) drawHome()
 }
 
 const drawPair = () => {
-  const { phase, error, ask, asked, here = [], name, nations, me, role, code, link, open, down } = game.pair
+  const { phase, error, ask, asked, here = [], name, nations, me, role, code, link, open, down, world = 0, level = 1 } = game.pair
   $('pair-fallback').hidden = phase !== 'lobby' || !!error || !!ask || !!asked
   if (!error && (phase === 'playing' || phase === 'lost')) return
   $('pair-title').textContent = phase === 'choose' ? 'Pick your nation' : 'Play together'
@@ -896,7 +897,10 @@ const drawPair = () => {
     }),
     choose: () => nations[me] != null ? fill('pair-ready') : fill('pair-choose', {
       nations: game.rules.nations.map((n, i) => fill('pick-nation', { i, name: n.name, text: n.text })).join(''),
-      world: role === 'host' ? fill('pair-world', { options: game.rules.worlds.map((w, i) => `<option value="${i}">${w.name}</option>`).join('') }) : '',
+      world: role === 'host' ? fill('pair-world', {
+        options: game.rules.worlds.map((w, i) => `<option value="${i}"${i === world ? ' selected' : ''}>${w.name}</option>`).join(''),
+        levels: ['Easy', 'Hard'].map((text, i) => `<option value="${i}"${i === level ? ' selected' : ''}>${text}</option>`).reverse().join(''),
+      }) : fill('pair-level', { name: ['Easy', 'Hard'][level] }),
     }),
     joining: () => fill('pair-joining'),
   }
@@ -1363,6 +1367,7 @@ const openNew = (mine = game.state.nations[0].type) => {
   $('pick-nation').innerHTML = game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, text: n.text })).join('')
   $('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === game.state.world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
   $('pick-seed').value = ''
+  $('pick-level').value = localStorage.level ?? '1'
   $('kept-here').hidden = window.browserOnly !== true
   $('new').showModal()
   sound.play('theme')
@@ -1538,14 +1543,23 @@ const drawSound = () => {
   $('sound').querySelector('use').setAttribute('href', on ? '#i-sound' : '#i-mute')
 }
 
-const openHome = () => {
-  const s = game.state
-  const fresh = s.turn === 1 && !s.cities.length
-  $('home-continue').hidden = fresh
-  $('home-continue').textContent = s.ending ? 'See the result' : `Continue: ${nationName(0)}, turn ${s.turn}`
-  $('home-new').classList.toggle('act', fresh)
+const openHome = async () => {
   $('home').showModal()
-  ;(fresh ? $('home-new') : $('home-continue')).focus()
+  await drawHome()
+  ;[$('home-together'), $('home-continue'), $('home-new')].find((button) => !button.hidden).focus()
+}
+
+const drawHome = async () => {
+  const s = game.state, paired = ['playing', 'lost'].includes(game.pair?.phase)
+  const own = paired ? (await request('/runs').catch(() => [])).find((r) => !r.two && r.result.startsWith('running')) : null
+  const fresh = paired ? !own : s.turn === 1 && !s.cities.length
+  game.own = own?.run ?? null
+  $('home-together').hidden = !paired
+  if (paired) $('home-together').textContent = s.ending ? 'See the result' : `Continue with ${otherName()}, turn ${s.turn}`
+  $('home-continue').hidden = fresh
+  $('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn}` : s.ending ? 'See the result' : `Continue: ${nationName(0)}, turn ${s.turn}`
+  $('home-continue').classList.toggle('act', !paired)
+  $('home-new').classList.toggle('act', fresh && !paired)
 }
 
 const simulate = async (body) => {
@@ -1604,6 +1618,11 @@ const actions = {
   'home-new': () => {
     $('home').close()
     openNew()
+  },
+  'home-single': () => {
+    $('home').close()
+    if (game.own) return confirmThen(`Leave ${otherName()} and continue your own game?`, 'Continue my game', () => load('/resume', { run: game.own }))
+    if (game.state.ending) openEnd()
   },
   'home-result': () => {
     $('home').close()
@@ -1799,7 +1818,8 @@ $('new-form').addEventListener('submit', (e) => {
   e.preventDefault()
   const form = new FormData(e.target)
   $('new').close()
-  const start = () => load('/new', { seed: +form.get('seed') || 0, nation: +form.get('nation'), world: +form.get('world'), rivals: game.state.nations.length - 1 })
+  localStorage.level = form.get('level')
+  const start = () => load('/new', { seed: +form.get('seed') || 0, nation: +form.get('nation'), world: +form.get('world'), level: +form.get('level'), rivals: game.state.nations.length - 1 })
   if (['playing', 'lost'].includes(game.pair?.phase)) return confirmThen(`Start a new game and leave ${otherName()}?`, 'Start new game', start)
   start()
 })
@@ -1818,7 +1838,13 @@ $('pair').addEventListener('submit', (e) => {
   e.preventDefault()
   const form = new FormData(e.target)
   if (e.target.id === 'pair-enter') return pairAsk({ do: 'code', code: form.get('code').trim() })
-  pairAsk({ do: 'nation', nation: +form.get('nation'), world: +(form.get('world') ?? 0) })
+  pairAsk({ do: 'nation', nation: +form.get('nation') })
+})
+
+$('pair').addEventListener('change', (e) => {
+  if (e.target.name !== 'world' && e.target.name !== 'level') return
+  if (e.target.name === 'level') localStorage.level = e.target.value
+  pairAsk({ do: 'options', [e.target.name]: +e.target.value })
 })
 
 $('pair').addEventListener('close', () => {
@@ -2058,7 +2084,12 @@ tips = createTips({ fill, rules, coming, state: () => game.state, tiles: () => g
 begin(state)
 if (location.hash.startsWith('#join=')) joinByLink()
 else {
-  openHome()
+  const alive = await request('/alive').catch(() => null)
+  if (alive?.pair !== undefined) {
+    $('home-multi').hidden = false
+    pairing(alive.pair)
+  }
+  await openHome()
   if (state.turn === 1 && !state.cities.length) {
     game.hint = 0
     delete localStorage.hints

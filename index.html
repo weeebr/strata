@@ -823,7 +823,8 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
 <script type="text/x-template" id="t-pair-asking"><p><b>{name}</b> wants to play with you.</p><div class="actions"><button class="quiet" data-act="meet" data-verb="refuse" data-b="{id}">No</button><button class="act" data-act="meet" data-verb="accept" data-b="{id}">Play</button></div></script>
 <script type="text/x-template" id="t-pair-asked"><p>Waiting for {name} to accept.</p><div class="actions"><button class="quiet" data-act="unpair">Cancel</button></div></script>
 <script type="text/x-template" id="t-pair-choose"><form><div id="join-nation">{nations}</div>{world}<div class="actions"><button type="button" class="quiet" data-act="unpair">Cancel</button><button class="act">Ready</button></div></form></script>
-<script type="text/x-template" id="t-pair-world"><div class="fields"><label>World<select name="world">{options}</select></label></div></script>
+<script type="text/x-template" id="t-pair-world"><div class="fields"><label>World<select name="world">{options}</select></label><label>Difficulty<select name="level">{levels}</select></label></div></script>
+<script type="text/x-template" id="t-pair-level"><p>Difficulty: <b>{name}</b></p></script>
 <script type="text/x-template" id="t-pair-ready"><p>Waiting for the other player to pick…</p><div class="actions"><button class="quiet" data-act="unpair">Cancel</button></div></script>
 <script type="text/x-template" id="t-pair-joining"><p>Connecting…</p></script>
 <script type="text/x-template" id="t-pair-failed"><p class="fight">{text}</p><div class="actions"><button class="act" data-act="unpair">Close</button></div></script>
@@ -847,8 +848,8 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
     <h1>Strata</h1>
     <p>Lead a nation from the first city to the last turn.</p>
     <div class="ways">
-      <section><h2>Single player</h2><p>You against the computer.</p><button id="home-continue" class="act" data-act="home-result"></button><button id="home-new" data-act="home-new">New game</button></section>
-      <section id="home-multi" hidden><h2>Multiplayer</h2><p>Two people in the same wifi, both taking their turn at once.</p><button data-act="together">Play together</button></section>
+      <section><h2>Single player</h2><p>You against the computer.</p><button id="home-continue" class="act" data-act="home-single"></button><button id="home-new" data-act="home-new">New game</button></section>
+      <section id="home-multi" hidden><h2>Multiplayer</h2><p>Two people in the same wifi, both taking their turn at once.</p><button id="home-together" class="act" data-act="home-result" hidden></button><button data-act="together">Play together</button></section>
       <section><h2>Simulation</h2><p>The computer plays every nation. Watch through the eyes of any of them.</p><button data-act="simulate">Watch a game</button></section>
     </div>
   </div>
@@ -862,6 +863,7 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
     <div id="pick-nation"></div>
     <div class="fields">
       <label>World<select id="pick-world" name="world"></select></label>
+      <label>Difficulty<select id="pick-level" name="level"><option value="1">Hard</option><option value="0">Easy</option></select></label>
       <label>Seed (optional)<input id="pick-seed" name="seed" type="number" min="1" max="99999" placeholder="random"></label>
     </div>
     <p id="kept-here" hidden><small>Your games are saved in this browser, on this device only.</small></p>

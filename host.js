@@ -185,8 +185,8 @@ export const createHost = ({ store, open, program, rules }) => {
 
   const share = async (body) => {
     if (body.do === 'start') {
-      const { seed, nation, guest, world, rivals } = body.setup
-      await newRun(seed, nation, world, rivals, 1, { guest, seat: body.two.seat, two: body.two })
+      const { seed, nation, guest, world, rivals, level } = body.setup
+      await newRun(seed, nation, world, rivals, level, { guest, seat: body.two.seat, two: body.two })
       return { hash: current.setup.start, rules: current.setup.rules, program: current.setup.program, two: current.setup.two }
     }
     await recover()
@@ -251,7 +251,7 @@ export const createHost = ({ store, open, program, rules }) => {
     let result = ending ? `${+words.at(-1) ? 'lost' : 'won'} ${endings[ending]}` : 'running'
     if (setup.program !== program.name) result += current?.id === id ? ', on an earlier version without newer fixes' : ', last played on an earlier version'
     const at = new Date(used), two = (value) => String(value).padStart(2, '0')
-    return { run: id, nation: setup.name, level: setup.level ?? 1, turn: words ? +words.at(-4) : 1, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
+    return { run: id, two: !!setup.two, nation: setup.name, level: setup.level ?? 1, turn: words ? +words.at(-4) : 1, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
   })
 
   const pack = async () => {
