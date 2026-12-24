@@ -18,7 +18,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)')
 const fine = matchMedia('(pointer: fine)')
 const beside = matchMedia('(min-width: 1200px) and (hover: hover)')
 
-const game = { rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: 0, queued: new Map(), route: [], pair: null, passed: new Set(), moment: null, ticker: 0, glide: 0, glided: -1000, near: [], warned: new Set() }
+const game = { rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: 0, queued: new Map(), route: [], pair: null, asks: 0, passed: new Set(), moment: null, ticker: 0, glide: 0, glided: -1000, near: [], warned: new Set(), sim: null }
 const labels = new Map()
 let tips = null
 const sound = createSound()
@@ -47,7 +47,7 @@ const turnsFor = (left, rate) => rate > 0 ? Math.max(1, Math.ceil(left / rate)) 
 const inTurns = (n) => !n ? 'no progress' : n === 1 ? '1 turn' : n + ' turns'
 const ownUnits = () => game.state.units.filter((u) => u.owner === 0)
 const ownCities = () => game.state.cities.filter((c) => c.owner === 0)
-const idle = (u) => u.moves > 0 && (!u.rest || !!u.targets?.length) && u.goal < 0
+const idle = (u) => u.moves > 0 && (!u.rest || !!u.targets?.length) && u.goal < 0 && !game.passed.has(`stay${u.id}:${game.state.turn}`)
 const selectedUnit = () => game.sel?.kind === 'unit' ? game.state.units.find((u) => u.id === game.sel.id) : null
 const selectedCity = () => game.sel?.kind === 'city' ? game.state.cities.find((c) => c.id === game.sel.id) : null
 const logged = (run) => JSON.parse(localStorage['news:' + run] ?? '[]')
@@ -83,21 +83,22 @@ const request = async (path, body) => {
 }
 
 const beat = async () => {
+  const asks = game.asks
   const alive = document.hidden && !link.back.length ? undefined : await fetch('/alive', { signal: AbortSignal.timeout(2500) }).then((r) => r.ok ? r.json() : r.status === 404 ? { run: game.state?.run } : null).catch(() => null)
   if (alive !== undefined) {
     const late = [...link.pending].some((sent) => Date.now() - sent.since > 3000)
     const lost = !!alive && game.pair?.phase === 'lost'
     $('link').hidden = !!alive && !late && !lost
-    paint($('link'), lost ? fill('link-lost', { name: otherName() }) : alive ? 'The game is still working on it.' : 'The game\u2019s server is not answering. Trying again; your game is saved.')
+    paint($('link'), lost ? fill(game.pair.left ? 'link-left' : 'link-lost', { name: otherName() }) : alive ? 'The game is still working on it.' : 'The game\u2019s server is not answering. Trying again; your game is saved.')
     if (alive) {
-      if (game.rules && alive.pair !== undefined) {
-        $('invite').hidden = false
+      if (game.rules && alive.pair !== undefined && asks === game.asks) {
+        $('home-multi').hidden = false
         pairing(alive.pair)
       }
       const restarted = link.boot && link.boot !== alive.boot
       link.boot = alive.boot
       for (const done of link.back.splice(0)) done(alive)
-      const elsewhere = alive.rev && game.state && !game.busy && !link.pending.size && (alive.run !== game.state.run || alive.rev !== game.state.rev)
+      const elsewhere = alive.rev && game.state && !game.sim && !game.busy && !link.pending.size && (alive.run !== game.state.run || alive.rev !== game.state.rev)
       if (restarted || elsewhere) await catchUp()
     }
   }
@@ -132,7 +133,7 @@ const receive = (state) => {
   const lines = fresh.map((entry) => [state.turn, entry[1], entry[3], bad(entry)]).filter(([turn, , text]) => before?.run === state.run || !game.log.some(([t, , s]) => t === turn && s === text))
   if (lines.length) {
     game.log = [...game.log, ...lines].slice(-400)
-    keep(state.run, game.log)
+    if (!game.sim) keep(state.run, game.log)
   }
   if (game.sel?.kind === 'unit') {
     const u = selectedUnit()
@@ -147,7 +148,7 @@ const receive = (state) => {
 }
 
 const showMoment = (state, before) => {
-  if (before?.run !== state.run || state.ending) return endMoment()
+  if (game.sim || before?.run !== state.run || state.ending) return endMoment()
   const era = (s) => Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era))
   const mine = state.nations[0], gain = mine.score - before.nations[0].score
   const points = gain > 0 ? `+${gain} points` : ''
@@ -299,9 +300,9 @@ const listen = () => {
 }
 
 const catchUp = async () => {
-  if (!game.state || game.busy) return
+  if (!game.state || game.busy || game.sim) return
   const state = await request('/game').catch(() => null)
-  if (!state || game.busy || state.run === game.state.run && state.rev === game.state.rev && !state.news.some(([kind]) => kind === 16)) return
+  if (!state || game.busy || game.sim || state.run === game.state.run && state.rev === game.state.rev && !state.news.some(([kind]) => kind === 16)) return
   game.following = true
   if (state.run !== game.state.run) return await adopt(state)
   const before = game.state
@@ -334,6 +335,7 @@ const adopt = async (state) => {
 }
 
 const say = async (words) => {
+  if (game.sim) return
   const [verb, a] = words
   if (hasEnded(0)) return refuse(`Your turn has ended. Waiting for ${otherName()}.`)
   if (game.busy) {
@@ -350,7 +352,7 @@ const say = async (words) => {
   drawMain()
   try {
     let state = await request('/play', { say: words, run: game.state.run, rev: game.state.rev })
-    const stuck = verb === 'go' && unit.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex
+    const stuck = verb === 'go' && words[2] >= 0 && unit.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex
     if (stuck) state = await request('/play', { say: ['go', a, unit.hex], run: state.run, rev: state.rev })
     if (state.run !== game.state.run) {
       await adopt(state)
@@ -359,9 +361,11 @@ const say = async (words) => {
     }
     if (verb === verbs.end) game.news = []
     const moved = game.sel !== held
+    if ([verbs.skip, verbs.fortify, verbs.sleep].includes(verb)) game.passed.add(`stay${a}:${state.turn}`)
     if (verb === verbs.upgrade && game.sel?.id === a) game.sel.type = state.units.find((u) => u.id === a)?.type
     receive(state)
     if (stuck) game.error = 'There is no way there.'
+    if (state.refused) game.error = state.refused
     const cue = verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : 'order'
     sound.play(cue)
     const founded = verb === verbs.found && state.cities.find((c) => c.hex === unit.hex)
@@ -420,8 +424,8 @@ const begin = (state) => {
   const first = state.units.find((u) => u.owner === 0)
   game.world.jump(first?.hex ?? state.cities.find((c) => c.owner === 0)?.hex ?? state.start, narrow.matches ? 13 : 11)
   const settler = !ownCities().length && ownUnits().find((u) => u.found)
-  if (settler) game.sel = { kind: 'unit', id: settler.id, type: settler.type, owner: 0 }
-  else follow()
+  if (settler && !game.sim) game.sel = { kind: 'unit', id: settler.id, type: settler.type, owner: 0 }
+  else if (!game.sim) follow()
   draw()
 }
 
@@ -605,8 +609,9 @@ const pending = () => [
 
 const unitPanel = (u) => {
   const kind = game.rules.units[u.type]
-  const head = panelHead(u.owner, kind.name === 'Settler' ? 'settler' : kind.class, kind.name, u.owner === 0 ? fill('unit-moves', { moves: u.moves, of: kind.move }) : '')
+  const head = panelHead(u.owner, kind.name === 'Settler' ? 'settler' : kind.class, kind.name, '')
   const facts = [['Health', u.health + '\u2009/\u2009100']]
+  if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${kind.move}`])
   if (kind.strength) facts.push(['Strength', kind.strength])
   if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range}`])
   if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
@@ -744,6 +749,7 @@ const drawHover = () => {
 }
 
 const drawHint = () => {
+  if (game.sim) return $('hint').hidden = true
   const s = game.state, unit = selectedUnit()
   const mine = unit?.owner === 0 ? game.rules.units[unit.type] : null
   const hints = {
@@ -796,7 +802,7 @@ const drawNews = () => {
 }
 
 const press = () => {
-  if (!game.busy && performance.now() - game.since > 300) (pairWait() ?? nextStep()).run()
+  if (!game.sim && !game.busy && performance.now() - game.since > 300) (pairWait() ?? nextStep()).run()
 }
 
 const hostile = (u) => u.owner !== 0 && game.rules.units[u.type].class !== 'civil' && (u.owner === game.state.nations.length || game.state.nations[u.owner].war)
@@ -820,7 +826,7 @@ const nextStep = () => {
     label: 'Found city',
     run: () => say([verbs.found, settler.id, 0]),
   }
-  if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => openResearch('all') }
+  if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => openResearch() }
   const city = ownCities().find((c) => c.item < 0 && c.options.length)
   if (city) return { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex, true) }
   const ask = pending()[0]
@@ -849,43 +855,67 @@ const nextStep = () => {
 
 const otherName = () => game.rules.nations[game.pair.nations[1 - game.pair.me]]?.name ?? 'the other player'
 
-const hasEnded = (other) => !!game.pair?.ended.includes(other ? 1 - game.pair.me : game.pair.me)
+const hasEnded = (other) => !!game.pair?.ended?.includes(other ? 1 - game.pair.me : game.pair.me)
 
 const pairWait = () => {
-  if (['waiting', 'joining'].includes(game.pair?.phase)) return { label: 'Waiting for player', run: () => $('pair').showModal() }
+  if (['choose', 'joining'].includes(game.pair?.phase)) return { label: 'Waiting for player', run: () => $('pair').showModal() }
   if (hasEnded(0)) return { label: 'Take back', next: `Waiting for ${otherName()}`, run: () => pairAsk({ do: 'takeback' }) }
 }
 
 const pairing = (pair) => {
   if (JSON.stringify(pair) === JSON.stringify(game.pair)) return
-  const before = game.pair?.phase
+  const before = game.pair
   game.pair = pair
-  if (!pair || pair.phase === 'playing' && before !== 'playing') $('pair').close()
-  else drawPair()
-  if (pair && ['waiting', 'joining'].includes(pair.phase) && !['waiting', 'joining'].includes(before) && !document.querySelector('dialog[open]')) $('pair').showModal()
+  const calls = pair?.ask && !before?.ask || ['choose', 'joining'].includes(pair?.phase) && !['choose', 'joining'].includes(before?.phase)
+  if (before && (!pair || pair.phase === 'playing' && before.phase !== 'playing')) $('pair').close()
+  else if (pair) {
+    drawPair()
+    if (calls && !document.querySelector('dialog[open]')) $('pair').showModal()
+  }
   if (game.state) drawMain()
 }
 
 const drawPair = () => {
-  const { phase, role, invite, reply, error } = game.pair
+  const { phase, error, ask, asked, here = [], name, nations, me, role, code, link, open, down } = game.pair
+  $('pair-fallback').hidden = phase !== 'lobby' || !!error || !!ask || !!asked
   if (!error && (phase === 'playing' || phase === 'lost')) return
-  $('pair-title').textContent = role === 'host' ? 'Play together' : 'Join the game'
-  const view = error ? 'pair-failed' : role === 'guest' ? reply ? 'pair-reply' : phase === 'waiting' ? 'pair-again' : 'pair-joining' : phase !== 'waiting' ? 'pair-joining' : reply === null ? 'pair-invite' : 'pair-invite-reply'
-  paint($('pair-body'), fill(view, { text: error, share: navigator.share ? fill('pair-share') : '' }))
-  if ($('pair-code')) $('pair-code').value = role === 'host' ? invite : reply
-}
-
-const invited = () => {
-  $('pair-title').textContent = 'Join the game'
-  paint($('pair-body'), fill('pair-join', { nations: game.rules.nations.map((n, i) => fill(i ? 'pick-nation' : 'pick-nation-on', { i, name: n.name, text: n.text })).join('') }))
-  $('pair').showModal()
+  $('pair-title').textContent = phase === 'choose' ? 'Pick your nation' : 'Play together'
+  $('pair-code').textContent = code ?? ''
+  $('pair-mine').hidden = !code
+  $('pair-link').value = link ?? ''
+  const person = (id) => here.find((p) => p.id === id)?.name ?? 'the other player'
+  const picked = $('pair-view').querySelector('[name=nation]:checked')?.value
+  const views = {
+    failed: () => fill('pair-failed', { text: error }),
+    asking: () => fill('pair-asking', { name: ask.name, id: ask.id }),
+    asked: () => fill('pair-asked', { name: person(asked) }),
+    lobby: () => fill('pair-lobby', {
+      list: here.length ? here.map((p) => fill(p.open ? 'pair-open' : 'pair-person', p)).join('') : fill(down ? 'pair-down' : 'pair-empty'),
+      name,
+      create: fill(open ? 'pair-created' : 'pair-create'),
+    }),
+    choose: () => nations[me] != null ? fill('pair-ready') : fill('pair-choose', {
+      nations: game.rules.nations.map((n, i) => fill('pick-nation', { i, name: n.name, text: n.text })).join(''),
+      world: role === 'host' ? fill('pair-world', { options: game.rules.worlds.map((w, i) => `<option value="${i}">${w.name}</option>`).join('') }) : '',
+    }),
+    joining: () => fill('pair-joining'),
+  }
+  paint($('pair-view'), views[error ? 'failed' : ask ? 'asking' : asked ? 'asked' : phase]())
+  const radios = [...$('pair-view').querySelectorAll('[name=nation]')]
+  for (const radio of radios) radio.disabled = +radio.value === nations[1 - me]
+  const chosen = radios.find((r) => r.value === picked && !r.disabled) ?? radios.find((r) => !r.disabled)
+  if (chosen) chosen.checked = true
 }
 
 const pairAsk = async (body) => {
+  game.asks++
   try {
-    pairing((await request('/pair', body)).pair)
+    const { pair } = await request('/pair', body)
+    game.asks++
+    pairing(pair)
   } catch (error) {
-    paint($('pair-body'), fill('pair-failed', { text: error.message }))
+    $('pair-fallback').hidden = true
+    paint($('pair-view'), fill('pair-failed', { text: error.message }))
     if (!$('pair').open) $('pair').showModal()
   }
 }
@@ -897,6 +927,7 @@ const note = (text) => {
 }
 
 const drawMain = () => {
+  if (game.sim) return
   $('main').disabled = false
   $('main').setAttribute('aria-disabled', game.busy)
   const wait = pairWait()
@@ -1345,7 +1376,9 @@ const openEnd = () => {
   const ranked = s.nations.map((n, i) => [n, i]).sort(([a, i], [b, k]) => (k === s.winner) - (i === s.winner) || b.alive - a.alive || b.score - a.score)
   const place = ranked.findIndex(([, i]) => !i) + 1
   const [rival, at] = ranked.find(([n, i]) => i && n.alive) ?? []
-  $('end-title').textContent = s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
+  const sim = !!game.sim
+  $('end').classList.toggle('sim', sim)
+  $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   $('end-line').textContent = `You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}. Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`
   $('end-world').textContent = `${nationName(0)} on a ${game.rules.worlds[s.world].name} world. Map ${s.seed}.`
   $('end').classList.toggle('short', !s.moments && !s.history)
@@ -1353,7 +1386,8 @@ const openEnd = () => {
   const turns = s.moments ? fill('end-turns', { title: s.moments.length === 5 ? 'Five turns' : 'Turns', list: turnList(s.moments.map(([turn, text, hex], i) => [i + 1, `Turn ${turn}. ${text}`, hex])) }) : ''
   $('end-body').innerHTML = fill('end', { turns, chart: s.history ? fill('end-chart') : '', table: scoreTable(ranked.map(([, i]) => i)) })
   if (s.history) $('end-chart').innerHTML = chart($('end-chart').clientWidth)
-  $('end-how').hidden = !gone
+  if (sim) $('end-line').textContent = `Turn ${s.turn}. The next simulation starts by itself.`
+  $('end-how').hidden = sim || !gone
   $('end-how').textContent = `You played for ${s.turn} turns; your last city fell to ${s.winner < 0 ? 'raiders' : nationName(s.winner)}.`
   advise()
 }
@@ -1366,6 +1400,7 @@ const advise = async () => {
     $('end-next').hidden = !text
   }
   game.suggest = null
+  if (game.sim) return tell('')
   if (!s.nations[0].alive) return tell('Next time keep a soldier in every city and raise Walls when strangers come near.')
   if (s.winner > 0 && s.ending === 1) return tell(`${nationName(s.winner)} took the capitals. Next time raise Walls when you first see their soldiers.`)
   const ways = { Rome: 'the Legion Road', Egypt: 'Stone and River', Mongolia: 'the Long Ride', Greece: 'the School', Norway: 'the Sea Road', China: 'A Thousand Villages' }
@@ -1430,13 +1465,14 @@ const chart = (width) => {
   const { history, moments = [], turn } = game.state
   const height = Math.round(width * (width < 500 ? .6 : .45))
   const top = Math.max(1, ...history.flat())
-  const x = (t) => 32 + (t - 1) / Math.max(1, turn - 1) * (width - 112), y = (v) => height - 24 - v / top * (height - 40)
-  const grid = [0, .5, 1].map((part) => fill('chart-grid', { right: width - 80, y: y(top * part), textY: y(top * part) + 4, value: Math.round(top * part) })).join('')
+  const left = Math.max(32, 12 + String(top).length * 8)
+  const x = (t) => left + (t - 1) / Math.max(1, turn - 1) * (width - 80 - left), y = (v) => height - 24 - v / top * (height - 40)
+  const grid = [0, .5, 1].map((part) => fill('chart-grid', { left, textX: left - 8, right: width - 80, y: y(top * part), textY: y(top * part) + 4, value: Math.round(top * part) })).join('')
   const marks = moments.map(([t], i) => fill('chart-mark', { x: x(t), bottom: height - 24, number: i + 1 })).join('')
   const ends = game.state.nations.map((n, i) => [y(history.at(-1)[i]), i]).sort(([a], [b]) => a - b)
   ends.forEach((end, k) => end.push(Math.max(end[0] + 4, k ? ends[k - 1][2] + 14 : 0)))
   const lines = ends.map(([, i, at]) => fill('chart-line', { colour: css(game.colours[i]), points: history.map((scores, t) => x(t + 1) + ',' + y(scores[i])).join(' '), x: width - 72, y: at, name: i ? nationName(i) : 'You' })).join('')
-  return fill('chart', { width, height, grid, marks, lines, textY: height - 4, right: width - 80, turn })
+  return fill('chart', { left, width, height, grid, marks, lines, textY: height - 4, right: width - 80, turn })
 }
 
 const openLog = () => {
@@ -1447,6 +1483,7 @@ const openLog = () => {
 
 const load = async (path, body) => {
   if (game.busy) return
+  stopSim()
   game.busy = true
   game.following = false
   drawMain()
@@ -1501,7 +1538,90 @@ const drawSound = () => {
   $('sound').querySelector('use').setAttribute('href', on ? '#i-sound' : '#i-mute')
 }
 
+const openHome = () => {
+  const s = game.state
+  const fresh = s.turn === 1 && !s.cities.length
+  $('home-continue').hidden = fresh
+  $('home-continue').textContent = s.ending ? 'See the result' : `Continue: ${nationName(0)}, turn ${s.turn}`
+  $('home-new').classList.toggle('act', fresh)
+  $('home').showModal()
+  ;(fresh ? $('home-new') : $('home-continue')).focus()
+}
+
+const simulate = async (body) => {
+  clearTimeout(game.sim.timer)
+  const sim = game.sim
+  try {
+    const state = await request('/sim', body)
+    if (game.sim !== sim) return
+    if (body.do === 'step') {
+      game.news = []
+      receive(state)
+      draw()
+    } else {
+      await adopt(state)
+    }
+    drawSim()
+    if (state.ending) {
+      openEnd()
+      sim.timer = setTimeout(() => simulate({ do: 'start' }), 8000)
+    } else sim.timer = setTimeout(pulse, localStorage.simPace === 'slow' ? 2500 : 600)
+  } catch (error) {
+    game.error = error.message
+    drawNews()
+    sim.timer = setTimeout(pulse, 5000)
+  }
+}
+
+const pulse = () => {
+  if (!game.sim) return
+  if (document.hidden || document.querySelector('dialog[open], #menu:popover-open')) game.sim.timer = setTimeout(pulse, 500)
+  else simulate({ do: 'step' })
+}
+
+const drawSim = () => {
+  const { view, nations } = game.state.watch
+  paint($('sim-nations'), nations.map(([type, alive], i) => fill(alive ? 'sim-nation' : 'sim-gone', { i, on: i === view, nation: fill('nation', { colour: css(fixedColours[game.rules.nations[type].name]) }), name: game.rules.nations[type].name })).join(''))
+  for (const button of $('sim-pace').children) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.simPace ?? 'fast'))
+  $('simbar').hidden = false
+}
+
+const stopSim = () => {
+  if (!game.sim) return false
+  clearTimeout(game.sim.timer)
+  game.sim = null
+  $('simbar').hidden = true
+  document.body.classList.remove('sim')
+  return true
+}
+
 const actions = {
+  home: () => {
+    $('menu').hidePopover()
+    if (!stopSim()) return openHome()
+    leaveSim()
+  },
+  'home-new': () => {
+    $('home').close()
+    openNew()
+  },
+  'home-result': () => {
+    $('home').close()
+    if (game.state.ending) openEnd()
+  },
+  simulate: () => {
+    $('home').close()
+    game.sim = { timer: 0 }
+    document.body.classList.add('sim')
+    simulate({ do: 'start' })
+  },
+  watch: ({ b }) => simulate({ do: 'view', seat: +b }),
+  pace: ({ b }) => {
+    localStorage.simPace = b
+    drawSim()
+    clearTimeout(game.sim.timer)
+    pulse()
+  },
   all: () => {
     game.full = true
     drawSide()
@@ -1611,32 +1731,29 @@ const actions = {
     openNew()
   },
   dismiss: (data, button) => button.closest('dialog').close(),
-  invite: async () => {
-    const form = new FormData($('new-form'))
-    $('new').close()
-    game.busy = true
-    drawMain()
-    try {
-      const { pair } = await request('/pair', { do: 'invite', seed: +form.get('seed') || 0, nation: +form.get('nation'), world: +form.get('world'), rivals: game.state.nations.length - 1 })
-      await adopt(await request('/game'))
-      game.busy = false
-      pairing(pair)
-      if (!$('pair').open) $('pair').showModal()
-    } catch (error) {
-      game.busy = false
-      refuse(error.message)
-      drawMain()
+  together: () => {
+    $('home').close()
+    const look = () => {
+      $('pair-title').textContent = 'Play together'
+      $('pair').showModal()
+      return pairAsk({ do: 'look' })
     }
+    if (!['playing', 'lost'].includes(game.pair?.phase)) return look()
+    confirmThen(`Leave ${otherName()} and look for another game?`, 'Leave game', async () => {
+      await pairAsk({ do: 'leave' })
+      look()
+    })
   },
+  meet: ({ verb, b }) => pairAsk({ do: verb, id: b }),
+  create: () => pairAsk({ do: 'create' }),
   copy: async (data, button) => {
-    $('pair-code').select()
-    await navigator.clipboard?.writeText($('pair-code').value).catch(() => document.execCommand('copy'))
+    $('pair-link').select()
+    await navigator.clipboard?.writeText($('pair-link').value).catch(() => document.execCommand('copy'))
     button.textContent = 'Copied'
   },
-  share: () => navigator.share(game.pair.role === 'host' ? { url: game.pair.invite } : { text: game.pair.reply }).catch(() => {}),
   unpair: () => {
     $('pair').close()
-    pairAsk({ do: 'leave' })
+    if (!['playing', 'lost'].includes(game.pair?.phase)) pairAsk({ do: 'leave' })
   },
   alone: () => pairAsk({ do: 'alone' }),
   export: async () => {
@@ -1663,6 +1780,12 @@ const actions = {
   },
 }
 
+const leaveSim = async () => {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
+  await adopt(await request('/game'))
+  openHome()
+}
+
 addEventListener('click', (e) => {
   const button = e.target.closest('button')
   if (!button || !game.state || game.busy && button.closest('#side, #feed, nav, #status')) return
@@ -1677,20 +1800,31 @@ $('new-form').addEventListener('submit', (e) => {
   const form = new FormData(e.target)
   $('new').close()
   const start = () => load('/new', { seed: +form.get('seed') || 0, nation: +form.get('nation'), world: +form.get('world'), rivals: game.state.nations.length - 1 })
-  if (game.pair) return confirmThen(`Start a new game and leave ${otherName()}?`, 'Start new game', start)
+  if (['playing', 'lost'].includes(game.pair?.phase)) return confirmThen(`Start a new game and leave ${otherName()}?`, 'Start new game', start)
   start()
 })
 
-addEventListener('hashchange', () => new URLSearchParams(location.hash.slice(1)).has('join') && invited())
+const joinByLink = () => {
+  const code = new URLSearchParams(location.hash.slice(1)).get('join')
+  history.replaceState(null, '', location.pathname)
+  $('pair-title').textContent = 'Play together'
+  $('pair').showModal()
+  pairAsk({ do: 'code', code })
+}
+
+addEventListener('hashchange', () => location.hash.startsWith('#join=') && joinByLink())
 
 $('pair').addEventListener('submit', (e) => {
   e.preventDefault()
   const form = new FormData(e.target)
-  if (e.target.id === 'pair-answer') return pairAsk({ do: 'answer', code: form.get('code').trim() })
-  const code = new URLSearchParams(location.hash.slice(1)).get('join')
-  history.replaceState(null, '', location.pathname)
-  paint($('pair-body'), fill('pair-joining'))
-  pairAsk({ do: 'join', code, nation: +form.get('nation') })
+  if (e.target.id === 'pair-enter') return pairAsk({ do: 'code', code: form.get('code').trim() })
+  pairAsk({ do: 'nation', nation: +form.get('nation'), world: +(form.get('world') ?? 0) })
+})
+
+$('pair').addEventListener('close', () => {
+  if (game.pair?.phase !== 'lobby') return
+  pairAsk({ do: 'close' })
+  openHome()
 })
 
 $('import-file').addEventListener('change', async (e) => {
@@ -1922,11 +2056,12 @@ const [rules, state] = await Promise.all([request('/rules'), request('/game')]).
 game.rules = rules
 tips = createTips({ fill, rules, coming, state: () => game.state, tiles: () => game.tiles, sel: () => game.sel, place: (h, up) => game.world.place(h, up), pick: (x, y) => game.world.pick(x, y), way: wayTo, fine: () => fine.matches })
 begin(state)
-if (new URLSearchParams(location.hash.slice(1)).has('join')) invited()
-else if (state.ending) openEnd()
-else if (state.turn === 1 && !state.cities.length) {
-  openNew()
-  game.hint = 0
-  delete localStorage.hints
-  draw()
+if (location.hash.startsWith('#join=')) joinByLink()
+else {
+  openHome()
+  if (state.turn === 1 && !state.cities.length) {
+    game.hint = 0
+    delete localStorage.hints
+    draw()
+  }
 }

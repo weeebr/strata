@@ -168,7 +168,6 @@ body:has(#research[open]) #side { display: none; }
 #side:has(.body.unit) > .head, #side:has(.body.unit) > .body { display: contents; }
 #side:has(.body.unit) .head > .swatch { grid-column: 1; grid-row: 1 / span 3; }
 #side:has(.body.unit) .head > .name { grid-column: 2; grid-row: 1; align-self: end; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--s2); }
-#side:has(.body.unit) .head > small { grid-column: 2; grid-row: 1; justify-self: end; align-self: end; line-height: 1.9; }
 #side:has(.body.unit) .head > button { grid-column: 3; grid-row: 1; align-self: start; }
 #side:has(.body.unit) .body > .facts, #side:has(.body.unit) .body > table { grid-column: 2 / -1; grid-row: 2; align-self: start; margin: 2px 0 0; }
 #side:has(.body.unit) .body > p { grid-column: 1 / -1; }
@@ -184,8 +183,8 @@ body:has(#research[open]) #side { display: none; }
 .foot { display: flex; gap: var(--s1); flex: none; padding: var(--s2); border-top: 1px solid var(--line); }
 .foot button { flex: 1; padding: 0; }
 .foot button:first-child { flex: 1.6; }
-.now { display: flex; align-items: center; gap: var(--s2); min-height: 52px; }
-.now > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.now { display: flex; flex-direction: column; justify-content: center; gap: var(--s2); min-height: 52px; }
+.now > span { min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
 button.row { flex: none; flex-direction: column; align-items: stretch; gap: 0; width: 100%; min-height: 52px; padding: var(--s1) var(--s3); background: none; text-align: left; }
 button.row:hover:not(:disabled) { background: var(--fill); }
 button.row[aria-pressed=true] { background: var(--fill); }
@@ -228,8 +227,28 @@ dialog::backdrop { background: var(--shade); }
 .tabs button[aria-pressed=true] { background: var(--ink); color: var(--ivory); box-shadow: none; }
 #confirm { width: min(380px, calc(100% - 24px)); padding-top: var(--s4); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); margin-top: var(--s4); }
+.people { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s2); }
+.people .row > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pair-fallback summary { min-height: var(--tap); align-content: center; color: var(--quiet); cursor: pointer; }
+#pair-enter .actions input { flex: 1; }
+#join-nation label:has(:disabled) { opacity: .45; }
 #pair-body input:not([type=radio]) { width: 100%; min-height: var(--tap); background: var(--fill); border: 0; border-radius: var(--r1); padding: var(--s2) var(--s3); }
-@media (max-width: 700px) { #invite { flex-basis: 100%; order: -1; } }
+#home { width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; padding: var(--s4); border-radius: 0; background: #faf6ecd9; backdrop-filter: blur(8px); box-shadow: none; }
+#home[open] { display: flex; }
+#home > div { margin: auto; width: min(880px, 100%); display: flex; flex-direction: column; gap: var(--s4); text-align: center; }
+#home h1 { font-size: 56px; line-height: 1.1; }
+#home > div > p { margin: 0; color: var(--quiet); }
+#home .ways { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s3); text-align: left; }
+#home section { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); background: var(--ivory); border-radius: var(--r3, 16px); box-shadow: var(--shadow); }
+#home section[hidden], #home button[hidden] { display: none; }
+#home section p { margin: 0 0 auto; color: var(--quiet); }
+@media (max-width: 700px) { #home .ways { grid-auto-flow: row; } #home h1 { font-size: 40px; } }
+#simbar { position: fixed; left: 50%; translate: -50%; bottom: var(--s3); z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2) var(--s3); width: max-content; max-width: calc(100% - var(--s4)); padding: var(--s2); }
+#simbar[hidden] { display: none; }
+#simbar > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1); }
+#simbar button[aria-pressed=true] { background: var(--ink); color: var(--ivory); }
+#simbar button i { width: 10px; height: 10px; border-radius: 50%; background: var(--nation); }
+body.sim :is(#main, #hover, #side .scroll h3, #side [data-act]:not([data-act=dismiss], [data-act=close], [data-act=all]), #nations-body :is([data-act=war], [data-act=peace]), #end.sim footer, #end-next) { display: none; }
 #link button { pointer-events: auto; margin-left: var(--s2); }
 :is(#pick-nation, #join-nation) { display: grid; gap: var(--s2); margin-top: var(--s1); }
 :is(#pick-nation, #join-nation) label { display: flex; flex-direction: row; align-items: flex-start; gap: var(--s2); border-radius: var(--r2); background: var(--fill); padding: var(--s3); cursor: pointer; }
@@ -298,6 +317,7 @@ td small { margin-right: var(--s2); color: var(--quiet); }
 #side:not([hidden]), #menu:popover-open, dialog[open] { animation: rise var(--move); }
 @keyframes rise { from { opacity: 0; translate: 0 8px; } }
 #minimap { position: fixed; right: 144px; bottom: 20px; border-radius: var(--r2); background: var(--sand); border: 5px solid var(--ivory); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+body.sim #minimap { right: 20px; bottom: 96px; }
 #tip { position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(280px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: hidden; padding: var(--s3); background: var(--ivory); color: var(--text); border: 0; border-radius: var(--r2); font: var(--t2)/1.4 var(--sans); pointer-events: none; box-shadow: var(--shadow); }
 #tip:popover-open { animation: tip var(--move); }
 @keyframes tip { from { opacity: 0; } }
@@ -655,6 +675,7 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
   <button class="square" popovertarget="menu" aria-label="Menu" title="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
 </nav>
 <div id="menu" class="panel" popover>
+  <button data-act="home">Main menu</button>
   <button data-act="new">New game</button>
   <button data-act="saves">Saved games</button>
   <button data-act="log">News</button>
@@ -663,6 +684,7 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
   <button id="moments-mode" data-act="moments">Moments: Full</button>
   <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
 </div>
+<div id="simbar" class="panel" hidden><div id="sim-nations" role="group" aria-label="Watch as"></div><div id="sim-pace" role="group" aria-label="Speed"><button data-act="pace" data-b="fast">Fast</button><button data-act="pace" data-b="slow">Slow</button></div><button data-act="home">Main menu</button></div>
 <div id="feed">
   <div id="moment" class="panel" hidden role="status"></div>
   <div id="hint" class="panel" hidden role="status"></div>
@@ -703,7 +725,6 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
 <script type="text/x-template" id="t-order-on"><button data-act="order" data-verb="{verb}" data-b="{b}">{label}</button></script>
 <script type="text/x-template" id="t-order-found-off"><button data-act="order" data-verb="found" disabled title="{why}">Found city</button></script>
 <script type="text/x-template" id="t-disband"><button class="quiet danger" data-act="disband">Disband</button></script>
-<script type="text/x-template" id="t-unit-moves"><small>Moves {moves} / {of}</small></script>
 <script type="text/x-template" id="t-unit-other">{head}<div class="body unit"><p>{nation}</p>{table}</div></script>
 <script type="text/x-template" id="t-unit-over">{head}<div class="body unit">{table}</div></script>
 <script type="text/x-template" id="t-unit-panel">{head}<div class="body unit">{table}{note}{found}<div class="orders">{orders}</div></div></script>
@@ -777,10 +798,10 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
 <script type="text/x-template" id="t-end-turns"><section><h2>{title} that decided it</h2>{list}</section></script>
 <script type="text/x-template" id="t-end-chart"><h2>Points over time</h2><div id="end-chart"></div></script>
 <script type="text/x-template" id="t-end"><div class="cols">{turns}<section>{chart}{table}</section></div></script>
-<script type="text/x-template" id="t-chart-grid"><line x1="32" x2="{right}" y1="{y}" y2="{y}"/><text x="24" y="{textY}" text-anchor="end">{value}</text></script>
+<script type="text/x-template" id="t-chart-grid"><line x1="{left}" x2="{right}" y1="{y}" y2="{y}"/><text x="{textX}" y="{textY}" text-anchor="end">{value}</text></script>
 <script type="text/x-template" id="t-chart-mark"><line x1="{x}" x2="{x}" y1="16" y2="{bottom}"/><text x="{x}" y="12" text-anchor="middle">{number}</text></script>
 <script type="text/x-template" id="t-chart-line"><polyline style="stroke:{colour}" points="{points}"/><text x="{x}" y="{y}">{name}</text></script>
-<script type="text/x-template" id="t-chart"><svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-label="Points over time for each nation">{grid}{marks}{lines}<text x="32" y="{textY}">Turn 1</text><text x="{right}" y="{textY}" text-anchor="end">Turn {turn}</text></svg></script>
+<script type="text/x-template" id="t-chart"><svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-label="Points over time for each nation">{grid}{marks}{lines}<text x="{left}" y="{textY}">Turn 1</text><text x="{right}" y="{textY}" text-anchor="end">Turn {turn}</text></svg></script>
 <script type="text/x-template" id="t-log-turn"><h3>Turn {turn}</h3>{list}</script>
 <script type="text/x-template" id="t-log-empty"><p class="empty">No news yet.</p></script>
 <script type="text/x-template" id="t-loading"><p>Loading...</p></script>
@@ -790,13 +811,20 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
 <script type="text/x-template" id="t-save-current"><small>Playing now</small></script>
 <script type="text/x-template" id="t-save-resume"><button data-act="resume" data-run="{run}">Continue</button></script>
 <script type="text/x-template" id="t-save-rewind"><button class="quiet" data-act="fromturn">From turn…</button><span class="rewind" hidden><input type="number" min="1" max="{turn}" value="{before}" name="turn" aria-label="Turn"><button data-act="rewind" data-run="{run}">Continue from turn</button></span></script>
-<script type="text/x-template" id="t-link-lost">{name} is not connected. The game waits. <button data-act="alone">Go on; the computer plays {name}</button></script>
-<script type="text/x-template" id="t-pair-invite"><p>Open this link on the other phone or laptop. Both must be in the same wifi.</p><input id="pair-code" readonly aria-label="Invitation link"><div class="actions"><button class="quiet" data-act="unpair">Cancel invitation</button>{share}<button class="act" data-act="copy">Copy link</button></div><p>Waiting for the other player…</p></script>
-<script type="text/x-template" id="t-pair-invite-reply"><p>1. Open this link on the other phone or laptop. Both must be in the same wifi.</p><input id="pair-code" readonly aria-label="Invitation link"><div class="actions">{share}<button data-act="copy">Copy link</button></div><form id="pair-answer"><p>2. That device then shows a code. Send it to this one and paste it here.</p><input name="code" required autocomplete="off" aria-label="Code from the other device"><div class="actions"><button type="button" class="quiet" data-act="unpair">Cancel invitation</button><button class="act">Connect</button></div></form></script>
-<script type="text/x-template" id="t-pair-reply"><p>Send this code back to the player who invited you. The game starts when they paste it.</p><input id="pair-code" readonly aria-label="Your code"><div class="actions"><button class="quiet" data-act="unpair">Cancel</button>{share}<button class="act" data-act="copy">Copy code</button></div></script>
-<script type="text/x-template" id="t-pair-share"><button data-act="share">Share</button></script>
-<script type="text/x-template" id="t-pair-join"><form><p>Someone in your wifi invites you to their game. Pick your nation.</p><div id="join-nation">{nations}</div><div class="actions"><button type="button" class="quiet" data-act="dismiss">Not now</button><button class="act">Join</button></div></form></script>
-<script type="text/x-template" id="t-pair-again"><p>The connection was lost. Open the new invitation link from the other player.</p></script>
+<script type="text/x-template" id="t-link-lost">{name} is not connected. <button data-act="alone" title="Go on without waiting; the computer plays {name}">Computer takes over</button></script>
+<script type="text/x-template" id="t-link-left">{name} has left. <button data-act="alone" title="Go on alone; the computer plays {name}">Computer takes over</button></script>
+<script type="text/x-template" id="t-pair-lobby"><div class="people">{list}</div><p><small>Others see you as {name}.</small></p><div class="actions">{create}</div></script>
+<script type="text/x-template" id="t-pair-person"><button class="row" data-act="meet" data-verb="invite" data-b="{id}"><span title="Play with {name}">Play with <b>{name}</b></span></button></script>
+<script type="text/x-template" id="t-pair-open"><button class="row" data-act="meet" data-verb="join" data-b="{id}"><span title="Join the game of {name}">Join <b>{name}</b></span></button></script>
+<script type="text/x-template" id="t-pair-empty"><p>Open the game on the other device in the same wifi.</p></script>
+<script type="text/x-template" id="t-pair-down"><p>Looking for other devices does not work right now. Playing alone still works.</p></script>
+<script type="text/x-template" id="t-pair-create"><button data-act="create">Create a game</button></script>
+<script type="text/x-template" id="t-pair-created"><small>Your game is open. It waits while this window is.</small></script>
+<script type="text/x-template" id="t-pair-asking"><p><b>{name}</b> wants to play with you.</p><div class="actions"><button class="quiet" data-act="meet" data-verb="refuse" data-b="{id}">No</button><button class="act" data-act="meet" data-verb="accept" data-b="{id}">Play</button></div></script>
+<script type="text/x-template" id="t-pair-asked"><p>Waiting for {name} to accept.</p><div class="actions"><button class="quiet" data-act="unpair">Cancel</button></div></script>
+<script type="text/x-template" id="t-pair-choose"><form><div id="join-nation">{nations}</div>{world}<div class="actions"><button type="button" class="quiet" data-act="unpair">Cancel</button><button class="act">Ready</button></div></form></script>
+<script type="text/x-template" id="t-pair-world"><div class="fields"><label>World<select name="world">{options}</select></label></div></script>
+<script type="text/x-template" id="t-pair-ready"><p>Waiting for the other player to pick…</p><div class="actions"><button class="quiet" data-act="unpair">Cancel</button></div></script>
 <script type="text/x-template" id="t-pair-joining"><p>Connecting…</p></script>
 <script type="text/x-template" id="t-pair-failed"><p class="fight">{text}</p><div class="actions"><button class="act" data-act="unpair">Close</button></div></script>
 <script type="text/x-template" id="t-load-error"><li class="bad"><button disabled>{text}</button></li></script>
@@ -814,6 +842,19 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
 <script type="text/x-template" id="t-tip-more"><div class="more">{text}</div></script>
 <script type="text/x-template" id="t-tip-break"><br></script>
 <div id="tip" popover="manual" role="tooltip"></div>
+<dialog id="home" aria-label="Main menu">
+  <div>
+    <h1>Strata</h1>
+    <p>Lead a nation from the first city to the last turn.</p>
+    <div class="ways">
+      <section><h2>Single player</h2><p>You against the computer.</p><button id="home-continue" class="act" data-act="home-result"></button><button id="home-new" data-act="home-new">New game</button></section>
+      <section id="home-multi" hidden><h2>Multiplayer</h2><p>Two people in the same wifi, both taking their turn at once.</p><button data-act="together">Play together</button></section>
+      <section><h2>Simulation</h2><p>The computer plays every nation. Watch through the eyes of any of them.</p><button data-act="simulate">Watch a game</button></section>
+    </div>
+  </div>
+</dialog>
+<script type="text/x-template" id="t-sim-nation"><button data-act="watch" data-b="{i}" aria-pressed="{on}" {nation}><i></i>{name}</button></script>
+<script type="text/x-template" id="t-sim-gone"><button disabled title="This nation is gone" aria-pressed="{on}" {nation}><i></i><s>{name}</s></button></script>
 <dialog id="new">
   <form id="new-form">
     <header><h1>New game</h1><button type="button" class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
@@ -824,7 +865,7 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
       <label>Seed (optional)<input id="pick-seed" name="seed" type="number" min="1" max="99999" placeholder="random"></label>
     </div>
     <p id="kept-here" hidden><small>Your games are saved in this browser, on this device only.</small></p>
-    <div class="actions"><button type="button" class="quiet" data-act="dismiss">Cancel</button><button type="button" id="invite" data-act="invite" hidden>Play with someone in your wifi</button><button class="act" autofocus>Start game</button></div>
+    <div class="actions"><button type="button" class="quiet" data-act="dismiss">Cancel</button><button class="act" autofocus>Start game</button></div>
   </form>
 </dialog>
 <dialog id="research" data-view="open">
@@ -853,7 +894,10 @@ body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, 
 </dialog>
 <dialog id="pair">
   <header><h1 id="pair-title"></h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
-  <div id="pair-body"></div>
+  <div id="pair-body">
+    <div id="pair-view"></div>
+    <details id="pair-fallback"><summary>Other device not in the list?</summary><p id="pair-mine">Enter <b id="pair-code"></b> on the other device, or send it this link.</p><input id="pair-link" readonly aria-label="Invitation link"><div class="actions"><button data-act="copy">Copy link</button></div><form id="pair-enter"><p>Or enter the four digits it shows:</p><div class="actions"><input name="code" required inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" aria-label="Four digits"><button class="act">Connect</button></div></form></details>
+  </div>
 </dialog>
 <dialog id="confirm">
   <form method="dialog">

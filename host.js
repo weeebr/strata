@@ -3,7 +3,7 @@ const kept = 50
 const earlier = 'This game was saved by an earlier version. It continues with that version, so it plays exactly as before. New games use the newest one.'
 
 const unsaved = 'This browser cannot save your game. Export it before you close this page.'
-const order = /^(go|-?\d+) -?\d+ -?\d+ \d+ \w+ -?\d+ -?\d+$/
+const order = /^(@[01] (back|away|here)|(@[01] )?(go|-?\d+) -?\d+ -?\d+) \d+ \w+ -?\d+ -?\d+$/
 
 const revOf = ({ setup, commands }) => `${commands.length}.${commands.length ? commands.at(-1).split(' ').at(-3) : setup.start}`
 const turnOf = (command) => +command.split(' ').at(-4)
@@ -11,7 +11,7 @@ const clamp = (value, low, high) => Math.min(Math.max(Math.trunc(value), low), h
 
 export const createHost = ({ store, open, program, rules }) => {
   const notices = [], boot = String(Date.now())
-  let current = null, unheard = [], warned = false, digest
+  let current = null, unheard = [], missed = [], warned = false, digest
 
   const runs = async () => (await store.all('runs')).sort((a, b) => b.used - a.used)
 
@@ -77,10 +77,10 @@ export const createHost = ({ store, open, program, rules }) => {
     return String(id)
   }
 
-  const newRun = async (seed, nation = 0, world = 0, rivals = 2, level = current?.setup.level ?? 1) => {
+  const newRun = async (seed, nation = 0, world = 0, rivals = 2, level = current?.setup.level ?? 1, together) => {
     await store.put('files', `rules-${digest}`, rules)
     await store.put('files', program.name, program.data)
-    const setup = { seed, nation, world, rivals, level: Math.min(level, 1), rules: digest, program: program.name }
+    const setup = { seed, nation, world, rivals, level: Math.min(level, 1), rules: digest, program: program.name, ...together }
     const { engine, opening } = await launch(setup, program.name)
     setup.name = JSON.parse(rules.replace(/^\uFEFF/, '')).nations[opening.nations[0].type].name
     setup.start = opening.hash
@@ -122,7 +122,7 @@ export const createHost = ({ store, open, program, rules }) => {
       warned = true
       notices.push(unsaved)
     }
-    state.news = [...notices.splice(0).map((text) => [16, -1, 0, text]), ...state.news]
+    state.news = [...notices.splice(0).map((text) => [16, -1, 0, text]), ...missed.splice(0), ...state.news]
     return Object.assign(state, { run: current.id, rev: revOf(current), level: current.setup.level ?? 1 })
   }
 
@@ -143,8 +143,8 @@ export const createHost = ({ store, open, program, rules }) => {
     if (!Array.isArray(say) || !say.length || say.length > 3) throw new RangeError('say needs one to three values')
     const words = [...say.map((word, i) => !i && word === 'go' ? word : Math.trunc(+word)), 0, 0].slice(0, 3)
     if (words.some((word) => word !== 'go' && !(Math.abs(word) <= 100000))) throw new RangeError('number out of range')
-    const command = words.join(' ')
     await recover()
+    const command = current.setup.two ? [`@${current.setup.seat}`, ...words].join(' ') : words.join(' ')
     if (body.again && body.run === current.id && current.commands.length && revOf({ setup: current.setup, commands: current.commands.slice(0, -1) }) === body.rev && current.commands.at(-1).split(' ').slice(0, -4).join(' ') === command) {
       const state = await look()
       state.news = [...unheard, ...state.news]
@@ -181,6 +181,42 @@ export const createHost = ({ store, open, program, rules }) => {
     state = answer(state)
     unheard.push(...state.news)
     return state
+  }
+
+  const share = async (body) => {
+    if (body.do === 'start') {
+      const { seed, nation, guest, world, rivals } = body.setup
+      await newRun(seed, nation, world, rivals, 1, { guest, seat: body.two.seat, two: body.two })
+      return { hash: current.setup.start, rules: current.setup.rules, program: current.setup.program, two: current.setup.two }
+    }
+    await recover()
+    if (body.do === 'info') {
+      if (!current.setup.two) return {}
+      const state = await current.engine.line('full')
+      current.fresh = true
+      return { two: current.setup.two, ended: JSON.parse(state).ended }
+    }
+    if (body.do === 'log') return { setup: current.setup, commands: current.commands }
+    if (body.do === 'forget') {
+      delete current.setup.two
+      await save(current)
+      return {}
+    }
+    if (body.do === 'load') {
+      const run = { id: current.id, setup: { ...current.setup, start: body.setup.start }, commands: body.commands }
+      if (!await replay(run)) throw new Error('the other game cannot be read here')
+      await change(run)
+      return {}
+    }
+    const state = JSON.parse(await current.engine.line(body.words))
+    current.fresh = true
+    if (state.changed) {
+      current.commands.push(`${body.words} ${state.turn} ${state.hash} ${state.ending} ${state.winner}`)
+      await save(current)
+    }
+    if (body.view) return answer(state)
+    missed.push(...state.news)
+    return { hash: state.hash, ended: state.ended }
   }
 
   const resume = async (body) => {
@@ -236,9 +272,10 @@ export const createHost = ({ store, open, program, rules }) => {
       const { strata, runs: packed, files } = JSON.parse(file)
       if (strata !== 1) return none
       found = packed.map(({ id, setup, commands, used }) => {
-        const { seed, nation, world, rivals, level, start, from } = setup
+        const { seed, nation, world, rivals, level, start, from, guest, seat } = setup
         if (!commands.length || !commands.every((command) => order.test(command))) throw new Error('not a saved game')
         const clean = { seed: seed | 0, nation: nation | 0, world: world | 0, rivals: rivals | 0, level: level === 0 ? 0 : 1, name: String(setup.name).replace(/[<>&"']/g, ''), start: String(start), rules: String(setup.rules).replace(/\W/g, ''), program: `program-${String(setup.program).replace(/^program-|\W/g, '')}` }
+        if (guest != null) Object.assign(clean, { guest: guest | 0, seat: seat | 0 })
         if (from) clean.from = { run: String(from.run).replace(/\D/g, ''), turn: from.turn | 0 }
         return { id: String(id).replace(/\D/g, ''), setup: clean, commands, used: +used || Date.now() }
       })
@@ -283,7 +320,25 @@ export const createHost = ({ store, open, program, rules }) => {
     await store.put('files', `rules-${digest}`, rules)
   })()
 
+  let sim = null
+
+  const watch = async (body) => {
+    if (body.do === 'start' || !sim) {
+      const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
+      const seed = randomSeed()
+      const setup = { seed, nation: Math.floor(Math.random() * table.nations.length), world: Math.floor(Math.random() * table.worlds.length), rivals: 2, level: 1, rules: digest }
+      const { engine } = await launch(setup, program.name)
+      await engine.line('watch')
+      sim = { engine, run: `sim-${seed}-${Date.now()}` }
+    }
+    const word = body.do === 'step' ? 'step' : body.do === 'view' ? `view ${Math.trunc(+body.seat) || 0}` : 'full'
+    const state = JSON.parse(await sim.engine.line(word))
+    return Object.assign(state, { run: body.do === 'view' ? `${sim.run}-${state.watch.view}` : sim.run, rev: `${state.turn}`, level: 1 })
+  }
+
   const routes = {
+    '/sim': watch,
+    '/two': share,
     '/game': look,
     '/runs': list,
     '/rules': async () => {
