@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata</title>
+<meta name="description" content="Lead a nation for 120 turns: found cities, research, hold your own against two rivals. Free, in your browser, no account.">
+<meta name="theme-color" content="#faf6ec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Strata">
+<meta property="og:description" content="Lead a nation for 120 turns: found cities, research, hold your own against two rivals. Free, in your browser, no account.">
+<meta property="og:image" content="https://weeebr.github.io/strata/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:where(*) { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  --ivory: #faf6ec; --paper: #faf6ecf2; --sand: #ebe0c6; --ink: #2b2118; --ink2: #5d5044; --ox: #7a2429; --ox-over: #8f2c32; --ve: #2a5f52;
+  --line: #2b211814; --fill: #2b21180f; --over: #2b21181f; --track: #2b21181f;
+  --ground: var(--ivory); --surface: var(--paper); --raised: var(--fill);
+  --text: var(--ink); --quiet: var(--ink2); --accent: var(--ox); --accent-over: var(--ox-over); --danger: #9a2a22; --good: var(--ve);
+  --food: #4a6b28; --production: #94481c; --gold: #8a620a; --science: #22607a; --culture: #713d75;
+  --shade: #1f160d8c; --shadow: 0 10px 34px #1c120829, 0 1px 3px #1c12081f; --soft: 0 3px 12px #1c120838;
+  --r1: 8px; --r2: 12px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --tap: 44px; --bar: 44px; --top: 52px;
+  --t1: 14px; --t2: 15px; --t3: 16px; --t4: 22px;
+  --serif: "Sitka Display", "Sitka Heading", Sitka, "Source Serif 4", Constantia, Georgia, serif;
+  --sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --move: 140ms ease-out;
+}
+[hidden], body.loading #status, body.loading nav { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--sand); color: var(--text); font: var(--t2)/1.4 var(--sans); font-variant-numeric: tabular-nums lining-nums; }
+#map { position: fixed; inset: 0; touch-action: none; user-select: none; overflow: hidden; }
+#world { display: block; width: 100%; height: 100%; }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+#labels > div { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+#route { position: absolute; width: 100%; height: 100%; }
+#route polyline { fill: none; stroke: var(--ivory); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 8; }
+.badge, .banner { pointer-events: auto; cursor: pointer; }
+.badge > span, .banner > span { position: relative; }
+.badge > span::after { content: ""; position: absolute; inset: -8px; }
+.banner > span::after { content: ""; position: absolute; inset: -12px 0; }
+.badge > span { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ivory); color: var(--ink); border: 2px solid var(--nation); box-shadow: var(--soft); }
+.badge .icon { width: 17px; height: 17px; }
+.badge.picked > span { box-shadow: 0 0 0 3px var(--ivory), 0 0 0 5px var(--ox), var(--soft); }
+.badge.spent > span { opacity: .7; }
+.badge .meter { width: 24px; margin-top: 3px; box-shadow: 0 0 0 1px var(--ivory); }
+.banner > span { display: flex; align-items: center; gap: var(--s2); min-height: 30px; padding: 2px var(--s3) 2px 3px; background: var(--paper); border-radius: 16px; box-shadow: inset 0 -2px 0 var(--nation), var(--soft); font: var(--t3)/1.4 var(--serif); }
+.banner b { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; background: var(--nation); color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000; font: 600 var(--t1) var(--sans); }
+.banner .icon { width: 15px; height: 15px; color: var(--ink2); }
+.banner .meter { width: 56px; margin-top: 3px; }
+.damage b { display: block; color: var(--danger); background: var(--paper); border-radius: var(--r1); padding: 0 var(--s2); font: 700 var(--t3) var(--sans); }
+.meter { display: block; position: relative; height: 4px; background: var(--track); border-radius: 2px; overflow: hidden; }
+.meter > i { display: block; height: 100%; border-radius: 2px; background: var(--good); }
+#link { position: fixed; z-index: 20; left: 50%; top: calc(var(--top) + var(--s4)); translate: -50%; margin: 0; padding: var(--s2) var(--s4); width: max-content; max-width: calc(100% - 2 * var(--s4)); text-align: center; pointer-events: none; }
+.panel { background: var(--paper); border: 0; border-radius: var(--r2); box-shadow: var(--shadow); }
+* { scrollbar-width: thin; scrollbar-color: var(--over) transparent; }
+button, select, input { font: inherit; color: inherit; }
+button, select, input[type=number] { min-height: var(--tap); background: var(--fill); border: 0; border-radius: var(--r1); padding: var(--s2) var(--s3); }
+button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-width: var(--tap); cursor: pointer; }
+button:hover:not(:disabled, [aria-disabled=true]) { background: var(--over); }
+button:active:not(:disabled, [aria-disabled=true], .act) { background: var(--track); translate: 0 1px; }
+button:disabled, button[aria-disabled=true] { opacity: 1; color: #6f6357; background: transparent; box-shadow: inset 0 0 0 1px var(--line); cursor: default; }
+button[aria-pressed=true] { background: var(--over); box-shadow: inset 0 0 0 1.5px var(--ox); }
+button.quiet { background: none; color: var(--quiet); }
+button.quiet:hover:not(:disabled) { background: var(--fill); }
+button.danger { color: var(--danger); }
+button.act { background: var(--ox); color: var(--ivory); font-weight: 600; }
+button.act:hover:not(:disabled, [aria-disabled=true]) { background: var(--ox-over); }
+button.square { flex: none; width: var(--tap); padding: 0; }
+button { transition: background-color var(--move), opacity var(--move); }
+:focus-visible { outline: 2px solid var(--ox); outline-offset: 2px; }
+small { color: var(--quiet); font-size: var(--t1); }
+b { font-weight: 600; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+h1, h2 { font-family: var(--serif); line-height: 1.2; }
+h1 { font-size: 26px; }
+h2 { font-size: 20px; }
+h3 { font: 600 var(--t1) var(--sans); color: var(--quiet); margin: var(--s3) 0 var(--s1); }
+p { margin: var(--s2) 0; }
+header { display: flex; align-items: center; gap: var(--s2); }
+header h1 { flex: 1; }
+.icon { width: 18px; height: 18px; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.swatch { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; flex: none; background: var(--fill); border: 2px solid var(--nation); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--nation); }
+.yields { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.yield { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#stats button.yield { min-height: 44px; padding: 0 var(--s3); background: none; font-size: var(--t3); }
+#stats button.yield:hover { background: var(--fill); }
+.y0 .icon, button.y0 { color: var(--food); }
+.y1 .icon, button.y1 { color: var(--production); }
+.y2 .icon, button.y2 { color: var(--gold); }
+.y3 .icon, button.y3 { color: var(--science); }
+.y4 .icon, button.y4 { color: var(--culture); }
+#band { position: fixed; left: 0; right: 0; top: 0; height: var(--top); background: var(--paper); box-shadow: var(--shadow); }
+body.loading #band, body.loading #minimap { display: none; }
+#crest { position: fixed; left: 50%; top: 0; translate: -50%; height: var(--top); display: flex; align-items: center; gap: var(--s2); font: var(--t4) var(--serif); white-space: nowrap; pointer-events: none; }
+#crest:empty, body.loading #crest { display: none; }
+#status.panel { position: fixed; left: var(--s2); top: 4px; height: var(--bar); display: flex; align-items: center; white-space: nowrap; background: none; box-shadow: none; }
+#stats { display: flex; align-items: center; }
+#stats > * { min-height: var(--tap); display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--s3); font-size: var(--t3); }
+#stats b { font-size: var(--t3); }
+#stats .icon, #open-research .icon { width: 19px; height: 19px; }
+#open-research { height: 40px; background: none; }
+#open-research > span:last-child { font-weight: 600; }
+#open-research small { font-weight: 400; }
+nav { position: fixed; right: var(--s2); top: 4px; display: flex; gap: var(--s1); }
+nav button { background: none; }
+.bad-text { color: var(--danger); font-weight: 600; }
+#sound[aria-pressed=false] { color: var(--quiet); }
+#sound[aria-pressed=true] { width: var(--tap); padding: 0; }
+#sound[aria-pressed=true] span { display: none; }
+#menu { position: fixed; inset: 60px 10px auto auto; width: 250px; margin: 0; padding: var(--s2); color: inherit; }
+#menu:popover-open { display: flex; flex-direction: column; }
+#menu button { justify-content: flex-start; background: none; }
+#menu button:hover { background: var(--fill); }
+#menu label { display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s3); min-height: var(--tap); }
+#volume { flex: 1; min-width: 0; height: var(--tap); accent-color: var(--ox); }
+#feed { position: fixed; right: 12px; top: 64px; width: 320px; max-height: calc(100% - 250px); display: flex; flex-direction: column; gap: var(--s2); pointer-events: none; }
+#feed > * { flex: none; pointer-events: auto; }
+#news .by button::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--nation); }
+#moment { position: relative; box-shadow: inset 0 3px 0 var(--nation), var(--shadow); }
+#moment .go { flex-direction: column; gap: var(--s3); width: 100%; background: none; padding: var(--s4) var(--tap); text-align: center; }
+#moment .picture { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--fill); }
+#moment .picture .icon { width: 38px; height: 38px; stroke-width: 1.4; }
+#moment .words { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+#moment .headline { font: 28px/1.2 var(--serif); }
+#moment .sentence:empty, #moment .numbers:empty, #moment.short .sentence { display: none; }
+#moment .end { position: absolute; top: 0; right: 0; }
+#moment.short .go { flex-direction: row; min-height: 80px; padding: var(--s2) var(--tap) var(--s2) var(--s4); text-align: left; }
+#moment.short .picture { flex: none; width: 52px; height: 52px; }
+#moment.short .picture .icon { width: 28px; height: 28px; }
+#moment.short .headline { font-size: var(--t4); }
+@media (min-width: 1101px) {
+  #moment { position: fixed; left: calc(50% - 230px); top: 68px; width: 460px; }
+  #moment.short { left: calc(50% - 190px); width: 380px; }
+}
+#moment:not([hidden]) { animation: rise var(--move); }
+#hint { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s3) var(--s3) var(--s2) var(--s4); }
+#hint p { margin: 0; }
+#hint button { align-self: flex-end; background: none; color: var(--ox); font-weight: 600; }
+#news { max-height: min(320px, 100%); overflow: auto; margin: 0; padding: var(--s1); list-style: none; }
+#news button { width: 100%; justify-content: flex-start; background: none; text-align: left; }
+#news button:hover:not(:disabled) { background: var(--fill); }
+#news button:disabled { opacity: 1; cursor: default; }
+#news .bad button { box-shadow: inset 3px 0 0 var(--danger); }
+.why { color: var(--quiet); font-size: var(--t1); }
+#news .more { display: none; }
+#side { position: fixed; left: 12px; bottom: 12px; width: 344px; max-height: calc(100% - var(--top) - 24px); display: flex; flex-direction: column; overflow: hidden; }
+#side.city { height: min(720px, 100% - var(--top) - 24px); }
+body:has(#research[open]) #side { display: none; }
+.head { display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: var(--s1) var(--s1) 0 var(--s3); flex: none; }
+.name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.name > h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body { display: flex; flex-direction: column; gap: var(--s2); flex: none; padding: var(--s1) var(--s3) var(--s2); }
+.body p, .scroll p { margin: 0; }
+.scroll { overflow: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: var(--s1); padding: 0 var(--s2) var(--s2); }
+.scroll > * { flex: none; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
+.facts span { white-space: nowrap; }
+.facts i { font-style: normal; color: var(--quiet); }
+.fight { color: var(--danger); font-weight: 600; }
+.orders { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.orders button { flex: 1 1 auto; }
+.orders button.danger { flex: none; margin-left: auto; background: none; }
+#side:has(.body.unit) { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; column-gap: var(--s3); align-content: start; padding: var(--s2); overflow: visible; }
+#side:has(.body.unit) > .head, #side:has(.body.unit) > .body { display: contents; }
+#side:has(.body.unit) .head > .swatch { grid-column: 1; grid-row: 1 / span 3; }
+#side:has(.body.unit) .head > .name { grid-column: 2; grid-row: 1; align-self: end; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--s2); }
+#side:has(.body.unit) .head > small { grid-column: 2; grid-row: 1; justify-self: end; align-self: end; line-height: 1.9; }
+#side:has(.body.unit) .head > button { grid-column: 3; grid-row: 1; align-self: start; }
+#side:has(.body.unit) .body > .facts, #side:has(.body.unit) .body > table { grid-column: 2 / -1; grid-row: 2; align-self: start; margin: 2px 0 0; }
+#side:has(.body.unit) .body > p { grid-column: 1 / -1; }
+#side:has(.body.unit) .body > .meter { grid-column: 2 / -1; }
+#side:has(.body.unit) .body > small { grid-column: 1 / -1; padding-top: var(--s2); }
+#side:has(.body.unit) .body > .orders { grid-column: 1 / -1; margin-top: var(--s2); }
+.head[data-unit] > .swatch { position: relative; isolation: isolate; }
+#side .head[data-unit] > .swatch:has(use:is([href="#i-settler"], [href="#i-civil"], [href="#i-scout"], [href="#i-melee"], [href="#i-ranged"], [href="#i-spear"], [href="#i-mounted"], [href="#i-siege"])) { width: 80px; height: 80px; border: 0; border-radius: var(--r1); background: linear-gradient(#fdfaf3, var(--sand)); box-shadow: inset 0 -3px 0 var(--nation); }
+#side .head[data-unit] > .swatch > .icon { width: 22px; height: 22px; }
+#side .head[data-unit] > .swatch:has(use:is([href="#i-settler"], [href="#i-civil"], [href="#i-scout"], [href="#i-melee"], [href="#i-ranged"], [href="#i-spear"], [href="#i-mounted"], [href="#i-siege"])) > .icon { display: none; }
+.head[data-unit] > .swatch::before, .head[data-unit] > .swatch::after { content: ""; position: absolute; inset: 0; }
+.head[data-unit] > .swatch::after { background: var(--nation); mix-blend-mode: multiply; mask-size: cover; mask-position: center; mask-image: linear-gradient(#0000, #0000); }
+.foot { display: flex; gap: var(--s1); flex: none; padding: var(--s2); border-top: 1px solid var(--line); }
+.foot button { flex: 1; padding: 0; }
+.foot button:first-child { flex: 1.6; }
+.now { display: flex; align-items: center; gap: var(--s2); min-height: 52px; }
+.now > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
+button.row { flex: none; flex-direction: column; align-items: stretch; gap: 0; width: 100%; min-height: 52px; padding: var(--s1) var(--s3); background: none; text-align: left; }
+button.row:hover:not(:disabled) { background: var(--fill); }
+button.row[aria-pressed=true] { background: var(--fill); }
+button.row.spend { justify-content: center; margin-top: var(--s2); padding: var(--s2) var(--s3); background: #fffdf8; box-shadow: inset 0 0 0 1px var(--line), var(--soft); }
+button.row.spend:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.row > span { display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
+.row > .yields { justify-content: flex-start; }
+.row em { font-style: normal; font-size: var(--t1); color: var(--quiet); }
+#hover { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: min(300px, calc(100% - 620px)); padding: var(--s2) var(--s3); pointer-events: none; }
+#hover p { margin: var(--s1) 0; }
+#main { position: fixed; right: 20px; bottom: 20px; width: 108px; height: 108px; min-height: 0; padding: 0 var(--s2); flex-direction: column; justify-content: center; gap: 0; border-radius: 50%; text-align: center; font: 600 17px/1.2 var(--sans); }
+#main.act { border: 3px solid var(--ox); box-shadow: inset 0 0 0 1.5px var(--ivory), 0 10px 28px #1c120866; }
+#main:hover:not(:disabled, [aria-disabled=true]) { background: var(--ox-over); }
+#main.act:active:not(:disabled, [aria-disabled=true]) { translate: 0 1px; }
+#main:disabled, #main[aria-disabled=true] { opacity: 1; background: #8c7560; border-color: #8c7560; }
+#main > span { max-width: 100%; }
+#main i { display: inline-block; min-width: 22px; margin-top: 3px; padding: 0 6px; border-radius: 11px; background: #faf6ec2e; font-style: normal; font-weight: 600; font-size: var(--t1); }
+#main:has(i) > span { display: flex; flex-direction: column; align-items: center; }
+#main small { position: absolute; right: 0; bottom: calc(100% + 10px); max-width: 300px; padding: 3px var(--s3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--paper); color: var(--ink2); border-radius: 14px; box-shadow: var(--soft); font-weight: 400; font-size: var(--t1); }
+dialog { color: inherit; background: var(--ivory); border: 0; border-radius: 16px; box-shadow: 0 24px 70px #1c12085c; padding: var(--s2) var(--s4) var(--s4); width: min(600px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; }
+dialog::backdrop { background: var(--shade); }
+#research-body, #research-body section { display: flex; flex-direction: column; gap: var(--s1); }
+#research[open] { display: flex; flex-direction: column; overflow: hidden; }
+#research > :not(#research-body) { flex: none; }
+#research-body { min-height: 0; overflow: auto; margin: 0 calc(-1 * var(--s1)); padding: 0 var(--s1); }
+#research[data-view=all] #research-body { display: block; }
+#research[data-view=all] section { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s2) var(--s3); padding-bottom: var(--s3); }
+#research[data-view=all] h3 { grid-column: 1 / -1; position: sticky; top: 0; z-index: 1; margin: 0; padding: var(--s2) 0 var(--s1); background: var(--ivory); border-bottom: 1px solid var(--line); }
+#research[data-view=all] button.row[data-act=study] { justify-content: flex-start; padding: var(--s2) var(--s2) var(--s2) 60px; }
+#research[data-view=all] button.row[data-act=study]::before { width: 44px; height: 44px; }
+#research[data-view=all] .row > span { display: contents; }
+#research[data-view=all] .row small { order: 1; font-size: var(--t1); }
+#research[data-view=all] .row:not(:disabled) { background: #fffdf8; box-shadow: inset 0 0 0 1px var(--line), var(--soft); }
+#research[data-view=all] .row:not(:disabled):hover { background: #fff; }
+#research[data-view=all] .row[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ox); }
+#research[data-view=all] .row:disabled { box-shadow: none; }
+#research[data-view=all] .row[data-state=Known] small { color: var(--good); font-weight: 600; }
+#research[data-view=all] button.row[data-state=Known]::before { filter: none; opacity: 1; }
+.tabs { display: flex; gap: var(--s1); margin: var(--s2) 0; }
+.tabs button[aria-pressed=true] { background: var(--ink); color: var(--ivory); box-shadow: none; }
+#confirm { width: min(380px, calc(100% - 24px)); padding-top: var(--s4); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); margin-top: var(--s4); }
+#pick-nation { display: grid; gap: var(--s2); margin-top: var(--s1); }
+#pick-nation label { display: flex; flex-direction: row; align-items: flex-start; gap: var(--s2); border-radius: var(--r2); background: var(--fill); padding: var(--s3); cursor: pointer; }
+#pick-nation label > span { display: flex; flex-direction: column; justify-content: flex-start; }
+#pick-nation label:hover { background: var(--over); }
+#pick-nation label:has(:checked) { background: var(--over); box-shadow: inset 0 0 0 2px var(--ox); }
+#pick-nation b { font: 400 20px var(--serif); }
+#pick-nation em { font-style: normal; font-size: var(--t1); color: var(--quiet); }
+input[type=radio] { flex: none; width: 15px; height: 15px; accent-color: var(--ox); margin: var(--s1) 0 0; }
+.fields { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.fields label { display: flex; flex-direction: column; gap: var(--s1); }
+article { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+article > .name { min-width: 160px; }
+article input[type=number] { width: 80px; }
+article > [data-act=fromturn] { margin-left: auto; }
+.rewind { display: flex; gap: var(--s2); margin-left: auto; }
+#saves article > .name { flex: 1; }
+#saves article > [data-act=fromturn] { margin-left: 0; }
+table { width: 100%; border-collapse: collapse; margin-top: var(--s2); }
+th, td { padding: var(--s2) var(--s1); border-bottom: 1px solid var(--line); text-align: right; }
+th { font-size: var(--t1); font-weight: 400; color: var(--quiet); }
+th:first-child, td:first-child { text-align: left; }
+:is(th, td) .dot { display: inline-block; margin-right: var(--s1); }
+button.way { scroll-margin-top: 60px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--s1) var(--s4); width: 100%; min-height: 60px; padding: var(--s2) var(--s3); margin-bottom: var(--s1); text-align: left; }
+button.way.alert { box-shadow: inset 3px 0 0 var(--danger); }
+button.way[aria-expanded=true] { background: var(--over); }
+.way > span { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.way .dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--s2); }
+.way .meter > i { background: var(--ink2); }
+.way .own .meter > i { background: var(--good); }
+.way.alert .lead .meter > i { background: var(--danger); }
+.why-way { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s1) var(--s3) var(--s2); }
+.why-way p, #way-card p { margin: 0; }
+.why-way td, #way-card td { padding-top: var(--s1); padding-bottom: var(--s1); }
+.deed { display: flex; flex-direction: column; padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+#way-card { position: fixed; display: flex; flex-direction: column; gap: var(--s1); width: 336px; max-width: calc(100% - 16px); padding: var(--s3) var(--s4); pointer-events: none; }
+.near { display: inline-flex; align-items: center; gap: var(--s2); padding-left: var(--s2); border-left: 1px solid var(--line); white-space: nowrap; }
+.near::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+.near.mine::before { background: var(--good); }
+.empty { text-align: center; padding: 32px var(--s4); color: var(--quiet); }
+.turns { list-style: none; margin: 0; padding: 0; }
+.turns li { border-bottom: 1px solid var(--line); }
+.turns :is(button, div) { display: flex; align-items: center; justify-content: flex-start; gap: var(--s3); width: 100%; min-height: 48px; padding: var(--s2) var(--s1); border-radius: 0; background: none; text-align: left; }
+.turns .bad :is(button, div) { box-shadow: inset 3px 0 0 var(--danger); }
+:is(#log, #nations) header { position: sticky; top: 0; z-index: 1; margin: 0 calc(-1 * var(--s4)); padding: var(--s2) var(--s4) 0; background: var(--ivory); }
+:is(#log, #nations)[open] { padding-top: 0; }
+#end[open] { display: flex; flex-direction: column; overflow: hidden; padding: 0; width: min(1120px, calc(100% - 24px)); }
+#end.short[open] { width: min(720px, calc(100% - 24px)); }
+#end > header { display: block; padding: var(--s4) var(--s4) var(--s2); text-align: center; }
+#end-title { font-size: 40px; line-height: 1.2; text-wrap: balance; }
+#end-line { margin: var(--s1) 0 0; color: var(--quiet); }
+#end-how, #end-next { max-width: 60ch; margin: var(--s2) auto 0; }
+#end-next { font-weight: 600; }
+td small { margin-right: var(--s2); color: var(--quiet); }
+#end-body { flex: 1; min-height: 0; overflow: auto; padding: var(--s2) var(--s4) var(--s4); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; }
+.short .cols { grid-template-columns: minmax(0, 1fr); }
+.cols section { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.chart { display: block; width: 100%; height: auto; }
+.chart line { stroke: var(--line); }
+.chart polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.chart text { fill: var(--quiet); font: 14px var(--sans); }
+#end > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s2); border-top: 1px solid var(--line); padding: var(--s3) var(--s4); }
+#end > footer small { flex: 1; min-width: 200px; }
+.row b, article b, td:first-child { font-weight: 600; }
+#side:not([hidden]), #menu:popover-open, dialog[open] { animation: rise var(--move); }
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+#minimap { position: fixed; right: 144px; bottom: 20px; border-radius: var(--r2); background: var(--sand); border: 5px solid var(--ivory); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+#tip { position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(280px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: hidden; padding: var(--s3); background: var(--ivory); color: var(--text); border: 0; border-radius: var(--r2); font: var(--t2)/1.4 var(--sans); pointer-events: none; box-shadow: var(--shadow); }
+#tip:popover-open { animation: tip var(--move); }
+@keyframes tip { from { opacity: 0; } }
+#tip > b { display: block; font: 600 var(--t3)/1.35 var(--sans); }
+#tip p { margin: var(--s1) 0 0; }
+#tip .more { margin-top: var(--s2); padding-top: var(--s1); border-top: 1px solid var(--line); color: var(--quiet); font-size: var(--t1); }
+#tip .bad { color: var(--danger); }
+#tip .due { display: flex; justify-content: space-between; gap: var(--s4); }
+#tip .due span + span { color: var(--quiet); }
+#tip .yield { margin-right: var(--s2); }
+@media (min-width: 701px) and (max-width: 1100px) {
+  #crest { display: none; }
+}
+@media (max-width: 860px) {
+  #sound { width: var(--tap); padding: 0; }
+  #sound span { display: none; }
+  #sound .icon { width: 24px; height: 24px; }
+}
+@media (max-width: 700px) {
+  :root { --top: 100px; }
+  #crest { display: none; }
+  #tip { width: calc(100vw - 16px); max-width: none; }
+  #link { top: 114px; }
+  #side.city.full .scroll > :first-child { margin-top: auto; }
+  #side.city.full .foot button.square { flex: none; width: var(--tap); }
+  #status.panel { left: 0; }
+  #stats > * { padding: 0 0 0 var(--s3); gap: 4px; font-size: var(--t2); }
+  #stats b { font-size: var(--t2); }
+  #moment { margin: 0; }
+  #feed:has(#moment:not([hidden])) #news { display: none; }
+  #open-research > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #open-research { position: fixed; left: var(--s1); top: 52px; height: var(--tap); max-width: calc(100% - var(--nations, 100px) - 24px); justify-content: flex-start; padding: 0 var(--s2); overflow: hidden; }
+  #nations-button { position: fixed; right: var(--s2); top: 52px; flex-wrap: wrap; align-content: center; justify-content: flex-end; max-width: 50%; row-gap: 0; padding: 0; line-height: 1.2; }
+  #nations-button .near { border-left: 0; font-size: var(--t1); }
+  #feed { left: 8px; right: 8px; top: 108px; width: auto; max-height: 40%; }
+  #hint { flex-direction: row; align-items: center; gap: var(--s2); padding: var(--s2) var(--s1) var(--s2) var(--s3); }
+  #hint p { flex: 1; }
+  #news:not(.open) { display: flex; }
+  #news:not(.open) li { min-width: 0; }
+  #news:not(.open) li:first-child { flex: 1; }
+  #news:not(.open) li:first-child button { font-size: var(--t1); }
+  #news:not(.open) li:not(:first-child, .more) { display: none; }
+  #news .more { display: block; }
+  #news:not(.open) .more { width: 56px; flex: none; }
+  #news .more button { justify-content: center; }
+  body.selected #news:not(.urgent) { display: none; }
+  #side { left: 8px; right: 8px; bottom: 74px; width: auto; max-height: 50%; }
+  #side.city { height: 196px; }
+  #side.city.full { top: 8px; height: auto; max-height: none; background: var(--ivory); }
+  #side.city .name .yields { flex-wrap: nowrap; gap: var(--s2); font-size: var(--t1); }
+  #side.city .scroll .body { padding: 0; }
+  #side.city .scroll .foot { margin: 0 -8px; }
+  #hover { top: 108px; bottom: auto; max-width: calc(100% - 16px); }
+  #main { left: 8px; right: 8px; bottom: 10px; width: auto; height: 54px; border-radius: 27px; }
+  #main:has(i) > span { flex-direction: row; justify-content: center; gap: var(--s2); }
+  #main i { margin-top: 0; }
+  #main small { position: static; max-width: 100%; padding: 0; background: none; box-shadow: none; color: var(--ivory); }
+  #minimap { display: none; }
+  button.way { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .way .what { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; align-items: baseline; }
+  #saves article { row-gap: 0; }
+  #saves article > .name { flex-basis: calc(100% - 32px); }
+  #saves article > [data-act=resume] { margin: var(--s2) 0 0 18px; }
+  #saves article > :is([data-act=fromturn], .rewind) { margin-top: var(--s2); }
+  #saves article > .name ~ small { margin-left: 18px; }
+  #end > footer { padding: var(--s2); }
+  #end > footer small { display: none; }
+  #end > footer button { flex: 1; }
+  #end > footer .act { flex-basis: 100%; order: -1; }
+  #end-title { font-size: 28px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  #end[open], #end.short[open], #log, #saves, #nations { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
+}
+#side .head[data-unit="Settler"] > .swatch::before { background: url(unit-settler.png) center / cover; }
+#side .head[data-unit="Settler"] > .swatch::after { mask-image: url(mask-settler.png); }
+#side .head[data-unit="Builder"] > .swatch::before { background: url(unit-builder.png) center / cover; }
+#side .head[data-unit="Builder"] > .swatch::after { mask-image: url(mask-builder.png); }
+#side .head[data-unit="Scout"] > .swatch::before { background: url(unit-scout.png) center / cover; }
+#side .head[data-unit="Scout"] > .swatch::after { mask-image: url(mask-scout.png); }
+#side .head[data-unit="Warrior"] > .swatch::before { background: url(unit-warrior.png) center / cover; }
+#side .head[data-unit="Warrior"] > .swatch::after { mask-image: url(mask-warrior.png); }
+#side .head[data-unit="Archer"] > .swatch::before { background: url(unit-archer.png) center / cover; }
+#side .head[data-unit="Archer"] > .swatch::after { mask-image: url(mask-archer.png); }
+#side .head[data-unit="Spearman"] > .swatch::before { background: url(unit-spearman.png) center / cover; }
+#side .head[data-unit="Spearman"] > .swatch::after { mask-image: url(mask-spearman.png); }
+#side .head[data-unit="Horseman"] > .swatch::before { background: url(unit-horseman.png) center / cover; }
+#side .head[data-unit="Horseman"] > .swatch::after { mask-image: url(mask-horseman.png); }
+#side .head[data-unit="Swordsman"] > .swatch::before { background: url(unit-swordsman.png) center / cover; }
+#side .head[data-unit="Swordsman"] > .swatch::after { mask-image: url(mask-swordsman.png); }
+#side .head[data-unit="Catapult"] > .swatch::before { background: url(unit-catapult.png) center / cover; }
+#side .head[data-unit="Catapult"] > .swatch::after { mask-image: url(mask-catapult.png); }
+#side .head[data-unit="Pikeman"] > .swatch::before { background: url(unit-pikeman.png) center / cover; }
+#side .head[data-unit="Pikeman"] > .swatch::after { mask-image: url(mask-pikeman.png); }
+#side .head[data-unit="Crossbowman"] > .swatch::before { background: url(unit-crossbowman.png) center / cover; }
+#side .head[data-unit="Crossbowman"] > .swatch::after { mask-image: url(mask-crossbowman.png); }
+#side .head[data-unit="Knight"] > .swatch::before { background: url(unit-knight.png) center / cover; }
+#side .head[data-unit="Knight"] > .swatch::after { mask-image: url(mask-knight.png); }
+#side .head[data-unit="Musketman"] > .swatch::before { background: url(unit-musketman.png) center / cover; }
+#side .head[data-unit="Musketman"] > .swatch::after { mask-image: url(mask-musketman.png); }
+#side .head[data-unit="Cannon"] > .swatch::before { background: url(unit-cannon.png) center / cover; }
+#side .head[data-unit="Cannon"] > .swatch::after { mask-image: url(mask-cannon.png); }
+#side .head[data-unit="Cavalry"] > .swatch::before { background: url(unit-cavalry.png) center / cover; }
+#side .head[data-unit="Cavalry"] > .swatch::after { mask-image: url(mask-cavalry.png); }
+#side .head[data-unit="Rifleman"] > .swatch::before { background: url(unit-rifleman.png) center / cover; }
+#side .head[data-unit="Rifleman"] > .swatch::after { mask-image: url(mask-rifleman.png); }
+#side .head[data-unit="Tank"] > .swatch::before { background: url(unit-tank.png) center / cover; }
+#side .head[data-unit="Tank"] > .swatch::after { mask-image: url(mask-tank.png); }
+#side .head[data-unit="Legionary"] > .swatch::before { background: url(unit-legionary.png) center / cover; }
+#side .head[data-unit="Legionary"] > .swatch::after { mask-image: url(mask-legionary.png); }
+#side .head[data-unit="War Chariot"] > .swatch::before { background: url(unit-war-chariot.png) center / cover; }
+#side .head[data-unit="War Chariot"] > .swatch::after { mask-image: url(mask-war-chariot.png); }
+#side .head[data-unit="Horse Archer"] > .swatch::before { background: url(unit-horse-archer.png) center / cover; }
+#side .head[data-unit="Horse Archer"] > .swatch::after { mask-image: url(mask-horse-archer.png); }
+#side .head[data-unit="Hoplite"] > .swatch::before { background: url(unit-hoplite.png) center / cover; }
+#side .head[data-unit="Hoplite"] > .swatch::after { mask-image: url(mask-hoplite.png); }
+#side .head[data-unit="Berserker"] > .swatch::before { background: url(unit-berserker.png) center / cover; }
+#side .head[data-unit="Berserker"] > .swatch::after { mask-image: url(mask-berserker.png); }
+#side .head[data-unit="Repeating Crossbow"] > .swatch::before { background: url(unit-repeating-crossbow.png) center / cover; }
+#side .head[data-unit="Repeating Crossbow"] > .swatch::after { mask-image: url(mask-repeating-crossbow.png); }
+button.row[data-act=produce] { position: relative; min-height: 60px; padding-left: 68px; justify-content: center; }
+button.row[data-act=produce]::before { content: ""; position: absolute; left: 6px; top: 50%; translate: 0 -50%; width: 52px; height: 52px; border-radius: var(--r1); background: linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="0"])::before { background: url(unit-settler.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="1"])::before { background: url(unit-builder.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="2"])::before { background: url(unit-scout.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="3"])::before { background: url(unit-warrior.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="4"])::before { background: url(unit-archer.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="5"])::before { background: url(unit-spearman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="6"])::before { background: url(unit-horseman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="7"])::before { background: url(unit-swordsman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="8"])::before { background: url(unit-catapult.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="9"])::before { background: url(unit-pikeman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="10"])::before { background: url(unit-crossbowman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="11"])::before { background: url(unit-knight.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="12"])::before { background: url(unit-musketman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="13"])::before { background: url(unit-cannon.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="14"])::before { background: url(unit-cavalry.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="15"])::before { background: url(unit-rifleman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="16"])::before { background: url(unit-tank.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="17"])::before { background: url(unit-legionary.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="18"])::before { background: url(unit-war-chariot.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="19"])::before { background: url(unit-horse-archer.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="20"])::before { background: url(unit-hoplite.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="21"])::before { background: url(unit-berserker.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="22"])::before { background: url(unit-repeating-crossbow.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="100"])::before { background: url(b-monument.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="101"])::before { background: url(b-granary.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="102"])::before { background: url(b-library.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="103"])::before { background: url(b-barracks.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="104"])::before { background: url(b-walls.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="105"])::before { background: url(b-water-mill.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="106"])::before { background: url(b-lighthouse.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="107"])::before { background: url(b-market.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="108"])::before { background: url(b-temple.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="109"])::before { background: url(b-aqueduct.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="110"])::before { background: url(b-workshop.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="111"])::before { background: url(b-university.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="112"])::before { background: url(b-bank.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="113"])::before { background: url(b-factory.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="114"])::before { background: url(b-public-school.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="115"])::before { background: url(b-power-plant.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="116"])::before { background: url(b-stonehenge.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="117"])::before { background: url(b-great-pyramid.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="118"])::before { background: url(b-great-library.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="119"])::before { background: url(b-hanging-gardens.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="120"])::before { background: url(b-colosseum.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="121"])::before { background: url(b-great-wall.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="122"])::before { background: url(b-oxford-university.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="123"])::before { background: url(b-taj-mahal.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="124"])::before { background: url(b-eiffel-tower.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=produce][data-b="125"])::before { background: url(b-moon-landing.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label { position: relative; align-items: center; gap: var(--s3); }
+#pick-nation input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+#pick-nation label:focus-within { outline: 2px solid var(--ox); outline-offset: 2px; }
+#pick-nation label::before { content: ""; flex: none; width: 76px; height: 76px; border-radius: var(--r1); background: linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label > span { flex: 1; }
+#pick-nation label:has(input[value="0"])::before { background: url(nation-0.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="1"])::before { background: url(nation-1.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="2"])::before { background: url(nation-2.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="3"])::before { background: url(nation-3.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="4"])::before { background: url(nation-4.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#pick-nation label:has(input[value="5"])::before { background: url(nation-5.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .swatch:has(use:is([href="#i-city"], [href="#i-capital"])) { width: 36px; height: 36px; }
+#research { width: min(600px, calc(100% - 24px)); }
+#research[data-view=all] { width: min(1180px, calc(100% - 24px)); }
+#new { width: min(760px, calc(100% - 24px)); }
+#pick-nation { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+@media (max-width: 700px) { #pick-nation { grid-template-columns: minmax(0, 1fr); gap: var(--s1); } #pick-nation label { padding: var(--s2); } #pick-nation label::before { width: 52px; height: 52px; } #pick-nation b { font-size: 17px; } }
+button.row[data-act=study] { position: relative; min-height: 60px; padding-left: 68px; justify-content: center; }
+button.row[data-act=study]::before { content: ""; position: absolute; left: 6px; top: 50%; translate: 0 -50%; width: 52px; height: 52px; border-radius: var(--r1); background: linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="0"])::before { background: url(b-stonehenge.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="3"])::before { background: url(b-granary.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="4"])::before { background: url(unit-archer.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="5"])::before { background: url(b-lighthouse.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="6"])::before { background: url(b-library.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="7"])::before { background: url(b-barracks.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="8"])::before { background: url(b-walls.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="9"])::before { background: url(b-water-mill.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="10"])::before { background: url(unit-horseman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="11"])::before { background: url(unit-swordsman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="12"])::before { background: url(b-market.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="13"])::before { background: url(unit-catapult.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="14"])::before { background: url(b-temple.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="15"])::before { background: url(b-aqueduct.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="16"])::before { background: url(unit-pikeman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="17"])::before { background: url(unit-knight.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="18"])::before { background: url(b-workshop.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="19"])::before { background: url(unit-crossbowman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="20"])::before { background: url(b-university.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="21"])::before { background: url(unit-musketman.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="22"])::before { background: url(b-bank.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="25"])::before { background: url(unit-cannon.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="26"])::before { background: url(b-factory.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="27"])::before { background: url(b-public-school.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="28"])::before { background: url(unit-cavalry.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="29"])::before { background: url(b-power-plant.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="30"])::before { background: url(unit-tank.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:is([data-act=study][data-b="31"])::before { background: url(b-moon-landing.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row:disabled, button.row[aria-disabled=true] { opacity: 1; color: #6f6357; }
+button.row:disabled small, button.row:disabled em { color: inherit; }
+button.row:disabled::before { filter: grayscale(.9); opacity: .55; }
+#side .meter:has(> i[style="width:100%"]):not(:has(+ *)), .body.unit .meter:has(> i[style="width:100%"]), .badge .meter:has(> i[style="width:100%"]), .banner .meter:has(> i[style="width:100%"]) { display: none; }
+.badge.spent > span { opacity: 1; width: 26px; height: 26px; background: #c9c1b0; color: #5d5044; border-color: color-mix(in srgb, var(--nation) 40%, #c9c1b0); box-shadow: none; }
+.badge.spent .icon { width: 15px; height: 15px; }
+.badge.spent > span::after { inset: -9px; }
+.badge.danger > span::before { content: "!"; position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; border-radius: 50%; background: var(--danger); color: var(--ivory); border: 1.5px solid var(--ivory); font: 700 11px/13px var(--sans); text-align: center; }
+#news:not(.open) li:not(:first-child, .more) { display: none; }
+#news .more { display: block; }
+#news:not(.open) { display: flex; align-items: center; }
+#news:not(.open) li:first-child { flex: 1; min-width: 0; }
+#news:not(.open) .more { width: 56px; flex: none; }
+#news .more button { justify-content: center; }
+#feed:has(#news.urgent:not([hidden])) #hint, #feed:has(#hint:not([hidden])) #news:not(.urgent), #feed:has(#moment:not([hidden])) :is(#hint, #news) { display: none; }
+#side.city button.row[data-act=produce] { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--s3); min-height: 56px; }
+#side.city button.row[data-act=produce] > span { flex: 1; flex-wrap: nowrap; align-items: center; }
+#side.city button.row[data-act=produce] > span small { white-space: nowrap; }
+#side.city button.row[data-act=produce] > em { display: none; }
+@media (max-width: 700px) { #side.city button.row[data-act=produce] { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; } #side.city button.row[data-act=produce] > span { flex: none; } #side.city button.row[data-act=produce] > em { display: block; } }
+#side.city .facts { flex-wrap: nowrap; gap: var(--s3); }
+@media (max-width: 700px) { #side, #side.city.full { background: var(--ivory); } }
+@media (max-width: 700px) { #side.city .head > .swatch { display: none; } #side.city .head > .name { flex: 1; min-width: 0; } #side.city .head > .name * { flex-wrap: nowrap; column-gap: var(--s2); } }
+@media (max-width: 700px) { #side.city .head { flex-wrap: wrap; row-gap: 0; } #side.city .head > .name { display: contents; } #side.city .head h2 { flex: 1; min-width: 0; } #side.city .head .yields { order: 1; flex-basis: 100%; padding-bottom: var(--s1); } }
+button.row[data-act=study][data-b="1"]::before { background: url(t-mining.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=study][data-b="2"]::before { background: url(t-husbandry.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=study][data-b="23"]::before { background: url(t-printing.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=study][data-b="24"]::before { background: url(t-astronomy.png) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+@media (prefers-reduced-motion: reduce) {
+  :where(*) { animation: none !important; transition: none !important; }
+}
+@media (max-width: 380px) { #stats > * { padding-left: var(--s2); font-size: var(--t1); } #stats b, #stats > .y4 { font-size: var(--t1); } }
+#splash { position: fixed; inset: 0; display: grid; place-content: center; background: url(data:image/jpeg;base64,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) center / cover, var(--sand); text-align: center; }
+#splash div { padding: var(--s3) var(--s4); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
+#splash h1 { margin: 0; font: 400 44px/1.1 var(--serif); }
+#splash p { margin: var(--s1) 0 0; color: var(--quiet); }
+body:not(.loading) #splash, body.loading #minimap, body.loading #main:disabled, body.loading:has(#main:enabled) #splash p { display: none; }
+#new header { position: sticky; top: calc(-1 * var(--s2)); z-index: 1; margin: calc(-1 * var(--s2)) calc(-1 * var(--s4)) 0; padding: var(--s2) var(--s4) 0; background: var(--ivory); }
+#new .actions { position: sticky; bottom: calc(-1 * var(--s4)); z-index: 1; margin: var(--s3) calc(-1 * var(--s4)) calc(-1 * var(--s4)); padding: var(--s3) var(--s4); background: var(--ivory); border-top: 1px solid var(--line); }
+@media (max-height: 500px) {
+  #minimap { display: none; }
+  #new { width: calc(100% - 24px); max-width: 820px; }
+  #new h3 { margin: 0; }
+  #pick-nation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); }
+  #pick-nation label { padding: var(--s2); gap: var(--s2); }
+  #pick-nation label::before { width: 40px; height: 40px; }
+  #pick-nation b { font-size: 17px; }
+  #new .fields { margin-top: var(--s2); }
+  #new .actions { margin-top: var(--s2); padding-block: var(--s2); }
+  #end > header { padding: var(--s2) var(--s4) 0; }
+  #end-title { font-size: 24px; margin: 0; }
+  #end-line { margin: 2px 0 0; }
+  #end th, #end td { padding-block: 1px; }
+  #end > footer { padding: var(--s2) var(--s4); }
+}
+#side.city .body > .yields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-bottom: var(--s1); background: #fffdf8; border-radius: var(--r1); box-shadow: inset 0 0 0 1px var(--line); }
+#side.city .body > .yields .yield { flex-direction: column; justify-content: center; gap: 2px; padding: var(--s2) 0; font-size: var(--t3); font-weight: 600; }
+#side.city .body > .yields .yield + .yield { box-shadow: -1px 0 0 var(--line); }
+#side.city .body > .yields .icon { width: 19px; height: 19px; }
+#side.city .foot { margin: var(--s2); padding: 3px; gap: 2px; border: 0; border-radius: 12px; background: var(--fill); }
+#side.city .foot button { min-height: 40px; background: transparent; box-shadow: none; border-radius: 9px; }
+#side.city .foot button[aria-pressed=true] { background: #fffdf8; box-shadow: var(--soft); }
+#side.city .foot button .icon { width: 19px; height: 19px; }
+@media (max-width: 700px) {
+  #side.city:not(.full) { height: min(372px, 50%); }
+  #side.city:not(.full) .now:has(> small:only-child) { display: none; }
+  #side.city:not(.full) button.row[data-act=produce] { min-height: 52px; padding-left: 60px; }
+  #side.city:not(.full) button.row[data-act=produce]::before { width: 44px; height: 44px; }
+  #side.city:not(.full) .scroll h3 { margin: var(--s1) 0 0; }
+}
+#research { width: min(1040px, calc(100% - 24px)); padding-top: var(--s3); }
+#research-body { padding-bottom: var(--s2); }
+#research[data-view=open] { width: min(720px, calc(100% - 24px)); }
+#research[data-view=open] section { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--s3); }
+#research[data-view=open] h3 { grid-column: 1 / -1; margin: var(--s2) 0 0; }
+#research[data-view=open] button.row[data-act=study] { justify-content: center; min-height: 104px; padding: var(--s3) var(--s3) var(--s3) 100px; background: #fffdf8; box-shadow: inset 0 0 0 1px var(--line), var(--soft); }
+#research[data-view=open] button.row[data-act=study][aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ox), var(--soft); }
+#research[data-view=open] button.row[data-act=study]::before { left: 12px; width: 76px; height: 76px; }
+#research[data-view=open] .row > span { flex-direction: column; gap: 0; }
+#research[data-view=open] .row b { font: 400 20px/1.25 var(--serif); }
+#research[data-view=open] .row small { font-size: var(--t1); font-weight: 600; color: var(--science); }
+#research[data-view=open] .row em { margin-top: var(--s1); line-height: 1.35; }
+#research[data-view=all] button.row[data-act=study] { padding-left: 68px; }
+#research[data-view=all] button.row[data-act=study]::before { width: 52px; height: 52px; }
+#research[data-view=all] .row b { font: 400 17px/1.3 var(--serif); }
+#research[data-view=all] .row:disabled { box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+#research[data-view=all] .row:disabled:not([data-state=Known])::before { opacity: .55; }
+@media (max-width: 700px) {
+  #research, #research[data-view=open] { width: calc(100% - 16px); }
+  #research[data-view=open] button.row[data-act=study] { min-height: 92px; padding-left: 88px; }
+  #research[data-view=open] button.row[data-act=study]::before { width: 64px; height: 64px; }
+}
+</style>
+<link rel="modulepreload" href="game.js">
+<link rel="modulepreload" href="world.js">
+<link rel="modulepreload" href="sound.js">
+<link rel="modulepreload" href="tips.js">
+<link rel="modulepreload" href="models.js">
+<link rel="modulepreload" href="shaders.js">
+</head>
+<body class="loading">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 22V9M12 9c-3 0-4-2.500-4-5 3 0 4 2 4 5zm0 0c3 0 4-2.500 4-5-3 0-4 2-4 5zm0 6c-4 0-5-2.500-5-4.500 3 0 5 1.500 5 4.500zm0 0c4 0 5-2.500 5-4.500-3 0-5 1.500-5 4.500z"/></symbol>
+  <symbol id="i-production" viewBox="0 0 24 24"><path d="M14 6l4 4M12 8l-8 8a2 2 0 003 3l8-8M11 5l3-2 7 7-2 3-3-1-4-4z"/></symbol>
+  <symbol id="i-gold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.500 9.500c-1-1.500-5-1.500-5 .5s5 2 5 4-4 2-5 .5M12 7v10"/></symbol>
+  <symbol id="i-science" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.500 15h9"/></symbol>
+  <symbol id="i-culture" viewBox="0 0 24 24"><path d="M5 4h14M7 4a3 3 0 003 3h4a3 3 0 003-3M9.5 7v11M14.5 7v11M7.5 18h9M5 21h14"/></symbol>
+  <symbol id="i-settler" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-3 4 3 4H6"/></symbol>
+  <symbol id="i-civil" viewBox="0 0 24 24"><path d="M14 6l4 4M12 8l-8 8a2 2 0 003 3l8-8M11 5l3-2 7 7-2 3-3-1-4-4z"/></symbol>
+  <symbol id="i-scout" viewBox="0 0 24 24"><path d="M2 12s3.500-6 10-6 10 6 10 6-3.500 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-melee" viewBox="0 0 24 24"><path d="M20 4l-1 5-9 9-4-4 9-9zM5 13l6 6M7.500 16.500L4 20"/></symbol>
+  <symbol id="i-spear" viewBox="0 0 24 24"><path d="M4 20L15 9M14 5l6-2-2 6-3 1-1-1z"/></symbol>
+  <symbol id="i-mounted" viewBox="0 0 24 24"><path d="M7 21c0-6 3-8 6-9l-6 1-2-3 7-4 1-3 3 3c4 2 4 8 3 15z"/></symbol>
+  <symbol id="i-ranged" viewBox="0 0 24 24"><path d="M7 3c12 4 12 14 0 18zM3 12h14M14 9l3 3-3 3"/></symbol>
+  <symbol id="i-siege" viewBox="0 0 24 24"><path d="M5 17L19 5M4 17h16M9 17l4-7"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></symbol>
+  <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V9l4-3 4 3v12M12 21V6l4-3 4 3v15M2 21h20"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-capital" viewBox="0 0 24 24"><path d="M4 18L3 8l5 4 4-7 4 7 5-4-1 10z"/></symbol>
+</svg>
+<div id="map">
+  <canvas id="world"></canvas>
+  <div id="splash"><div><h1>Strata</h1><p>Loading the game.</p></div></div>
+  <div id="labels"><svg id="route"><polyline/></svg></div>
+</div>
+<div id="band" aria-hidden="true"></div>
+<div id="crest"></div>
+<canvas id="minimap" width="220" height="150" aria-label="Small map"></canvas>
+<div id="status" class="panel">
+  <div id="stats"></div>
+  <button id="open-research" data-act="research">Research</button>
+</div>
+<nav>
+  <button id="sound" data-act="sound" aria-label="Sound" aria-pressed="false"><svg class="icon"><use href="#i-mute"/></svg><span>Sound</span></button>
+  <button id="nations-button" data-act="nations">Nations</button>
+  <button class="square" popovertarget="menu" aria-label="Menu" title="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+</nav>
+<div id="menu" class="panel" popover>
+  <button data-act="new">New game</button>
+  <button data-act="saves">Saved games</button>
+  <button data-act="log">News</button>
+  <button id="hints" data-act="hints" aria-pressed="true">Hints on</button>
+  <button data-act="rehint">Show hints again</button>
+  <button id="moments-mode" data-act="moments">Moments: Full</button>
+  <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+</div>
+<div id="feed">
+  <div id="moment" class="panel" hidden role="status"></div>
+  <div id="hint" class="panel" hidden role="status"></div>
+  <ul id="news" class="panel" hidden aria-live="polite"></ul>
+</div>
+<aside id="side" class="panel" hidden></aside>
+<div id="hover" class="panel" hidden></div>
+<button id="main" class="act" disabled>Loading...</button>
+<p id="link" class="panel" role="status" hidden></p>
+<script type="text/x-template" id="t-icon"><svg class="icon"><use href="#i-{name}"/></svg></script>
+<script type="text/x-template" id="t-nation">style="--nation:{colour}"</script>
+<script type="text/x-template" id="t-dot"><span class="dot" {nation}></span></script>
+<script type="text/x-template" id="t-yield"><span class="yield y{i}" title="{name}">{icon}{value}</span></script>
+<script type="text/x-template" id="t-meter"><i class="meter"><i style="width:{share}%"></i></i></script>
+<script type="text/x-template" id="t-closer"><button class="quiet square" data-act="close" aria-label="Close">{icon}</button></script>
+<script type="text/x-template" id="t-fact"><span><i>{name}</i> {value}</span></script>
+<script type="text/x-template" id="t-facts"><div class="facts">{list}</div></script>
+<script type="text/x-template" id="t-head"><div class="head"><span class="name"><h2>{title}</h2></span>{closer}</div></script>
+<script type="text/x-template" id="t-owner-head"><div class="head" data-unit="{title}"><span class="swatch" {nation}>{icon}</span><span class="name"><h2>{title}</h2>{under}</span>{extra}{closer}</div></script>
+<script type="text/x-template" id="t-stats"><span>{turn}</span><button class="yield y2" data-act="spend" title="gold" aria-haspopup="true">{goldIcon}{gold} <small>{income}</small></button><span class="yield y4" title="culture per turn">{cultureIcon}+{culture}</span></script>
+<script type="text/x-template" id="t-turn"><b>Turn {turn}</b> / {turns}</script>
+<script type="text/x-template" id="t-turns-left"><b>{left}</b></script>
+<script type="text/x-template" id="t-nations-button">Nations{wars}{near}</script>
+<script type="text/x-template" id="t-wars"><span class="bad-text">{wars} at war</span></script>
+<script type="text/x-template" id="t-near"><span class="near{mine}">{near}</span></script>
+<script type="text/x-template" id="t-research-button"><span class="yield y3">{icon}+{science}</span><span>{study}</span></script>
+<script type="text/x-template" id="t-study">{name} <small>{time}</small></script>
+<script type="text/x-template" id="t-research-panel">{head}<div class="scroll">{rows}</div></script>
+<script type="text/x-template" id="t-tile-panel">{head}<div class="body">{tile}</div></script>
+<script type="text/x-template" id="t-ask-panel">{head}<div class="body"><p>{text}</p></div><div class="scroll">{rows}</div></script>
+<script type="text/x-template" id="t-answer"><button class="row" data-act="answer" data-b="{pick}" data-verb="{option}"><span><b>{name}</b>{suggested}</span>{note}</button></script>
+<script type="text/x-template" id="t-suggested"><small title="Open until your next turn ends. Then the suggested answer is taken.">Suggested</small></script>
+<script type="text/x-template" id="t-spend"><button class="row spend" data-act="{act}" data-b="{b}"><span><b>{text}</b></span></button></script>
+<script type="text/x-template" id="t-spend-off"><button class="row spend" data-act="{act}" data-b="{b}" disabled><span><b>{text}</b></span>{note}</button></script>
+<script type="text/x-template" id="t-answer-note"><em>{text}</em></script>
+<script type="text/x-template" id="t-offered-tile"><button class="row" data-act="{act}" data-b="{hex}" data-hex="{hex}" aria-label="{verb} this tile: {name}"><span><b>{name}</b></span><span class="yields">{yields}</span></button></script>
+<script type="text/x-template" id="t-order"><button data-act="order" data-verb="{verb}">{label}</button></script>
+<script type="text/x-template" id="t-order-on"><button data-act="order" data-verb="{verb}" data-b="{b}">{label}</button></script>
+<script type="text/x-template" id="t-order-found-off"><button data-act="order" data-verb="found" disabled title="{why}">Found city</button></script>
+<script type="text/x-template" id="t-disband"><button class="quiet danger" data-act="disband">Disband</button></script>
+<script type="text/x-template" id="t-unit-moves"><small>Moves {moves} / {of}</small></script>
+<script type="text/x-template" id="t-unit-other">{head}<div class="body unit"><p>{nation}</p>{table}</div></script>
+<script type="text/x-template" id="t-unit-over">{head}<div class="body unit">{table}</div></script>
+<script type="text/x-template" id="t-unit-panel">{head}<div class="body unit">{table}{note}{found}<div class="orders">{orders}</div></div></script>
+<script type="text/x-template" id="t-small"><small>{text}</small></script>
+<script type="text/x-template" id="t-city-other">{head}<div class="body"><p>{nation}</p>{facts}</div></script>
+<script type="text/x-template" id="t-now-empty"><div class="now"><small>Nothing in production. Choose below.</small></div></script>
+<script type="text/x-template" id="t-now"><div class="now"><span><span><b>{name}</b> <small>{stock} / {cost}, {time}</small></span>{meter}{refusal}{launch}</span>{buy}</div></script>
+<script type="text/x-template" id="t-buy"><button data-act="buy">Buy for {price} gold{ready}</button></script>
+<script type="text/x-template" id="t-buy-off"><button data-act="buy" disabled>Buy for {price} gold{ready}</button></script>
+<script type="text/x-template" id="t-produce"><button class="row" data-act="produce" data-b="{item}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small></span><em>{effect}</em></button></script>
+<script type="text/x-template" id="t-produce-off"><button class="row" data-act="produce" data-b="{item}" aria-pressed="{chosen}" disabled><span><b>{name}</b><small>{note}</small></span><em>{effect}</em></button></script>
+<script type="text/x-template" id="t-group"><h3>{title}</h3>{rows}</script>
+<script type="text/x-template" id="t-focus"><button class="y{i}" data-act="focus" data-b="{b}" aria-pressed="{chosen}" title="{name}" aria-label="{name}">{face}</button></script>
+<script type="text/x-template" id="t-foot"><div class="foot">{buttons}</div></script>
+<script type="text/x-template" id="t-yields"><div class="yields">{list}</div></script>
+<script type="text/x-template" id="t-offer-button"><button data-act="offer">Choose a tile</button></script>
+<script type="text/x-template" id="t-land"><div class="orders">{offer}<button data-act="land">Buy tile ({price} gold)</button></div></script>
+<script type="text/x-template" id="t-land-off"><div class="orders">{offer}<button data-act="land" disabled>Buy tile ({price} gold)</button></div><small>{refusal}</small></script>
+<script type="text/x-template" id="t-growth"><p>{growth} <small>{food} / {need} food</small></p></script>
+<script type="text/x-template" id="t-all"><button data-act="all">All {count} choices</button></script>
+<script type="text/x-template" id="t-city-wide">{head}<div class="body">{numbers}{about}</div><div class="scroll">{current}{list}{built}</div>{focus}</script>
+<script type="text/x-template" id="t-city-full">{head}<div class="body">{about}{built}</div><div class="scroll">{current}{list}</div>{focus}</script>
+<script type="text/x-template" id="t-city-peek">{head}<div class="scroll">{current}{list}<div class="body">{about}{built}</div>{focus}</div></script>
+<script type="text/x-template" id="t-tile"><p>{name}{site}</p>{yields}<p><small>{owner}{sight}</small></p></script>
+<script type="text/x-template" id="t-fight"><p class="fight">{text}</p></script>
+<script type="text/x-template" id="t-again"><p class="note">Tap again to attack.</p></script>
+<script type="text/x-template" id="t-hint"><p>{text}</p><button data-act="gotit">Got it</button></script>
+<script type="text/x-template" id="t-news-line"><li {mark}><button data-act="{act}" data-b="{hex}">{text}</button></li></script>
+<script type="text/x-template" id="t-news-line-off"><li {mark}><button data-act="{act}" data-b="{hex}" disabled>{text}</button></li></script>
+<script type="text/x-template" id="t-news-more"><li class="more"><button data-act="allnews" aria-label="{label}">{face}</button></li></script>
+<script type="text/x-template" id="t-main-next"><span>{label}</span><small>{next}</small></script>
+<script type="text/x-template" id="t-main-count"><span>{label} <i>{count}</i></span></script>
+<script type="text/x-template" id="t-badge"><span title="{title}" {nation}>{icon}</span>{meter}</script>
+<script type="text/x-template" id="t-banner"><span {nation}><b>{people}</b>{name}{capital}</span>{meter}</script>
+<script type="text/x-template" id="t-damage"><b>−{value}</b></script>
+<script type="text/x-template" id="t-tech"><button class="row" data-act="study" data-b="{tech}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small></span><em>{unlocks}</em></button></script>
+<script type="text/x-template" id="t-tech-off"><button class="row" data-act="study" data-b="{tech}" data-state="{note}" aria-pressed="{chosen}" disabled><span><b>{name}</b><small>{note}</small></span><em>{unlocks}</em></button></script>
+<script type="text/x-template" id="t-era"><section><h3>{era}</h3>{rows}</section></script>
+<script type="text/x-template" id="t-research-done"><p>Every technology is known.</p></script>
+<script type="text/x-template" id="t-side"><span class="side {kind}"><small>{head}</small><span>{text}</span>{meter}</span></script>
+<script type="text/x-template" id="t-way"><button class="way{alert}" data-act="way" data-b="{key}" aria-expanded="{open}"><span class="what"><b>{name}</b><small>{short}</small></span>{you}{rival}</button>{why}</script>
+<script type="text/x-template" id="t-why-way"><div class="why-way">{detail}</div></script>
+<script type="text/x-template" id="t-nation-heard"><article>{dot}<span class="name"><b>{name}</b><small>Heard of, to the {direction}.</small></span></article></script>
+<script type="text/x-template" id="t-show"><button data-act="place" data-b="{hex}">Show</button></script>
+<script type="text/x-template" id="t-peace"><button data-act="peace" data-b="{nation}">{label}</button></script>
+<script type="text/x-template" id="t-peace-off"><button data-act="peace" data-b="{nation}" disabled>{label}</button></script>
+<script type="text/x-template" id="t-war"><button data-act="war" data-b="{nation}">Declare war</button></script>
+<script type="text/x-template" id="t-war-off"><button data-act="war" data-b="{nation}" disabled>Declare war</button></script>
+<script type="text/x-template" id="t-nation-row"><article>{dot}<span class="name"><b>{name}</b><small>{status}</small><small>Points {score}, strength {might}, {techs}</small>{refusal}</span>{actions}</article></script>
+<script type="text/x-template" id="t-nations"><h3>How close to winning</h3>{unmet}{ways}{war}</script>
+<script type="text/x-template" id="t-nations-unmet"><p><small>No rival met yet.</small></p></script>
+<script type="text/x-template" id="t-war-and-peace"><h3>War and peace</h3><div>{nations}</div>{more}</script>
+<script type="text/x-template" id="t-nations-more"><p><small>Some nations have not been met yet.</small></p></script>
+<script type="text/x-template" id="t-sheet"><table><tr><th>Nation</th>{heads}</tr>{rows}</table></script>
+<script type="text/x-template" id="t-turned-sheet"><table><tr><th></th>{heads}</tr>{rows}</table></script>
+<script type="text/x-template" id="t-th"><th>{text}</th></script>
+<script type="text/x-template" id="t-td"><td>{text}</td></script>
+<script type="text/x-template" id="t-tr"><tr><td>{first}</td>{cells}</tr></script>
+<script type="text/x-template" id="t-total"><b>{score}</b></script>
+<script type="text/x-template" id="t-points"><small>{count}</small>{points}</script>
+<script type="text/x-template" id="t-deed"><div class="deed"><b>{name}</b><small>{text}</small><small>{state}</small></div></script>
+<script type="text/x-template" id="t-way-detail"><p>{take}</p>{middle}{stop}</script>
+<script type="text/x-template" id="t-way-card"><b>{name}</b>{detail}</script>
+<script type="text/x-template" id="t-pick-nation"><label class="row"><input type="radio" name="nation" value="{i}"><span><b>{name}</b><em>{text}</em></span></label></script>
+<script type="text/x-template" id="t-pick-nation-on"><label class="row"><input type="radio" name="nation" value="{i}" checked><span><b>{name}</b><em>{text}</em></span></label></script>
+<script type="text/x-template" id="t-pick-world"><option value="{i}">{name}</option></script>
+<script type="text/x-template" id="t-pick-world-on"><option value="{i}" selected>{name}</option></script>
+<script type="text/x-template" id="t-turns"><ol class="turns">{list}</ol></script>
+<script type="text/x-template" id="t-turn-plain"><li class="{mood}"><div>{mark}<span>{text}</span></div></li></script>
+<script type="text/x-template" id="t-turn-go"><li class="{mood}"><button data-act="{act}" data-b="{hex}">{mark}<span>{text}</span></button></li></script>
+<script type="text/x-template" id="t-end-turns"><section><h2>{title} that decided it</h2>{list}</section></script>
+<script type="text/x-template" id="t-end-chart"><h2>Points over time</h2><div id="end-chart"></div></script>
+<script type="text/x-template" id="t-end"><div class="cols">{turns}<section>{chart}{table}</section></div></script>
+<script type="text/x-template" id="t-chart-grid"><line x1="32" x2="{right}" y1="{y}" y2="{y}"/><text x="24" y="{textY}" text-anchor="end">{value}</text></script>
+<script type="text/x-template" id="t-chart-mark"><line x1="{x}" x2="{x}" y1="16" y2="{bottom}"/><text x="{x}" y="12" text-anchor="middle">{number}</text></script>
+<script type="text/x-template" id="t-chart-line"><polyline style="stroke:{colour}" points="{points}"/><text x="{x}" y="{y}">{name}</text></script>
+<script type="text/x-template" id="t-chart"><svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-label="Points over time for each nation">{grid}{marks}{lines}<text x="32" y="{textY}">Turn 1</text><text x="{right}" y="{textY}" text-anchor="end">Turn {turn}</text></svg></script>
+<script type="text/x-template" id="t-log-turn"><h3>Turn {turn}</h3>{list}</script>
+<script type="text/x-template" id="t-log-empty"><p class="empty">No news yet.</p></script>
+<script type="text/x-template" id="t-loading"><p>Loading...</p></script>
+<script type="text/x-template" id="t-saves-empty"><p>No saved games yet.</p></script>
+<script type="text/x-template" id="t-saves-error"><p class="fight">{text}</p></script>
+<script type="text/x-template" id="t-save"><article><span class="dot" {nation}></span><span class="name"><h2>{name}, turn {turn}</h2><small>{about}</small></span>{resume}{rewind}</article></script>
+<script type="text/x-template" id="t-save-current"><small>Playing now</small></script>
+<script type="text/x-template" id="t-save-resume"><button data-act="resume" data-run="{run}">Continue</button></script>
+<script type="text/x-template" id="t-save-rewind"><button class="quiet" data-act="fromturn">From turn…</button><span class="rewind" hidden><input type="number" min="1" max="{turn}" value="{before}" name="turn" aria-label="Turn"><button data-act="rewind" data-run="{run}">Continue from turn</button></span></script>
+<script type="text/x-template" id="t-load-error"><li class="bad"><button disabled>{text}</button></li></script>
+<script type="text/x-template" id="t-moment"><button class="go" data-act="gomoment">
+    <span class="picture"><svg class="icon"><use href="#i-city"/></svg></span>
+    <span class="words"><b class="headline"></b><span class="sentence"></span><small class="numbers"></small></span>
+  </button>
+  <button class="quiet square end" data-act="endmoment" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></script>
+<script type="text/x-template" id="t-tip"><b>{title}</b>{lines}{more}</script>
+<script type="text/x-template" id="t-tip-line"><p>{text}</p></script>
+<script type="text/x-template" id="t-tip-bad-line"><p class="bad">{text}</p></script>
+<script type="text/x-template" id="t-tip-bad"><span class="bad">{text}</span></script>
+<script type="text/x-template" id="t-tip-yield"><span class="yield y{i}">{icon}{sign}{value} {name}</span></script>
+<script type="text/x-template" id="t-tip-due"><p class="due"><span>{name}</span><span>{time}</span></p></script>
+<script type="text/x-template" id="t-tip-more"><div class="more">{text}</div></script>
+<script type="text/x-template" id="t-tip-break"><br></script>
+<div id="tip" popover="manual" role="tooltip"></div>
+<dialog id="new">
+  <form id="new-form">
+    <header><h1>New game</h1><button type="button" class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <h3>Nation</h3>
+    <div id="pick-nation"></div>
+    <div class="fields">
+      <label>World<select id="pick-world" name="world"></select></label>
+      <label>Seed (optional)<input id="pick-seed" name="seed" type="number" min="1" max="99999" placeholder="random"></label>
+    </div>
+    <div class="actions"><button type="button" class="quiet" data-act="dismiss">Cancel</button><button class="act" autofocus>Start game</button></div>
+  </form>
+</dialog>
+<dialog id="research" data-view="open">
+  <header><h1>Research</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div class="tabs"><button data-act="view" data-b="open">Available now</button><button data-act="view" data-b="all">All technologies</button></div>
+  <div id="research-body"></div>
+</dialog>
+<dialog id="nations">
+  <header><h1>Nations</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div id="nations-body"></div>
+  <div id="way-card" class="panel" hidden></div>
+</dialog>
+<dialog id="saves">
+  <header><h1>Saved games</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div id="saves-body"></div>
+</dialog>
+<dialog id="log">
+  <header><h1>News</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div id="log-body"></div>
+</dialog>
+<dialog id="end">
+  <header><h1 id="end-title"></h1><p id="end-line"></p><p id="end-how" hidden></p><p id="end-next" hidden></p></header>
+  <div id="end-body"></div>
+  <footer><small id="end-world"></small><button class="quiet" data-act="dismiss">Look at the map</button><button data-act="again" data-b="same">Same world again</button><button class="act" autofocus data-act="again" data-b="new">New world</button></footer>
+</dialog>
+<dialog id="confirm">
+  <form method="dialog">
+    <p id="confirm-text"></p>
+    <div class="actions"><button class="quiet" value="no">Cancel</button><button id="confirm-yes" class="act" value="yes"></button></div>
+  </form>
+</dialog>
+<script src="web.js"></script>
+<script type="module" src="game.js" onerror="document.getElementById('news').hidden = false; document.getElementById('news').innerHTML = '<li class=bad><button disabled>The game did not load. Reload the page.</button></li>'; Object.assign(document.getElementById('main'), { textContent: 'Try again', disabled: false, onclick: () => location.reload() })"></script>
+</body>
+</html>
