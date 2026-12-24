@@ -186,6 +186,10 @@ export const openNew = (mine = game.state.nations[0].type) => {
     Sumeria: [['Epic Quests', 'A cleared raider camp also gives a village reward.'], ['War-Cart', 'An early, strong chariot.'], ['Ziggurat', 'Builders raise it on flat land for science.']],
     Aztec: [['Gifts for the Tlatoani', 'Each luxury gives your units +1 strength; builders work on buildings.'], ['Eagle Warrior', 'A stronger Warrior that can take Builders.'], ['Tlachtli', 'A ball court for culture.']],
     Persia: [['Satrapies', 'One more trade route, richer routes home.'], ['Immortal', 'A swordsman that also shoots.'], ['Pairidaeza', 'Builders raise the garden for gold and culture.']],
+    Russia: [['Mother Russia', 'Tundra gives production and culture; new cities claim 8 more tiles.'], ['Cossack', 'Fast cavalry, stronger at home.'], ['Lavra', 'A cheap Shrine with more culture.']],
+    Zulu: [['Amabutho', 'Spear and melee units +3 strength and faster experience.'], ['Impi', 'A cheap pikeman with low upkeep.'], ['Ikanda', 'A cheap Barracks with housing.']],
+    England: [['Workshop of the World', 'Workshops, Factories and Power Plants go up 20% faster.'], ['Redcoat', 'Far stronger away from home.'], ['Royal Navy Dockyard', 'A cheap Harbour with more gold.']],
+    Korea: [['Three Kingdoms', 'With a Seowon, worked Mines give science and Farms food.'], ['Hwacha', 'Very strong shot, but not after moving.'], ['Seowon', 'A cheap Library with more science.']],
     Japan: [['Divine Wind', 'Units on the coast +5 strength; temples and barracks go up twice as fast.'], ['Samurai', 'Fights at full strength while wounded.'], ['Electronics Factory', 'A Factory with more production and culture.']],
   }
   $('pick-nation').innerHTML = game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, text: words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text })).join('')

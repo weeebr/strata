@@ -7,8 +7,8 @@ const ocean = 0, coast = 1, lake = 2, grassland = 3, plains = 4, desert = 5, tun
 const forest = 1, rainforest = 2, marsh = 3, oasis = 4
 const animals = { Cattle: 'cow', Sheep: 'sheep', Deer: 'deer', Horses: 'horse', Furs: 'fox', Ivory: 'elephant' }
 const twins = { cow: 'cowPied', horse: 'horseGrey', deer: 'doe' }
-const fruit = { Grapes: 'vine', Spices: 'spice', Cotton: 'cotton', Bananas: 'bush', Citrus: 'bush', Cocoa: 'spice', Coffee: 'spice', Dyes: 'flower', Honey: 'flower', Incense: 'spice', Olives: 'vine', Silk: 'cotton', Sugar: 'reeds', Tea: 'vine', Tobacco: 'cotton', Truffles: 'bush', Maize: 'grain', Rice: 'reeds' }
-const ores = { Iron: 'ironRock', 'Gold ore': 'goldRock', Silver: 'ironRock', Copper: 'goldRock', Amber: 'goldRock', Diamonds: 'ironRock', Jade: 'rock', Marble: 'ashlar', Gypsum: 'ashlar', Mercury: 'ironRock', Salt: 'ashlar', Niter: 'ashlar', Coal: 'ironRock', Oil: 'ironRock', Aluminium: 'rock', Uranium: 'goldRock' }
+const fruit = { Grapes: 'vine', Spices: 'spice', Cotton: 'cotton', Bananas: 'bush', Citrus: 'citrus', Cocoa: 'cocoaTree', Coffee: 'coffeeBush', Dyes: 'flower', Honey: 'flower', Incense: 'incenseTree', Olives: 'olive', Silk: 'mulberry', Sugar: 'cane', Tea: 'teaRows', Tobacco: 'tobaccoPlant', Truffles: 'bush', Maize: 'maize', Rice: 'rice' }
+const ores = { Iron: 'ironRock', 'Gold ore': 'goldRock', Silver: 'ironRock', Copper: 'copperRock', Amber: 'amberLumps', Diamonds: 'diamonds', Jade: 'jade', Marble: 'marbleBlocks', Gypsum: 'gypsum', Mercury: 'mercuryPool', Salt: 'saltPiles', Niter: 'niter', Coal: 'coalHeap', Oil: 'oilSeep', Aluminium: 'bauxite', Uranium: 'uraniumRock' }
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x))
 const pack = (hex) => (255 << 24 | (hex & 255) << 16 | (hex >> 8 & 255) << 8 | hex >> 16) >>> 0
 const white = pack(0xcccccc)
@@ -295,7 +295,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const heading = Math.floor(roll(0, 50) * 6) * Math.PI / 3, along = (x, z) => [X[h] + Math.cos(heading) * x + Math.sin(heading) * z, Z[h] - Math.sin(heading) * x + Math.cos(heading) * z]
     if (wet) {
       if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
-      if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } }
+      if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, 2.2, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
       if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.34, .18, .5, 1], [.3, -.22, -2.2, .85], [.16, .36, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size, heading + turn, { mode: 8, y: .01, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .5, turn) }
       else if (t.owner >= 0 && t.terrain === coast && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
       if (roll(0, 22) < .16) for (let i = 0; i < 3; i++) put('bird', X[h] + i * .09, Z[h] + i * .05, .9, 0, { mode: 4, range: .5 + i * .06, y: .55 + i * .05, phase: roll(1, 22) + i * .004 })
@@ -462,6 +462,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (resource === 'Wheat') for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 55, .6); if (stream(h, x, z) > .14) put('sheaf', x, z, 1.5, roll(i, 57) * 6) }
     if (resource === 'Wheat' && !work) trees(['grain'], 11, .7, 1)
     if (fruit[resource]) for (let i = 0; i < 7; i++) { const a = i * 2.39996, d = .62 * Math.sqrt((i + .4) / 7), x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14) put(fruit[resource], x, z, resource === 'Spices' ? (i % 2 ? .6 : .85) : 1.35, resource === 'Grapes' ? heading : roll(i, 57) * 6) }
+    if (resource === 'Dyes' || resource === 'Honey' || resource === 'Truffles') put({ Dyes: 'dyeVats', Honey: 'beeSkeps', Truffles: 'truffles' }[resource], X[h] + .22, Z[h] + .2, 2, roll(0, 58) * 6)
     if (resource === 'Stone') for (let i = 0; i < 3; i++) { const a = i * 2.1 + heading, x = X[h] + Math.cos(a) * .36, z = Z[h] + Math.sin(a) * .36; if (stream(h, x, z) > .14) put('ashlar', x, z, 1.05, roll(i, 59) * 6) }
     if (ores[resource]) for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(ores[resource], x, z, 1.35, roll(i, 61) * 6) }
     if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }
@@ -864,7 +865,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       const attacker = act.id >= 0 ? unit(act.id, act.type, act.by, act.from) : null, victim = act.target >= 0 ? unit(act.target, act.foeType, act.foe, act.at) : null
       const town = act.city >= 0, shooting = !!act.ranged
       const name = attacker ? rules.units[attacker.type].name : '', siege = !!attacker && rules.units[attacker.type].class === 'siege', gun = /Cannon|Bombard|Artillery|Anti-Tank|Tank/.test(name), heavy = siege || name === 'Tank'
-      const pole = /Spearman|Pikeman|Hoplite|Knight/.test(name)
+      const pole = /Spearman|Pikeman|Hoplite|Knight|Horseman|Llanero|Impi/.test(name)
       const rifle = /Musketman|Infantry|Ranger|Machine Gun|Special Forces|Anti-Tank/.test(name), aims = shooting || rifle
       const contact = (aims ? siege || gun ? .34 : .3 : heavy ? .27 : .2) * pace, hold = .06 * pace
       const vx = victim ? victim.x : X[act.at], vz = victim ? victim.z : Z[act.at]

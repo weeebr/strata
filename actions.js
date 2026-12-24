@@ -1,5 +1,5 @@
 import { openPedia, pickKind, pickPedia } from './pedia.js'
-import { draw, drawSide, place } from './hud.js'
+import { float, draw, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { endMoment, showMoment, soundOn, wake } from './moments.js'
@@ -82,7 +82,16 @@ export const actions = {
   buytile: ({ b }) => say([verbs.buytile, game.sel.id, +b]),
   answer: ({ b, verb }) => say([verbs.answer, +b, +verb]),
   still: () => nextIdle(),
-  order: ({ verb, b }) => say(verb === 'explore' || verb === 'goto' ? ['go', selectedUnit().id, verb === 'goto' ? +b : -1] : [verbs[verb], selectedUnit().id, +(b ?? 0)]),
+  order: ({ verb, b }) => {
+    if (!['clear', 'harvest', 'plant'].includes(verb)) return say(verb === 'explore' || verb === 'goto' ? ['go', selectedUnit().id, verb === 'goto' ? +b : -1] : [verbs[verb], selectedUnit().id, +(b ?? 0)])
+    const { id, hex, chores } = selectedUnit(), [, , food, production] = chores.find(([done]) => done === verbs[verb])
+    const run = async () => {
+      await say([verbs[verb], id, 0])
+      if (!game.state.refused && (food || production)) float(hex, [food && `+${food} food`, production && `+${production} production`].filter(Boolean).join(', '), -1, 'gain')
+    }
+    if (verb !== 'harvest') return run()
+    confirmThen(`The ${b} is gone for good.`, `Harvest ${b}`, run)
+  },
   spend: () => {
     $('log').close()
     choose({ kind: 'spend' }, -1)

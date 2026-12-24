@@ -421,10 +421,10 @@ export const glyph = (i, colour) => {
   return glyphs[i] = image
 }
 
-export const float = (hex, value, other) => {
+export const float = (hex, value, other, kind = 'damage') => {
   const el = document.createElement('div')
   el.className = 'damage'
-  el.innerHTML = fill('damage', { value })
+  el.innerHTML = fill(kind, { value })
   $('labels').append(el)
   const dx = other >= 0 ? game.world.place(hex)[0] >= game.world.place(other)[0] ? 44 : -44 : 0
   const item = { el, hex, up: .9, dx }

@@ -313,7 +313,7 @@ vec3 animate(out vec3 n) {
   }
   else if (mode == 15) {
     float k = since < 0. ? 0. : since < .1 ? -since / .1 : since < .14 ? -1. + (since - .1) / .02 : max(0., 1. - (since - .14) / .12);
-    p.x += k * .022; tip = k * .14;
+    p.x += k * .022; tip = k * .14; if (part == 10) p.x -= .032 * (since < .1 ? clamp(since / .1, 0., 1.) : max(0., 1. - (since - .1) / .04));
   }
   else if (mode == 16) {
     float c = since / lasts; vec3 way = place - i_from.xyz; float span = max(length(way.xz), .001), a = atan(way.y + cos(c * 3.1416) * 3.1416 * r, span);

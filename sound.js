@@ -305,6 +305,7 @@ const units = {
   Horseman: ['horse'], Knight: ['horse'], Cavalry: ['horse'], 'War Chariot': ['horse'], 'Horse Archer': ['horse', 'bow'],
   Musketman: [, 'gun'], Rifleman: [, 'gun'], 'Pike and Shot': [, 'gun'], 'Man-at-Arms': [], Skirmisher: [, 'bow'], Courser: ['horse'],
   'Garde Impériale': [, 'gun'], Janissary: [, 'gun'], 'Pítati Archer': [, 'bow'], Llanero: ['horse'], 'War-Cart': ['horse'], 'Eagle Warrior': [, 'blade'], Immortal: [, 'bow'], Samurai: [, 'blade'],
+  Cossack: ['horse'], Impi: [], Redcoat: [, 'gun'], Hwacha: ['wheels', 'cannon'],
   Cuirassier: ['horse'], Ranger: [, 'gun'], Infantry: [, 'gun'], 'Anti-Tank Crew': [, 'gun'],
   Catapult: ['wheels', 'stone'], Trebuchet: ['wheels', 'stone'], Cannon: ['wheels', 'cannon'], Bombard: ['wheels', 'cannon'], 'Field Cannon': ['wheels', 'cannon'], Artillery: ['wheels', 'cannon'], Tank: ['tank', 'cannon'],
   'Line Infantry': [, 'gun'], 'Machine Gun': [, 'gun'], 'Special Forces': [, 'gun'], 'Mechanized Infantry': ['tank', 'gun'], Helicopter: ['rotor', 'gun'],

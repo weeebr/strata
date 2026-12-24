@@ -8869,6 +8869,40 @@
           box-shadow: inset 0 -3px 0 #c9a45c;
         }
       }
+    #side#side.city .head { margin: -1px -1px 0; padding: var(--s3) var(--s3) var(--s2); min-height: 66px; align-items: flex-end; background: linear-gradient(#140d0833 0%, #140d08f2), url(m-first-city.webp) center 35% / cover; border-bottom: 2px solid #c9a45c; }
+#side#side.city .head h2 { font: 400 28px/1.1 var(--serif); letter-spacing: .03em; text-shadow: 0 2px 6px #000; }
+#side#side.city .head .swatch { border: 2px solid #c9a45c; border-radius: 50%; box-shadow: 0 2px 8px #000b; }
+#side#side.city .pulse { display: flex; align-items: center; gap: var(--s3); padding: var(--s1) 0; }
+#side#side.city .pop { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #4a3725, #140d08 68%) padding-box, conic-gradient(#8fbf5a calc(var(--share) * 1turn), #0007 0) border-box; border: 5px solid #0000; box-shadow: 0 0 0 1px #c9a45c, 0 3px 8px #000a; font-style: normal; }
+#side#side.city .pop b { font: 400 22px/1 var(--serif); }
+#side#side.city .pulse p { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; margin: 0; }
+#side#side.city .pulse p > span { font: 400 17px/1.25 var(--serif); }
+#side#side.city .pulse p > small { color: #c6b89f; }
+#side#side.city .now { border: 1px solid #c9a45c; border-radius: 10px; min-height: 80px; padding-left: 82px; background: linear-gradient(#3a2a1cf2, #1c130cf2); box-shadow: inset 0 0 0 3px #1c130c, inset 0 0 0 4px #c9a45c4d, 0 6px 14px #0008; }
+#side#side.city .now:has(> small:only-child) { min-height: 0; padding-left: var(--s3); }
+#side#side.city .now[data-b]::before { width: 68px; height: 68px; left: 7px; border: 2px solid #8a6a34; border-radius: 8px; box-shadow: 0 0 0 1px #2a1d0c, inset 0 0 10px #000a; }
+#side#side.city .now .meter { height: 7px; border: 1px solid #c9a45c80; border-radius: 4px; --brass: #d9a93f; }
+#side#side.city .scroll h3 { display: flex; align-items: center; gap: var(--s2); color: #e8c98a; font: 400 16px var(--serif); letter-spacing: .12em; text-transform: uppercase; }
+#side#side.city .scroll h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #c9a45c99, #0000); }
+#side#side.city .scroll { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: var(--s2); }
+#side#side.city .scroll > :not(button.row[data-act=produce], .option) { grid-column: 1 / -1; }
+#side#side.city .option { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#side#side.city button.row[data-act=produce] { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; flex: 1; gap: 0; min-width: 0; min-height: 0; padding: 0; overflow: hidden; border: 1px solid #c9a45c; border-radius: 10px; background: #241911; box-shadow: inset 0 0 0 1px #f0d8a040, 0 5px 12px #000a; text-align: center; }
+#side#side.city button.row[data-act=produce]::before { position: static; flex: none; width: 100%; height: 68px; translate: none; border-radius: 0; box-shadow: inset 0 -18px 16px -8px #241911; }
+#side#side.city button.row[data-act=produce] > span { display: flex; flex: none; flex-direction: column; align-items: center; gap: 0; width: 100%; padding: 2px 3px 5px; }
+#side#side.city button.row[data-act=produce] > span b { font: 400 14px/1.15 var(--serif); overflow-wrap: anywhere; }
+#side#side.city button.row[data-act=produce] > span small { white-space: normal; color: #c6b89f; font-size: 12px; line-height: 1.2; }
+#side#side.city button.row[data-act=produce] > em { display: none; }
+#side#side.city button.row[data-act=produce]:hover:not(:disabled) { translate: 0 -2px; border-color: #f0d8a0; }
+#side#side.city button.row[data-act=produce][aria-pressed=true] { box-shadow: 0 0 0 2px #f0d8a0, 0 0 16px #f0c25a80; }
+#side#side.city button.row[data-act=produce]:disabled { filter: saturate(.3) brightness(.65); }
+#side#side.city .option > button.price { flex: none; width: 100%; min-height: 30px; border-radius: 999px; font-size: var(--t1); }
+@media (max-width: 700px) {
+  #side#side.city .head { min-height: 58px; } #side#side.city .head h2 { font-size: 24px; }
+  #side#side.city .pop { width: 46px; height: 46px; }
+  #side#side.city .option > button.price { min-height: 38px; }
+  #side#side.city button.row[data-act=produce]::before { height: 64px; }
+}
     @media (max-width: 700px) { #feed:has(#moment:not([hidden])) { z-index: 3; } }
     @media (max-width: 700px) { :root { --t2: 16px; --t4: 20px; } }
     @media (max-width: 700px) {
@@ -9010,6 +9044,41 @@
           height: 180px;
         }
       }
+@media (min-width: 701px) and (min-height: 501px) {
+  #pick-nation { grid-template-columns: repeat(2, 188px); align-content: start; }
+  #pick-nation > label:has(:checked) em { left: 398px; }
+}
+@media (max-width: 700px) and (min-height: 501px) {
+  #pick-nation > label:has(:checked) em { top: auto; bottom: 8px; height: 180px; overflow: auto; }
+  #pick-nation > label:has(:checked)::before { inset: auto 8px 8px auto; height: 188px; }
+  #pick-nation::before { inset: auto 0 0; height: 196px; }
+}
+@media (max-width: 700px) and (min-height: 501px) and (max-height: 640px) {
+  #pick-nation > label:has(:checked) em { height: 324px; }
+  #pick-nation::before { height: 340px; }
+}
+.damage b.gain { white-space: nowrap; color: var(--ox, #7a2429); }
+#pick-nation > label:has(input[value="14"]) { --nation: #4aa3a0; --letter: "R"; --name: "Russia"; --art: url(portrait-14.webp); }
+[data-nation="Russia"] { --art: url(portrait-14.webp); --banner: #4aa3a0; }
+#new:has(#pick-nation input[value="14"]:checked) { --painting: url(bg-nation-14.webp); }
+#nations-body article .dot[data-nation="14"] { --art: url(portrait-14.webp); }
+#pick-nation > label:has(input[value="15"]) { --nation: #a5562a; --letter: "Z"; --name: "Zulu"; --art: url(portrait-15.webp); }
+[data-nation="Zulu"] { --art: url(portrait-15.webp); --banner: #a5562a; }
+#new:has(#pick-nation input[value="15"]:checked) { --painting: url(bg-nation-15.webp); }
+#nations-body article .dot[data-nation="15"] { --art: url(portrait-15.webp); }
+#pick-nation > label:has(input[value="16"]) { --nation: #c24d6a; --letter: "E"; --name: "England"; --art: url(portrait-16.webp); }
+[data-nation="England"] { --art: url(portrait-16.webp); --banner: #c24d6a; }
+#new:has(#pick-nation input[value="16"]:checked) { --painting: url(bg-nation-16.webp); }
+#nations-body article .dot[data-nation="16"] { --art: url(portrait-16.webp); }
+#pick-nation > label:has(input[value="17"]) { --nation: #5f74d6; --letter: "K"; --name: "Korea"; --art: url(portrait-17.webp); }
+[data-nation="Korea"] { --art: url(portrait-17.webp); --banner: #5f74d6; }
+#new:has(#pick-nation input[value="17"]:checked) { --painting: url(bg-nation-17.webp); }
+#nations-body article .dot[data-nation="17"] { --art: url(portrait-17.webp); }
+@media (min-width: 960px) and (min-height: 501px) {
+  #pick-nation { grid-template-columns: repeat(3, 164px); }
+  #pick-nation > label { gap: 8px; padding: 0 8px; }
+  #pick-nation > label:has(:checked) em { left: 514px; }
+}
 </style>
     <link rel="stylesheet" href="pictures.css" />
     <link rel="preload" as="image" href="bg-menu.webp" />
@@ -9243,6 +9312,9 @@
         <path d="M12 12.5l4-4" />
         <path d="M14 20.500h2.5M19 20.5h2" />
       </symbol>
+  <symbol id="i-o-clear" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M13 3.5c4-1 7.500 1.500 8 6-3-.5-5 0-6.500 1.5l-4-4z"/><path d="M12.500 9L3.500 20.500M13 3.500c4-1 7.500 1.500 8 6-3-.5-5 0-6.500 1.5l-4-4z"/></symbol>
+  <symbol id="i-o-harvest" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M9 3c7-1 12 3 12 8 0 4-3.500 7-8 6.500 7-2 7.500-12-4-14.500z"/><path d="M9 3c7-1 12 3 12 8 0 4-3.500 7-8 6.500 7-2 7.500-12-4-14.500zM13 17.500L9.500 16M9.500 16l-6 5.500"/></symbol>
+  <symbol id="i-o-plant" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M12 3l5 7h-2.500l3.500 5H6l3.500-5H7z"/><path d="M12 3l5 7h-2.500l3.500 5H6l3.500-5H7zM12 15v6M5 21h14"/></symbol>
       <symbol id="i-o-improve-farm" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M2.5 21.5l3-8h13l3 8z" />
         <path
@@ -9653,7 +9725,7 @@
       <button class="row spend" data-act="{act}" data-b="{b}" disabled><span><b>{text}</b></span>{note}</button>
     </script>
     <script type="text/x-template" id="t-meet-card">
-      <div class="meet k-open"><div class="k-frame leader"><i style="--art:url(portrait-{type}.webp)" role="img" aria-label="{name}"></i></div><div class="words"><h2 id="war-title">{name}</h2><p class="said">{greeting}</p><p class="heard">{text}</p><div class="answers">{rows}</div></div></div>
+      <div class="meet k-open"><div class="k-frame leader"><i style="--art:url({art}.webp)" role="img" aria-label="{name}"></i></div><div class="words"><h2 id="war-title">{name}</h2><p class="said">{greeting}</p><p class="heard">{text}</p><div class="answers">{rows}</div></div></div>
     </script>
     <script type="text/x-template" id="t-meet-answer">
       <button class="k-plate" data-act="answer" data-b="{pick}" data-verb="{option}"><b>{name}</b>{note}</button>
@@ -9748,9 +9820,7 @@
     <script type="text/x-template" id="t-land-off">
       <div class="orders">{offer}<button data-act="land" title="{refusal}" data-why="{refusal}" aria-disabled="true"><span>Buy tile <span class="cost">{coin}{price}</span></span></button></div>
     </script>
-    <script type="text/x-template" id="t-growth">
-      <div class="pulse"><p><b>{people} of {housing} citizens</b><span>{growth}</span></p>{meter}<small>{food} / {need} food</small></div>
-    </script>
+    <script type="text/x-template" id="t-growth"><div class="pulse"><i class="pop" style="--share:{share}" role="img" aria-label="{people} of {housing} citizens"><b>{people}</b></i><p><span>{growth}</span><small>Food {food} / {need} · room for {housing}</small></p></div></script>
     <script type="text/x-template" id="t-grip">
       <button class="grip quiet" style="flex:none;min-height:44px;padding:0" data-act="grow" aria-label="{label}"><svg width="40" height="5" viewBox="0 0 40 5"><rect width="40" height="5" rx="2.5" fill="currentColor" opacity=".35"/></svg></button>
     </script>
@@ -9916,6 +9986,7 @@
     <script type="text/x-template" id="t-damage">
       <b>−{value}</b>
     </script>
+<script type="text/x-template" id="t-gain"><b class="gain">{value}</b></script>
     <script type="text/x-template" id="t-tech">
       <button data-name="{name}" class="row" data-act="study" data-b="{tech}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small>{deed}</span><em>{unlocks}</em></button>
     </script>

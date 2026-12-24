@@ -1,9 +1,9 @@
-export const fixedColours = { Rome: 0xb5322c, Egypt: 0xe0ac2b, Mongolia: 0x7a4ea3, Greece: 0x3f8fd2, Norway: 0x24796b, China: 0xe8702a, France: 0x3a4a9f, Ottomans: 0x8c1f4a, Nubia: 0x6b4a2b, 'Gran Colombia': 0xc9b23a, Sumeria: 0x8a8f3a, Aztec: 0x2f9e5b, Persia: 0xb8468c, Japan: 0xd9d3c2 }
+export const fixedColours = { Russia: 0xc9a227, Zulu: 0x8a5a2b, England: 0x9c2f45, Korea: 0x2f5f8f, Rome: 0xb5322c, Egypt: 0xe0ac2b, Mongolia: 0x7a4ea3, Greece: 0x3f8fd2, Norway: 0x24796b, China: 0xe8702a, France: 0x3a4a9f, Ottomans: 0x8c1f4a, Nubia: 0x6b4a2b, 'Gran Colombia': 0xc9b23a, Sumeria: 0x8a8f3a, Aztec: 0x2f9e5b, Persia: 0xb8468c, Japan: 0xd9d3c2 }
 export const spareColours = [0x5a7d3a, 0x9c5b7e, 0x4c6a9c, 0x8c6a3f, 0x6f7f87]
 export const raiderColour = 0x2d2a28
 export const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Information', 'Future']
 export const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
-export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, give: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, friend: 29, next: 30, dedicate: 31, envoy: 32, open: 34 }
+export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, give: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, friend: 29, next: 30, dedicate: 31, envoy: 32, open: 34, clear: 35, harvest: 36, plant: 37 }
 export const water = [0, 1, 2, 8]
 export const spacing = 40
 export const noUnlocks = 'Leads to later technologies'
@@ -52,13 +52,13 @@ export const unitState = (u) => {
   const standing = u.goal >= 0 ? 'travel' : u.exploring ? 'explore' : u.asleep ? 'asleep' : u.rest ? 'rest' : ''
   if (standing && !(left && standing !== 'travel' && standing !== 'rest' && u.targets?.length)) return standing
   if (!left) return 'done'
-  return u.moves < game.rules.units[u.type].move ? 'half' : 'can'
+  return u.moves < (u.move ?? game.rules.units[u.type].move) ? 'half' : 'can'
 }
 export const idle = (u) => ['can', 'half'].includes(unitState(u))
 export const goodTarget = (u) => u.targets?.find(([, dealt, taken]) => taken < dealt && taken * 1.15 < u.health)?.[0]
 export const unitWord = (u) => {
   const state = unitState(u)
-  if (state === 'half') return `${u.moves} of ${game.rules.units[u.type].move} moves left`
+  if (state === 'half') return `${u.moves} of ${u.move ?? game.rules.units[u.type].move} moves left`
   return { can: 'Can move', done: 'Done for this turn', rest: 'Resting', asleep: u.health < 100 ? 'Healing' : 'Asleep', explore: 'Exploring', travel: 'Travelling' }[state]
 }
 export const selectedUnit = () => game.sel?.kind === 'unit' ? game.state.units.find((u) => u.id === game.sel.id) : null

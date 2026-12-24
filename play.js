@@ -27,11 +27,13 @@ export const asks = (u) => idle(u) && !useless(u) && !game.passed.has(`next${u.i
 
 export const useless = (u) => {
   const { name } = game.rules.units[u.type]
-  return !u.improve?.length && !u.found && (name === 'Builder' ? errand(u) < 0 : name === 'Settler' && !!barsCity(u.hex) && errand(u) < 0)
+  return !u.improve?.length && !u.chores?.length && !u.found && (name === 'Builder' ? errand(u) < 0 : name === 'Settler' && !!barsCity(u.hex) && errand(u) < 0)
 }
 
+const striking = () => ownCities().filter((c) => c.strikes.length && !game.passed.has(`strike${c.id}:${game.state.turn}`))
+
 export const nextIdle = () => {
-  const waiting = ownUnits().filter(idle)
+  const waiting = ownUnits().filter((u) => idle(u) && !useless(u))
   const next = waiting[(waiting.findIndex((u) => u.id === selectedUnit()?.id) + 1) % waiting.length]
   if (next) choose({ kind: 'unit', id: next.id, type: next.type, owner: 0 }, next.hex)
 }
@@ -86,6 +88,14 @@ export const nextStep = () => {
       choose(other === unit ? null : { kind: 'unit', id: other.id, type: other.type, owner: 0 }, other === unit ? -1 : other.hex)
     } }
   }
+  const gun = striking()[0]
+  if (gun) {
+    const sel = { kind: 'city', id: gun.id }
+    return { label: 'City can strike', sel, hex: gun.hex, run: () => {
+      game.passed.add(`strike${gun.id}:${s.turn}`)
+      choose(sel, gun.hex)
+    } }
+  }
   const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
   if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, hex: court.hex, run: () => {
     game.passed.add(`envoy:${s.turn}`)
@@ -126,7 +136,7 @@ export const drawMain = () => {
   const html = wait?.next ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : rush ? fill('main-next', { label, next: `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
   if ($('main').shown !== html) game.since = performance.now()
   paint($('main'), html)
-  const still = label === 'End turn' && !game.state.ending && !hasEnded(0) ? ownUnits().filter(idle).length : 0
+  const still = label === 'End turn' && !game.state.ending && !hasEnded(0) ? ownUnits().filter((u) => idle(u) && !useless(u)).length : 0
   $('still').hidden = !still
   $('still').textContent = `${still} can still move`
 }
@@ -136,6 +146,7 @@ export const waitingCount = () => (game.state.research < 0 && game.state.studies
   + ownCities().filter((c) => c.item < 0 && c.options.length).length
   + pending().length
   + ownUnits().filter(asks).length
+  + striking().length
 
 export const coming = () => {
   const s = game.state, cities = ownCities()
@@ -176,7 +187,7 @@ export const goalOf = (unit, hex) => {
 }
 
 export const turnsAlong = (unit, path) => {
-  const move = game.rules.units[unit.type].move
+  const move = unit.move ?? game.rules.units[unit.type].move
   let turns = unit.moves ? 0 : 1, left = unit.moves || move
   for (const hex of path.slice(1)) {
     if (!left) {

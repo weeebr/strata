@@ -1,4 +1,4 @@
-import { $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, water, yieldNames, yields } from './page.js'
+import { $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields } from './page.js'
 import { arrival, frontier, gap, goldDots, hostile, neighbours, route, turnsAlong, wayTo } from './play.js'
 
 export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
@@ -67,9 +67,14 @@ export const askPanel = () => {
       Sumeria: 'Greetings. Uruk has walls, and a table for a guest.',
       Aztec: 'You stand before Tenochtitlan. Speak well.',
       Persia: 'The King of Kings receives you.',
+      Russia: 'Our winters are long, and so is our memory.',
+      Zulu: 'Speak plainly. My spears are listening.',
+      England: 'Splendid to make your acquaintance. Do mind the fleet.',
+      Korea: 'Scholars welcome you. Come and learn, not to take.',
       Japan: 'Welcome. Let us measure each other with courtesy.',
     }
-    return fill('meet-card', { type: game.state.nations[pick.nation].type, name: named || 'A distant people', greeting: greetings[named] ?? 'Greetings, stranger.', text, rows: rows.join('') })
+    const type = game.state.nations[pick.nation].type
+    return fill('meet-card', { art: `${type < 6 ? 'figure' : 'portrait'}-${type}`, name: named || 'A distant people', greeting: greetings[named] ?? 'Greetings, stranger.', text, rows: rows.join('') })
   }
   return war ? fill('war-card', { type: game.state.nations[pick.nation].type, name: named, text, tally: pick.tally ?? '', rows: rows.join('') }) : fill('ask-panel', { head: fill('head', { title }), text, rows: rows.join('') })
 }
@@ -95,7 +100,7 @@ export const unitPanel = (u) => {
   const kind = game.rules.units[u.type]
   const head = panelHead(u.owner, kind.name === 'Settler' ? 'settler' : kind.class, kind.name)
   const facts = [['Health', u.health + '\u2009/\u2009100']]
-  if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${kind.move}`])
+  if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${u.move ?? kind.move}`])
   if (kind.strength) facts.push(['Strength', kind.strength])
   if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range}`])
   if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
@@ -114,7 +119,12 @@ export const unitPanel = (u) => {
     const turns = turnsAlong(u, route(u.hex, site))
     orders.push(fill('order-on', { verb: 'goto', sign: 'goto', b: site, label: `Go to ${kind.name === 'Builder' ? 'a tile to build' : 'a city place'}, ${turns ? inTurns(turns) : 'this turn'}` }))
   }
-  for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
+  for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair (no charge)' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
+  for (const [done, what, food, production] of u.chores ?? []) {
+    const verb = Object.keys(verbs).find((key) => verbs[key] === done), name = what === 'Forest' ? 'woods' : what.toLowerCase()
+    const gain = [food && `+${food} food`, production && `+${production} production`].filter(Boolean).join(', ')
+    orders.push(fill('order-on', { verb, sign: verb, b: name, label: verb === 'plant' ? 'Plant woods' : `${verb === 'clear' ? 'Clear' : 'Harvest'} ${name} (${gain})` }))
+  }
   if (u.pillage) orders.push(fill('order-on', { verb: 'pillage', sign: 'pillage', b: 0, label: 'Pillage' }))
   if (u.labour) orders.push(fill('order-on', { verb: 'labour', sign: 'labour', b: 0, label: `Work on the wonder: +${u.labour} production` }))
   if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
@@ -261,7 +271,7 @@ export const cityPanel = (c) => {
   const why = c.buy ? `Buy now${c.item < 100 ? ', moves next turn' : ''}` : c.price > game.state.gold ? `Needs ${c.price - game.state.gold} more gold` : c.buyRefusal || 'Not possible this turn'
   const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: c.stock, cost: c.cost, time: inTurns(turnsFor(c.cost - c.stock, rate)), meter: meter(c.stock, c.cost),
     launch: launch ? fill('small', { text: `This work cannot be rushed: at least ${launch} turns.` }) : '', buy: wonder ? '' : fill(c.buy ? 'buy' : 'buy-off', { price: c.price, why, coin: icon(yieldNames[2]) }) })
-  const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), food: c.food, need: c.need, meter: meter(c.food, c.need) })
+  const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), food: c.food, need: c.need, share: Math.max(0, Math.min(1, c.food / c.need)) })
   const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
   const shop = new Map(c.shop?.map(([i, ...deal]) => [i, deal]))
   const row = (i, note, off) => {
