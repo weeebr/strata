@@ -58,11 +58,11 @@ export const rider = (m, spec, { y = .62, ride = {} } = {}) => m.at([0, y, 0], {
 feet: [[.37, .2, -.22], [-.37, .2, -.22]], hips: [0, .97, 0], chest: [0, 1.34, .05], neck: [0, 1.53, .07], kneeOut: 1.1, hands: [[.08, 1.12, .33], [-.34, 1.2, .2]], hem: .72, sandals: false, boots: palette.leather, trousers: palette.wool, ...spec, ...ride,
 }))
 
-export const bow = (m, grip, { dir = [0, 0, 1], up = [0, 1, 0], size = .72, draw, recurve = .12, colour = palette.wood } = {}) => {
+export const bow = (m, grip, { dir = [0, 0, 1], up = [0, 1, 0], size = .72, draw, recurve = .12, colour = palette.wood, thick = 1 } = {}) => {
 const d = unit(dir), u = unit(up)
 const at = (t, k) => add(grip, add(mul(u, t * size), mul(d, k)))
 const limb = []
-for (let i = 0; i <= 24; i++) { const t = i / 12 - 1, a = Math.abs(t); limb.push([...at(t, -.3 * a * a * size * (draw ? 1.2 : .7) + recurve * size * smooth(.72, 1, a)), lerp(.02, .007, a), lerp(.013, .006, a)]) }
+for (let i = 0; i <= 24; i++) { const t = i / 12 - 1, a = Math.abs(t); limb.push([...at(t, -.3 * a * a * size * (draw ? 1.2 : .7) + recurve * size * smooth(.72, 1, a)), lerp(.02, .007, a) * thick, lerp(.013, .006, a) * thick]) }
 m.paint(colour, 'wood').tube(limb, { sides: 10 })
 m.paint(palette.darkLeather, 'leather').tube([[...at(-.09, 0), .024], [...at(.09, 0), .024]], { sides: 12 })
 const tipA = limb[0].slice(0, 3), tipB = limb[24].slice(0, 3)
@@ -90,7 +90,7 @@ const d = unit(dir), side = unit(cross(d, flat)), face = cross(side, d)
 const at = (k, w, t = 0) => add(add(grip, mul(d, k)), add(mul(side, w + curved * (k / long) ** 2), mul(face, t)))
 m.paint(metal, 'metal')
 for (let i = 0; i < 10; i++) for (const t of [1, -1]) for (const w of [1, -1]) {
-const k0 = .08 + i / 10 * long, k1 = .08 + (i + 1) / 10 * long, w0 = .03 * (1 - (i / 10) ** 4), w1 = .03 * (1 - ((i + 1) / 10) ** 4)
+const k0 = .08 + i / 10 * long, k1 = .08 + (i + 1) / 10 * long, w0 = .048 * (1 - (i / 10) ** 4), w1 = .048 * (1 - ((i + 1) / 10) ** 4)
 m.tri(at(k0, 0, t * .009), at(k0, w * w0), at(k1, w * w1)); m.tri(at(k0, 0, t * .009), at(k1, w * w1), at(k1, 0, t * .009 * (i < 9 ? 1 : 0)))
 }
 m.paint(palette.bronze, 'metal').tube([[...at(.072, -.09), .012], [...at(.085, 0), .018], [...at(.072, .09), .012]], { sides: 10 })

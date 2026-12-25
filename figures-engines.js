@@ -169,3 +169,28 @@ for (const x of [-.34, .34]) m.paint(dark, 'metal').tube([[x, .98, -.78, .01], [
 for (const x of [-.85, .85]) m.paint(0xffffff, 'owner').box([x, .46, -.3], .02, .16, .62, .005)
 m.paint(0xffffff, 'owner').box([0, .99, -.42], .34, .02, .3, .005)
 }
+
+export const timberCart = (m) => {
+draught(m, 0, 1.2, { coat: 0x6e5a48, mane: 0x2a1c10, seed: 3 })
+for (const x of [-.34, .34]) beam(m, [x, .62, -.3], [x * .95, 1.14, 1.55], .035)
+beam(m, [-.34, 1.2, 1.6], [.34, 1.2, 1.6], .045, 0x4a331f)
+for (const x of [-.52, .52]) wheel(m, x, .48, -.7, .43)
+m.paint(0x7a5636, 'wood').box([0, .64, -.78], .9, .09, 1.5, .02)
+for (const [x, y] of [[-.27, .76], [0, .76], [.27, .76], [-.14, .89], [.14, .89]]) { beam(m, [x, y, -1.75], [x, y, .1], .065, 0xa8814e); m.paint(0xd9b980, 'wood').tube([[x, y, -1.76, .066], [x, y, -1.74, .066]], { sides: 6 }) }
+for (const x of [-.42, .42]) beam(m, [x, .68, -.1], [x * .2, 2.0, -.35], .055, 0x5a3d26)
+beam(m, [0, 2.0, -.35], [0, 2.18, -1.45], .06, 0x5a3d26)
+beam(m, [0, .68, -.9], [0, 2.0, -.35], .045, 0x5a3d26)
+m.paint(0x2a2622, 'cloth').tube([[0, 2.18, -1.45, .016], [0, 1.35, -1.55, .016]], { sides: 4 })
+m.paint(0x9a9288, 'stone').box([0, 1.2, -1.55], .34, .26, .3, .03)
+m.paint(0xffffff, 'owner').sheet((u, v) => [0, 2.46 - v * .32 - .02 * Math.sin(u * 7), -.38 - u * .55], 10, 6)
+beam(m, [0, 2.0, -.35], [0, 2.52, -.37], .028)
+}
+
+export const marksman = (m) => {
+const body = man(m, { feet: [[.14, .26], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x41603c, trim: 0x26301f, trousers: 0x6e5c3e, boots: 0x2a2018, sleeves: 1, hem: .58, face: { beard: .5 } }), [x, y, z] = body.head
+firearm(m, 1.15, 0x3a3e42)
+m.paint(0x4a331f, 'cloth').loft([[x, y + .055, z, .24, .25], [x, y + .085, z, .22, .23], [x, y + .09, z, .11, .12], [x, y + .19, z, .085, .095], [x, y + .2, z, .02, .02]], { sides: 20 })
+m.paint(0xffffff, 'owner').loft([[x, y + .09, z, .114, .124], [x, y + .13, z, .1, .11]], { sides: 20, caps: false })
+m.paint(palette.leather, 'leather').loft([[0, 1.0, -.19, .13, .085], [0, 1.22, -.22, .15, .1], [0, 1.4, -.18, .11, .075]], { sides: 12 })
+owned(m, body, 27, .42)
+}

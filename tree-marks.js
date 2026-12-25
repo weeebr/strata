@@ -32,7 +32,7 @@ return [
 
 export const giftPicture = (prefix, x) => {
 const file = `${prefix}-${x.name.toLowerCase().replace(/ /g, '-')}`
-return `${standIns[file] ?? file}.webp`
+return `${standIns[file] ?? file.normalize('NFD').replace(/[\u0300-\u036f]/g, '')}.webp`
 }
 
 const marks = { gov: () => 'capital', b: (x) => x.wonder ? 'capital' : 'city', i: () => 'civil', r: () => 'civil', unit: (x) => x.name === 'Settler' ? 'settler' : x.class }

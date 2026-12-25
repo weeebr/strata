@@ -83,6 +83,7 @@ const s = game.state
 if (game.sim || s.ending || localStorage.follow === 'off' || hasEnded(0)) return
 const unit = selectedUnit()
 if (unit?.owner === 0 && unit.id === game.worked && unit.moves > 0 && unit.goal < 0 && !unit.asleep && !unit.rest && !unit.exploring && !game.passed.has(`stay${unit.id}:${s.turn}`) && !game.passed.has(`next${unit.id}:${s.turn}`)) return
+if (s.envoys && game.sel?.kind === 'tile' && s.cityStates?.some((c) => c.hex === game.sel.hex && c.mine !== undefined)) return
 const step = nextStep()
 if (step.label === 'End turn' || step.sel?.kind === 'deal' || step.sel?.kind === 'pick' && game.warned.has(`pick${step.sel.id}:${s.turn}`)) return
 const settler = step.label === 'Found city' && !step.sel && ownUnits().find((u) => u.found)

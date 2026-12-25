@@ -15,6 +15,21 @@ p.paint(j > 1 && rand(i * 5 + j) > .72 ? 0xe6edf3 : [0x7b746c, 0x87807a][(i + j)
 }
 
 export const modelsWorks = {
+quarryFace: shape((p) => {
+p.paint(0xa89c86); p.cone(0, -.02, 0, .34, .33, .024, 10)
+for (let i = 0; i < 7; i++) { const a = Math.PI * (1.04 + .92 * i / 6); crag(p, Math.cos(a) * .3, Math.sin(a) * .3, .085, .15 + .05 * (i % 2), 20 + i, [0x8d8473, 0x7b7262, 0x9c937f], 0xb3aa94) }
+for (const [x, z, w, h] of [[-.17, -.1, .12, .075], [-.05, -.15, .13, .11], [.09, -.14, .12, .085], [.19, -.06, .1, .055]]) { p.paint(0xa79f8c); p.box(x, -.01, z, w, h, .09); p.paint(0xc4bca8); p.box(x, h - .01, z, w, .008, .09) }
+for (const [x, y, z, w] of [[-.1, 0, .05, .085], [0, 0, .1, .075], [-.05, .05, .075, .07], [.16, 0, .07, .07]]) { p.paint(0xc9c2af); p.box(x, y, z, w, .05, w * .7) }
+}),
+sawmill: shape((p) => {
+p.paint(0xb99a68, 'stone'); p.cone(0, -.02, 0, .3, .29, .023, 9)
+for (const x of [-.14, .08]) for (const z of [-.19, -.04]) { p.paint(0x5a3d26, 'wood'); p.box(x, 0, z, .022, .13, .022) }
+p.paint(0x8f5443, 'roof'); p.gable(-.03, .13, -.115, .3, .085, .22)
+p.paint(0x6e4a2c, 'wood'); p.box(-.03, .025, -.115, .24, .022, .055); p.paint(0xd2ab77, 'wood'); p.box(-.07, .05, -.115, .16, .04, .045)
+p.paint(0xcfd6dc); p.box(.035, .03, -.115, .006, .085, .06)
+for (const [z, y] of [[.07, .028], [.125, .028], [.18, .028], [.097, .075], [.152, .075], [.125, .122]]) { p.paint(0x8c6238, 'wood'); p.tube([[-.17, y, z, .025], [.08, y, z, .025]], 7); p.paint(0xe2bd86, 'wood'); p.tube([[.08, y, z, .024], [.087, y, z, .024]], 7, true); p.tube([[-.177, y, z, .024], [-.17, y, z, .024]], 7, false, true) }
+for (const [x, z] of [[.2, -.11], [.23, .05], [.16, .19], [-.24, -.05]]) { p.paint(0x6f4a2a, 'wood'); p.cone(x, -.004, z, .033, .028, .036, 8); p.paint(0xe2bd86, 'wood'); p.cone(x, .032, z, .027, .026, .003, 8) }
+}),
 airstrip: shape((p) => {
 p.paint(0x55585c); p.box(0, .004, 0, .52, .008, .13)
 p.paint(0xf2f2ea); for (let i = 0; i < 6; i++) p.box(-.2 + i * .08, .009, 0, .04, .002, .008)

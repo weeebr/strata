@@ -179,17 +179,17 @@ head(m, at, { skin, ...face })
 return { shoulders, head: at, knees }
 }
 
-export const spear = (m, from, to, { wood = palette.wood, metal = palette.bronze, head: long = .24, butt = true } = {}) => {
+export const spear = (m, from, to, { wood = palette.wood, metal = palette.bronze, head: long = .24, butt = true, thick = 1 } = {}) => {
 const d = unit(sub(to, from))
-m.paint(wood, 'wood').tube([[...from, .016], [...to, .0135]], { sides: 12 })
+m.paint(wood, 'wood').tube([[...from, .03 * thick], [...to, .026 * thick]], { sides: 8 })
 const side = unit(cross(d, [0, 0, 1])), face = cross(side, d)
 const at = (k, w, t = 0) => add(add(to, mul(d, k)), add(mul(side, w), mul(face, t)))
-m.paint(metal, 'metal').tube([[...at(-.05, 0), .019], [...at(.015, 0), .013]], { sides: 12 })
+m.paint(metal, 'metal').tube([[...at(-.06, 0), .036], [...at(.02, 0), .024]], { sides: 8 })
 for (const t of [1, -1]) {
-m.tri(at(0, 0, .004 * t), at(long * .32, .036), at(long * .34, 0, .011 * t)); m.tri(at(0, 0, .004 * t), at(long * .34, 0, .011 * t), at(long * .32, -.036))
-m.tri(at(long * .32, .036), at(long, 0), at(long * .34, 0, .011 * t)); m.tri(at(long * .34, 0, .011 * t), at(long, 0), at(long * .32, -.036))
+m.tri(at(0, 0, .004 * t), at(long * .32, .062), at(long * .34, 0, .022 * t)); m.tri(at(0, 0, .004 * t), at(long * .34, 0, .022 * t), at(long * .32, -.062))
+m.tri(at(long * .32, .062), at(long, 0), at(long * .34, 0, .022 * t)); m.tri(at(long * .34, 0, .022 * t), at(long, 0), at(long * .32, -.062))
 }
-if (butt) m.tube([[...add(from, mul(d, .03)), .019], [...add(from, mul(d, -.11)), .004]], { sides: 8 })
+if (butt) m.tube([[...add(from, mul(d, .03)), .03], [...add(from, mul(d, -.11)), .006]], { sides: 8 })
 }
 
 export const roundShield = (m, at, { ry = 0, rx = 0, r = .44, face = palette.bronze, field = 0xffffff, rim = palette.bronze } = {}) => {

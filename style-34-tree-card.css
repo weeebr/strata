@@ -100,3 +100,7 @@ font-size: 12px;
 line-height: 1.25;
 opacity: 0.85;
 }
+#tree .node-opens > i.medal b[style*="(i-"]:not([style*="i-camp."]):not([style*="i-farm."]):not([style*="i-lumber-mill."]):not([style*="i-mine."]):not([style*="i-pairidaeza."]):not([style*="i-pasture."]):not([style*="i-plantation."]):not([style*="i-quarry."]):not([style*="i-ziggurat."]) {
+background-size: auto 180%;
+background-position: 50% 55%;
+}

@@ -206,7 +206,7 @@ const [mx, mz] = along(0, -.12); put('headframe', mx, mz, 1.55, heading)
 for (const [dx, dz, size] of [[-.4, -.22, 1.5], [-.22, -.46, 1.1], [.42, -.3, 1]]) { const [x, z] = along(dx, dz); put('spoil', x, z, ores[resource] ? size * .55 : size, heading + dx) }
 const [rx, rz] = along(.16, .14); put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
 }
-if (work === 'Quarry') { put('crane', X[h] + .1, Z[h] - .05, 1.6, heading); for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 51, .6); put('block', x, z, 1.2, roll(i, 52) * 6) } const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2) }
+if (work === 'Quarry') { const [qx, qz] = along(0, -.08); put('quarryFace', qx, qz, 1.45, heading); put('crane', X[h] + .22, Z[h] + .14, 1.5, heading); const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2) }
 if (work === 'Oil Well') for (const [dx, dz, size] of [[-.22, -.12, 1.15], [.28, .2, .9]]) { const [x, z] = along(dx, dz); put('derrick', x, z, size, heading + dx) }
 if (work === 'Wind Farm') for (const [dx, dz] of [[-.4, .08], [.02, -.34], [.38, .14]]) put('turbine', X[h] + dx, Z[h] + dz, 1, -1.25, { phase: roll(dx > 0 ? 2 : 1, 62) })
 if (work === 'Solar Farm') for (let i = 0; i < 6; i++) put('solarPanel', X[h] + (i % 2 ? .24 : -.24), Z[h] + (Math.floor(i / 2) - 1) * .26, 1.2, 0)
@@ -226,7 +226,7 @@ if (work === 'Camp') {
 for (let i = 0; i < 4; i++) { const a = heading + i * 1.35, x = X[h] + Math.cos(a) * .4, z = Z[h] + Math.sin(a) * .4; if (stream(h, x, z) > .12) put('tent', x, z, 1.35, -a + Math.PI) }
 put('fire', X[h], Z[h], 1.5); const [kx, kz] = along(.05, .6); put('rack', kx, kz, 1.2, heading); const [lx, lz] = along(-.55, -.15); put('rack', lx, lz, 1.2, heading + 1.4); const [gx, gz] = along(.18, -.12); put('logs', gx, gz, .7, heading); roam('walker', X[h] + .16, Z[h] + .1, .65, .14)
 }
-if (work === 'Lumber Mill') { const [x, z] = along(.2, .1); put('barn', x, z, 1, heading); const [lx, lz] = along(-.12, .12); put('logs', lx, lz, 1.2, heading); const [wx, wz] = along(0, .35); roam('worker', wx, wz, .68, .15) }
+if (work === 'Lumber Mill') { const [x, z] = along(0, 0); put('sawmill', x, z, 1.55, heading); const [wx, wz] = along(0, .35); roam('worker', wx, wz, .68, .15) }
 if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 3 : 5); i++) { const [x, z] = spot(i, 53, .36); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, .66 + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }
 if (resource === 'Wheat') for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 55, .6); if (stream(h, x, z) > .14) put('sheaf', x, z, 1.5, roll(i, 57) * 6) }
 if (resource === 'Wheat' && !work) trees(['grain'], 11, .7, 1)

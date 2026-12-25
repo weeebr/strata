@@ -1,4 +1,4 @@
-import { batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank } from './figures.js'
+import { batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank, timberCart, marksman } from './figures.js'
 import { hypaspist, ngao, mandekalu, okihtcitaw, roughRider, mountie, highlander, conquistador, wingedHussar, huszar, malonRaider, carolean, digger, khevsureti, toa, domrey } from './figures-nations.js'
 import { shape } from './models-base.js'
 import { timber, plaster, stone, dark, iron, slate, umber, steel, bronze, crag, crown, sculpted, person, bow, cape, pole, courses, windows, house } from './models-shapes.js'
@@ -371,7 +371,7 @@ chariot: sculpted(chariot, 'mid'), eagleWarrior: sculpted(eagleWarrior), immorta
 catapult: sculpted(catapult),
 cannon: sculpted(cannon),
 tank: sculpted(tank), mainTank: sculpted(mainTank),
-wagon: sculpted(wagon),
+wagon: sculpted(wagon), timberCart: sculpted(timberCart), marksman: sculpted(marksman),
 supplyTruck: sculpted(supplyTruck), ambulance: sculpted(ambulance), aaGun: sculpted(aaGun), samTruck: sculpted(samTruck), balloon: sculpted(balloon), drone: sculpted(drone),
 fighter: sculpted(fighter, 'mid'), propBomber: sculpted(propBomber, 'mid'), biplane: sculpted(biplane, 'mid'), jetFighter: sculpted(jetFighter, 'mid'), jetBomber: sculpted(jetBomber, 'mid'),
 warakaq: sculpted(warakaq), sakaArcher: sculpted(sakaArcher), mamluk: sculpted(mamluk), warElephant: sculpted(warElephant, 'mid'),

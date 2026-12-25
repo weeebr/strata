@@ -15,7 +15,8 @@ owned(m, body, 7)
 
 export const pikeman = (m) => {
 const body = man(m, { feet: [[.14, .3], [-.15, -.24]], hands: [[.1, 1.22, .38], [-.24, 1.04, -.04]], elbows: [[1, -.7, 0], [-1, -.3, -.7]], grips: [[0, .5, 1], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x6d6f6a, trousers: 0x514434, boots: 0x3f2a1a, sleeves: 1, face: { beard: .4 } })
-m.wrist('strike', [], () => spear(m, [-.3, .6, -.66], [.26, 2.3, 1.45], { head: .26, butt: false, metal: palette.steel }))
+m.wrist('strike', [], () => spear(m, [-.4, .3, -1.02], [.39, 2.68, 1.93], { head: .4, butt: false, metal: palette.steel, thick: 1.35 }))
+m.paint(0xffffff, 'owner').sheet((u, v) => [.31 - u * .075 + .02 * Math.sin(u * 6), 2.45 - u * .23 - v * .24 * (1 - u * .5), 1.64 - u * .29], 8, 4)
 kettle(m, add(body.head, [0, .012, 0]))
 mail(m, body.shoulders, { drop: .14 })
 owned(m, body, 12, .48)
@@ -23,8 +24,8 @@ owned(m, body, 12, .48)
 
 export const crossbowman = (m) => {
 const body = man(m, { feet: [[.14, .26], [-.14, -.22]], hands: [[.05, 1.22, .5], [-.15, 1.24, .12]], elbows: [[1, -.8, 0], [-1, -.5, -.5]], grips: [[.3, .9, 0], [0, .3, 1]], arms: ['still', 'still'], tunic: 0x6e5640, trousers: 0x544636, boots: 0x3f2a1a, sleeves: 1, face: { beard: .6 } })
-m.paint(palette.wood, 'wood').tube([[-.16, 1.25, -.08, .04, .055], [-.1, 1.27, .18, .034, .042], [.02, 1.29, .74, .028, .034]], { sides: 10 })
-bow(m, [.02, 1.31, .7], { dir: [0, 0, 1], up: [1, 0, -.12], size: .52, recurve: 0, draw: [-.075, 1.31, .36], colour: 0x52483c })
+m.paint(palette.wood, 'wood').tube([[-.16, 1.25, -.08, .07, .09], [-.1, 1.27, .18, .056, .07], [.02, 1.29, .76, .048, .056]], { sides: 8 })
+bow(m, [.02, 1.31, .72], { dir: [0, 0, 1], up: [1, 0, -.12], size: .68, recurve: .1, draw: [-.075, 1.31, .36], colour: 0x3a2a1a, thick: 2.6 })
 bowlHelmet(m, body.head, { colour: palette.iron, brim: .03 })
 mail(m, body.shoulders, { drop: .16 })
 quiver(m, [.06, 1.0, -.18], [-.18, 1.5, -.18])
@@ -60,6 +61,6 @@ owned(m, body, 6, .5)
 }
 
 export const firearm = (m, long, metal) => {
-m.paint(0x5a3c24, 'wood').tube([[-.2, 1.04, -.06, .05, .075], [-.14, 1.14, .12, .032, .042], [.04, 1.26, .46, .028, .03]], { sides: 8 })
-m.paint(metal, 'metal').tube([[-.1, 1.19, .2, .022], [-.1 + .4 * long, 1.19 + .25 * long, .2 + .72 * long, .018]], { sides: 7 })
+m.paint(0x6a4428, 'wood').tube([[-.2, 1.03, -.08, .07, .11], [-.14, 1.14, .12, .048, .062], [.04, 1.26, .46, .042, .046]], { sides: 8 })
+m.paint(metal, 'metal').tube([[-.1, 1.19, .2, .042], [-.1 + .4 * long, 1.19 + .25 * long, .2 + .72 * long, .034]], { sides: 7 })
 }
