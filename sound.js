@@ -408,13 +408,21 @@ export const createSound = () => {
       const closing = ['victory', 'domination', 'defeat', 'space won', 'space lost'].includes(name)
       const entry = cueFor(name, { nation, era, winner, rival })
       if (!entry || name === 'hit' && (marks.blowAt > now - .1 || recent.hit?.some((at) => at > now - 2))) return
-      if (!offline && [entry.lines, ...entry.else ?? []].flatMap(Object.keys).some((line) => lacks(line.split('.')[0]))) {
-        const same = ctx
-        if (ctx.currentTime - since < 6) setTimeout(() => ctx === same && play(cue, winner, side, since), 250)
-        return
-      }
+      const missing = !offline && [entry.lines, ...entry.else ?? []].flatMap(Object.keys).some((line) => lacks(line.split('.')[0]))
+      const same = ctx, again = () => ctx.currentTime - since < 6 && setTimeout(() => ctx === same && play(cue, winner, side, since), 250)
+      if (missing && ctx.currentTime - since < 1) return void again()
       const { weight, beat, full, lead = 0, from = 0 } = entry
-      const lines = entry.else ? [entry.lines, ...entry.else][(rounds[name] = (rounds[name] ?? -1) + 1) % (entry.else.length + 1)] : entry.lines
+      const scored = entry.else ? [entry.lines, ...entry.else][(rounds[name] = (rounds[name] ?? -1) + 1) % (entry.else.length + 1)] : entry.lines
+      const standIns = {
+        snare: ['drum', 'taiko', 'wood'], drum: ['taiko', 'leather', 'wood'], taiko: ['drum', 'leather'], timpani: ['drum', 'basses', 'cellos'],
+        trumpets: ['horns', 'violins', 'cellos'], brass: ['horns', 'cellos'], horns: ['violins', 'cellos'], violins: ['cellos'], basses: ['cellos'],
+        muted: ['cellos'], reed: ['cellos'], choir: ['violins', 'cellos'], flute: ['oboe', 'violins', 'harp'], oboe: ['flute', 'violins', 'harp'], spicc: ['cellos'],
+      }
+      const lines = !missing ? scored : Object.fromEntries(Object.entries(scored).flatMap(([line, words]) => {
+        const own = line.split('.')[0], ready = [own, ...standIns[own] ?? []].find((inst) => !lacks(inst))
+        return ready ? [[ready === own ? line : `${ready}.${line}`, words]] : []
+      }))
+      if (!Object.keys(lines).length) return void again()
       const events = written(lines, 0, beat).filter(([at]) => !brief || closing || at >= from * beat - .05 && at < (from + 2) * beat - .05)
       for (const event of events) {
         if (brief && !closing) {

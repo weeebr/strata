@@ -1,4 +1,5 @@
-import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, routeGain, townName, turnsFor, yieldNames } from './page.js'
+import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, townName, turnsFor, yieldNames } from './page.js'
+import { routeGain, routeOffers, routeSort } from './routes.js'
 import { spendRows } from './panels.js'
 import { dotOf } from './screens.js'
 
@@ -61,12 +62,12 @@ const gold = () => {
 
 const routes = () => {
   const list = ownCities()
-  const gain = (values) => values.map((v, i) => v ? `${signed(v)} ${yieldNames[i]}` : '').filter(Boolean).join(', ')
-  const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${townName(to)}`, `${gain(got) || 'cut off, brings nothing'}. ${inTurns(turns)} left`, got[2]]))
+  const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${townName(to)}`, `${routeGain(got) || 'cut off, brings nothing'}. ${inTurns(turns)} left`, got[2]]))
   const guests = list.map((c) => [c.name, 'traders from abroad', c.from[2][3] - c.routes.reduce((all, r) => all + r[4], 0)]).filter(([, , n]) => n)
   const rows = [...own, ...guests].map(([label, note, amount]) => fill('empire-line', { art: '--pic:url(m-caravan.webp)', label, note, amount: signed(amount) })).join('')
   const free = game.state.freeRoutes
-  const open = free ? list.flatMap((c) => (c.targets ?? []).map((id) => fill('empire-send', { city: c.id, target: id, label: `${c.name} \u2192 ${townName(id).replace(/^a /, 'A ')}`, note: `${routeGain(id)}, for ${inTurns(game.rules.tuning.routeTurns)}` }))).join('') : ''
+  const offers = free ? routeOffers(list) : []
+  const open = offers.length ? routeSort() + offers.map((o) => fill('empire-send', { city: o.city.id, target: o.to, label: `${o.again ? 'Repeat: ' : ''}${o.city.name} \u2192 ${o.name}`, note: `${routeGain(o.got)}, for ${inTurns(game.rules.tuning.routeTurns)}` })).join('') : ''
   return fill('empire-routes', { note: free ? `${free} free` : '', rows: (rows || fill('empire-none', { text: 'No trade routes yet.' })) + (open && fill('empire-open', { rows: open })) })
 }
 

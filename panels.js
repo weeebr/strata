@@ -1,4 +1,5 @@
-import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, minorColours, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, routeGain, townName } from './page.js'
+import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName } from './page.js'
+import { routeGain, routeOffers, routeSort } from './routes.js'
 import { drawDeal } from './deal.js'
 import { askedHead, askedText } from './emergency.js'
 import { queueList } from './queue.js'
@@ -28,28 +29,6 @@ export const spendRows = () => {
     c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn (${c.price} gold)` : `${c.name}: finish ${itemName(c.item)} now (${c.price} gold)` },
   ]).filter(Boolean).sort((a, b) => a.price - b.price)
   return rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, text: r.text, note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) })).join('')
-}
-
-export const minorAt = (hex) => game.state.cityStates?.find((c) => c.hex === hex)
-
-export const stateStyle = (type) => fill('nation', { colour: minorColours[type] ?? '#8d877a' })
-
-export const minorPanel = (minor) => {
-  const envoys = game.state.envoys ?? 0
-  const standIn = { Amphitheater: 'colosseum', Armory: 'barracks' }
-  const rows = minor.gives.map((text, i) => {
-    const need = [1, 3, 6][i], reached = minor.mine >= need
-    return fill('minor-step', { need: need === 1 ? '1 envoy' : `${need} envoys`, text, art: `b-${standIn[/every (\w+)/.exec(text)?.[1]] ?? (/every (\w+)/.exec(text)?.[1] ?? 'monument').toLowerCase()}.webp`, reached: reached ? 'yes' : 'no', held: reached ? 'Yours' : '' })
-  })
-  if (minor.gift) rows.push(fill('minor-step', { need: 'Suzerain', text: minor.gift, art: `cs-${minor.type.toLowerCase()}.webp`, reached: minor.led === 0 ? 'yes' : 'no', held: minor.led === 0 ? 'Yours' : '' }))
-  if (minor.quest) rows.push(fill('minor-step', { need: 'It asks, for one envoy', text: minor.quest, art: `cs-${minor.type.toLowerCase()}.webp`, reached: 'no', held: '' }))
-  const others = minor.sent.map(([n, sent]) => `, ${nationName(n)} ${sent}`).join('')
-  const led = minor.led < 0 ? 'No nation leads it yet: that takes 3 envoys and more than anyone else.' : minor.led === 0 ? 'It follows you.' : `It follows ${nationName(minor.led)}.`
-  return fill('minor-panel', {
-    head: fill('head', { title: minor.name }), picture: `cs-${minor.type.toLowerCase()}.webp`, type: minor.type, rows: rows.join(''), envoys: `Envoys: you ${minor.mine}${others}`, led,
-    button: minor.war ? fill(minor.peace ? 'minor-wait' : 'minor-peace', { seat: minor.seat, text: minor.peace || 'Make peace' }) : fill(envoys && minor.mine ? 'minor-send' : 'minor-wait', { i: minor.i, text: envoys ? `Send envoy (${envoys} to give)` : 'No envoy to send yet' }),
-    war: minor.war || game.state.ending ? '' : fill(minor.declare ? 'minor-peacetime' : 'minor-war', { seat: minor.seat, text: minor.declare }),
-  })
 }
 
 export const askPanel = () => {
@@ -117,6 +96,7 @@ export const unitPanel = (u) => {
   if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range || kind.volley}`])
   if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
   if (u.owner === 0 && ['Builder', 'Military Engineer'].includes(kind.name)) facts.push(['Charges', u.charges])
+  if (u.owner === 0 && u.lent) facts.push(['On loan', u.lent === 1 ? '1 more turn' : `${u.lent} more turns`])
   const table = factLine(facts) + meter(u.health, 100)
   if (u.owner !== 0) return fill('unit-other', { head, nation: u.owner === game.state.nations.length ? 'Raiders belong to no nation and attack anyone they meet.' : nationName(u.owner), table })
   if (game.state.ending) return fill('unit-over', { head, table })
@@ -309,8 +289,9 @@ export const cityPanel = (c) => {
     if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
     return rows.length ? fill('group', { title, rows: rows.join('') }) : ''
   }).join('')
-  const sends = game.state.freeRoutes && c.targets?.length ? fill('sends', { open: String(game.sending === `${c.id}:${game.state.turn}`), text: `Send a trade route (${game.state.freeRoutes} free)`, rows: game.sending === `${c.id}:${game.state.turn}` ? c.targets.map((id) => fill('route', { target: id, name: townName(id).replace(/^a /, 'A '), note: `${routeGain(id)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') : '' }) : ''
-  const running = (c.routes ?? []).map(([id, turns]) => fill('small', { text: `Trades with ${townName(id)}: ${routeGain(id)}, ${inTurns(turns)} left.` })).join('')
+  const picking = game.sending === `${c.id}:${game.state.turn}`
+  const sends = game.state.freeRoutes && c.targets?.length ? fill('sends', { open: String(picking), text: `Send a trade route (${game.state.freeRoutes} free)`, rows: picking ? routeSort() + routeOffers([c]).map((o) => fill('route', { target: o.to, name: o.again ? `Repeat: ${o.name}` : o.name, note: `${routeGain(o.got)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') : '' }) : ''
+  const running = (c.routes ?? []).map(([id, turns, ...got]) => fill('small', { text: `Trades with ${townName(id)}: ${routeGain(got) || 'cut off, brings nothing'}, ${inTurns(turns)} left.` })).join('')
   const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') + fill('citizens', { chosen: String(game.manage === c.id) }) })
   const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? sourceTable(c) : '')
   const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })

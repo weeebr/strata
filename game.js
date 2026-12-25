@@ -109,6 +109,7 @@ else {
   if (!sessionStorage.playing || fresh) await openHome();
   if (fresh) {
     game.hint = null;
+    await new Promise((done) => setTimeout(done));
     draw();
   }
 }

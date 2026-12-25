@@ -90,14 +90,15 @@ export const drawNations = () => {
   const nations = s.nations.map((n, i) => {
     if (n.type < 0) return ''
     if (n.score < 0) return fill('nation-heard', { dot: dotOf(i), name: nationName(i), direction: n.heard })
-    const status = !n.alive ? 'Wiped out' : !i && !game.sim ? 'You' : n.war ? 'At war' : 'At peace'
     const towns = s.cities.filter((c) => c.owner === i)
     const from = ownCities()[0]?.hex ?? s.start
     const spot = (towns.length ? towns : s.units.filter((u) => u.owner === i)).toSorted((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
     const show = n.alive && spot ? fill('show', { hex: spot.hex }) : ''
     const deal = i && n.alive && !s.ending && !game.pair ? fill('deal-open', { nation: i, label: n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal' }) : ''
     const war = !i || !n.alive || s.ending ? '' : !n.war ? fill('war-open', { nation: i, off: n.canWar ? '' : ' disabled', why: n.canWar ? '' : whyNoWar(i) }) : game.pair ? fill('peace-pair', { nation: i, label: n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace', off: n.canPeace ? '' : ' disabled' }) : ''
-    return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${i && leaderOf(i) ? `${leaderOf(i).name}. ` : ''}${status}${!n.alive && leaderOf(i) ? `. \u201c${leaderOf(i).lines.defeat}\u201d` : ''}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: war + deal + show })
+    const standing = !n.alive ? ['Wiped out', ''] : !i && !game.sim ? ['You', ''] : n.war ? ['At war', 'bad'] : n.friend ? ['Friends', 'good'] : n.holds >= 100 ? ['Angry with you', 'bad'] : n.holds ? ['Wary of you', 'bad'] : ['At peace', '']
+    const detail = [!n.alive && leaderOf(i) && `\u201c${leaderOf(i).lines.defeat}\u201d`, n.offered && n.alive && !s.ending && 'offers peace', n.truce && `will not attack for ${inTurns(n.truce)}`, n.friend && `friends for ${inTurns(n.friend)}`, n.open ? `borders open for ${inTurns(n.open)}` : n.borders && 'borders closed to you'].filter(Boolean).join(', ')
+    return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), ruler: leaderOf(i)?.name ?? '', standing: standing[0], tone: standing[1], detail: detail.replace(/^./, (c) => c.toUpperCase()), score: n.score, might: n.might, techs: n.techs, actions: war + deal + show })
   }).join('')
   const war = met || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
   const emergencies = (s.emergencies ?? []).map((e) => {
@@ -363,7 +364,7 @@ export const openSaves = async () => {
   try {
     const runs = await request('/runs')
     paint($('saves-body'), !runs.length ? fill('saves-empty') : runs.map((r) => fill('save', { world: localStorage['shot:' + r.run] ? fill('save-map', { src: localStorage['shot:' + r.run] }) : fill('save-land', { world: r.world }), nation: fill('nation', { colour: css(fixedColours[r.nation] ?? raiderColour) }), name: r.nation, turn: r.turn,
-      about: `${r.result[0].toUpperCase() + r.result.slice(1)}, ${new Date(r.date.replace(' ', 'T')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${r.date.slice(11)}${r.from ? `, continued from turn ${r.from.turn}` : ''}`,
+      about: `${{ 1: 'Duel', 2: 'Compact', 3: 'Tiny', 5: 'Small', 7: 'Standard', 9: 'Large', 11: 'Huge' }[r.rivals]} map, ${['Online', 'Quick', 'Standard', 'Epic', 'Marathon'][r.speed]} speed. ${r.result[0].toUpperCase() + r.result.slice(1)}, ${new Date(r.date.replace(' ', 'T')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${r.date.slice(11)}${r.from ? `, continued from turn ${r.from.turn}` : ''}`,
       resume: r.current ? fill('save-current') : fill('save-resume', { run: r.run }), rewind: r.turn > 1 ? fill('save-rewind', { turn: r.turn, before: r.turn - 1, run: r.run }) : '' })).join(''))
   } catch (error) {
     paint($('saves-body'), fill('saves-error', { text: error.message }))

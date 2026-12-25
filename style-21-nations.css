@@ -8,12 +8,27 @@
 #nations-body button.name:is(:hover, :focus-visible) .dot { box-shadow: 0 0 0 2px #f4d791, 0 0 18px #f4d79180; }
 #nations-body button.name:is(:hover, :focus-visible) .talk { background: #f4d791; color: #1c130c; }
 @media (max-width: 700px) {
-  #nations-body article[data-nation] > button.name { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: start; justify-items: start; flex: 1 1 100%; }
-  #nations-body article[data-nation] > button.name > .dot { grid-column: 1; grid-row: 1 / span 4; }
-  #nations-body article[data-nation] > button.name > :not(.dot) { grid-column: 2; }
+  #nations-body article[data-nation] > .name { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: start; justify-items: start; flex: 1 1 100%; }
+  #nations-body article[data-nation] > .name > .dot { grid-column: 1; grid-row: 1 / span 4; }
+  #nations-body article[data-nation] > .name > :not(.dot) { grid-column: 2; }
   #nations-body button.name > .talk { order: 1; align-self: start; justify-self: start; margin: var(--s1) 0 0; }
 }
 #nations-body article[data-nation] .acts > button:has(small:not(:empty)) { border-radius: 14px; }
 #nations-body article[data-nation] > .name { justify-content: flex-start; }
 :is(#nations, #log) > header { box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
-@media (min-width: 701px) { #nations-body article[data-nation] > button.name > .dot { margin-bottom: var(--s1); } }
+#nations-body article[data-nation] > .name > .ruler { color: var(--quiet); font-size: 14px; }
+#nations-body article[data-nation] > .name > :is(.ruler, .detail) { min-height: 1lh; }
+#nations-body article[data-nation] > .name > .standing { margin: var(--s1) 0; font: 400 20px/1.2 var(--serif); color: #e8c98a; }
+#nations-body article[data-nation] > .name > .standing[data-tone=good] { color: var(--good); }
+#nations-body article[data-nation] > .name > .standing[data-tone=bad] { color: var(--danger); }
+#nations-body .figures { display: grid; grid-template-columns: repeat(3, minmax(64px, 1fr)); align-self: stretch; }
+#nations-body .figures > span { display: flex; flex-direction: column; align-items: center; }
+#nations-body article[data-nation] .figures b { font: 400 24px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+#nations-body article[data-nation] .figures small, #nations-body article[data-nation] > .name > .detail { color: var(--quiet); font-size: 12px; }
+#nations-body .talk.blank { visibility: hidden; }
+@media (min-width: 701px) {
+  #nations-body article[data-nation] > .name > .dot { margin-bottom: var(--s1); }
+  #nations-body article[data-nation] > .acts { grid-template-rows: 72px 36px; }
+  #nations-body article[data-nation] > .acts > button[data-act="place"] { grid-row: 2; }
+}
+@media (max-width: 700px) { #nations-body .talk.blank { display: none; } }

@@ -239,15 +239,6 @@
       #splash div {
         position: relative;
       }
-      #log {
-        --painting: url(bg-era-3.webp); --painting-t: var(--t-bg-era-3, none);
-      }
-      #log[open] {
-        background:
-          linear-gradient(#120d09e6, #120d09b3 45%, #120d09cc),
-          var(--painting) center / cover, var(--painting-t, none) center / cover,
-          #19130e;
-      }
       #keys[open] {
         background:
           linear-gradient(#120d09e6, #120d09c7),

@@ -77,12 +77,12 @@ export const mason = (m) => {
   const body = man(m, { ...relaxed, hands: [[.27, .92, .12], [-.28, 1.3, .26]], elbows: [[1, -.3, -.6], [-1, -1, -.1]], arms: ['left', 'strike'], grips: [[0, 1, 0], [-.1, .8, -.6]], tunic: 0xb29a70, hem: .66, sleeves: .2, boots: 0x74502f, face: { beard: .5 } })
   m.wrist('strike', [], () => {
     m.paint(palette.wood, 'wood').tube([[-.27, 1.18, .36, .024], [-.31, 1.66, -.06, .024], [-.33, 1.84, -.22, .024]], { sides: 8 })
-    m.paint(0x9a7446, 'wood').tube([[-.33, 1.98, -.08, .082], [-.33, 1.84, -.22, .09], [-.33, 1.7, -.36, .082]], { sides: 10 })
-    for (const s of [1, -1]) m.paint(0x55504a, 'metal').tube([[-.33, 1.84 + s * .1, -.22 + s * .1, .092], [-.33, 1.84 + s * .132, -.22 + s * .132, .092]], { sides: 10, caps: false })
+    m.paint(0x9a7446, 'wood').tube([[-.33, 1.94, -.12, .055], [-.33, 1.84, -.22, .062], [-.33, 1.74, -.32, .055]], { sides: 10 })
+    for (const s of [1, -1]) m.paint(0x55504a, 'metal').tube([[-.33, 1.84 + s * .065, -.22 + s * .065, .064], [-.33, 1.84 + s * .09, -.22 + s * .09, .064]], { sides: 10, caps: false })
   })
   const [x, y, z] = body.head
   if (!hatted(m, body.head)) {
-    m.paint(0xc4a86c, 'wood').loft([[x, y + .06, z, .24, .25], [x, y + .085, z, .11, .12], [x, y + .17, z, .075, .082]], { sides: 22 })
+    m.paint(0xe0c47c, 'cloth').loft([[x, y + .07, z, .19, .2], [x, y + .09, z, .11, .12], [x, y + .17, z, .075, .082]], { sides: 22 })
     m.paint(0xffffff, 'owner').loft([[x, y + .088, z, .114, .124], [x, y + .128, z, .095, .104]], { sides: 22, caps: false })
   }
   sash(m, body.hips)

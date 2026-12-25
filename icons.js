@@ -1,4 +1,8 @@
 document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+      <symbol id="i-envoy" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M3 6h18v12H3z" />
+        <path d="M3.500 6.800L12 13l8.500-6.200" />
+      </symbol>
       <symbol id="i-food" viewBox="0 0 24 24">
         <path d="M12 22V9" />
         <path

@@ -9,7 +9,7 @@
   border: 2px solid #c9a45c;
   border-radius: 14px;
   color: var(--text);
-  background: linear-gradient(#19130ed6, #19130ef2 55%), var(--painting, linear-gradient(#0000, #0000)) center top / cover, var(--painting-t, none) center top / cover, #19130e;
+  background: linear-gradient(#19130ed6, #19130ef2 55%), var(--painting, linear-gradient(#0000, #0000)) left top / auto max(200%, 640px), var(--painting-t, none) left top / auto max(200%, 640px), #19130e;
   overflow: auto;
 }
 #deal[open] {
@@ -305,4 +305,9 @@
   body.deal-open:not(#_) #leader .words {
     opacity: 0;
   }
+  body.leader-open #deal header .k-frame {
+    display: none;
+  }
 }
+body.deal-open #leader > .square { display: none; }
+#deal .table:not(:has(.put > :not(.nothing))) .put { min-height: 0; padding: var(--s1) var(--s2); }

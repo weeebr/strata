@@ -134,7 +134,8 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     if (!c || open?.kind === 'city' && open.id === id) return null
     const title = `${c.name}${c.capital ? ', capital' : ''}`
     const built = c.built.length ? 'Built: ' + c.built.map((b) => rules.buildings[b].name).join(', ') : ''
-    if (c.owner) return { title, lines: [line(`${nationName(c.owner)}: ${c.people} citizens`), line(`Defence ${c.power}, ${c.health} health`)], more: [built] }
+    const minor = minorOf(c.owner), rival = minor?.sent.find(([n]) => n === minor.led)
+    if (c.owner) return { title, lines: [line(`${nationName(c.owner)}: ${c.people === 1 ? '1 citizen' : `${c.people} citizens`}`), line(`Defence ${c.power}, ${c.health} health`), minor && line(`Envoys of yours: ${minor.mine}${minor.led === 0 ? '. It follows you' : rival ? `. ${nationName(minor.led)} leads with ${rival[1]}` : ''}`)].filter(Boolean), more: [built] }
     const grows = c.surplus > 0 ? `Grows in ${soon(turns(c.need - c.food, c.surplus))} (${c.food} of ${c.need} food, ${signed(c.surplus)})` : c.surplus < 0 ? bad(`Starving: loses a citizen in ${soon(turns(c.food + 1, -c.surplus))}`) : bad('Not growing: no spare food')
     const makes = c.item < 0 ? bad('Making nothing: a third of production turns to gold') : `${itemName(c.item)} in ${soon(turns(c.cost - c.stock, c.yield[1]))} (${c.stock} of ${c.cost})`
     const room = `Room for ${c.housing} citizens, has ${c.people}${c.people >= c.housing - 1 ? ': growth slowed' : ''}`

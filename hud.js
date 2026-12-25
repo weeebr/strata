@@ -2,7 +2,8 @@ import { drawEmpire } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yields } from './page.js'
-import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, naturalAt, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
+import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileText, unitPanel, drawWaits } from './panels.js'
+import { envoySigns, minorAt, minorPanel, stateStyle } from './city-states.js'
 import { pinParts, pinRow } from './rename.js'
 import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route } from './play.js'
 import { trace } from './way.js'
@@ -241,8 +242,8 @@ export const drawLabels = () => {
     const turns = turnsAlong(walker, route(walker.hex, walker.goal))
     label('goal', walker.goal, .4, 'goal', fill('goal', { text: turns ? inTurns(turns) : 'this turn' }))
   }
-  for (const [c, minor] of game.state.cities.map((c) => [c, minorAt(c.hex)])) label('c' + c.id, c.hex, town, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: minor ? stateStyle(minor.type) : nationStyle(c.owner), people: minor ? minor.mine : c.people, name: minor ? `${c.name} · ${minor.type}` : c.name, capital: (minor ? minor.led === 0 : c.capital) ? icon('capital') : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
-  for (const c of game.state.cityStates ?? []) if (!game.state.cities.some((x) => x.hex === c.hex)) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.mine, name: `${c.name} · ${c.type}`, capital: c.led === 0 ? icon('capital') : '', meter: '' }))
+  for (const [c, minor] of game.state.cities.map((c) => [c, minorAt(c.hex)])) label('c' + c.id, c.hex, town, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: minor ? stateStyle(minor.type) : nationStyle(c.owner), people: c.people, name: minor ? `${c.name} · ${minor.type}` : c.name, capital: !minor && c.capital ? icon('capital') : '', envoys: minor ? envoySigns(minor) : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
+  for (const c of game.state.cityStates ?? []) if (!game.state.cities.some((x) => x.hex === c.hex)) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.people, name: `${c.name} · ${c.type}`, capital: '', envoys: envoySigns(c), walls: '', meter: '' }))
   for (const [hex, text] of game.state.pins ?? []) label(`pin${hex}`, hex, .3, 'pin', fill('pin-mark', pinParts(text)), { under: true })
   drawNaturals()
   for (const [key, item] of labels) if (!item.live) {

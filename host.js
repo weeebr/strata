@@ -293,7 +293,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     const at = new Date(used), two = (value) => String(value).padStart(2, '0')
     const turn = words ? +words.at(-4) : 1
     const text = `Turn ${turn} of ${setup.turns} on ${table.worlds[setup.world].name}, ${setup.rivals} ${setup.rivals === 1 ? 'rival' : 'rivals'}, ${['Easy', 'Hard'][Math.min(setup.level, 1)]}, map ${setup.seed}. ${result[0].toUpperCase()}${result.slice(1)}, last played ${at.getDate()} ${at.toLocaleDateString('en-GB', { month: 'short' })}, ${two(at.getHours())}:${two(at.getMinutes())}.${setup.from ? ` Continued from turn ${setup.from.turn}.` : ''}`
-    return { run: id, two: false, nation: setup.two?.seat ? table.nations[setup.guest].name : setup.name, level: setup.level, turn, seed: setup.seed, world: setup.world, rivals: setup.rivals, text, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
+    return { run: id, two: false, nation: setup.two?.seat ? table.nations[setup.guest].name : setup.name, level: setup.level, turn, seed: setup.seed, world: setup.world, rivals: setup.rivals, speed: setup.speed, text, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
     })
   }
 

@@ -176,7 +176,10 @@
           border-left: 0;
           font-size: var(--t1);
         }
-        #news:not(.open) {
+        #news.open {
+        --paper: #19130ef7;
+      }
+      #news:not(.open) {
           display: flex;
         }
         #news:not(.open) li {

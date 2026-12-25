@@ -61,7 +61,7 @@ export default {
   'Water Park': 'Parks with pools, slides and wave machines spread in the later twentieth century. They turned bathing into a day’s outing. Water play itself is as old as summer.',
   'Ferris Wheel': 'George Ferris built his great wheel for the Chicago fair of 1893 as an answer to the Eiffel Tower. It carried over two thousand riders at once. Wheels have since risen over many city skylines.',
   'Aquatics Center': 'Swimming became an organised sport in the nineteenth century and was part of the first modern Olympic Games. Large centres hold racing pools and diving towers. They also teach many children to swim.',
-  'Hydroelectric Dam': 'Falling water began to make electricity in the 1880s. Great dams such as Hoover Dam give power, irrigation and flood control. They also drown valleys and move people from their homes.',
+  'Hydroelectric Dam': 'Falling water began to make electricity in the late 1870s. Great dams such as Hoover Dam give power, irrigation and flood control. They also drown valleys and move people from their homes.',
   'Amphitheater': 'Greek theatres were built into hillsides so that thousands could see and hear. Rome closed two such halves into the oval amphitheatre. Epidaurus is still admired for its sound.',
   'Museum of Art': 'Royal and private collections opened to the public in the eighteenth century. The Louvre became a museum in 1793. Art once seen by few could now be seen by all.',
   'Stadium': 'The Greek stadion was a running track and a measure of length. Modern stadiums seat tens of thousands for sport and music. A great match can stop a whole city.',

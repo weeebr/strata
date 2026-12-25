@@ -40,7 +40,7 @@ export const drawMinimap = () => {
   drawFrame()
   if (!game.sim && game.shot !== `${s.run} ${s.turn}`) {
     game.shot = `${s.run} ${s.turn}`
-    keepShot(s.run, sheet)
+    ;(window.requestIdleCallback ?? setTimeout)(() => keepShot(s.run, sheet))
   }
 }
 

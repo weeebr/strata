@@ -131,6 +131,11 @@ export const actions = {
     game.sending = game.sending === key ? '' : key
     draw()
   },
+  routesort: ({ b }) => {
+    game.routeSort = +b
+    draw()
+    if ($('empire').open) drawEmpire()
+  },
   measure: ({ b }) => {
     game.measure = +b
     for (const button of document.querySelectorAll('#end [data-act=measure]')) button.setAttribute('aria-pressed', button.dataset.b === b)
@@ -214,6 +219,7 @@ export const actions = {
     return say([verbs.route, selectedCity().id, +b])
   },
   envoy: ({ b }) => say([verbs.envoy, +b, 0]),
+  levy: ({ b }) => say([verbs.levy, +b, 0]),
   delegate: async ({ b }, button) => {
     await say([verbs.delegate, +b, 0])
     if (button.classList.contains('vow')) endMoment()

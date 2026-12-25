@@ -227,14 +227,14 @@ button.row[data-act=produce][data-name="Amundsen-Scott Research Station"]::befor
 .now[data-b="224"]::before { background: url(b-amundsen-scott-research-station.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Tlachtli"]::before { background: url(b-tlachtli.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="225"]::before { background: url(b-tlachtli.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Ancestral Hall"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="226"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Warlord's Throne"]::before { background: url(t-scientific-method.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="227"]::before { background: url(t-scientific-method.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="War Department"]::before { background: url(t-mass-production.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="228"]::before { background: url(t-mass-production.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Royal Society"]::before { background: url(t-combustion.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="229"]::before { background: url(t-combustion.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Ancestral Hall"]::before { background: url(card-colonisation.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="226"]::before { background: url(card-colonisation.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Warlord's Throne"]::before { background: url(card-god-king.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="227"]::before { background: url(card-god-king.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="War Department"]::before { background: url(gov-oligarchy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="228"]::before { background: url(gov-oligarchy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Royal Society"]::before { background: url(card-natural-philosophy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="229"]::before { background: url(card-natural-philosophy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Repair Outer Defenses"]::before { background: url(b-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="230"]::before { background: url(b-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Bread and Circuses"]::before { background: url(b-colosseum.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
