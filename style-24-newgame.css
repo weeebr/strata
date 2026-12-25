@@ -10,3 +10,13 @@ fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="1
 #new fieldset.choice p {
   margin: var(--s2) 0 var(--s1);
 }
+@media (min-width: 701px) {
+  #new header {
+    background: #120d09;
+  }
+}
+@media (min-width: 960px) and (min-height: 501px) {
+  #new #pick-nation {
+    max-height: max(200px, calc(100dvh - 400px));
+  }
+}

@@ -135,12 +135,6 @@
         #stats b {
           font-size: var(--t2);
         }
-        #moment {
-          margin: 0;
-        }
-        #feed:has(#moment:not([hidden])) #news {
-          display: none;
-        }
         #open-research > span:last-child {
           min-width: 0;
           overflow: hidden;
@@ -181,13 +175,6 @@
         #nations-button .near {
           border-left: 0;
           font-size: var(--t1);
-        }
-        #feed {
-          left: 8px;
-          right: 8px;
-          top: 60px;
-          width: auto;
-          max-height: 40%;
         }
         #news:not(.open) {
           display: flex;

@@ -137,6 +137,14 @@
         white-space: normal;
         transition: translate 0.15s;
       }
+      #moment .picks {
+        justify-content: center;
+      }
+      @media (min-width: 701px) {
+        #moment .picks > .k-plate {
+          max-width: 212px;
+        }
+      }
       #moment .picks > .k-plate:hover {
         translate: 0 -2px;
       }

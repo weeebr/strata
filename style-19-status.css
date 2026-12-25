@@ -112,23 +112,6 @@
             0 0 0 1px var(--edge),
             0 4px 12px #0008;
         }
-        #feed {
-          top: calc(var(--top) + var(--s3) + 52px);
-        }
-        #feed:has(#news:not([hidden])):not(:has(#moment:not([hidden]))) {
-          top: 60px;
-          left: 60px;
-        }
-        @supports (top: anchor(bottom)) {
-          #feed:has(#news:not([hidden])):not(:has(#moment:not([hidden]))) {
-            position-anchor: --status;
-            top: calc(anchor(bottom) + 8px);
-          }
-        }
-        #feed:has(#moment:not([hidden])) {
-          top: calc(var(--top) + var(--s3) + 52px);
-          left: 8px;
-        }
       }
       #log h3 {
         display: block;

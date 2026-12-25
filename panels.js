@@ -1,4 +1,4 @@
-import { $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, greetings } from './page.js'
+import { $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, narrow, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields } from './page.js'
 import { drawDeal } from './deal.js'
 import { afloat } from './sea.js'
 import { arrival, frontier, gap, goldDots, hostile, neighbours, route, turnsAlong, wayTo } from './play.js'
@@ -58,8 +58,8 @@ export const askPanel = () => {
   })
     : city[kind === 'offer' ? 'offer' : 'buyable'].filter((hex) => game.tiles[hex]).map((hex) => fill('offered-tile', { act: kind === 'offer' ? 'border' : 'buytile', hex, verb: kind === 'offer' ? 'Take' : 'Buy', name: tileName(game.tiles[hex]), yields: yields(game.tiles[hex].yields) }))
   if (pick?.kind === 'nation') {
-    const type = game.state.nations[pick.nation].type
-    return fill('meet-card', { art: `${type < 6 ? 'figure' : 'portrait'}-${type}`, name: named || 'A distant people', greeting: greetings[named] ?? 'Greetings, stranger.', text, rows: rows.join('') })
+    const type = game.state.nations[pick.nation].type, ruler = leaderOf(pick.nation)
+    return fill('meet-card', { art: `${type < 6 ? 'figure' : 'portrait'}-${type}`, name: named || 'A distant people', ruler: ruler ? `${ruler.name}, ${ruler.years}` : '', greeting: ruler?.lines.met ?? 'Greetings, stranger.', text, rows: rows.join('') })
   }
   return fill('ask-panel', { head: fill('head', { title }), text, rows: rows.join('') })
 }
@@ -110,6 +110,10 @@ export const unitPanel = (u) => {
     orders.push(fill('order-on', { verb: 'goto', sign: 'goto', b: site, label: `Go to ${kind.name === 'Builder' ? 'a tile to build' : 'a city place'}, ${turns ? inTurns(turns) : 'this turn'}` }))
   }
   for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair (no charge)' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
+  for (const [hex, kind] of u.pave ?? []) {
+    const { X, Z } = game.world, side = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'][(Math.round(Math.atan2(Z[hex] - Z[u.hex], X[hex] - X[u.hex]) / Math.PI * 3) + 6) % 6]
+    orders.push(fill('order-on', { verb: 'pave', sign: `improve-${['', 'road', 'railroad', 'tunnel'][kind]}`, b: hex, label: ['', 'Build a road', 'Lay a railroad (no job spent)', `Dig a tunnel into the mountain to the ${side}`][kind] }))
+  }
   for (const [done, what, food, production] of u.chores ?? []) {
     const verb = Object.keys(verbs).find((key) => verbs[key] === done), name = what === 'Forest' ? 'woods' : what.toLowerCase()
     const gain = [food && `+${food} food`, production && `+${production} production`].filter(Boolean).join(', ')
@@ -333,8 +337,8 @@ export const hintIds = ['found', 'danger', 'move', 'attack', 'research', 'build'
 
 export const drawHint = () => {
   const el = $('hint'), now = performance.now()
-  if (game.sim || !game.state) return hideHint()
-  const blocked = localStorage.hintsOff === '1' || game.state.ending || game.moment || game.busy || game.walking || game.error || document.querySelector($('research').open ? '#new[open]' : 'dialog[open], #menu:popover-open')
+  if (game.sim || !game.state || now < game.quiet) return hideHint()
+  const blocked = localStorage.hintsOff === '1' || !$('choice').hidden || game.state.ending || game.moment || game.busy || game.walking || game.error || document.querySelector($('research').open ? '#new[open]' : 'dialog[open], #menu:popover-open')
   if (blocked) return hideHint()
   if (!game.hint && hintIds.every((id) => JSON.parse(localStorage.hints ?? '[]').includes(id))) return hideHint()
   const unit = selectedUnit(), city = selectedCity()
@@ -444,6 +448,7 @@ export const drawNews = () => {
   if (list.length > 1) list.push(fill('news-more', { label: game.allNews ? 'Show one line' : 'Show all news', face: game.allNews ? 'Less' : '+' + (list.length - 1) }))
   $('news').hidden = !list.length
   $('news').classList.toggle('open', game.allNews)
+  $('news').classList.toggle('error', !!game.error)
   $('news').classList.toggle('urgent', !!sorted.length && (bad(sorted[0]) || !!offers.length))
   paint($('news'), list.join(''))
 }

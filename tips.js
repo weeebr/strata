@@ -1,5 +1,5 @@
 import { openPedia } from './pedia.js'
-import { ruleNames } from './pedia-rules.js'
+import { ruleNames, rulePages } from './pedia-rules.js'
 
 const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
 
@@ -251,7 +251,8 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   }
 
   const label = (el) => ({ title: el.querySelector('span').innerHTML, lines: el.dataset.why ? [bad(el.dataset.why)] : [], more: [] })
-  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label, term }
+  const rule = (i) => ({ title: ruleNames[i], lines: [line(rulePages(rules.tuning)[i].text)], more: [] })
+  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label, term, rule }
 
   const area = (hex) => {
     const [x, y] = place(hex, .2), next = place(hex + 1, .2)
@@ -334,14 +335,18 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       nation: () => `Nations:${id}`,
       rival: () => `Nations:${state().nations[id]?.type}`,
       tile: () => land(tiles()[id]),
+      term: () => how('Deals'),
+      rule: () => `Rules:${id}`,
     }
     return of[kind]?.()
   }
 
-  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term]'
+  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term], [data-rule]'
 
   const read = (el) => {
     const d = el.dataset
+    const topic = d.rule ?? (d.verb === 'pave' && fine() && 'Roads and railroads')
+    if (topic) return ['rule', ruleNames.indexOf(topic)]
     if (d.key && d.key[0] !== 's') {
       const id = +d.key.slice(1), c = d.key[0] === 'c' && state().cities.find((x) => x.id === id), them = c || state().units.find((x) => x.id === id)
       const me = selected()

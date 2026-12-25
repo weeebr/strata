@@ -2,7 +2,7 @@ import { words } from './nation-words.js'
 import { draw } from './hud.js'
 import { adopt, receive, request } from './link.js'
 import { soundOn } from './moments.js'
-import { $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor } from './page.js'
+import { $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
 import { whyNoWar } from './leader.js'
 import { drawNews, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
@@ -97,7 +97,7 @@ export const drawNations = () => {
     const show = n.alive && spot ? fill('show', { hex: spot.hex }) : ''
     const deal = i && n.alive && !s.ending && !game.pair ? fill('deal-open', { nation: i, label: n.war ? 'Offer peace' : 'Make a deal' }) : ''
     const war = !i || !n.alive || s.ending ? '' : !n.war ? fill('war-open', { nation: i, off: n.canWar ? '' : ' disabled', why: n.canWar ? '' : whyNoWar(i) }) : game.pair ? fill('peace-pair', { nation: i, label: n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace', off: n.canPeace ? '' : ' disabled' }) : ''
-    return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${status}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: war + deal + show })
+    return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${i && leaderOf(i) ? `${leaderOf(i).name}. ` : ''}${status}${!n.alive && leaderOf(i) ? `. \u201c${leaderOf(i).lines.defeat}\u201d` : ''}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: war + deal + show })
   }).join('')
   const war = met || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
   const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: fill('show', { hex: c.hex }) })).join('')
@@ -168,7 +168,7 @@ export const openNations = () => {
 }
 
 export const openNew = (mine = game.state.nations[0].type) => {
-  $('pick-nation').innerHTML = game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, text: words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text })).join('')
+  $('pick-nation').innerHTML = game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
   $('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === game.state.world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
   for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
   $('pick-seed').value = ''
@@ -293,9 +293,12 @@ export const chart = (width) => {
   return fill('chart', { left, width, height, grid, marks, lines, textY: height - 4, right: width - 80, turn })
 }
 
+export { openRoll } from './roll.js'
+
 export const openLog = () => {
   const turns = Map.groupBy(game.log.toReversed(), ([turn]) => turn)
   $('log-body').innerHTML = [...turns].map(([turn, lines]) => fill('log-turn', { turn, list: turnList(lines.map(([, hex, text, worse]) => ['', text, hex, worse ? 'bad' : ''])) })).join('') || fill('log-empty')
+  $('log').querySelector('h1').textContent = 'News'
   $('log').showModal()
 }
 

@@ -1,5 +1,5 @@
 import { say } from './link.js'
-import { game, nationName, verbs } from './page.js'
+import { game, nationName, verbs, warQuestion } from './page.js'
 import { minorAt } from './panels.js'
 import { foeAt, order, refuse } from './play.js'
 import { confirmThen } from './screens.js'
@@ -17,7 +17,7 @@ export const warAsk = (hex, unit) => {
   const them = game.state.nations[foe]
   if (!them || foe === 0 || them.war) return false
   if (!them.canWar) refuse(`You cannot declare war on ${nationName(foe)}. ${whyNoWar(foe)}`)
-  else confirmThen(`Declare war on ${nationName(foe)}?`, 'Declare war', async () => {
+  else confirmThen(warQuestion(foe), 'Declare war', async () => {
     await say([verbs.war, foe, 0])
     const now = game.state.units.find((u) => u.id === unit.id)
     if (game.state.nations[foe].war && now) order(hex, null, now)

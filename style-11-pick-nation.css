@@ -167,6 +167,8 @@
       #pick-nation b {
         font: 400 21px var(--serif);
       }
+      #pick-nation > label > span > span { display: grid; min-width: 0; line-height: 1.15; }
+      #pick-nation small { color: #c9b797; font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
       #pick-nation em {
         display: none;
       }
@@ -372,7 +374,7 @@
         }
         #pick-nation {
           grid-template-columns: repeat(5, minmax(0, 1fr));
-          grid-auto-rows: 72px;
+          grid-auto-rows: minmax(72px, max-content);
           max-height: none;
           padding-bottom: 196px;
         }
@@ -387,6 +389,7 @@
           line-height: 1.15;
           text-align: center;
         }
+        #pick-nation small { font-size: 11px; text-align: center; }
         #pick-nation > label::after {
           width: 28px;
           height: 28px;

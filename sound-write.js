@@ -1,4 +1,4 @@
-import { orchestra, scenes, theme, war } from './sound-score.js'
+import { orchestra, ostinato, scenes, theme, war } from './sound-score.js'
 
 export const beats = (line) => line.split(' ').reduce((sum, word) => sum + +(word.split(':')[1] ?? 1), 0)
 
@@ -47,7 +47,11 @@ export const compose = (kind, { n, count, weights, era, theirs, racing }) => {
       { brass: 'r', choir: 'r', horns: '@.65 D4:1.5 E4:.5 F4:2 r:4 A#3:1.5 C4:.5 D4:2 r:4 G4:2 F4:2 E4:2 D4:2 r:2 C#4:2 E4:4^', cellos: '@.5 r:16 D3:4 D#3:4 D3:4 C#3:4' },
       { horns: 'r', trumpets: 'r:6 @.55 A4:.5 A4:.5 D5:3 r:6 @.6 A#4:.5 A#4:.5 D#5:3 r:6 @.65 A4:.5 A4:.5 C#5:3', timpani: '@.55 D2 r:7 D2 r:7 A1 r:7 @.7 D2~2' },
       { horns: 'r', violins: '@.4 D5:4^ D#5:4 D5:4^ C#5:4 D5:4^ F5:4 E5:4^ C#5:4' },
-    ][count % 4] }
+    ][count % 4],
+      ...count % 2 === 0 && { horns: 'r', [n.lead]: `@.7 ${n.motif} ${n.answer}`.replace(/([FC])#/g, '$1') },
+      ...era > 2 && { snare: Array(8).fill('@.4 x x:.5 x:.5 @.25 x x').join(' ') },
+      ...era > 5 && { 'spicc.2': `@.4 %.5 ${ostinato} ${ostinato}`.replace(/(?<=[A-G]#?)\d/g, (octave) => +octave + 1) },
+    }
     return { beat: war.beat, lines: weights.war > .8 ? lines : { ...lines, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
   }
   const phrase = count % 2 ? n.answer : n.motif

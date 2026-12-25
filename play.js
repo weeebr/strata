@@ -181,7 +181,7 @@ export const neighbours = (hex) => game.world.adjacent[hex] ?? []
 export const stepCost = (hex, from = -1) => {
   const t = game.tiles[hex]
   if (from >= 0 && afloat(from) !== afloat(hex)) return 99
-  return t && !afloat(hex) && (t.hills || t.feature > 0 && t.feature < 4) ? 2 : 1
+  return from >= 0 && game.state.rails?.includes(hex) && game.state.rails.includes(from) ? .25 : t && !afloat(hex) && !game.state.roads?.includes(hex) && (t.hills || t.feature > 0 && t.feature < 4) ? 2 : 1
 }
 
 export const foeAt = (hex) => {
@@ -277,7 +277,7 @@ export const route = (from, to) => {
 }
 export const leave = () => {
   if (closeChoice()) return
-  if (game.moment) return endMoment()
+  if (game.moment && $('moment').checkVisibility()) return endMoment()
   if (game.allNews) {
     game.allNews = false
     return drawNews()

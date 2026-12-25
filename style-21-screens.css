@@ -43,7 +43,7 @@
   #new header { padding-block: 4px; margin-bottom: 0; }
   #new h3, #new legend { margin-block: 2px; }
   #new #pick-nation { grid-auto-rows: 42px; gap: 4px; margin-top: 0; }
-  #new #pick-nation > label { min-height: 0; height: 42px; }
+  #new #pick-nation > label { min-height: 48px; height: auto; }
   #new .actions { background: #120d09; }
   #pick-nation > label::after { width: 32px; height: 32px; }
   #new #pick-world > label { flex-direction: row; justify-content: center; gap: 4px; min-height: 44px; padding: 2px 4px; font-size: 12px; line-height: 1.15; }
@@ -186,3 +186,4 @@
 body:has(#moment:not([hidden])) #tip { display: none; }
 @media (max-width: 700px) { .council .wall .k-holder .k-card > .k-band { padding-inline: 0; hyphens: auto; overflow-wrap: anywhere; } }
 #news li:not(.more) > button:disabled { color: var(--text); box-shadow: none; }
+@media (min-width: 701px) and (min-height: 501px) { #new #pick-nation { grid-auto-rows: minmax(48px, max-content); } }

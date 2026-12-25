@@ -69,9 +69,9 @@ const entries = () => {
   const entry = (kind, x, i, rest) => ({ id: `${kind}:${i}`, kind, name: x.name, text: x.text ?? '', note: '', art: '', facts: [], links: [], ...rest })
   return [
     ...r.units.map((u, i) => entry('Units', u, i, {
-      art: slug('unit', u.name), text: role(u, r.tuning.spearEdge ?? 8), note: [word(u.class), u.nation].filter(Boolean).join(' \u00b7 '),
+      art: slug('unit', u.name), text: [role(u, r.tuning.spearEdge ?? 8), u.text].filter(Boolean).join(' '), note: [word(u.class), u.nation].filter(Boolean).join(' \u00b7 '),
       facts: [['Cost', `${u.cost} production`], ['Strength', u.strength], ['Ranged strength', u.ranged], ['Range', u.range], ['Moves', u.move], ['Upkeep', u.upkeep && `${u.upkeep} gold`], ['Only for', u.nation], ['In battle', [u.shield && `+${u.shield} defending against shooting`, u.assault && `+${u.assault} storming a city`, u.steady && 'fights at full strength when wounded', u.dread && `enemies beside it lose ${u.dread} strength`, u.still && 'cannot move and shoot in one turn', u.heals && 'heals every turn', u.slaver && 'may take builders from the beaten', u.rested && `+${u.rested} attacking for each move not yet used`, u.comrade && `+${u.comrade} for every friend you have`].filter(Boolean).join('; ')]],
-      links: [['How it works', u.class === 'civil' ? [] : ['Battle', 'Healing and levels']], ['Needs', [u.tech, u.civic, u.resource]], ['Replaces', [u.replaces]], ['Upgrades to', [u.upgrade]], ['Upgraded from', named(r.units, (x) => x.upgrade === u.name)]],
+      links: [['How it works', u.name === 'Military Engineer' ? ['Roads and railroads'] : u.class === 'civil' ? [] : ['Battle', 'Healing and levels']], ['Needs', [u.tech, u.civic, u.resource]], ['Replaces', [u.replaces]], ['Upgrades to', [u.upgrade]], ['Upgraded from', named(r.units, (x) => x.upgrade === u.name)]],
     })),
     ...r.buildings.map((b, i) => entry(b.wonder ? 'Wonders' : 'Buildings', b, i, {
       art: slug('b', b.name), note: b.convert ? 'City project' : b.wonder ? 'Wonder, one in the world' : 'Building',
@@ -101,13 +101,13 @@ const entries = () => {
     ...rulePages(r.tuning).map((x, i) => entry('Rules', x, i, { note: 'How it works', links: [['See also', x.links]] })),
     ...r.nations.map((n, i) => entry('Nations', n, i, {
       art: art(`portrait-${i}`), note: 'Nation',
-      facts: [['Cities', n.cities.slice(0, 4).join(', ')], ['Agenda', n.agenda && `${n.agenda.name}: ${n.agenda.text}`]],
+      facts: [['Leader', `${n.leader.name}, ${n.leader.years}. ${n.leader.who}`], ['Cities', n.cities.slice(0, 4).join(', ')], ['Agenda', n.agenda && `${n.agenda.name}: ${n.agenda.text}`]],
       links: [['Own units', named(r.units, (x) => x.nation === n.name)], ['Own buildings', named(r.buildings, (x) => x.nation === n.name)], ['Own tile works', named(r.improvements, (x) => x.nation === n.name)], ['Starts knowing', [n.startTech]], ['How it works', ['Rival agendas']]],
     })),
     ...r.resources.map((x, i) => entry('Resources', x, i, {
       art: slug('r', x.name), note: `${word(x.kind)} resource`,
       facts: [['Gives', gain(x.yield)], ['Found on', [...x.on ?? [], x.feature].filter(Boolean).join(', ')], ['Harvest', gain(r.harvests.find((h) => h.resource === x.name)?.yield)]],
-      links: [['Improved by', [x.improvement]], ['Shown by', [x.revealedBy]], ['Needed for', named(r.units, (u) => u.resource === x.name)]],
+      links: [['How it works', x.sea ? ['Oil at sea'] : []], ['Improved by', [x.improvement, x.sea]], ['Shown by', [x.revealedBy]], ['Needed for', named(r.units, (u) => u.resource === x.name)]],
     })),
     ...[...r.improvements, ...r.features, ...r.terrains, ...r.naturalWonders].map((x, i) => entry('Land', x, i, {
       note: r.improvements.includes(x) ? 'Built by a builder' : r.features.includes(x) ? 'Feature of the land' : r.terrains.includes(x) ? 'Land' : 'Natural wonder',
@@ -135,7 +135,7 @@ const entries = () => {
         'To Arms': 'Soldiers are built faster.',
         'Sky and Stars': 'The last technologies come cheaper.',
       }[d.name],
-      facts: [['Offered', `from the ${eraOf(d.from)} era${d.to < 99 ? ` to the ${eraOf(Math.min(d.to, 8))} era` : ''}`]],
+      facts: [['Offered', `from the ${eraOf(d.from)} era${d.to < 99 ? ` to the ${eraOf(Math.min(d.to, 8))} era` : ''}`]], links: [['How it works', ['Ages']]],
     })),
     ...[...r.worlds.map((w) => ({ name: w.name, note: 'Kind of world', text: {
       Temperate: 'Mild land with a bit of everything.',

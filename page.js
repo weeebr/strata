@@ -5,7 +5,7 @@ export const spareColours = [0x5a7d3a, 0x9c5b7e, 0x4c6a9c, 0x8c6a3f, 0x6f7f87]
 export const raiderColour = 0x2d2a28
 export const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Information', 'Future']
 export const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
-export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, give: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, friend: 29, next: 30, dedicate: 31, envoy: 32, open: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, denounce: 39 }
+export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, give: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, friend: 29, next: 30, dedicate: 31, envoy: 32, open: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, denounce: 39, pave: 43 }
 export const water = [0, 1, 2, 8]
 export const spacing = 40
 export const noUnlocks = 'Leads to later technologies'
@@ -16,7 +16,7 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)')
 export const fine = matchMedia('(pointer: fine)')
 export const beside = matchMedia('(min-width: 1200px) and (hover: hover)')
 
-export const game = { rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), branch: 'techs', governing: false, slot: 0, moment: null, ticker: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
+export const game = { quiet: 0, rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), branch: 'techs', governing: false, slot: 0, moment: null, ticker: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
 export const labels = new Map()
 export let tips = null
 export const bindTips = (next) => { tips = next }
@@ -27,51 +27,6 @@ export const markTouched = () => { touched = true }
 export const cues = { 1: 'build', 3: 'discovery', 4: 'hit', 5: 'unit lost', 9: 'village', 10: 'camp', 11: 'plunder', 14: 'hit', 19: 'coins', 20: 'discovery', 21: 'civic', 22: 'boost', 23: 'peace bought', 24: 'peace bought', 25: 'pillage', 26: 'route ended', 27: 'friendship', 28: 'route cut', 29: 'marvel' }
 export const floats = new Set()
 export const levelNames = ['Easy', 'Hard']
-export const greetings = {
-  Rome: 'Rome greets you. May our roads meet in peace.',
-  Egypt: 'The river has told us of you. Come, you are welcome.',
-  Mongolia: 'You have found the riders of the steppe. Choose your words well.',
-  Greece: 'A new neighbour! Sit, and tell us how your people are ruled.',
-  Norway: 'Strangers on our shore. Do you come to trade, or to fight?',
-  China: 'You stand before the Middle Kingdom. We receive you.',
-  France: 'Enchanté. Our court has been curious about you.',
-  Ottomans: 'Peace be with you. Our gates are open, for now.',
-  Nubia: 'The land of the bow welcomes you. Come in friendship.',
-  'Gran Colombia': 'Welcome, neighbour. Free people should know each other.',
-  Sumeria: 'Greetings. Uruk has walls, and a table for a guest.',
-  Aztec: 'You stand before Tenochtitlan. Speak well.',
-  Persia: 'The King of Kings receives you.',
-  Russia: 'Our winters are long, and so is our memory.',
-  Zulu: 'Speak plainly. My spears are listening.',
-  England: 'Splendid to make your acquaintance. Do mind the fleet.',
-  Korea: 'Scholars welcome you. Come and learn, not to take.',
-  Macedon: 'You stand on the road ahead of me. Step well.',
-  Kongo: 'Come in peace and admire what our hands make.',
-  Mali: 'Our markets are open to those who keep their word.',
-  Cree: 'Sit with us. Trade is how neighbours stay neighbours.',
-  America: 'Good to meet you. Let us keep it friendly.',
-  Scotland: 'You are welcome at our fire, if you come in peace.',
-  Canada: 'Hello there. We would rather be good neighbours.',
-  Spain: 'The wide world has room for those who sail it boldly.',
-  Poland: 'A guest in the house is a guest of honour.',
-  Sweden: 'Well met. Knowledge is the best thing we could trade.',
-  Hungary: 'Sit by the warm water. Friends stand together here.',
-  Mapuche: 'This land has never bowed. Come as an equal.',
-  Australia: 'Plenty of room for good neighbours.',
-  Brazil: 'Welcome! Stay for the music.',
-  Georgia: 'A guest is a gift. Sit at our table.',
-  Germany: 'Good day. Let us do honest business.',
-  Netherlands: 'Trade keeps the dikes paid. Shall we?',
-  Khmer: 'The waters feed us all. Be at peace.',
-  Indonesia: 'Many islands, one welcome.',
-  Maori: 'We crossed the great ocean. Speak plainly.',
-  Phoenicia: 'Every shore is a market. Name your price.',
-  Scythia: 'The steppe is wide. Do not mistake that for empty.',
-  Inca: 'Our roads reach far. Walk them as a guest.',
-  Arabia: 'Peace be upon you, and upon your markets.',
-  India: 'Welcome, friend. Let us both live in peace.',
-  Japan: 'Welcome. Let us measure each other with courtesy.',
-}
 
 export const templates = { ...templatesMap, ...templatesScreens }
 export const fill = (name, values) => templates[name].replace(/\{(\w+)\}/g, (_, key) => values?.[key] ?? '')
@@ -88,6 +43,8 @@ export const paint = (el, html) => {
   if (scrolled) el.querySelector('.scroll')?.scrollTo(0, scrolled)
   if (held) el.querySelector(`[data-act="${held.act}"]${['b', 'verb', 'run'].map((k) => held[k] === undefined ? '' : `[data-${k}="${held[k]}"]`).join('')}`)?.focus()
 }
+export const leaderOf = (n) => game.rules.nations[game.state.nations[n]?.type]?.leader
+export const warQuestion = (n) => `Declare war on ${nationName(n)}${leaderOf(n) ? `, ruled by ${leaderOf(n).name}` : ''}?`
 export const nationName = (n) => n === game.state.nations.length ? 'Raiders' : game.state.nations[n].type < 0 ? 'Unknown nation' : game.rules.nations[game.state.nations[n].type].name
 export const itemName = (item) => item >= 100 ? game.rules.buildings[item - 100].name : game.rules.units[item].name
 export const turnsFor = (left, rate) => rate > 0 ? Math.max(1, Math.ceil(left / rate)) : 0

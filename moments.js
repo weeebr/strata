@@ -1,5 +1,6 @@
-import { $, actor, css, cues, eras, fill, game, narrow, nationName, noUnlocks, ownCities, sound, touched } from './page.js'
-import { drawHint, effect } from './panels.js'
+import { $, actor, css, cues, eras, fill, game, narrow, nationName, noUnlocks, ownCities, sound, touched, leaderOf } from './page.js'
+import { drawHint, drawNews, effect, hideHint } from './panels.js'
+import { openLeader } from './leader.js'
 import { capitalsHeld, openNations } from './screens.js'
 import { openResearch, unlocks } from './tree.js'
 
@@ -34,7 +35,8 @@ export const showMoment = (state, before, asked) => {
     const opens = unlocks(tech.name)
     moment = { id: 4, scene: `bg-era-${Math.min(era(state), 5)}`, owner: 0, symbol: 'science', headline: `The ${(game.rules.eras ?? eras)[era(state)]} age`, sentence: `${tech.name} opens a new time.`, numbers: [opens !== noUnlocks && `Now possible: ${opens}`, `+${game.rules.tuning.scorePerTech} points`].filter(Boolean).join(' \u00b7 '), time: 6000, open: openResearch, cue: 'era' }
   } else if (met > 0) {
-    moment = { id: 3, face: `url(portrait-${state.nations[met].type}.webp)`, scene: `bg-nation-${state.nations[met].type}`, owner: met, symbol: 'capital', headline: nationName(met), sentence: { Rome: 'Rome wants the city nearest to it. Guard yours.', Egypt: 'Egypt wants the wonders. Left alone, it collects them.', Mongolia: 'Mongolia wants what you leave unguarded.', Greece: 'Greece wants to know first. Strike early or keep up.', Norway: 'Norway wants the coasts, and has gold to spend.', China: 'China wants the land. It settles where you hesitate.', France: 'France builds for glory and remembers who was in its way.', Ottomans: 'The Ottomans bring great guns to any wall.', Nubia: 'Nubia trains archers. Do not stand in range.', 'Gran Colombia': 'Gran Colombia marches faster than you expect.', Sumeria: 'Sumeria hunts every camp for what it holds.', Aztec: 'The Aztec want your builders and your luxuries.', Persia: 'Persia grows rich on its roads and gardens.', Japan: 'Japan holds its coasts and does not tire.' }[nationName(met)] ?? 'Your people are not alone.', numbers: state.nations[met].score < 0 ? '' : `${nationName(met)} ${state.nations[met].score} points \u00b7 you ${mine.score}`, time: 6000, hex: state.cities.find((c) => c.owner === met)?.hex ?? state.units.find((u) => u.owner === met)?.hex, open: openNations }
+    const ruler = leaderOf(met)
+    moment = { id: 3, face: `url(portrait-${state.nations[met].type}.webp)`, scene: `bg-nation-${state.nations[met].type}`, owner: met, symbol: 'capital', headline: ruler?.name ?? nationName(met), sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? nationName(met) : '', time: 6000, open: () => openLeader(met) }
   } else if (gift) {
     const [, hex, prize] = gift
     moment = { id: 2, scene: 'm-village', owner: 0, symbol: ['gold', 'science', 'culture', 'scout'][prize], headline: 'The village welcomes you', sentence: ['Its elders share their stores.', 'Its elders share what they know.', 'Its people teach you their songs.', 'Its hunters draw you the land around.'][prize], numbers: ['+80 gold', state.research >= 0 ? `+30 science towards ${game.rules.techs[state.research].name}` : '+30 science', '20 culture for the nearest city', 'Land within 5 tiles revealed'][prize], time: 4000, hex }
@@ -47,11 +49,13 @@ export const showMoment = (state, before, asked) => {
   const seen = JSON.parse(localStorage.momentsSeen ?? '{}')
   const short = !moment.picks && (mode === 'short' || seen[moment.id] >= 3)
   localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
-  game.moment = { ...moment, left: short ? 2500 : moment.time }
+  const words = `${moment.headline} ${moment.sentence} ${moment.numbers}`.split(/\s+/).length
+  game.moment = { ...moment, left: short ? 2500 : moment.picks ? moment.time : Math.min(10000, Math.max(moment.time, 2000 + 300 * words)) }
   const el = $('moment')
   el.innerHTML = fill('moment')
   Object.assign(el.dataset, { id: moment.id, owner: moment.owner, age: moment.age ?? '' })
   el.classList.toggle('short', short)
+  el.classList.toggle('big', !short && !moment.picks && moment.time >= 8000)
   el.classList.toggle('painted', !!moment.scene && !short)
   if (moment.scene && !short) el.querySelector('.scene').src = `${moment.scene}.webp`
   el.style.setProperty('--nation', css(game.colours[moment.owner]))
@@ -71,7 +75,13 @@ export const showMoment = (state, before, asked) => {
     }
   }
   if (moment.cue) sound.play(moment.cue + (short ? ' short' : ''))
+  const turn = state.turn
   game.ticker = setInterval(() => {
+    if (game.state.turn > turn + 1) {
+      game.news.push([0, moment.hex ?? -1, 0, [moment.headline, moment.sentence].filter(Boolean).join('. ')])
+      endMoment()
+      return drawNews()
+    }
     const waits = $('moment').matches(':hover') || document.querySelector('dialog[open]') || narrow.matches && $('side').classList.contains('full')
     if (!waits && (game.moment.left -= 250) <= 0) endMoment()
   }, 250)
@@ -95,11 +105,11 @@ export const greatMoment = (state, before) => {
   const declared = news(7, 'declared war on you')
   if (declared) {
     const rival = actor(declared[3]), name = nationName(rival)
-    const line = { Rome: 'Rome has decided. It is war.', Egypt: 'Enough words. Egypt is at war with you.', Mongolia: 'No more talk on this grass. It is war.', Greece: 'We have thought it through. It is war.', Norway: 'The talking is done. Take up your shield.', China: 'Our patience has ended. It is war.' }[name]
+    const line = leaderOf(rival)?.lines.war
     if (rival > 0) return { id: 13, scene: 'm-war', owner: rival, symbol: 'capital', headline: `${name} declares war`, sentence: line ? `\u201c${line}\u201d` : '', numbers: '', time: 8000, hex: state.cities.find((c) => c.owner === rival)?.hex ?? state.units.find((u) => u.owner === rival)?.hex, open: openNations }
   }
   const peace = news(8, 'Peace with '), friend = peace ? state.nations.findIndex((n, i) => i && n.type >= 0 && peace[3] === `Peace with ${nationName(i)}`) : 0
-  if (friend > 0) return { id: 15, scene: 'm-peace', owner: friend, symbol: 'capital', headline: `Peace with ${nationName(friend)}`, sentence: 'The fighting is over.', numbers: '', time: 6000, open: openNations }
+  if (friend > 0) return { id: 15, scene: 'm-peace', owner: friend, symbol: 'capital', headline: `Peace with ${nationName(friend)}`, sentence: leaderOf(friend) ? `${leaderOf(friend).name}: “${leaderOf(friend).lines.peace}”` : 'The fighting is over.', numbers: '', time: 6000, open: openNations }
   const final = game.rules.techs.find((t) => t.victory)?.name
   const space = final && (news(2, final) ?? news(16, ` finishes ${final} in `) ?? news(16, ' left to stop ') ?? news(16, ` to ${final}. Hold `))
   if (space) {
@@ -132,6 +142,14 @@ export const endMoment = () => {
   game.moment = null
   $('moment').hidden = true
   drawHint()
+}
+
+export const passBy = (target) => {
+  if (game.moment && !game.moment.picks && $('moment').checkVisibility() && !target.closest('#moment, #map')) endMoment()
+  if (!game.hint || target.closest('#hint')) return
+  game.hint = null
+  game.quiet = performance.now() + 4000
+  hideHint()
 }
 
 export const soundOn = () => localStorage.audio !== 'off'

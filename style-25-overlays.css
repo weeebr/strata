@@ -1,0 +1,162 @@
+      @media (max-width: 700px), (max-height: 500px) {
+        body #feed {
+          top: calc(var(--top) + var(--s3));
+          z-index: 3;
+        }
+        #moment:not([data-id="16"]) .go,
+        #moment.painted:not([data-id="16"]) .go {
+          flex-direction: row;
+          align-items: center;
+          gap: var(--s3);
+          min-height: 0;
+          padding: var(--s2) var(--s3) var(--s2) var(--s2);
+          text-align: left;
+        }
+        #moment:not([data-id="16"]) .scene {
+          flex: none;
+          width: 88px;
+          height: 66px;
+          aspect-ratio: auto;
+        }
+        #moment:not([data-id="16"]) .picture,
+        #moment[data-id="3"] .picture,
+        #moment[data-id="3"].short .picture {
+          flex: none;
+          width: 52px;
+          height: 52px;
+        }
+        #moment[data-id="3"].painted .scene {
+          display: none;
+        }
+        #moment[data-id="3"] .numbers {
+          order: -1;
+        }
+        #moment[data-id="3"] .headline {
+          order: -2;
+        }
+        #moment:not([data-id="16"]) .picture .icon {
+          width: 28px;
+          height: 28px;
+        }
+        #moment:not([data-id="16"]) .words {
+          gap: 0;
+        }
+        #moment:not([data-id="16"]) .headline,
+        #moment.short:not([data-id="16"]) .headline {
+          font: var(--t3)/1.25 var(--serif);
+        }
+        #moment:not([data-id="16"]) .sentence,
+        #moment:not([data-id="16"]) .numbers {
+          font-size: var(--t1);
+          line-height: 1.35;
+        }
+        #moment.big:not([data-id="16"]) .go {
+          flex-direction: column;
+          align-items: stretch;
+          gap: var(--s1);
+          padding: var(--s2);
+          text-align: center;
+        }
+        #moment.big:not([data-id="16"]) .scene {
+          width: 100%;
+          height: 88px;
+        }
+      }
+      @media (max-height: 500px) {
+        #moment.big:not([data-id="16"]) .scene {
+          height: 64px;
+        }
+      }
+      @media (max-width: 700px) {
+        #moment[data-id="16"] .scene {
+          aspect-ratio: 9 / 2;
+        }
+        #moment[data-id="16"] .picture {
+          width: 56px;
+          height: 56px;
+          margin-top: -34px;
+        }
+        #moment[data-id="16"] .picture .icon {
+          width: 30px;
+          height: 30px;
+        }
+        #moment[data-id="16"] .words {
+          gap: 0;
+          padding: var(--s2) var(--s3) 0;
+        }
+        #moment[data-id="16"] .headline {
+          font-size: 22px;
+        }
+        #moment[data-id="16"] .sentence {
+          font-size: 15px;
+        }
+        #moment[data-id="16"] .numbers {
+          font-size: 13px;
+        }
+        body #feed {
+          left: calc(60px + var(--sl));
+          right: calc(var(--s2) + var(--sr));
+          width: auto;
+          max-height: 40%;
+        }
+        body #feed:has(#moment:is(.big, [data-id="16"]):not([hidden])) {
+          left: calc(var(--s2) + var(--sl));
+        }
+        body #feed:has(#moment:not([hidden])) #news,
+        body:has(#link:not([hidden])) #feed,
+        body:has(#link:not([hidden])) #hover,
+        body:has(#feed #moment:not([hidden])) #legend,
+        body:has(#feed #moment:not([hidden])) #hover,
+        body:has(#side.full) #moment:not([data-id="16"]),
+        body:has(#side.full) #news:not(.error) {
+          display: none;
+        }
+        body #link {
+          left: calc(60px + var(--sl));
+          right: calc(var(--s2) + var(--sr));
+          top: calc(var(--top) + var(--s3));
+          width: auto;
+          max-width: none;
+          translate: none;
+          margin: 0;
+          padding: var(--s2) var(--s3);
+          font-size: var(--t1);
+        }
+      }
+      #war .meet .ruler {
+        margin: 0;
+        font-size: 16px;
+        color: #d8c8aa;
+      }
+      @media (max-width: 700px) {
+        #war[data-kind="nation"] {
+          height: fit-content;
+          margin: auto 0 0;
+          border-radius: 16px 16px 0 0;
+        }
+        #war .meet {
+          display: grid;
+          grid-template-columns: 96px minmax(0, 1fr);
+          align-items: center;
+          gap: var(--s2) var(--s3);
+          min-height: 0;
+        }
+        #war .meet .leader {
+          grid-row: span 2;
+          width: 96px;
+          height: 120px;
+          min-height: 0;
+        }
+        #war .meet .words {
+          display: contents;
+        }
+        #war .meet h2 {
+          align-self: end;
+        }
+        #war .meet .ruler {
+          align-self: start;
+        }
+        #war .meet :is(.said, .heard, .answers) {
+          grid-column: 1 / -1;
+        }
+      }

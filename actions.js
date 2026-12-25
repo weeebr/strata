@@ -3,10 +3,11 @@ import { float, draw, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { endMoment, showMoment, soundOn, wake } from './moments.js'
-import { $, beside, game, inTurns, nationName, selectedCity, selectedUnit, sound, still, tips, verbs } from './page.js'
+import { $, beside, game, inTurns, nationName, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
 import { drawHint, drawNews } from './panels.js'
 import { choose, nextIdle, note } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
+import { openRoll } from './roll.js'
 import { confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
 import { drawDeal } from './deal.js'
 import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch } from './tree.js'
@@ -140,6 +141,18 @@ export const actions = {
   route: ({ b }) => say([verbs.route, selectedCity().id, +b]),
   envoy: ({ b }) => say([verbs.envoy, +b, 0]),
   news: ({ b }) => game.world.focus(+b),
+  roll: () => {
+    $('menu').hidePopover()
+    openRoll()
+  },
+  visit: ({ b }) => {
+    const list = b[0] === 'c' ? game.state.cities : game.state.units
+    const one = list.find((x) => x.id === +b.slice(1))
+    for (const open of document.querySelectorAll('dialog[open]')) open.close()
+    if (!one) return
+    choose(b[0] === 'c' ? { kind: 'city', id: one.id } : { kind: 'unit', id: one.id, type: one.type, owner: 0 }, one.hex)
+    game.world.focus(one.hex)
+  },
   log: () => {
     $('menu').hidePopover()
     openLog()
@@ -317,7 +330,7 @@ export const actions = {
     if (turns) return confirmThen(`Going back to ${game.rules.governments[+b].name} means unrest for ${inTurns(turns)}.`, 'Change anyway', change)
     change()
   },
-  war: ({ b }) => confirmThen(`Declare war on ${nationName(+b)}?`, 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b)),
+  war: ({ b }) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b)),
   peace: ({ b }) => say([verbs.peace, +b, 0]),
   again: ({ b }) => {
     $('end').close()

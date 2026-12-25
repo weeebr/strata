@@ -79,7 +79,7 @@ export const receive = (state) => {
     if (dealt && mine !== at) float(at, dealt, from)
     if (taken && from >= 0) float(mine ?? from, taken, at)
   }
-  game.world.update({ changed, units: state.units, cities: state.cities, roads: state.roads, burnt: state.burnt, nations: state.nations, wonders: state.wonders, cityStates: state.cityStates })
+  game.world.update({ changed, units: state.units, cities: state.cities, roads: state.roads, rails: state.rails, tunnels: state.tunnels, burnt: state.burnt, nations: state.nations, wonders: state.wonders, cityStates: state.cityStates })
   game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
   game.motion?.then(place)
   for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)

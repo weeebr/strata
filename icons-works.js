@@ -1,4 +1,19 @@
 document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+      <symbol id="i-o-improve-offshore-oil-rig" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M4 12h16v3H4z" />
+        <path d="M6 15v5M18 15v5M9.500 12l2-9h1l2 9M10.500 8h3M2 21c2-1.500 3-1.500 5 0s3 1.500 5 0 3-1.500 5 0 3 1.500 5 0" />
+      </symbol>
+      <symbol id="i-o-improve-road" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M8 21l2-18h4l2 18z" />
+        <path d="M8 21l2-18M16 21l-2-18M12 6v2M12 11v2M12 16v3" />
+      </symbol>
+      <symbol id="i-o-improve-railroad" viewBox="0 0 24 24">
+        <path d="M7 21l3-18M17 21l-3-18M8 18h8M8.600 14h6.800M9.200 10h5.600M9.800 6h4.400" />
+      </symbol>
+      <symbol id="i-o-improve-tunnel" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M2 20L9 6l3 4 3-4 7 14z" />
+        <path d="M2 20L9 6l3 4 3-4 7 14M9 20v-3a3 3 0 0 1 6 0v3M2 20h20" />
+      </symbol>
       <symbol id="i-o-improve-oil-well" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M8 21.5l3-17h2l3 17z" />
         <path d="M5 21.5h14M9.5 13h5M12 4.5V2.5M8.800 17h6.4" />

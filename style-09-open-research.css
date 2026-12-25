@@ -207,30 +207,6 @@
           inset: 0 30% -20px;
         }
       }
-      @media (max-width: 700px) {
-        #moment .go {
-          flex-direction: row;
-          align-items: center;
-          gap: var(--s3);
-          padding: var(--s2) var(--tap) var(--s2) var(--s3);
-          text-align: left;
-        }
-        #moment .picture {
-          flex: none;
-          width: 52px;
-          height: 52px;
-        }
-        #moment .picture .icon {
-          width: 28px;
-          height: 28px;
-        }
-        #moment .words {
-          gap: 0;
-        }
-        #moment .headline {
-          font-size: var(--t4);
-        }
-      }
       @media (max-width: 700px) and (pointer: coarse) {
         #side .orders button:has(> .icon) {
           flex-direction: column;

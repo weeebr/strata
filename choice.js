@@ -33,7 +33,7 @@ export const askAt = (unit, hex, words, other, why = '') => {
   const sheet = box('side'), button = box('main')
   const floor = sheet && sheet.width > innerWidth * .6 ? sheet.top - 8 : innerHeight - 8
   let left = Math.min(Math.max(8, area.left + x - wide / 2), innerWidth - wide - 8)
-  let above = area.top + y - tall - 28
+  let above = area.top + y - tall - ({ city: 76, unit: 56 }[other.kind] ?? 28)
   if (above < top) above = area.top + y + 28
   above = Math.max(top, Math.min(above, floor - tall))
   for (const taken of [button, sheet]) {

@@ -74,11 +74,6 @@
         }
       }
       @media (max-width: 700px) {
-        #feed:has(#moment:not([hidden])) {
-          z-index: 3;
-        }
-      }
-      @media (max-width: 700px) {
         :root {
           --t2: 16px;
           --t4: 20px;
@@ -111,11 +106,6 @@
         }
         .k-seal {
           font-size: 16px;
-        }
-      }
-      @media (max-width: 700px) {
-        #link {
-          top: calc(var(--top) + var(--s3) + 52px);
         }
       }
       #pedia {

@@ -66,6 +66,7 @@
 #leader .mood[data-tone="bad"]::before {
   background: #e0685c;
 }
+#leader .ruler { margin: 0 0 var(--s2); color: #c9b797; font-size: 16px; line-height: 1.4; }
 #leader .said {
   margin: 0;
   padding: var(--s3) 0;

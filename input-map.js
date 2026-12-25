@@ -2,11 +2,11 @@ import { openPedia } from './pedia.js'
 import { actions } from './actions.js'
 import { draw, drawMarks, inSight, spot } from './hud.js'
 import { catchUp } from './link.js'
-import { wake } from './moments.js'
+import { passBy, wake } from './moments.js'
 import { $, game, labels, markTouched, narrow, nationName, selectedCity, selectedUnit, tips } from './page.js'
 import { drawHint, drawHover } from './panels.js'
 import { choose, leave, marked, neighbours, nextIdle, order, plot, press, refuse, select, tap, trace } from './play.js'
-import { openLog } from './screens.js'
+import { openLog, openRoll } from './screens.js'
 import { culture, openResearch } from './tree.js'
 
 export const pointers = new Map();
@@ -155,13 +155,12 @@ export let beyond = false,
   shut = false,
   pull = null;
 setInterval(() => drawHint(), 200);
-for (const move of ["pointermove", "pointerdown", "pointerup"])
+for (const move of ["pointermove", "pointerdown", "pointerup", "pointercancel"])
   addEventListener(
     move,
     (e) =>
       (game.pointer =
-        move === "pointerup" && e.pointerType !== "mouse"
-          ? null
+        (move === "pointerup" || move === "pointercancel") && e.pointerType !== "mouse" ? null
           : [e.clientX, e.clientY]),
     true,
   );
@@ -180,6 +179,7 @@ addEventListener(
       !!document.querySelector("#menu:popover-open") &&
       !e.target.closest("#menu, [popovertarget]");
     if (game.allNews && !e.target.closest("#news, #map")) leave();
+    passBy(e.target);
   },
   true,
 );
@@ -332,7 +332,7 @@ addEventListener("keydown", (e) => {
     g:
       culture()?.governments.length && (() => actions.tab({ b: "government" })),
     v: actions.nations,
-    l: openLog,
+    l: openLog, p: openRoll,
     y: actions.yields,
     i: () => openPedia(tips.entry()),
     "?": () => $("keys").showModal(),
@@ -342,7 +342,7 @@ addEventListener("keydown", (e) => {
     c: "research",
     g: "government",
     v: "nations",
-    l: "log",
+    l: "log", p: "log",
     y: "lens",
     i: "pedia",
     "?": "keys",

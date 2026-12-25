@@ -1,4 +1,4 @@
-import { $, fill, game, inTurns, nationName, ownCities, paint } from './page.js'
+import { $, fill, game, inTurns, nationName, ownCities, paint, leaderOf } from './page.js'
 import { gap } from './play.js'
 
 export const openLeader = (nation) => {
@@ -26,6 +26,9 @@ export const drawLeader = () => {
         : n.holds ? ['Wary of you', 'cold', 'We have not forgotten what you did.']
           : n.friend ? ['Friendly', 'good', 'Welcome, friend. Our doors stand open to you.']
             : ['Neutral', 'cold', n.truce ? 'There is peace between us. Let it last.' : 'What brings you to us? Speak.']
+  const ruler = leaderOf(i), wants = game.rules.nations[n.type]?.agenda, felt = (text) => n.reasons?.some(([reason]) => reason === text)
+  const theirs = game.log.findLast(([, , text]) => text.includes('declared war') && text.includes(name))?.[2].startsWith(name)
+  const line = ruler && ruler.lines[!n.alive ? 'defeat' : n.war ? theirs ? 'war' : 'attacked' : felt(wants?.bad) ? 'disliked' : felt(wants?.good) ? 'liked' : '']
   const facts = [
     n.war && (n.offered ? 'They offer you peace.' : n.asked ? 'You have offered peace and wait for their answer.' : 'You are at war.'),
     n.truce && `They will not attack you for ${inTurns(n.truce)}.`,
@@ -48,7 +51,7 @@ export const drawLeader = () => {
   ].map(([term, value]) => fill('leader-fact', { term, value })).join('')
   $('leader').style.setProperty('--scene', `url(bg-nation-${n.type}.webp)`)
   paint($('leader-body'), fill('leader', {
-    art: `${n.type < 19 ? 'figure' : 'portrait'}-${n.type}`, name, mood, tone, said,
+    art: `${n.type < 19 ? 'figure' : 'portrait'}-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
     agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${n.wants}. ` : ''}${name} ${n.habit}.` }) : '',
     facts: facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '',
     reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: value > 0 ? `+${value}` : value })).join('') }) : '',

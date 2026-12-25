@@ -60,6 +60,8 @@
           padding: 0 8px;
         }
         #new #pick-nation b {
+          min-width: 0;
+          line-height: 1.15;
           font-size: 16px;
           text-align: left;
         }

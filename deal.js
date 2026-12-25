@@ -1,4 +1,4 @@
-import { $, fill, fine, game, icon, nationName, paint } from './page.js'
+import { $, fill, fine, game, icon, nationName, paint, leaderOf } from './page.js'
 
 export const drawDeal = () => {
   const table = game.state.table
@@ -30,6 +30,6 @@ export const drawDeal = () => {
   }
   const mutual = (table.war ? [5] : table.friends ? [] : [4]).map((kind) => row(0, kind, 0, terms.some((t) => t[1] === kind) ? 0 : 1, 0, terms.some((t) => t[1] === kind))).join('')
   const line = table.offer ? { 5: 'Enough blood has been spilled. We ask for peace.', 4: 'Our peoples have grown close. Let us be friends.', 3: 'Open your borders to us, and ours are open to you.' }[Math.max(...terms.map((t) => t[1]))] ?? 'We have goods to trade. Look at what we lay before you.' : reply === 1 ? 'Agreed. We have a deal.' : !terms.length ? table.war ? 'You come to talk while our armies fight. What do you offer?' : 'What do you propose?' : why ? `${why}.` : reply === 2 ? 'That is not enough for us.' : reply === 3 ? 'With that, we would agree.' : reply === 4 ? 'Nothing you have would make that work.' : 'We are listening.'
-  paint($('deal-body'), fill('deal', { type, name, mood: table.war ? 'At war' : table.friends ? 'Your friend' : 'At peace', line, mine: column(0), theirs: column(1), mutual, footer: table.offer ? fill('deal-theirs') : fill('deal-own', { asked: terms.length && !why && gap > 0 ? '' : 'disabled', ready: terms.length && !why ? '' : 'disabled' }) }))
+  paint($('deal-body'), fill('deal', { type, name, mood: `${leaderOf(nation) ? `${leaderOf(nation).name} \u00b7 ` : ''}` + (table.war ? 'At war' : table.friends ? 'Your friend' : 'At peace'), line, mine: column(0), theirs: column(1), mutual, footer: table.offer ? fill('deal-theirs') : fill('deal-own', { asked: terms.length && !why && gap > 0 ? '' : 'disabled', ready: terms.length && !why ? '' : 'disabled' }) }))
   $('deal').style.setProperty('--painting', `url(bg-nation-${type}.webp)`)
 }
