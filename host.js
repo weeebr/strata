@@ -1,6 +1,6 @@
 import { createSnapshots } from './snapshot.js'
 
-const endings = ['running', 'by conquest', 'by science', 'on score']
+const endings = ['running', 'by conquest', 'by science', 'on score', 'by retiring']
 const kept = 50
 const format = 2
 const order = /^(@[01] (back|away|here)|(@[01] )?((go|-?\d+) -?\d+ -?\d+|name [cup] \d+( [^\s<>&"\\]+)*)) \d+ \w+ -?\d+ -?\d+$/
@@ -153,7 +153,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
 
   const record = async ({ turn, ending, winner, nations }) => {
     const { name, seed, world, rivals, level } = current.setup
-    const row = { run: current.id, date: new Date().toISOString(), turn, how: endings[ending], won: winner === 0, winner: table.nations[nations[winner]?.type]?.name ?? null, name, seed, world, rivals, level }
+    const row = { run: current.id, date: new Date().toISOString(), turn, how: endings[ending], won: winner === 0, score: nations[0].score, winner: table.nations[nations[winner]?.type]?.name ?? null, name, seed, world, rivals, level }
     await put('files', 'finished', [...await store.get('files', 'finished') ?? [], row])
   }
 

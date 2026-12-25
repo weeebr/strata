@@ -1,3 +1,4 @@
+import { endActions } from './story.js'
 import { backPedia, followPedia, openPedia, pickKind, pickPedia } from './pedia.js'
 import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
@@ -19,6 +20,7 @@ import { culture, drawGovernment, drawResearch, layCard, openGovernment, openRes
 import { reward } from './reward.js'
 
 export const actions = {
+  ...endActions,
   rename,
   pinicon,
   unpin,

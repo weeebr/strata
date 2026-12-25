@@ -64,7 +64,7 @@
     <link rel="stylesheet" href="./style-28-end-footer.css" />
     <link rel="stylesheet" href="./style-30-menu.css" />
     <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./style-32-roll.css" />
-    <link rel="stylesheet" href="./style-scene.css" />
+    <link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-scene.css" />
     <link rel="preload" as="image" href="bg-menu.webp" />
     <link rel="modulepreload" href="./game.js" />
     <link rel="modulepreload" href="./tips.js" />
@@ -178,7 +178,7 @@
     <div id="menu" class="panel" popover>
       <button data-act="home">Main menu</button>
       <button data-act="new">New game</button>
-      <button data-act="saves">Saved games</button>
+      <button data-act="saves">Saved games</button><button id="retire-menu" data-act="retire" hidden>Retire</button>
       <hr />
       <button data-act="pedia">Encyclopedia</button>
       <button data-act="roll">Cities and units</button>
@@ -225,7 +225,8 @@
             <p>You against the computer.</p>
             <button id="home-continue" class="act" data-act="home-single" ></button
             ><button id="home-new" data-act="home-new">New game</button
-            ><button data-act="saves">Saved games</button>
+            ><button data-act="saves">Saved games</button
+            ><button data-act="fame">Hall of fame</button>
           </section>
           <section id="home-multi" hidden>
             <h2>Multiplayer</h2>
@@ -482,6 +483,7 @@
         </form>
       </div>
     </dialog>
+    <dialog id="fame"><header><h1>Hall of fame</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="fame-body"></div></dialog>
     <dialog id="confirm">
       <form method="dialog">
         <p id="confirm-text"></p><div id="confirm-more"></div>

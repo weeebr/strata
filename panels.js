@@ -126,6 +126,7 @@ export const unitPanel = (u) => {
   if (u.labour) orders.push(fill('order-on', { verb: 'labour', sign: 'labour', b: 0, label: `Work in the city: +${u.labour} production` }))
   for (const [verb, what, have] of [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]]) if (u[verb]?.length) orders.push(fill('order-on', { verb: 'aim', sign: verb, b: verb, label: `Drop ${what} (${game.state.devices[have]} ready)` }))
   if (u.paradrop?.length && game.drop?.id !== u.id) orders.push(fill('order-on', { verb: 'aim', sign: 'goto', b: 'paradrop', label: 'Paradrop' }))
+  for (const [hex, type] of u.raid ?? []) orders.push(fill('order-on', { verb: 'attack', sign: 'pillage', b: -1 - hex, label: `Raid the ${game.rules.units[type].name}` }))
   if (u.patrol?.length && game.drop?.id !== u.id) orders.push(fill('order-on', { verb: 'aim', sign: 'patrol', b: 'patrol', label: u.post >= 0 ? 'Patrol elsewhere' : 'Patrol' }))
   const aiming = game.drop?.id === u.id
   if (aiming) orders.unshift(fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: game.drop.verb === 'patrol' ? 'Cancel the patrol' : game.drop.verb === 'paradrop' ? 'Cancel the jump' : 'Cancel the drop' }))

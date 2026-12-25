@@ -1,3 +1,4 @@
+import { endTurns } from './story.js'
 import { words } from './nation-words.js'
 import { draw } from './hud.js'
 import { adopt, receive, request } from './link.js'
@@ -203,9 +204,9 @@ export const openEnd = () => {
   const [rival, at] = ranked.filter(([n, i]) => i && n.alive).sort(([a], [b]) => b.score - a.score)[0] ?? []
   const sim = !!game.sim
   $('end').classList.toggle('sim', sim)
-  $('end-onward').hidden = sim || gone || !!s.beyond
+  $('end-onward').hidden = sim || gone || !!s.beyond || s.ending === 4
   Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space, conquest: s.ending === 1 })
-  $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} reached ${space.toLowerCase()} first` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
+  $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : s.ending === 4 ? 'You retired' : space ? s.winner === 0 ? `${space} is yours` : `${winner} reached ${space.toLowerCase()} first` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   const toGo = game.rules.techs.length - 1 - s.techs.length
   const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. ${toGo > 0 ? `You had ${toGo} ${toGo === 1 ? 'technology' : 'technologies'} to go` : `You had only ${space} left to learn`}. ` : ''
   $('end-line').textContent = `${told}You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}. Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`
@@ -213,7 +214,7 @@ export const openEnd = () => {
   $('end').classList.toggle('short', !s.moments && !s.history)
   if ($('home').open) $('home').close()
   if (!$('end').open) $('end').showModal()
-  const turns = s.moments ? fill('end-turns', { title: s.moments.length === 5 ? 'Five turns' : 'Turns', list: turnList(s.moments.map(([turn, text, hex], i) => [i + 1, `Turn ${turn}. ${text}`, hex])) }) : ''
+  const turns = s.moments ? endTurns() : ''
   $('end-body').innerHTML = fill('end', { turns, chart: s.history ? fill('end-chart', { tabs: ['Points', 'Science', 'Culture', 'Gold', 'Strength'].map((name, i) => fill('measure', { i, name, on: String(i === (game.measure ?? 0)) })).join('') }) : '', table: scoreTable(ranked.map(([, i]) => i)) })
   if (s.history) $('end-chart').innerHTML = chart($('end-chart').clientWidth)
   if (sim) $('end-line').textContent = `Turn ${s.turn}. The next simulation starts by itself.`

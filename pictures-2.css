@@ -324,14 +324,6 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .gov[data-name="Corporate Libertarianism"] { --art: url(bg-government.webp); }
 .gov[data-name="Digital Democracy"] { --art: url(bg-government.webp); }
 .gov[data-name="Synthetic Technocracy"] { --art: url(bg-government.webp); }
-.card[data-name="Autocratic Legacy"] { --pic: url(gov-autocracy.webp); }
-.card[data-name="Oligarchic Legacy"] { --pic: url(gov-oligarchy.webp); }
-.card[data-name="Republican Legacy"] { --pic: url(gov-classical-republic.webp); }
-.card[data-name="Monarchic Legacy"] { --pic: url(t-castles.webp); }
-.card[data-name="Mercantile Legacy"] { --pic: url(m-caravan.webp); }
-.card[data-name="Democratic Legacy"] { --pic: url(c-political-philosophy.webp); }
-.card[data-name="Communist Legacy"] { --pic: url(b-factory.webp); }
-.card[data-name="Fascist Legacy"] { --pic: url(m-siege.webp); }
 .card[data-name="Discipline"] { --pic: url(card-discipline.webp); }
 .card[data-name="Survey"] { --pic: url(card-survey.webp); }
 .card[data-name="Urban Planning"] { --pic: url(card-urban-planning.webp); }
@@ -419,10 +411,18 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .card[data-name="Rogue State"] { --pic: url(card-ilkum.webp); }
 .card[data-name="Automated Workforce"] { --pic: url(card-inspiration.webp); }
 .card[data-name="Cyber Warfare"] { --pic: url(card-insulae.webp); }
+.card[data-name="Autocratic Legacy"] { --pic: url(card-land-surveyors.webp); }
+.card[data-name="Oligarchic Legacy"] { --pic: url(card-natural-philosophy.webp); }
+.card[data-name="Republican Legacy"] { --pic: url(c-craftsmanship.webp); }
+.card[data-name="Monarchic Legacy"] { --pic: url(c-foreign-trade.webp); }
+.card[data-name="Mercantile Legacy"] { --pic: url(c-state-workforce.webp); }
+.card[data-name="Democratic Legacy"] { --pic: url(c-recorded-history.webp); }
+.card[data-name="Communist Legacy"] { --pic: url(c-games-and-recreation.webp); }
+.card[data-name="Fascist Legacy"] { --pic: url(t-banking.webp); }
 .card[data-name="Police State"] { --pic: url(card-bastions.webp); }
 .card[data-name="Defence of the Motherland"] { --pic: url(card-bastions.webp); }
 .card[data-name="Collectivisation"] { --pic: url(card-corvee.webp); }
-#tree .node-opens > i.medal b[style*="unit-archer."], #tree .node-opens > i.medal b[style*="unit-berserker."], #tree .node-opens > i.medal b[style*="unit-builder."], #tree .node-opens > i.medal b[style*="unit-crossbowman."], #tree .node-opens > i.medal b[style*="unit-hoplite."], #tree .node-opens > i.medal b[style*="unit-legionary."], #tree .node-opens > i.medal b[style*="unit-musketman."], #tree .node-opens > i.medal b[style*="unit-scout."], #tree .node-opens > i.medal b[style*="unit-settler."], #tree .node-opens > i.medal b[style*="unit-spearman."], #tree .node-opens > i.medal b[style*="unit-swordsman."], #tree .node-opens > i.medal b[style*="unit-warrior."] { background-size: 150%; background-position: 50% 40%; }
+#tree .node-opens > i.medal b[style*="unit-berserker."], #tree .node-opens > i.medal b[style*="unit-crossbowman."], #tree .node-opens > i.medal b[style*="unit-hoplite."], #tree .node-opens > i.medal b[style*="unit-legionary."], #tree .node-opens > i.medal b[style*="unit-musketman."], #tree .node-opens > i.medal b[style*="unit-swordsman."] { background-size: 150%; background-position: 50% 40%; }
 #new #pick-nation > label::after { content: ""; width: 42px; height: 42px; background: var(--art) var(--crop, 50% 12% / 190%) no-repeat, var(--nation); box-shadow: 0 0 0 2px var(--nation), 0 0 0 3.5px var(--brass); }
 #new #pick-nation > label:nth-child(n+7) { --crop: 50% 22% / 135%; }
 #pick-nation > label:has(input[value="6"]) { --nation: #3a4a9f; --letter: "F"; --name: "France"; --art: url(portrait-6.webp); }

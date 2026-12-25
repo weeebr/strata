@@ -180,21 +180,20 @@ void main() {
       float garden = smoothstep(.58, .63, texture(u_noise, p.xz * 1.15).b) * step(.3, r);
       c = mix(c, grass * 1.1, garden * ground * (size < 3. ? .85 : .45));
       float road = (1. - smoothstep(.026, .062, arm + (fine.r - .5) * .03)) * (l.y > 0. && abs(l.x) < .07 ? 1. : .55);
-      road = max(road, (1. - smoothstep(.028, .042, abs(r - .385))) * step(.5, size));
-      road = max(road, (1. - smoothstep(.028, .042, abs(r - .60))) * step(1.5, size));
+      road = max(road, (1. - smoothstep(.024, .044, abs(r - .385 + (mid.g - .5) * .09))) * step(.5, size) * smoothstep(.42, .6, fine.r * .5 + soft.r * .5) * .6);
+      road = max(road, (1. - smoothstep(.026, .046, abs(r - .60 + (soft.g - .5) * .14))) * step(1.5, size) * smoothstep(.4, .6, mid.r) * .7);
       road = max(road, 1. - smoothstep(.16 + .02 * size, .29 + .02 * size, r + (fine.g - .5) * .1));
       road *= smoothstep(reach + .17, reach - .04, r + (fine.g - .5) * .12) * (size < 1. ? .4 : 1.);
       vec3 paving = era < 1. ? vec3(.52, .40, .23) : era < 2. ? vec3(.55, .46, .31) : era < 3. ? vec3(.42, .37, .31) : vec3(.085, .09, .10);
       float joints = step(.14, fract(p.x * 19. + floor(p.z * 19.) * .5)) * step(.14, fract(p.z * 19.));
       paving *= era < 1. ? .85 + .3 * fine.r : era < 3. ? 1. - .22 * (1. - joints) * close + .12 * (fine.b - .5) : 1. + .2 * (fine.b - .5);
       if (era > 2.) paving = mix(paving, vec3(.8, .66, .28), (1. - smoothstep(.004, .012, arm)) * step(.26 + .02 * size, r) * step(.5, fract(r * 14.)));
-      if ((here.a & 1u) > 0u) paving = mix(paving, vec3(.80, .66, .42), 1. - smoothstep(.012, .02, abs(r - .2)));
       c = mix(c, paving, clamp(road, 0., 1.));
       if (here.r > 0u) {
         float remote = smoothstep(11., 23., away), wide = mix(.022, .012, close) + .032 * remote, off = abs(r - reach - .07), band = 1. - smoothstep(wide - .012, wide + .012, off);
         c = mix(c, vec3(.05, .04, .03), .45 * remote * (1. - smoothstep(wide + .02, wide + .05, off)));
         c = mix(c, u_colours[here.r - 1u], .2 * remote * step(size, .5) * (1. - smoothstep(reach - .1, reach + .07, r)));
-        accent = band; c = mix(c, u_colours[here.r - 1u], band * mix(mix(.75, .55, close), .86, remote));
+        band *= smoothstep(12., 19., away); accent = band; c = mix(c, u_colours[here.r - 1u], band * mix(.75, .86, remote));
       }
       n = normalize(mix(n, vec3(0., 1., 0.), clamp(road, 0., 1.)));
     }

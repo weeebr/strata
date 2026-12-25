@@ -87,7 +87,7 @@
         background: var(--ox);
         box-shadow: inset 0 0 0 1px var(--brass);
       }
-      :is(#new, #nations, #log, #saves, #end, #end.short)[open] {
+      :is(#new, #nations, #log, #saves, #fame, #end, #end.short)[open] {
         width: 100%;
         height: 100%;
         max-width: 100%;
@@ -96,16 +96,16 @@
         border-radius: 0;
         box-shadow: none;
       }
-      :is(#new, #nations, #log, #saves)[open] {
+      :is(#new, #nations, #log, #saves, #fame)[open] {
         padding: 0 max(var(--s4), (100% - 1040px) / 2);
       }
-      :is(#new, #nations, #log, #saves) header {
+      :is(#new, #nations, #log, #saves, #fame) header {
         margin: 0;
         padding: var(--s3) 0 var(--s2);
         border-bottom: 1px solid #a8864a80;
         background: var(--ivory);
       }
-      :is(#new, #nations, #log, #saves) header h1 {
+      :is(#new, #nations, #log, #saves, #fame) header h1 {
         font-size: 34px;
       }
       #new header {
@@ -431,7 +431,7 @@
           margin-left: 0;
         }
       }
-      :is(#research, #nations, #log, #saves, #end, #keys, #pedia) {
+      :is(#research, #nations, #log, #saves, #fame, #end, #keys, #pedia) {
         color-scheme: dark;
         --paper: #1d150f;
         --surface: #1d150f;
@@ -457,10 +457,10 @@
         --culture: #d6aadd;
         color: var(--text);
       }
-      :is(#research, #nations, #log, #saves, #end, #keys, #pedia)[open] {
+      :is(#research, #nations, #log, #saves, #fame, #end, #keys, #pedia)[open] {
         background: radial-gradient(120% 80% at 50% 0, #33261b, #19130e 70%);
       }
-      :is(#research, #nations, #log, #saves, #end, #keys, #pedia) > header {
+      :is(#research, #nations, #log, #saves, #fame, #end, #keys, #pedia) > header {
         background: none;
         border-bottom: 1px solid #c9a45c73;
       }

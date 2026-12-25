@@ -1,0 +1,61 @@
+.story .measures:empty {
+  display: none;
+}
+.turns .era {
+  display: flex;
+  align-items: flex-end;
+  height: 56px;
+  margin-top: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-bottom: 0;
+  border-radius: var(--r2, 8px);
+  background: linear-gradient(90deg, rgb(20 16 10 / .75), rgb(20 16 10 / .1)), var(--art) center / cover;
+}
+.turns .era h3 {
+  margin: 0;
+  color: #fff;
+}
+.fame {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: rank;
+}
+.fame li {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: rank;
+}
+.fame li::before {
+  content: counter(rank);
+  width: 1.5em;
+  color: var(--quiet);
+}
+.story .turns button {
+  border: 0;
+  box-shadow: none;
+}
+.story .turns .bad button {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+.fame .dot {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--art, none) center top / cover, var(--nation);
+}
+.fame .name {
+  flex: 1;
+}
+.fame h2,
+.fame small {
+  margin: 0;
+  display: block;
+}
+#fame {
+  width: min(560px, calc(100vw - 32px));
+}

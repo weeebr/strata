@@ -11,7 +11,7 @@ export const sceneryWorld = (live) => {
   live.troops = new Map(), live.cityAt = new Map(), live.crowd = new Map(), live.army = [], live.play = null, live.drifting = null, live.markedAt = -9, live.markedKey = '', live.markedHex = 0, live.held = null, live.shakeAt = 0
   const flying = new Set(), busy = new Set()
   const mounts = new Set(['fighter', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'mainTank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
-  const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
+  const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'hedge', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
   const sacked = new Set()
   live.razed = new Set(), live.kin = [], live.minors = new Map()
   live.sieged = new Map()
@@ -192,7 +192,7 @@ export const sceneryWorld = (live) => {
       for (const side of [-1, 1]) {
         if (roll(side + 1, 52) > .4) continue
         const off = side * (.56 + roll(side + 1, 56) * .12)
-        for (let k = 0; k < 8; k++) { const t = (k - 3.5) * .11 + (roll(k, 57 + side) - .5) * .05, x = X[h] + .93 * t + .37 * off, z = Z[h] - .37 * t + .93 * off; if (stream(h, x, z) > .13) put(k === 5 && roll(side + 1, 58) < .5 ? 'linden' : 'bush', x, z, k === 5 ? .55 : .5 + roll(k + 8 * side + 8, 59) * .45, k) }
+        for (let k = 0; k < 8; k++) { const t = (k - 3.5) * .11 + (roll(k, 57 + side) - .5) * .05, x = X[h] + .93 * t + .37 * off, z = Z[h] - .37 * t + .93 * off; if (stream(h, x, z) <= .13) continue; if (k === 5 && roll(side + 1, 58) < .5) put('linden', x, z, .55, k); else put('hedge', x, z, .9 + roll(k + 8 * side + 8, 59) * .2, .378) }
       }
       const [wx, wz] = along(-.05, .1); roam('worker', wx, wz, .7, .26)
     }
@@ -203,7 +203,7 @@ export const sceneryWorld = (live) => {
     }
     if (work === 'Mine') {
       const [mx, mz] = along(0, -.12); put('headframe', mx, mz, 1.55, heading)
-      for (const [dx, dz, size] of [[-.4, -.22, 1.5], [-.22, -.46, 1.1], [.42, -.3, 1]]) { const [x, z] = along(dx, dz); put('spoil', x, z, size, heading + dx) }
+      for (const [dx, dz, size] of [[-.4, -.22, 1.5], [-.22, -.46, 1.1], [.42, -.3, 1]]) { const [x, z] = along(dx, dz); put('spoil', x, z, ores[resource] ? size * .55 : size, heading + dx) }
       const [rx, rz] = along(.16, .14); put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
     }
     if (work === 'Quarry') { put('crane', X[h] + .1, Z[h] - .05, 1.6, heading); for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 51, .6); put('block', x, z, 1.2, roll(i, 52) * 6) } const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2) }
