@@ -46,3 +46,16 @@ return things.map(medal).join('') + words.map((text) => fill('node-gift', { text
 }
 
 export const techMarks = (name) => techGifts(name).slice(0, 4).map(medal).join('')
+
+export const queuePlaces = (list, path, known, current) => {
+const have = new Set(known), left = new Set(path), places = new Map()
+const ready = (t) => list[t].needs.every((name) => have.has(list.findIndex((x) => x.name === name)))
+while (left.size) {
+const next = left.has(current) ? current : [...left].filter(ready).sort((a, b) => list[a].cost - list[b].cost || a - b)[0]
+if (next === undefined) break
+places.set(next, places.size + 1)
+have.add(next)
+left.delete(next)
+}
+return places
+}

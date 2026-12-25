@@ -62,7 +62,7 @@ return out
 if (city) {
 const burnt = sacked.has(h)
 const has = (name) => city.built.some((b) => rules.buildings[b].name === name), tint = ink(city.owner), taken = []
-const era = age(city), size = grade(city), reach = .42 + size * .12
+const era = age(city), size = grade(city), reach = .56 + size * .09
 const free = (x, z, s) => !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < s + o) && stream(h, x, z) > .09 + s && heightOf(x, z) > .02
 const spoke = (x, z) => { const dx = x - X[h], dz = z - Z[h], a = Math.atan2(dz, dx); return Math.hypot(dx, dz) * Math.abs(Math.sin(((a + Math.PI / 6 + Math.PI * 4) % (Math.PI / 3)) - Math.PI / 6)) }
 const build = (kind, distance, angle, scale, facing = [0, 0]) => { const x = X[h] + Math.cos(angle) * distance, z = Z[h] + Math.sin(angle) * distance; put(kind, x, z, scale, Math.atan2(facing[0] - Math.cos(angle) * distance, facing[1] - Math.sin(angle) * distance), { tint }); taken.push([x, z, scale * .12]) }
@@ -102,15 +102,15 @@ const styles = [['hut', 'roundhouse', 'longhouse', 'cottage', 'hut'], ['villa', 
 const lots = []
 for (let k = 0; k < 6; k++) {
 for (const side of [-1, 1]) for (let step = 0; step < 4; step++) { const d = .3 + step * .15, a = k * Math.PI / 3 + side * Math.atan(.13 / d); lots.push([d, a, k * Math.PI / 3]) }
-for (const d of [.48, .72]) lots.push([d, k * Math.PI / 3 + Math.PI / 6, null])
+for (const d of [.48, .68, .8]) lots.push([d, k * Math.PI / 3 + Math.PI / 6, null])
 }
 lots.sort((p, q) => p[0] + roll(Math.round(p[1] * 100), 30) * .1 - q[0] - roll(Math.round(q[1] * 100), 30) * .1)
-const wanted = Math.min(20 - (grand ? wonders.length * 1.6 : 0), size ? 4 + city.people * 1.4 : 5 + city.people * 1.5)
+const wanted = Math.min(30 - (grand ? wonders.length * 1.6 : 0), 6 + city.people * 1.9)
 const street = (x, z) => z > Z[h] && Math.abs(x - X[h]) < .12
 let n = 0, i = 0
 for (const [d, a, lane] of lots) {
 i++
-if (d > reach || n >= wanted) continue
+if (d > (has('Walls') ? Math.min(reach, .62) : reach) || n >= wanted) continue
 const far = d + (roll(i, 36) - .5) * .08, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
 if (d < (Math.sin(a) < .25 ? .28 : .38) || street(x, z) || !free(x, z, .07) || spoke(x, z) < .085) continue
 const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
@@ -133,6 +133,7 @@ if (!street(x, z) && !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < .
 if (era >= 2) for (let k = 0; k < 6; k++) for (const d of era > 2 ? [.3, .52] : [.24]) { const a = k * Math.PI / 3 + .065 / d, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (d < reach && free(x, z, .012)) put('lamp', x, z, 1) }
 if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put(has('Renaissance Walls') ? 'bastion' : 'turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1) * (.86 + roll(d, 67) * .28), has('Renaissance Walls') ? -c + Math.PI / 2 : 0, { tint }) }
 if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h] - .12, .6, 1) }
+if (era < 3 && !burnt) for (const [kind, dx, dz, scale] of [['cart', -.17, .3, 1.2], ['barrels', .19, .27, 1.3], ['market', .28, .44, .62]].slice(0, 2 + Math.min(1, size))) { const x = X[h] + dx, z = Z[h] + dz; if (kind !== 'market' || !has('Market')) if (heightOf(x, z) > .02 && stream(h, x, z) > .14) put(kind, x, z, scale, roll(Math.round(dx * 90), 68) * 6, { tint }) }
 if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 1.5); for (let j = 0; k < 2 && j < 5; j++) put('plume', x, z, 2.6 - j * .2, 0, { y: heightOf(x, z) + .22 + j * .1, phase: j / 5 + k * .43 }) }
 if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
 for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * .2, z = Z[h] + .2; put('banner', x, z, city.capital ? 1.3 + size * .2 : .8 + size * .2, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }

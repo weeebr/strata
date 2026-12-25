@@ -73,6 +73,10 @@ fits(culture().slots[game.slot][0], +card)
 )
 layCard(+card, holder);
 });
+$("government").addEventListener("close", () => {
+if (game.draft && culture()?.slots.some((slot, i) => slot[1] !== game.draft[i]))
+confirmThen("Your cards are not confirmed yet. Without that they are lost.", "Confirm cards", actions.seat);
+});
 for (const id of ["research", "government", "war", "confirm", "deal"])
 $(id).addEventListener("close", () => (game.due = performance.now() + 250));
 $("side").addEventListener(

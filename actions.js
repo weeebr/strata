@@ -151,7 +151,7 @@ draw()
 citystep: ({ b }) => {
 const list = ownCities()
 const city = list[(list.findIndex((c) => c.id === selectedCity().id) + +b + list.length) % list.length]
-choose({ kind: 'city', id: city.id, owner: 0 }, city.hex)
+choose({ kind: 'city', id: city.id, owner: 0 }, city.hex, game.full)
 },
 citizens: () => {
 game.swapped = ''

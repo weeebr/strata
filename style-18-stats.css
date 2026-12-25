@@ -26,27 +26,6 @@ text-shadow:
 0 0 4px #000;
 opacity: 1;
 }
-#research #tree button.node[data-state="later"] i.art {
-filter: brightness(0.6) saturate(0.45);
-}
-#research #tree button.node[data-state="later"] .node-name,
-#research #tree button.node[data-state="later"] .node-turns {
-color: #b9bfd0;
-}
-#research #tree button.node[data-state="open"] {
-box-shadow:
-0 0 0 2px #efbf4f,
-inset 0 0 0 1px #ffecbe59,
-0 4px 14px #0007;
-}
-#research #tree button.node[data-state="studied"] {
-box-shadow:
-0 0 0 3px #efbf4f,
-0 0 18px #efbf4f80;
-}
-#research #tree button.node[data-state="studied"] .node-turns {
-color: #ffd778;
-}
 #research #tree button.node svg.node-ring {
 display: none;
 }
@@ -64,9 +43,6 @@ display: block;
 height: 100%;
 background: linear-gradient(90deg, #c99a3a, #ffd778);
 box-shadow: 0 0 8px #efbf4f;
-}
-#research #tree button.node[data-state="known"] .node-turns::before {
-content: "\2714  ";
 }
 #research #tree .node-opens > i:not(.medal) {
 width: 26px;

@@ -4,6 +4,7 @@ import { choose, leave } from './play.js'
 
 const sheets = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)')
 const settle = 200
+const press = 24
 
 const scrollers = (from, sheet) => {
 const list = []
@@ -74,7 +75,7 @@ const more = !full && grows(sheet)
 const atTop = scrollers(hold.target, sheet).every((list) => list.scrollTop <= 0)
 if (!e.cancelable) return (hold = null)
 const own = Math.abs(dx) <= Math.abs(dy) && (dy < 0 ? more : atTop)
-if (Math.hypot(dx, dy) < 8) return own && e.preventDefault()
+if (Math.hypot(dx, dy) < (hold.target.closest('button, a, input, select, [data-act]') ? press : 8)) return own && e.preventDefault()
 if (!own) return (hold = null)
 clearTimeout(sheet.gliding)
 if (sheet.style.translate) drawSide()
@@ -105,6 +106,7 @@ const { sheet, full, trail } = held
 const y = e.changedTouches[0].clientY, moved = y - held.from
 const [time, then] = trail[0], speed = (y - then) / Math.max(16, e.timeStamp - time)
 const down = speed > .4 || (moved > 60 && speed > -.2), low = held.top - held.open
+if (Math.abs(moved) < press) return stopAt(sheet, full, full ? 0 : low)
 if (full) {
 if (speed > 1.2 && moved > innerHeight * .4) return shutSheet(sheet)
 return stopAt(sheet, !down, down ? low : 0)

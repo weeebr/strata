@@ -372,6 +372,7 @@ $('confirm-text').textContent = text
 paint($('confirm-more'), more)
 if (more) $('confirm-more').querySelector('input')?.click()
 $('confirm-yes').textContent = yes
+$('confirm').returnValue = ''
 $('confirm').onclose = () => $('confirm').returnValue === 'yes' && run()
 $('confirm').returnValue = ''
 $('confirm').showModal()

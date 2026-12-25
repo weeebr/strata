@@ -221,7 +221,7 @@ return drawSide()
 if (game.sel) choose(game.back, -1)
 }
 
-export const choose = (sel, hex) => {
+export const choose = (sel, hex, full = false) => {
 closeChoice()
 game.queuing = undefined
 if (sel?.kind === 'city') localStorage.lens = ''
@@ -232,7 +232,7 @@ const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id ===
 if (left && !['pick', 'deal'].includes(left.sel.kind) && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
 clearTimeout(game.glide)
 game.due = !sel && ['offer', 'land', 'spend', 'pick'].includes(game.sel?.kind) ? performance.now() + 250 : 0
-game.full = false
+game.full = full
 game.back = ['offer', 'land', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
 game.sel = sel
 game.armed = game.aim = -1, game.drop = null

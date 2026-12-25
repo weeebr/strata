@@ -3,7 +3,7 @@ import { draw } from './hud.js'
 import { $, eras, fill, game, icon, inTurns, narrow, noUnlocks, paint, turnsFor, yieldNames } from './page.js'
 import { barred, drawWaits } from './panels.js'
 
-import { civicMarks, techMarks } from './tree-marks.js'
+import { civicMarks, queuePlaces, techMarks } from './tree-marks.js'
 export const unlocks = (name) => {
 const r = game.rules, mine = r.nations[game.state.nations[0].type].name
 const units = r.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine) && !r.units.some((o) => o.nation === mine && o.replaces === u.name))
@@ -95,14 +95,14 @@ const draft = game.draft, kind = c.slots[game.slot]?.[0] ?? 2, cities = game.sta
 const signs = (gov) => ['military', 'economic', 'wildcard'].map((key, i) => fill('sign', { kind: ['m', 'e', 'w'][i], icon: slotSigns[i] }).repeat(gov[key])).join('')
 $('government-name').textContent = game.governing ? 'Choose a government' : 'Government'
 const first = c.government < 0 && !game.governing && r.governments[0]
-$('government-free').textContent = first ? '' : `${c.free ? 'Changes are free this turn.' : `Changes cost ${c.price} gold.`}${c.unrest ? ` Unrest: ${inTurns(c.unrest)}.` : ''}${!c.free && short ? ` ${short}.` : ''}`
+$('government-free').textContent = first ? '' : `${c.free ? 'Changes are free this turn.' : `${!c.unrest && now.some((card) => card < 0) ? 'Empty places fill free. ' : ''}Changes cost ${c.price} gold.`}${c.unrest ? ` Unrest: ${inTurns(c.unrest)}.` : ''}${!c.free && short ? ` ${short}.` : ''}`
 const shade = (i) => r.cards[i].dark ? ' k-shade' : ''
 const card = (i, values) => {
 const total = cardYields([i]).flatMap((n, y) => n ? [`+${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
 return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind[0], name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values, mood: `${values.mood ?? ''}${shade(i)}` })
 }
 const rows = [0, 1, 2].map((row) => {
-const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], pressed: String(i === game.slot), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], mood: shade(draft[i]), kind: r.cards[draft[i]].kind[0], name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
+const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], mood: !c.free && now[i] >= 0 ? ' shut' : '', pressed: String(i === game.slot && (c.free || now[i] < 0)), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], mood: shade(draft[i]), kind: r.cards[draft[i]].kind[0], name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
 return holders && fill('bench', { kind: ['m', 'e', 'w'][row], icon: slotSigns[row], holders })
 }).join('')
 const hand = c.cards.filter((i) => !game.cardKind || r.cards[i].kind === game.cardKind).sort((a, b) => r.cards[b].kind.localeCompare(r.cards[a].kind)).map((i) => {
@@ -398,6 +398,7 @@ path.add(i)
 for (const name of r.civics[i].needs) need(r.civics.findIndex((x) => x.name === name))
 }
 need(c.goal)
+const places = queuePlaces(r.civics, path, c.known, c.current)
 $('tree-way').hidden = path.size < 2
 $('tree-way').textContent = path.size < 2 ? '' : `Way to ${r.civics[c.goal].name}: ${path.size} civics, it carries on by itself`
 const lines = edges.map((e) => fill('edge', { ...e, mood: (known.has(e.from) && known.has(e.to) ? ' done' : path.has(e.to) && (known.has(e.from) || path.has(e.from)) ? ' lit' : '') + (e.off ? ' off' : '') })).join('')
@@ -406,7 +407,7 @@ const entry = open.get(i), node = nodes[i]
 const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
 return fill('civic-node', {
 civic: i, state, name: civic.name, gives: civicMarks(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : c.rate > 0 ? inTurns(turnsFor(civic.cost, c.rate)) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
-advised: String(i === game.state.advice?.civic[0] && state === 'open'),
+advised: String(i === game.state.advice?.civic[0] && state === 'open'), queue: state === 'studied' ? '' : places.get(i) ?? '',
 needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(entry ? entry[2] / entry[1] * 100 : 0) }) : '',
@@ -435,7 +436,7 @@ const { edges, nodes, final } = layOut()
 const open = new Map(s.studies.map(([t, cost, progress]) => [t, [cost, progress]]))
 const known = new Set(s.techs)
 const goal = s.goal >= 0 ? s.goal : s.research
-const path = goalPath(goal < 0 ? undefined : goal)
+const path = goalPath(goal < 0 ? undefined : goal), places = queuePlaces(game.rules.techs, path, s.techs, s.research)
 const lines = edges.map((e) => fill('edge', { ...e, mood: (known.has(e.from) && known.has(e.to) ? ' done' : path.has(e.to) && (known.has(e.from) || path.has(e.from)) ? ' lit' : '') + (e.off ? ' off' : '') })).join('')
 const cards = game.rules.techs.map((tech, t) => {
 const study = open.get(t), node = nodes[t]
@@ -445,7 +446,7 @@ const time = s.science && turnsToLearn(t, cost, study?.[1] ?? 0) ? inTurns(turns
 return fill('node', {
 tech: t, state, name: tech.name, opens: techMarks(tech.name), turns: state === 'known' ? 'Known' : time, deed: deedOf(t),
 mood: (t === goal && state !== 'known' ? ' goal' : path.has(t) && state !== 'studied' ? ' path' : '') + (t === final ? ' final' : ''),
-needs: node.left ? fill('node-needs', { text: node.left }) : '', advised: String(t === s.advice?.tech[0] && (state === 'open' || state === 'later')),
+needs: node.left ? fill('node-needs', { text: node.left }) : '', advised: String(t === s.advice?.tech[0] && (state === 'open' || state === 'later')), queue: state === 'studied' ? '' : places.get(t) ?? '',
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(study ? study[1] / study[0] * 100 : 0) }) : '',
 })

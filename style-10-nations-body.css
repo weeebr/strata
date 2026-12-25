@@ -483,12 +483,3 @@ background: #c9a45c0d;
 background: #241a12;
 color: #c6b89f;
 }
-#tree path.edge {
-stroke: #f4eddf33;
-}
-#tree path.edge.done {
-stroke: #c9a45c;
-}
-#tree path.edge.lit {
-stroke: #e0685c;
-}

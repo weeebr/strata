@@ -159,65 +159,6 @@ background: none;
 background: var(--paper);
 color: var(--quiet);
 }
-#research #tree path.edge {
-stroke: var(--wire);
-opacity: 0.45;
-}
-#research #tree path.edge.done {
-opacity: 0.95;
-}
-#research
-#tree-sheet:has(path.edge:is(.lit, .point))
-path.edge:not(.lit, .point) {
-opacity: 0.18;
-}
-#research #tree path.edge:is(.lit, .point) {
-stroke: #efbf4f;
-opacity: 1;
-}
-#research #tree button.node {
-background: var(--card);
-color: var(--text);
-box-shadow:
-0 0 0 1px var(--line),
-0 4px 14px #00000040;
-}
-#research #tree button.node .node-turns,
-#research #tree button.node .node-opens .icon,
-#research #tree em.node-needs {
-color: var(--quiet);
-}
-#research #tree button.node[data-state="later"] {
-background: color-mix(in srgb, var(--card) 55%, var(--veil));
-color: var(--quiet);
-}
-#research #tree button.node[data-state="known"] {
-background: var(--known);
-color: var(--on-known);
-box-shadow: 0 4px 14px #00000040;
-}
-#research
-#tree
-button.node[data-state="known"]
-:is(.node-turns, .icon, em.node-needs) {
-color: var(--on-known);
-}
-#research #tree button.node:is([data-state="open"], .path) {
-box-shadow:
-0 0 0 1.5px #d9a94a,
-0 4px 14px #00000040;
-}
-#research #tree button.node:is([data-state="studied"], .goal) {
-box-shadow:
-0 0 0 3px #efbf4f,
-0 0 18px #efbf4f66;
-}
-#research
-#tree
-button.node:is([data-state="open"], [data-state="studied"])
-.node-turns {
-color: #efc565;
-}
 #government {
 background:
 linear-gradient(#220a17a6, #220a17e8),

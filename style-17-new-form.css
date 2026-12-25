@@ -365,14 +365,6 @@ transition:
 stroke 0.25s,
 opacity 0.25s;
 }
-#research #tree path.edge.done {
-stroke: #d9b669;
-opacity: 1;
-}
-#research #tree path.edge:is(.lit, .point) {
-stroke: #efbf4f;
-opacity: 1;
-}
 #research #tree-tabs button[aria-pressed="true"] {
 background: linear-gradient(#f4eddf1f, #f4eddf0a);
 color: var(--text);
@@ -386,20 +378,6 @@ box-shadow:
 0 0 0 1px var(--bronze),
 inset 0 0 0 1px #ffecbe40,
 0 4px 14px #0007;
-}
-#research #tree button.node[data-state="known"] {
-background: var(--card);
-color: var(--text);
-box-shadow:
-0 0 0 1.5px #d9b669,
-inset 0 0 0 1px #ffecbe59,
-0 4px 14px #0007;
-}
-#research
-#tree
-button.node[data-state="known"]
-:is(.node-turns, .icon, em.node-needs) {
-color: #d9b669;
 }
 #tree .node-opens > i.medal {
 position: relative;
@@ -424,16 +402,6 @@ transition: transform 0.12s;
 }
 #tree button.node:active {
 transform: scale(0.97);
-}
-#research #tree button.node[data-state="studied"] {
-animation: breathe 2.6s ease-in-out infinite;
-}
-}
-@keyframes breathe {
-50% {
-box-shadow:
-0 0 0 3px #efbf4f,
-0 0 26px #efbf4fb3;
 }
 }
 #research #tree button.node {

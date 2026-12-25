@@ -127,6 +127,24 @@ margin-bottom: -44px;
 body #side#side.city .grip + .head {
 padding-top: 22px;
 }
+body #side#side.city .head :is(.steps, .renamer) {
+position: relative;
+z-index: 2;
+}
+body #side#side.city .head .steps button {
+position: relative;
+}
+body #side#side.city .head .steps button::after {
+content: "";
+position: absolute;
+inset: -22px -1px -8px;
+}
+body #side#side.city .head .steps button:first-child::after {
+left: -20px;
+}
+body #side#side.city .head .steps button:last-child::after {
+right: -16px;
+}
 body #side#side.city .head .yields[data-act="why"] {
 position: relative;
 z-index: 2;

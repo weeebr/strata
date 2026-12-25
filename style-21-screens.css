@@ -159,6 +159,7 @@ font-size: 13px;
 .council .wall .bench:not(:has(.k-holder ~ .k-holder ~ .k-holder)) .k-holder { width: clamp(92px, 20vh, 144px); min-height: calc(clamp(92px, 20vh, 144px) * 1.4); }
 .council .wall:has(> .bench ~ .bench ~ .bench) .bench .k-holder { width: clamp(84px, 14vh, 112px); min-height: calc(clamp(84px, 14vh, 112px) * 1.36); }
 }
+.council .wall .k-holder.shut { filter: saturate(0.55) brightness(0.72); cursor: default; }
 #side.city .head .steps { display: flex; gap: 2px; margin-left: auto; align-self: center; }
 #side.city .head .steps button { width: 32px; height: 36px; min-height: 36px; padding: 0; font-size: 24px; line-height: 1; }
 #side.city .sources { width: 100%; border-collapse: collapse; font-size: 13px; }
