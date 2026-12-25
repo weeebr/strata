@@ -1,8 +1,8 @@
 import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName } from './page.js'
 import { routePanel } from './routes.js'
 import { drawDeal } from './deal.js'
-import { openLeader } from './leader.js'
 import { askedHead, askedText } from './emergency.js'
+import { openLeader } from './leader.js'
 import { queueList } from './queue.js'
 import { afloat } from './sea.js'
 import { frontier, gap, goldDots, hostile, neighbours, route } from './play.js'
@@ -63,7 +63,10 @@ return [r.terrains[t.terrain].name + (t.hills ? ' hills' : ''), t.feature && r.f
 
 export const pending = () => [
 ...game.state.table?.offer ? [{ key: `deal${game.state.table.nation}:${game.state.turn}`, label: `Answer ${nationName(game.state.table.nation)}`, sel: { kind: 'deal' }, open: () => {
-if (innerWidth > 700 && !$('leader').open) openLeader(game.state.table.nation)
+if (innerWidth > 700 && !$('leader').open) {
+openLeader(game.state.table.nation)
+$('deal').addEventListener('close', () => $('leader').close(), { once: true })
+}
 $('deal').showModal()
 drawDeal()
 } }] : [],
@@ -399,10 +402,10 @@ const seen = JSON.parse(localStorage.hints ?? '[]')
 const id = Object.keys(rows).find((key) => !seen.includes(key) && (!$('research').open || key === 'research') && spotOf(at = rows[key][1]()))
 if (id) {
 hint = game.hint = { id, left: 3000 + 300 * rows[id][0].split(' ').length }
+learn(id)
 }
 }
 if (!hint) return hideHint()
-if (hint.left < 1000 + 300 * rows[hint.id][0].split(' ').length + 1000) learn(hint.id)
 hint.last = now
 paint(el, fill('hint', { text: fine.matches ? rows[hint.id][0] : rows[hint.id][0].replace('Right-click', 'Tap') }))
 el.hidden = false
@@ -413,7 +416,7 @@ left: Math.min(...parts.map((r) => r.left)), top: Math.min(...parts.map((r) => r
 right: Math.max(...parts.map((r) => r.right)), bottom: Math.max(...parts.map((r) => r.bottom)),
 }
 const spot = spotOf(at), w = el.offsetWidth, h = el.offsetHeight
-const panel = typeof at === 'string' && document.querySelector(at).closest('#side')?.getBoundingClientRect(), aside = panel && panel.right + 10 + w <= document.documentElement.clientWidth - 8
+const panel = typeof at === 'string' && document.querySelector(at).closest('#side')?.getBoundingClientRect(), aside = panel && panel.right + 10 + w <= Math.min(document.documentElement.clientWidth, dial.left) - 8
 const above = (panel || spot).top - h - 10 >= 8
 let top = aside ? Math.max(8, Math.min(innerHeight - h - 8, (spot.top + spot.bottom - h) / 2)) : above ? (panel || spot).top - h - 10 : spot.bottom + 10
 let left = aside ? panel.right + 10 : Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, (spot.left + spot.right - w) / 2))

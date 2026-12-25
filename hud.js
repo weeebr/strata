@@ -77,7 +77,7 @@ $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('
 }
 
 export const advance = () => {
-if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.moment || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
+if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.moment || game.waiting.length || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
 game.due = 0
 const s = game.state
 if (game.sim || s.ending || localStorage.follow === 'off' || hasEnded(0)) return

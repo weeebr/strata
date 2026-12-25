@@ -100,7 +100,7 @@ export const figure = (m, {
 feet = [[.14, .04], [-.13, -.06]], hips = [0, .95, 0], chest = [0, 1.33, 0], neck = [0, 1.52, 0], twist = 0,
 hands = [[.27, .9, .06], [-.27, .9, .06]], elbows = [[.6, -.2, -.6], [-.6, -.2, -.6]], grips = [[0, 1, 0], [0, 1, 0]], palms = [], open = [0, 0],
 kneeOut = .15, skin = palette.skin, tunic = palette.linen, hem = .56, sleeves = .45, trim, trousers, boots, sandals = true, belt = palette.darkLeather, width = 1, depth = 1,
-face = {}, headAt, bare = false, stout = 1, straps = true,
+face = {}, headAt, bare = false, stout = 1, straps = true, flare = .12,
 } = {}) => {
 const up = unit(sub(chest, hips)), right = [Math.cos(twist), 0, -Math.sin(twist)]
 const shoulders = [1, -1].map((s) => add(chest, [right[0] * s * .175 * width, .12, right[2] * s * .175 * width]))
@@ -145,11 +145,11 @@ if (hem < .9) {
 const top = hips[1] + .12
 const rows = Array.from({ length: 14 }, (_, i) => {
 const t = i / 13, y = lerp(top, hem, t)
-let rx = (.138 + .12 * t) * width, rz = (.112 + .09 * t) * depth
+let rx = (.138 + flare * t) * width, rz = (.112 + flare * .75 * t) * depth
 for (const [knee, ankle, s] of knees) {
 const root = add(hips, [s * .092 * width, -.03, 0]), [a, b] = y > knee[1] ? [root, knee] : [knee, ankle]
 const [px, , pz] = mix(a, b, clamp((a[1] - y) / Math.max(.01, a[1] - b[1]), 0, 1))
-rx = Math.max(rx, Math.abs(px - hips[0]) + .102 * stout); rz = Math.max(rz, Math.abs(pz - hips[2]) + .102 * stout)
+rx = Math.max(rx, Math.abs(px - hips[0]) + (.04 + flare * .5) * stout); rz = Math.max(rz, Math.abs(pz - hips[2]) + (.04 + flare * .5) * stout)
 }
 return [hips[0], y, hips[2] + .005, rx, rz]
 })

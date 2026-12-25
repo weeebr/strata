@@ -11,9 +11,9 @@ export const squads = {
 Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['timberCart', -.08, -.08, 1.15]],
 Medic: [['ambulance', 0, 0, 1.35]], 'Supply Convoy': [['supplyTruck', .08, .13, 1.15], ['supplyTruck', -.12, -.15, 1.15]], 'Anti-Air Gun': [['aaGun', .04, .08, 1.45], ['infantry', -.16, -.12, 1.5]], 'Mobile SAM': [['samTruck', 0, 0, 1.4]],
 'Observation Balloon': [['balloon', 0, 0, 1.75], ['crew', -.2, .18, 1.45]], Drone: [['drone', .04, 0, 1.55], ['infantry', -.18, .14, 1.45]],
-Settler: [['wagon', -.06, 0, 1.2], ['pilgrim', .18, .24, 1.65], ['pilgrim', -.16, -.24, 1.65]],
-Builder: [['mason', .08, .12, 1.65], ['mason', -.08, -.13, 1.65]],
-Scout: [['ranger', -.02, .04, 1.8], ['hound', .18, -.11, 1.6]],
+Settler: [['wagon', -.06, 0, 1.2], ['pilgrim', .18, .24, 1.85], ['pilgrim', -.16, -.24, 1.85]],
+Builder: [['mason', .08, .12, 1.9], ['mason', -.08, -.13, 1.9]],
+Scout: [['ranger', -.02, .04, 1.95], ['hound', .18, -.11, 1.6]],
 Warrior: ['clubman', 3], Archer: ['archer', 3], Spearman: ['spearman', 3], Hoplite: ['hoplite', 3], Swordsman: ['swordsman', 3], Legionary: ['legionary', 3], Berserker: ['axeman', 3],
 'Garde Impériale': ['gardeImperiale', 3], Janissary: ['janissary', 3], 'Pítati Archer': ['pitati', 3], Llanero: ['llanero', 2],
 'Battering Ram': [['batteringRam', .02, 0, 1.3], ['crew', -.17, .15, 1.45], ['crew', -.17, -.15, 1.45]], 'Siege Tower': [['siegeTower', .02, 0, 1.3], ['crew', -.17, .15, 1.45], ['crew', -.17, -.15, 1.45]],
@@ -42,15 +42,15 @@ const [figure, count] = plan, mounted = ['horseman', 'knight', 'horseArcher', 'c
 const [gap, deep] = mounted ? [.3, .2] : { spearman: [.19, .14], pikeman: [.19, .14] }[figure] ?? [.22, .17]
 const other = count === 3 && `${figure}Ready`, draw = models[figure].draw
 if (other) models[other] ??= sculpted((m) => { m.stance = 1; draw(m) })
-squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other : figure, count === 2 ? (i ? -.07 : .07) : i < 2 ? deep / 2 : -deep, count === 2 ? (i ? gap : -gap) * .6 : i < 2 ? (i ? gap : -gap) / 2 : 0, mounted ? 1.25 : 1.65])
+squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other : figure, count === 2 ? (i ? -.07 : .07) : i < 2 ? deep / 2 : -deep, count === 2 ? (i ? gap : -gap) * .6 : i < 2 ? (i ? gap : -gap) / 2 : 0, mounted ? 1.25 : 1.85])
 }
 for (const plan of Object.values(squads)) for (const [figure] of plan) if (!models[figure].sculpted) models[figure].far = null
 for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', 'mason', 'pilgrim', 'crew'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
-const { draw } = models[figure]
-for (const [look, dress] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = dress; draw(m) })
+const { draw } = models[figure], civil = /^(mason|pilgrim|crew)/.test(figure)
+for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = civil ? { ...gear, tunic } : gear; draw(m) })
 }
 for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbowman', 'skirmisher', 'knight', 'manAtArms', 'musketman', 'rifleman', 'infantry', 'launcher', 'cavalry', 'cuirassier', 'hetairoi', 'blackArmy'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
 const { draw } = models[figure], light = /^(horse|courser|pikeman|crossbowman|skirmisher)/.test(figure)
-for (const [look, dress] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? dress : { skin: dress.skin, hair: dress.hair }; draw(m) })
+for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? gear : { skin: gear.skin, hair: gear.hair }; draw(m) })
 }
 for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].far = null

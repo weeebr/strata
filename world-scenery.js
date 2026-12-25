@@ -67,7 +67,7 @@ const free = (x, z, s) => !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z
 const spoke = (x, z) => { const dx = x - X[h], dz = z - Z[h], a = Math.atan2(dz, dx); return Math.hypot(dx, dz) * Math.abs(Math.sin(((a + Math.PI / 6 + Math.PI * 4) % (Math.PI / 3)) - Math.PI / 6)) }
 const build = (kind, distance, angle, scale, facing = [0, 0]) => { const x = X[h] + Math.cos(angle) * distance, z = Z[h] + Math.sin(angle) * distance; put(kind, x, z, scale, Math.atan2(facing[0] - Math.cos(angle) * distance, facing[1] - Math.sin(angle) * distance), { tint }); taken.push([x, z, scale * .12]) }
 const court = city.capital && size >= 2, look = townStyles[live.kin[city.owner]], tier = Math.min(2, era)
-put(look && era < 3 ? size ? `${look}Seat${tier}` : `${look}${tier}a` : court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.1, 1.25][size - 2] : size ? [1, 1.15, 1.3][size - 1] : city.capital ? 1.3 : 1.1, 0, { tint }); taken.push([X[h], Z[h], court ? .19 : .1 + size * .02])
+put(look && era < 3 ? size ? `${look}Seat${tier}` : `${look}${tier}a` : court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.35, 1.5][size - 2] : size ? [1.3, 1.45, 1.6][size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
 if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
 const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
 for (let k = 0; k < guards; k++) { const a = [5, 4, 1, 2][k] * Math.PI / 3 + Math.PI / 6, d = .36 + size * .05, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14 && heightOf(x, z) > .02) { put('watch', x, z, .85 + size * .1, 0, { tint }); taken.push([x, z, .07]) } }
@@ -101,21 +101,21 @@ for (const [kind, turn, list] of [[has('Seaport') ? 'dockCrane' : 'quay', .36, [
 const styles = [['hut', 'roundhouse', 'longhouse', 'cottage', 'hut'], ['villa', 'court', 'wing', 'townhouse', 'villa'], ['timber', 'gabled', 'narrow', 'timber', 'wing'], ['tenement', 'flats', 'brickhouse', 'narrow', 'flats'], ['tower', 'slab', 'office', 'flats', 'office']][era]
 const lots = []
 for (let k = 0; k < 6; k++) {
-for (const side of [-1, 1]) for (let step = 0; step < 4; step++) { const d = .29 + step * .13, a = k * Math.PI / 3 + side * Math.atan(.11 / d); lots.push([d, a, k * Math.PI / 3]) }
-for (const d of [.46, .69]) lots.push([d, k * Math.PI / 3 + Math.PI / 6, null])
+for (const side of [-1, 1]) for (let step = 0; step < 4; step++) { const d = .3 + step * .15, a = k * Math.PI / 3 + side * Math.atan(.13 / d); lots.push([d, a, k * Math.PI / 3]) }
+for (const d of [.48, .72]) lots.push([d, k * Math.PI / 3 + Math.PI / 6, null])
 }
 lots.sort((p, q) => p[0] + roll(Math.round(p[1] * 100), 30) * .1 - q[0] - roll(Math.round(q[1] * 100), 30) * .1)
-const wanted = Math.min(22 - (grand ? wonders.length * 1.6 : 0), size ? 3 + city.people * 1.4 : 3 + city.people * 2)
+const wanted = Math.min(20 - (grand ? wonders.length * 1.6 : 0), size ? 4 + city.people * 1.4 : 5 + city.people * 1.5)
 const street = (x, z) => z > Z[h] && Math.abs(x - X[h]) < .12
 let n = 0, i = 0
 for (const [d, a, lane] of lots) {
 i++
 if (d > reach || n >= wanted) continue
 const far = d + (roll(i, 36) - .5) * .08, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
-if (d < (Math.sin(a) < .25 ? .24 : .34) || street(x, z) || !free(x, z, .056) || spoke(x, z) < .075) continue
+if (d < (Math.sin(a) < .25 ? .28 : .38) || street(x, z) || !free(x, z, .07) || spoke(x, z) < .085) continue
 const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
 const kind = look && (era < 3 || i % 4 === 0) ? `${look}${tier}${'ab'[(i + n) % 2]}` : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
-put(burnt && n % 3 ? 'ruin' : era > 2 && d > .4 && i % 4 ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, (size ? d < .42 ? 1.12 : .95 : .93) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .05]); n++
+put(burnt && n % 3 ? 'ruin' : era > 2 && d > .4 && i % 4 ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, (size ? d < .46 ? 1.5 : 1.3 : 1.35) + roll(i, 32) * .25, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .068]); n++
 }
 for (let k = 0; k < (grand ? 34 : 12); k++) {
 const d = .34 + .4 * Math.sqrt(roll(k, 34)), a = roll(k, 35) * Math.PI * 2, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d
@@ -145,17 +145,17 @@ for (const { points, spring } of courses[h] ?? []) if (spring) for (let i = 0; i
 const minor = !city && live.minors.get(h)
 if (minor) {
 const tint = pack({ Scientific: 0x3f8fd2, Cultural: 0x8a55b5, Trade: 0xe0ac2b, Industrial: 0xd9702a, Militaristic: 0xb5322c }[minor.type] ?? 0xcfc8ba)
-for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d === 1 ? 'gate' : 'wall', X[h] + Math.cos(a) * .42, Z[h] + Math.sin(a) * .42, .95, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .48, Z[h] + Math.sin(c) * .48, .8, 0, { tint }) }
-put('seat1', X[h], Z[h] - .06, .95, 0, { tint })
-for (let i = 0; i < 7; i++) { const a = -.5 + i * .68, x = X[h] + Math.cos(a) * .27, z = Z[h] + Math.sin(a) * .27; if (Math.abs(x - X[h]) > .07 || z < Z[h]) put(['cottage', 'gabled', 'villa', 'timber'][i % 4], x, z, .72, -a, { tint }) }
-for (const side of [-1, 1]) { const x = X[h] + side * .2, z = Z[h] + .24; put('banner', x, z, 2.5, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
+for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d === 1 ? 'gate' : 'wall', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.18, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .6, Z[h] + Math.sin(c) * .6, 1, 0, { tint }) }
+put('seat1', X[h], Z[h] - .08, 1.35, 0, { tint })
+for (let i = 0; i < 7; i++) { const a = -.5 + i * .68, x = X[h] + Math.cos(a) * .35, z = Z[h] + Math.sin(a) * .35; if (Math.abs(x - X[h]) > .07 || z < Z[h]) put(['cottage', 'gabled', 'villa', 'timber'][i % 4], x, z, 1, -a, { tint }) }
+for (const side of [-1, 1]) { const x = X[h] + side * .24, z = Z[h] + .3; put('banner', x, z, 2.8, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
 for (const flag of out.get('banner')) flag[10] = flag[1]
 return out
 }
 for (const [ax, az, bx, bz, rail] of live.tracks) if (rail && (ax === X[h] && az === Z[h] || bx === X[h] && bz === Z[h])) { const dx = bx - ax, dz = bz - az, pieces = Math.ceil(Math.hypot(dx, dz) / .2); for (let i = 0; i < pieces; i++) put('sleeper', ax + dx * (i + .5) / pieces, az + dz * (i + .5) / pieces, 1, -Math.atan2(dz, dx)) }
 if (live.tunnels.has(h)) { const sides = near[h].filter((n) => n >= 0 && tiles[n] && tiles[n].terrain > lake && tiles[n].terrain !== mountains).map((n) => Math.atan2(Z[n] - Z[h], X[n] - X[h])); for (const a of sides.some((a) => Math.sin(a) > .5) ? sides : [...sides, Math.PI / 2]) put('portal', X[h] + Math.cos(a) * .85, Z[h] + Math.sin(a) * .85, 1.45, -a + Math.PI / 2) }
 if (t.terrain === mountains) { if (roll(0, 46) < .4) put('eagle', X[h], Z[h], 1, 0, { mode: 4, range: .6, y: 1.75 }); return out }
-if (t.site === 1) { for (let i = 0; i < 5; i++) { const a = i * 1.257; put('hut', X[h] + Math.cos(a) * .3, Z[h] + Math.sin(a) * .3, 1, -a + Math.PI / 2) } put('fire', X[h], Z[h], 1.1); for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 47, .3); roam('walker', x, z, .7, .16) } }
+if (t.site === 1) { for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; if (i % 8 !== 4) put('palisade', X[h] + Math.cos(a) * .6, Z[h] + Math.sin(a) * .6, 1.25, -a + Math.PI / 2) } for (const [dx, dz, s] of [[-.27, -.2, 2.3], [.27, -.22, 2], [-.32, .2, 1.7]]) put('warTent', X[h] + dx, Z[h] + dz, s, Math.atan2(-dx, -dz) - Math.PI / 2); put('fire', X[h] + .08, Z[h] + .08, 2.4); put('logs', X[h] + .3, Z[h] + .18, 1.2, 1); for (const side of [-1, 1]) { const x = X[h] + side * .14, z = Z[h] + .56; put('banner', x, z, 2, 0, { tint: pack(0x3a1d1a), mode: 2, from: [x, 0, z, -9] }) } for (const flag of out.get('banner')) flag[10] = flag[1]; for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 47, .3); roam('walker', x, z, .7, .16) } }
 if (t.site === 2) { for (let i = 0; i < 4; i++) { const a = i * 1.571 + .4; put('warTent', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.15, -a) } put('fire', X[h] + .28, Z[h], 1.4) }
 const stands = (kinds, count) => {
 const open = [0, 1, 2, 3, 4, 5].filter((d) => !wooded(tiles[near[h][d]]))
@@ -198,8 +198,8 @@ const [wx, wz] = along(-.05, .1); roam('worker', wx, wz, .7, .26)
 }
 if (work === 'Pasture') {
 for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (i !== 3) put('fence', X[h] + Math.cos(a) * .7, Z[h] + Math.sin(a) * .7, .96, -a + Math.PI / 2) }
-const [bx, bz] = along(-.05, .48); put('barn', bx, bz, 1.15, heading); const [tx, tz] = along(.34, .3); put('hay', tx, tz, .55)
-if (!animals[resource]) for (let i = 0; i < 6; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : i % 2 ? 'cowPied' : 'cow', x, z, .75, .12) }
+const [bx, bz] = along(-.05, .48); put('barn', bx, bz, 1.5, heading); const [tx, tz] = along(.34, .3); put('hay', tx, tz, .8); const [ux, uz] = along(-.36, -.16); put('logs', ux, uz, 1.1, heading)
+if (!animals[resource]) for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : i % 2 ? 'cowPied' : 'cow', x, z, 1.15, .12) }
 }
 if (work === 'Mine') {
 const [mx, mz] = along(0, -.12); put('headframe', mx, mz, 1.55, heading)
@@ -223,8 +223,8 @@ if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
 if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)
 if (work === 'Border Wall') { const rim = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].owner !== t.owner ? d : -1).filter((d) => d >= 0); for (const d of rim.length ? rim : [1]) { const a = d * Math.PI / 3; put('borderWall', X[h] + Math.cos(a) * .8, Z[h] + Math.sin(a) * .8, 1.05, -a + Math.PI / 2, { tint: ink(t.owner) }) } }
 if (work === 'Camp') {
-for (let i = 0; i < 4; i++) { const a = heading + i * 1.35, x = X[h] + Math.cos(a) * .4, z = Z[h] + Math.sin(a) * .4; if (stream(h, x, z) > .12) put('tent', x, z, 1.35, -a + Math.PI) }
-put('fire', X[h], Z[h], 1.5); const [kx, kz] = along(.05, .6); put('rack', kx, kz, 1.2, heading); const [lx, lz] = along(-.55, -.15); put('rack', lx, lz, 1.2, heading + 1.4); const [gx, gz] = along(.18, -.12); put('logs', gx, gz, .7, heading); roam('walker', X[h] + .16, Z[h] + .1, .65, .14)
+for (let i = 0; i < 4; i++) { const a = heading + i * 1.35, x = X[h] + Math.cos(a) * .4, z = Z[h] + Math.sin(a) * .4; if (stream(h, x, z) > .12) put('tent', x, z, i ? 1.7 : 2.1, -a + Math.PI) }
+put('fire', X[h], Z[h], 2.2); const [kx, kz] = along(.05, .6); put('rack', kx, kz, 1.9, heading); const [lx, lz] = along(-.55, -.15); put('rack', lx, lz, 1.9, heading + 1.4); const [gx, gz] = along(.18, -.12); put('logs', gx, gz, 1.1, heading); roam('walker', X[h] + .16, Z[h] + .1, .65, .14)
 }
 if (work === 'Lumber Mill') { const [x, z] = along(0, 0); put('sawmill', x, z, 1.55, heading); const [wx, wz] = along(0, .35); roam('worker', wx, wz, .68, .15) }
 if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 3 : 5); i++) { const [x, z] = spot(i, 53, .36); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, .66 + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }

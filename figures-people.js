@@ -6,25 +6,24 @@ import { hind } from './figures-beasts.js'
 import { hatted } from './figures-dress.js'
 
 export const warrior = (m) => {
-const body = man(m, { hands: [[.33, 1.0, .22], [-.28, 1.36, .27]], elbows: [[1, -.3, -.6], [-1, -1, -.1]], tunic: 0xa58a5e, trim: 0x4a3420, boots: 0x6e4a2c, hem: .56, sleeves: .25, grips: [[0, 1, .15], [-.1, .73, -.68]], face: { beard: .8, long: .6, hair: 0x6e4624 } }), { hips } = body
+const body = man(m, { hands: [[.33, 1.0, .22], [-.28, 1.36, .27]], elbows: [[1, -.3, -.6], [-1, -1, -.1]], tunic: 0x4e3524, trim: 0x2e2014, boots: 0x6e4a2c, hem: .56, sleeves: .25, grips: [[0, 1, .15], [-.1, .73, -.68]], face: { beard: .8, long: .6, hair: 0x6e4624 } }), { hips } = body
 m.wrist('strike', [], () => {
-m.paint(0xa8804c, 'wood').tube([[-.265, 1.25, .37, .029], [-.28, 1.36, .27, .029], [-.3, 1.54, .1, .04], [-.325, 1.7, -.05, .069], [-.345, 1.82, -.16, .11], [-.355, 1.89, -.22, .068]], { sides: 12, mod: (a, t) => 1 + .2 * noise(a * 3, t * 9) })
+m.paint(0xd1a46a, 'wood').tube([[-.265, 1.25, .37, .034], [-.28, 1.36, .27, .034], [-.3, 1.54, .1, .052], [-.325, 1.7, -.05, .095], [-.345, 1.82, -.16, .15], [-.355, 1.89, -.22, .09]], { sides: 12, mod: (a, t) => 1 + .2 * noise(a * 3, t * 9) })
 m.paint(palette.bronze, 'metal').tube([[-.335, 1.76, -.105, .102], [-.34, 1.79, -.135, .108]], { sides: 12, caps: false })
 for (const t of [0, 1]) m.paint(palette.darkLeather, 'leather').tube([[-.287 - t * .013, 1.43 + t * .11, .2 - t * .1, .031 + t * .004], [-.291 - t * .013, 1.47 + t * .11, .165 - t * .1, .031 + t * .004]], { sides: 10, caps: false })
 })
-m.wrist('left', [], () => board(m, [.37, .96, .29], { wide: .56, high: .9, round: 1, field: 0xffffff, rim: 0xc8ae7c, boss: palette.bronze, ry: .16, curve: .11 }))
+m.wrist('left', [], () => board(m, [.37, .98, .29], { wide: .78, high: .78, round: 1, field: 0xffffff, rim: 0xc8ae7c, boss: palette.bronze, ry: .16, curve: .11 }))
 m.paint(palette.darkLeather, 'leather').tube(Array.from({ length: 17 }, (_, i) => { const a = i / 16 * Math.PI * 2; return [body.head[0] + Math.sin(a) * .091, body.head[1] + .052 + .012 * Math.cos(a), body.head[2] - .006 + Math.cos(a) * .101, .011, .011] }), { sides: 4, caps: false })
 hatted(m, body.head)
 mantle(m, body.shoulders, { fur: 0x7e6444, count: 420 })
 m.wrist('left', [], () => m.at([.37, .96, .29], { ry: .16 }, () => {
 for (const [x, y] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) m.paint(0x3f2a1a, 'leather').tube([[x * .07, y * .09, .004, .02, .012], [x * .265, y * .43, -.04 - x * x * .06, .018, .01]], { sides: 5, caps: false })
 }))
-cloak(m, { left: add(body.shoulders[1], [-.02, -.01, -.1]), right: add(body.shoulders[0], [.02, -.01, -.1]), fall: .5, wide: .25, back: .2, wind: -.12, seed: 2 })
 sash(m, hips)
 }
 
 export const slinger = (m) => {
-const body = man(m, { feet: [[.17, .22], [-.17, -.18]], hands: [[.27, 1.12, .28], [-.36, 1.62, -.02]], elbows: [[1, -.6, -.3], [-1, -.2, -.5]], grips: [[0, 1, .2], [0, .9, -.4]], tunic: 0x9c7c4e, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .3 } })
+const body = man(m, { feet: [[.17, .22], [-.17, -.18]], hands: [[.27, 1.12, .28], [-.36, 1.62, -.02]], elbows: [[1, -.6, -.3], [-1, -.2, -.5]], grips: [[0, 1, .2], [0, .9, -.4]], tunic: 0x676a42, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .3 } })
 m.wrist('strike', [], () => {
 for (const s of [1, -1]) m.paint(0xd8c090, 'leather').tube([[-.36, 1.64, -.02, .022], [-.37 + s * .16, 1.95, -.24, .022], [-.38 + s * .06, 2.08, -.44, .022]], { sides: 6 })
 m.paint(palette.darkLeather, 'leather').ball([-.38, 2.08, -.45], .09, .05, .1, { sides: 10, rings: 6 })
@@ -52,29 +51,27 @@ sash(m, body.hips)
 }
 
 export const spearman = (m) => {
-const body = man(m, { hands: [[.32, 1.03, .2], [-.3, 1.18, .24]], elbows: [[1, -.3, -.6], [-1, -.7, -.4]], grips: [[0, 1, .1], [0, 1, 0]], tunic: 0xc2b08a, trim: 0x5a4028, boots: 0x6e4a2c, hem: .6, sleeves: .45, face: { beard: .4 } })
-m.wrist('strike', [], () => spear(m, [-.3, .08, .24], [-.3, 2.12, .24], { head: .3 }))
+const body = man(m, { hands: [[.32, 1.03, .2], [-.3, 1.18, .24]], elbows: [[1, -.3, -.6], [-1, -.7, -.4]], grips: [[0, 1, .1], [0, 1, 0]], tunic: 0x59687a, trim: 0x2c3440, boots: 0x6e4a2c, hem: .6, sleeves: .45, face: { beard: .4 } })
+m.wrist('strike', [], () => spear(m, [-.3, .08, .24], [-.3, 2.5, .24], { head: .4, thick: 1.7 }))
 m.wrist('left', [], () => m.at([.36, 1.02, .28], { ry: .2 }, () => {
 board(m, [0, 0, 0], { wide: .48, high: .98, round: .25, field: 0xffffff, rim: 0xc8ae7c, curve: .12 })
 m.paint(0xd8c79c, 'leather').tube([[0, -.43, .01, .022, .012], [0, -.1, .02, .022, .012], [0, .1, .02, .022, .012], [0, .43, .01, .022, .012]], { sides: 5 })
 }))
 bowlHelmet(m, body.head, { colour: palette.bronze })
-cloak(m, { left: add(body.shoulders[1], [-.01, -.02, -.09]), right: add(body.shoulders[0], [.01, -.02, -.09]), fall: .5, wide: .24, back: .14, seed: 6 })
 sash(m, body.hips)
 }
 
 export const archer = (m) => {
-const body = man(m, { feet: [[.13, .24], [-.15, -.2]], hands: [[.14, 1.34, .46], [-.2, 1.34, .08]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], tunic: 0x76804a, trim: 0x3e4424, trousers: 0x6e5a40, boots: 0x74502f, hem: .66, sleeves: .5, face: { beard: .2 } })
-bow(m, [.14, 1.34, .46], { dir: [-.15, 0, 1], size: .72 })
-quiver(m, [.02, 1.02, -.17], [-.2, 1.52, -.17])
+const body = man(m, { feet: [[.13, .24], [-.15, -.2]], hands: [[.14, 1.34, .46], [-.2, 1.34, .08]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], tunic: 0x55672e, trim: 0x2f3a1c, trousers: 0x6e5a40, boots: 0x74502f, hem: .66, sleeves: .5, face: { beard: .2 } })
+bow(m, [.14, 1.34, .46], { dir: [-.15, 0, 1], size: 1.05, thick: 3.6, colour: 0x3c2614 })
+quiver(m, [.04, .96, -.19], [-.27, 1.68, -.19])
 const [x, y, z] = body.head
-if (!hatted(m, body.head)) m.paint(0x4e5830, 'cloth').loft([[x, y + .03, z - .012, .1, .118], [x, y + .1, z - .03, .084, .098], [x, y + .17, z - .07, .03, .036]], { sides: 20, caps: false })
-cloak(m, { left: add(body.shoulders[1], [-.01, -.01, -.09]), right: add(body.shoulders[0], [.01, -.01, -.09]), fall: .46, wide: .24, back: .16, wind: -.1, seed: 9 })
+if (!hatted(m, body.head)) m.paint(0xffffff, 'owner').loft([[x, y + .03, z - .012, .1, .118], [x, y + .1, z - .03, .084, .098], [x, y + .17, z - .07, .03, .036]], { sides: 20, caps: false })
 sash(m, body.hips)
 }
 
 export const mason = (m) => {
-const body = man(m, { ...relaxed, hands: [[.27, .92, .12], [-.28, 1.3, .26]], elbows: [[1, -.3, -.6], [-1, -1, -.1]], arms: ['left', 'strike'], grips: [[0, 1, 0], [-.1, .8, -.6]], tunic: 0xb29a70, hem: .66, sleeves: .2, boots: 0x74502f, face: { beard: .5 } })
+const body = man(m, { ...relaxed, hands: [[.27, .92, .12], [-.28, 1.3, .26]], elbows: [[1, -.3, -.6], [-1, -1, -.1]], arms: ['left', 'strike'], grips: [[0, 1, 0], [-.1, .8, -.6]], tunic: 0x7a6846, hem: .66, sleeves: .2, boots: 0x74502f, face: { beard: .5 } })
 m.wrist('strike', [], () => {
 m.paint(palette.wood, 'wood').tube([[-.27, 1.18, .36, .024], [-.31, 1.66, -.06, .024], [-.33, 1.84, -.22, .024]], { sides: 8 })
 m.paint(0x9a7446, 'wood').tube([[-.33, 1.94, -.12, .055], [-.33, 1.84, -.22, .062], [-.33, 1.74, -.32, .055]], { sides: 10 })
@@ -90,7 +87,7 @@ m.paint(0xffffff, 'owner').loft([[0, 1.1, 0, .158, .122], [0, 1.25, 0, .178, .13
 }
 
 export const pilgrim = (m) => {
-const body = man(m, { ...relaxed, chest: [-.012, 1.3, .04], hands: [[.24, .96, .02], [-.3, 1.2, .3]], elbows: [[1, -.3, -.6], [-1, -.6, -.4]], arms: ['left', 'still'], tunic: 0xbfa87e, hem: .44, sleeves: 1, boots: 0x74502f, face: { long: .5 } })
+const body = man(m, { ...relaxed, chest: [-.012, 1.3, .04], hands: [[.24, .96, .02], [-.3, 1.2, .3]], elbows: [[1, -.3, -.6], [-1, -.6, -.4]], arms: ['left', 'still'], tunic: 0x6c5a44, hem: .44, sleeves: 1, boots: 0x74502f, face: { long: .5 } })
 m.paint(palette.wood, 'wood').tube([[-.3, .03, .34, .02], [-.3, 1.62, .27, .026]], { sides: 8 })
 m.paint(palette.leather, 'leather').loft([[0, .98, -.2, .12, .09], [0, 1.2, -.25, .17, .13], [0, 1.42, -.2, .11, .09]], { sides: 16 })
 m.paint(0xb9a47c, 'cloth').tube([[-.24, 1.5, -.18, .07], [.24, 1.5, -.18, .07]], { sides: 12 })
@@ -112,7 +109,7 @@ m.at([0, .62, 0], {}, () => seat(m, [0, 1.67, .082], [[.175, 1.46, .05], [-.175,
 export const riderCloak = (m, shoulders, seed) => cloak(m, { left: add(shoulders[1], [-.01, -.02, -.09]), right: add(shoulders[0], [.01, -.02, -.09]), fall: .5, wide: .28, back: .34, wind: -.1, seed })
 
 export const horseman = (m) => mounted(m, {
-coat: 0x8a5530, mane: 0x2a1c10, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0xc2b08a, trim: 0x5a4028, sleeves: .4, grips: [[0, 1, 0], [0, .78, .62]] },
+coat: 0x8a5530, mane: 0x2a1c10, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0x6e4a30, trim: 0x5a4028, sleeves: .4, grips: [[0, 1, 0], [0, .78, .62]] },
 seat: (m, head, shoulders) => {
 m.wrist('strike', [], () => spear(m, [-.34, .76, -.3], [-.32, 2.2, .86], { head: .34 }))
 if (!hatted(m, head)) bowlHelmet(m, head, { colour: palette.bronze })
@@ -279,7 +276,7 @@ for (const x of [-.5, .5]) m.paint(0xffffff, 'owner').sheet((u, v) => [x, 1.5 - 
 }
 
 export const crew = (m) => {
-const body = man(m, { ...relaxed, hands: [[.27, .92, .12], [-.27, .96, .2]], elbows: [[1, -.3, -.6], [-1, -.4, -.6]], arms: ['left', 'still'], tunic: 0x96805a, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .4 } })
+const body = man(m, { ...relaxed, hands: [[.27, .92, .12], [-.27, .96, .2]], elbows: [[1, -.3, -.6], [-1, -.4, -.6]], arms: ['left', 'still'], tunic: 0x6e5a3a, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .4 } })
 m.paint(palette.wood, 'wood').tube([[-.28, .5, .12, .03], [-.27, 1.14, .24, .03]], { sides: 8 })
 m.paint(0x55504a, 'metal').tube([[-.27, 1.14, .12, .07], [-.27, 1.16, .36, .085]], { sides: 10 })
 if (!hatted(m, body.head)) bowlHelmet(m, body.head, { colour: 0x6a5a3a })
@@ -287,10 +284,10 @@ sash(m, body.hips)
 }
 
 export const ranger = (m) => {
-const body = man(m, { hands: [[.3, 1.1, .24], [-.27, .94, .08]], elbows: [[1, -.5, -.5], [-1, -.3, -.6]], arms: ['still', 'left'], tunic: 0x6f6a44, trim: 0x3e3a22, trousers: 0x5a4a34, boots: 0x6e4a2c, hem: .6, sleeves: .8, face: { beard: .5 } }), [x, y, z] = body.head
+const body = man(m, { hands: [[.3, 1.1, .24], [-.27, .94, .08]], elbows: [[1, -.5, -.5], [-1, -.3, -.6]], arms: ['still', 'left'], tunic: 0x876a3c, trim: 0x5a4424, trousers: 0x6e5838, boots: 0x6e4a2c, hem: .6, sleeves: .8, face: { beard: .5 } }), [x, y, z] = body.head
 m.paint(palette.wood, 'wood').tube([[.31, .04, .3, .024], [.29, 2.02, .22, .03]], { sides: 8 })
 m.paint(palette.bronze, 'metal').tube([[.29, 2.0, .22, .045], [.288, 2.2, .212, .004]], { sides: 8 })
-m.paint(0x4d5a3c, 'cloth').loft([[x, y + .02, z - .02, .115, .132], [x, y + .11, z - .035, .098, .11], [x, y + .2, z - .09, .02, .024]], { sides: 20, caps: false })
+m.paint(0xffffff, 'owner').loft([[x, y + .02, z - .02, .115, .132], [x, y + .11, z - .035, .098, .11], [x, y + .2, z - .09, .02, .024]], { sides: 20, caps: false })
 cloak(m, { left: add(body.shoulders[1], [-.02, -.01, -.1]), right: add(body.shoulders[0], [.02, -.01, -.1]), fall: .68, wide: .28, back: .22, wind: -.12, colour: 0x4d5a3c, seed: 13 })
 quiver(m, [.02, 1.02, -.2], [-.2, 1.52, -.2])
 sash(m, body.hips)

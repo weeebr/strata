@@ -87,17 +87,13 @@ fine: () => fine.matches,
 }),
 );
 await begin(state);
-requestAnimationFrame(() =>
-setTimeout(() =>
-import("./sound.js").then((module) => {
-const made = module.createSound();
+setTimeout(async () => {
+const made = (await import("./sound.js")).createSound();
 bindSound(made);
 if (localStorage.audio !== "off") made.warm();
 sound.volume(+(localStorage.volume ?? 0.8));
 if ($("home").open) sound.bed("menu");
-}),
-),
-);
+}, 1500);
 if (location.hash.startsWith("#join=")) joinByLink();
 else {
 const alive = await request("/alive").catch(() => null);
