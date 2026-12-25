@@ -1,63 +1,63 @@
 #lenses {
-  position: fixed;
-  inset: auto 176px 134px auto;
-  margin: 0;
-  padding: var(--s1);
+position: fixed;
+inset: auto 176px 134px auto;
+margin: 0;
+padding: var(--s1);
 }
 #lenses:popover-open {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+display: flex;
+flex-direction: column;
+gap: 2px;
 }
 #lenses button {
-  justify-content: flex-start;
-  background: none;
-  box-shadow: none;
+justify-content: flex-start;
+background: none;
+box-shadow: none;
 }
 #lenses button:hover,
 #lenses button[aria-pressed="true"] {
-  background: var(--fill);
+background: var(--fill);
 }
 @media (max-width: 700px) {
-  #lenses {
-    inset: auto 8px 84px auto;
-  }
-  body.lenses-open:not(#_) #menu {
-    visibility: hidden;
-  }
+#lenses {
+inset: auto 8px 84px auto;
+}
+body.lenses-open:not(#_) #menu {
+visibility: hidden;
+}
 }
 #find {
-  position: fixed;
-  inset: 72px 0 auto;
-  margin: 0 auto;
-  width: max-content;
-  padding: var(--s1);
+position: fixed;
+inset: 72px 0 auto;
+margin: 0 auto;
+width: max-content;
+padding: var(--s1);
 }
 #find:popover-open {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
+display: flex;
+align-items: center;
+gap: var(--s1);
 }
 #find input {
-  width: 230px;
+width: 230px;
 }
 #find output {
-  min-width: 9ch;
-  text-align: center;
-  white-space: nowrap;
+min-width: 9ch;
+text-align: center;
+white-space: nowrap;
 }
 
 body.find-open:not(#_) :is(#news, #moment) {
-  display: none;
+display: none;
 }
 @media (max-width: 700px) {
-  #find {
-    inset: 72px 8px auto;
-    width: auto;
-  }
-  #find input {
-    flex: 1;
-    width: 0;
-    min-width: 0;
-  }
+#find {
+inset: 72px 8px auto;
+width: auto;
+}
+#find input {
+flex: 1;
+width: 0;
+min-width: 0;
+}
 }

@@ -1,301 +1,301 @@
       #war button.act em {
-        color: #f0c9bd;
-      }
-      #stats button.age-mark {
-        min-height: 0;
-        margin-left: var(--s2);
-      }
-      #stats button.age-mark:not([data-age="heroic"]) {
-        background: none;
-      }
-      #moment .picks {
-        display: flex;
-        gap: var(--s3);
-        padding: 0 var(--s4) var(--s4);
-      }
-      #moment .picks:empty {
-        display: none;
-      }
-      @media (max-width: 700px) {
-        #stats button.age-mark {
-          margin: 0;
-          padding: 0 6px;
-          font-size: 11px;
-          line-height: 13px;
-        }
-      }
-      .age-mark {
-        display: inline-block;
-        padding: 0 8px;
-        border-radius: 999px;
-        font: italic 400 14px/20px var(--serif);
-        box-shadow: inset 0 0 0 1px currentColor;
-      }
-      .age-mark[data-age="golden"] {
-        color: #efbf4f;
-      }
-      .age-mark[data-age="heroic"] {
-        color: #21180e;
-        background: #efbf4f;
-        box-shadow: 0 0 12px #efbf4f80;
-      }
-      .age-mark[data-age="dark"] {
-        color: #a9a0b8;
-      }
-      .state-mark {
-        display: inline-grid;
-        place-items: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        background: #19130e;
-        box-shadow: 0 0 0 2px var(--kind, #c9a45c);
-      }
-      .state-mark[data-type="Scientific"] {
-        --kind: #84c7e0;
-      }
-      .state-mark[data-type="Cultural"] {
-        --kind: #d6aadd;
-      }
-      .state-mark[data-type="Trade"] {
-        --kind: #e9c35b;
-      }
-      .state-mark[data-type="Industrial"] {
-        --kind: #eda36c;
-      }
-      .state-mark[data-type="Military"] {
-        --kind: #e2705f;
-      }
-      #tree-tabs,
-      #government-tabs {
-        display: flex;
-        gap: var(--s1);
-        justify-content: center;
-        padding: var(--s1);
-      }
-      #tree-tabs[hidden] {
-        display: none;
-      }
-      #tree-tabs button,
-      #government-tabs button {
-        min-height: 44px;
-        min-width: 140px;
-      }
-      #tree-tabs button[hidden] {
-        display: none;
-      }
-      #stats button.y4 small {
-        color: var(--quiet);
-      }
-      @media (max-width: 700px) {
-        #tree-tabs,
-        #government-tabs {
-          order: 1;
-        }
-        #tree-tabs button,
-        #government-tabs button {
-          flex: 1;
-          min-width: 0;
-          min-height: 48px;
-        }
-        #stats button.y4 small {
-          display: none;
-        }
-      }
-      [data-nation="Rome"] {
-        --art: url(portrait-0.webp); --art-t: var(--t-portrait-0, none);
-        --banner: #b5322c;
-      }
-      [data-nation="Egypt"] {
-        --art: url(portrait-1.webp); --art-t: var(--t-portrait-1, none);
-        --banner: #c8951c;
-      }
-      [data-nation="Mongolia"] {
-        --art: url(portrait-2.webp); --art-t: var(--t-portrait-2, none);
-        --banner: #7a4ea3;
-      }
-      [data-nation="Greece"] {
-        --art: url(portrait-3.webp); --art-t: var(--t-portrait-3, none);
-        --banner: #3f8fd2;
-      }
-      [data-nation="Norway"] {
-        --art: url(portrait-4.webp); --art-t: var(--t-portrait-4, none);
-        --banner: #24796b;
-      }
-      [data-nation="China"] {
-        --art: url(portrait-5.webp); --art-t: var(--t-portrait-5, none);
-        --banner: #e8702a;
-      }
-      [data-nation="France"] {
-        --art: url(portrait-6.webp); --art-t: var(--t-portrait-6, none);
-        --banner: #3a4a9f;
-      }
-      [data-nation="Ottomans"] {
-        --art: url(portrait-7.webp); --art-t: var(--t-portrait-7, none);
-        --banner: #8c1f4a;
-      }
-      [data-nation="Nubia"] {
-        --art: url(portrait-8.webp); --art-t: var(--t-portrait-8, none);
-        --banner: #6b4a2b;
-      }
-      [data-nation="Gran Colombia"] {
-        --art: url(portrait-9.webp); --art-t: var(--t-portrait-9, none);
-        --banner: #c9b23a;
-      }
-      [data-nation="Sumeria"] {
-        --art: url(portrait-10.webp); --art-t: var(--t-portrait-10, none);
-        --banner: #8a8f3a;
-      }
-      [data-nation="Aztec"] {
-        --art: url(portrait-11.webp); --art-t: var(--t-portrait-11, none);
-        --banner: #2f9e5b;
-      }
-      [data-nation="Persia"] {
-        --art: url(portrait-12.webp); --art-t: var(--t-portrait-12, none);
-        --banner: #b8468c;
-      }
-      [data-nation="Japan"] {
-        --art: url(portrait-13.webp); --art-t: var(--t-portrait-13, none);
-        --banner: #d9d3c2;
-      }
-      #saves-body {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
-        gap: var(--s3);
-        align-content: start;
-        padding-top: var(--s3);
-      }
-      #saves-body > p {
-        grid-column: 1 / -1;
-      }
-      #saves-body article {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        align-items: stretch;
-        gap: var(--s2);
-        margin: 0;
-        padding: 0 var(--s3) var(--s3);
-        overflow: hidden;
-        background: #241a12f2;
-        box-shadow:
-          inset 0 0 0 1px #c9a45c59,
-          0 8px 22px #0007;
-      }
-      #saves-body article::before {
-        content: "";
-        height: 132px;
-        margin: 0 calc(-1 * var(--s3));
-        background: var(--art, linear-gradient(#4a3927, #241a12)) 50% 4% /
-          cover, var(--art-t, none) 50% 4% /
-          cover;
-        box-shadow:
-          inset 0 -4px 0 var(--banner, #c9a45c),
-          inset 0 -44px 40px -20px #241a12;
-      }
-      #saves-body article > .dot {
-        display: none;
-      }
-      #saves-body .world {
-        position: absolute;
-        top: 58px;
-        right: 8px;
-        width: 94px;
-        height: 64px;
-        object-fit: cover;
-        border-radius: var(--r2);
-        border: 2px solid #c9a45c;
-        background: #2b2018;
-        box-shadow: 0 4px 12px #000a;
-      }
-      #saves-body article > .name {
-        flex: 1;
-        min-width: 0;
-      }
-      #saves-body article > .name h2 {
-        font-size: 20px;
-      }
-      #saves-body article > .name ~ small {
-        margin: 0;
-        min-height: var(--tap);
-        display: flex;
-        align-items: center;
-        color: var(--brass);
-      }
-      #saves-body article > [data-act="resume"] {
-        margin: 0;
-        background: var(--ox);
-        color: #faf6ec;
-        box-shadow: inset 0 0 0 1px var(--brass);
-      }
-      #saves-body article > [data-act="fromturn"] {
-        margin: 0;
-      }
-      #saves-body article > .rewind {
-        margin: 0;
-        flex-wrap: wrap;
-      }
-      .roads {
-        display: grid;
-        gap: 0 var(--s3);
-      }
-      #nations-body article[data-nation] .dot {
-        background: var(--art) 50% 8% / cover, var(--art-t, none) 50% 8% / cover;
-        box-shadow: none;
-        border-bottom: 4px solid var(--nation);
-        clip-path: none;
-        border-radius: var(--r1);
-        width: 64px;
-        height: 80px;
-      }
-      @media (min-width: 701px) {
-        .roads {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          align-items: stretch;
-        }
-        .roads > .why-way {
-          grid-column: 1 / -1;
-          order: 1;
-        }
-        #nations-body .roads > button.way {
-          display: flex;
-          flex-direction: column;
-          align-items: stretch;
-          justify-content: flex-start;
-          gap: var(--s2);
-          margin: 0 0 var(--s3);
-          padding: 0 var(--s4) var(--s3);
-          overflow: hidden;
-          background: #241a12f2;
-        }
-        #nations-body .roads > button.way::before {
-          content: "";
-          flex: none;
-          height: min(170px, 24dvh);
-          margin: 0 calc(-1 * var(--s4));
-          background:
-            var(--road) center / cover, var(--road-t, none) center / cover,
-            linear-gradient(#4a3927, #241a12);
-          box-shadow:
-            inset 0 -3px 0 #c9a45c,
-            inset 0 -50px 44px -22px #241a12;
-        }
-        #nations-body .roads > button.way .what b {
-          font: 400 24px/1.2 var(--serif);
-        }
-        #nations-body .roads > button.way[data-b="science"] {
-          --road: url(t-rocketry.webp);
-        }
-        #nations-body .roads > button.way[data-b="conquest"] {
-          --road: url(unit-legionary.webp);
-        }
-        #nations-body .roads > button.way[data-b="score"] {
-          --road: url(b-great-library.webp);
-        }
-        #nations-body article[data-nation] .dot {
-          width: 132px;
-          height: 148px;
-          border-bottom-width: 5px;
-        }
-      }
+color: #f0c9bd;
+}
+#stats button.age-mark {
+min-height: 0;
+margin-left: var(--s2);
+}
+#stats button.age-mark:not([data-age="heroic"]) {
+background: none;
+}
+#moment .picks {
+display: flex;
+gap: var(--s3);
+padding: 0 var(--s4) var(--s4);
+}
+#moment .picks:empty {
+display: none;
+}
+@media (max-width: 700px) {
+#stats button.age-mark {
+margin: 0;
+padding: 0 6px;
+font-size: 11px;
+line-height: 13px;
+}
+}
+.age-mark {
+display: inline-block;
+padding: 0 8px;
+border-radius: 999px;
+font: italic 400 14px/20px var(--serif);
+box-shadow: inset 0 0 0 1px currentColor;
+}
+.age-mark[data-age="golden"] {
+color: #efbf4f;
+}
+.age-mark[data-age="heroic"] {
+color: #21180e;
+background: #efbf4f;
+box-shadow: 0 0 12px #efbf4f80;
+}
+.age-mark[data-age="dark"] {
+color: #a9a0b8;
+}
+.state-mark {
+display: inline-grid;
+place-items: center;
+width: 28px;
+height: 28px;
+border-radius: 50%;
+background: #19130e;
+box-shadow: 0 0 0 2px var(--kind, #c9a45c);
+}
+.state-mark[data-type="Scientific"] {
+--kind: #84c7e0;
+}
+.state-mark[data-type="Cultural"] {
+--kind: #d6aadd;
+}
+.state-mark[data-type="Trade"] {
+--kind: #e9c35b;
+}
+.state-mark[data-type="Industrial"] {
+--kind: #eda36c;
+}
+.state-mark[data-type="Military"] {
+--kind: #e2705f;
+}
+#tree-tabs,
+#government-tabs {
+display: flex;
+gap: var(--s1);
+justify-content: center;
+padding: var(--s1);
+}
+#tree-tabs[hidden] {
+display: none;
+}
+#tree-tabs button,
+#government-tabs button {
+min-height: 44px;
+min-width: 140px;
+}
+#tree-tabs button[hidden] {
+display: none;
+}
+#stats button.y4 small {
+color: var(--quiet);
+}
+@media (max-width: 700px) {
+#tree-tabs,
+#government-tabs {
+order: 1;
+}
+#tree-tabs button,
+#government-tabs button {
+flex: 1;
+min-width: 0;
+min-height: 48px;
+}
+#stats button.y4 small {
+display: none;
+}
+}
+[data-nation="Rome"] {
+--art: url(portrait-0.webp); --art-t: var(--t-portrait-0, none);
+--banner: #b5322c;
+}
+[data-nation="Egypt"] {
+--art: url(portrait-1.webp); --art-t: var(--t-portrait-1, none);
+--banner: #c8951c;
+}
+[data-nation="Mongolia"] {
+--art: url(portrait-2.webp); --art-t: var(--t-portrait-2, none);
+--banner: #7a4ea3;
+}
+[data-nation="Greece"] {
+--art: url(portrait-3.webp); --art-t: var(--t-portrait-3, none);
+--banner: #3f8fd2;
+}
+[data-nation="Norway"] {
+--art: url(portrait-4.webp); --art-t: var(--t-portrait-4, none);
+--banner: #24796b;
+}
+[data-nation="China"] {
+--art: url(portrait-5.webp); --art-t: var(--t-portrait-5, none);
+--banner: #e8702a;
+}
+[data-nation="France"] {
+--art: url(portrait-6.webp); --art-t: var(--t-portrait-6, none);
+--banner: #3a4a9f;
+}
+[data-nation="Ottomans"] {
+--art: url(portrait-7.webp); --art-t: var(--t-portrait-7, none);
+--banner: #8c1f4a;
+}
+[data-nation="Nubia"] {
+--art: url(portrait-8.webp); --art-t: var(--t-portrait-8, none);
+--banner: #6b4a2b;
+}
+[data-nation="Gran Colombia"] {
+--art: url(portrait-9.webp); --art-t: var(--t-portrait-9, none);
+--banner: #c9b23a;
+}
+[data-nation="Sumeria"] {
+--art: url(portrait-10.webp); --art-t: var(--t-portrait-10, none);
+--banner: #8a8f3a;
+}
+[data-nation="Aztec"] {
+--art: url(portrait-11.webp); --art-t: var(--t-portrait-11, none);
+--banner: #2f9e5b;
+}
+[data-nation="Persia"] {
+--art: url(portrait-12.webp); --art-t: var(--t-portrait-12, none);
+--banner: #b8468c;
+}
+[data-nation="Japan"] {
+--art: url(portrait-13.webp); --art-t: var(--t-portrait-13, none);
+--banner: #d9d3c2;
+}
+#saves-body {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+gap: var(--s3);
+align-content: start;
+padding-top: var(--s3);
+}
+#saves-body > p {
+grid-column: 1 / -1;
+}
+#saves-body article {
+position: relative;
+display: flex;
+flex-direction: column;
+flex-wrap: nowrap;
+align-items: stretch;
+gap: var(--s2);
+margin: 0;
+padding: 0 var(--s3) var(--s3);
+overflow: hidden;
+background: #241a12f2;
+box-shadow:
+inset 0 0 0 1px #c9a45c59,
+0 8px 22px #0007;
+}
+#saves-body article::before {
+content: "";
+height: 132px;
+margin: 0 calc(-1 * var(--s3));
+background: var(--art, linear-gradient(#4a3927, #241a12)) 50% 4% /
+cover, var(--art-t, none) 50% 4% /
+cover;
+box-shadow:
+inset 0 -4px 0 var(--banner, #c9a45c),
+inset 0 -44px 40px -20px #241a12;
+}
+#saves-body article > .dot {
+display: none;
+}
+#saves-body .world {
+position: absolute;
+top: 58px;
+right: 8px;
+width: 94px;
+height: 64px;
+object-fit: cover;
+border-radius: var(--r2);
+border: 2px solid #c9a45c;
+background: #2b2018;
+box-shadow: 0 4px 12px #000a;
+}
+#saves-body article > .name {
+flex: 1;
+min-width: 0;
+}
+#saves-body article > .name h2 {
+font-size: 20px;
+}
+#saves-body article > .name ~ small {
+margin: 0;
+min-height: var(--tap);
+display: flex;
+align-items: center;
+color: var(--brass);
+}
+#saves-body article > [data-act="resume"] {
+margin: 0;
+background: var(--ox);
+color: #faf6ec;
+box-shadow: inset 0 0 0 1px var(--brass);
+}
+#saves-body article > [data-act="fromturn"] {
+margin: 0;
+}
+#saves-body article > .rewind {
+margin: 0;
+flex-wrap: wrap;
+}
+.roads {
+display: grid;
+gap: 0 var(--s3);
+}
+#nations-body article[data-nation] .dot {
+background: var(--art) 50% 8% / cover, var(--art-t, none) 50% 8% / cover;
+box-shadow: none;
+border-bottom: 4px solid var(--nation);
+clip-path: none;
+border-radius: var(--r1);
+width: 64px;
+height: 80px;
+}
+@media (min-width: 701px) {
+.roads {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+align-items: stretch;
+}
+.roads > .why-way {
+grid-column: 1 / -1;
+order: 1;
+}
+#nations-body .roads > button.way {
+display: flex;
+flex-direction: column;
+align-items: stretch;
+justify-content: flex-start;
+gap: var(--s2);
+margin: 0 0 var(--s3);
+padding: 0 var(--s4) var(--s3);
+overflow: hidden;
+background: #241a12f2;
+}
+#nations-body .roads > button.way::before {
+content: "";
+flex: none;
+height: min(170px, 24dvh);
+margin: 0 calc(-1 * var(--s4));
+background:
+var(--road) center / cover, var(--road-t, none) center / cover,
+linear-gradient(#4a3927, #241a12);
+box-shadow:
+inset 0 -3px 0 #c9a45c,
+inset 0 -50px 44px -22px #241a12;
+}
+#nations-body .roads > button.way .what b {
+font: 400 24px/1.2 var(--serif);
+}
+#nations-body .roads > button.way[data-b="science"] {
+--road: url(t-rocketry.webp);
+}
+#nations-body .roads > button.way[data-b="conquest"] {
+--road: url(unit-legionary.webp);
+}
+#nations-body .roads > button.way[data-b="score"] {
+--road: url(b-great-library.webp);
+}
+#nations-body article[data-nation] .dot {
+width: 132px;
+height: 148px;
+border-bottom-width: 5px;
+}
+}

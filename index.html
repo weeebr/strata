@@ -1,500 +1,501 @@
 <!doctype html>
 <html lang="en">
-  <head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Strata</title>
-    <meta
-      name="description"
-      content="Lead a nation from its first city to Spaceflight: found cities, research, hold your own against two rivals. Free, in your browser, no account."
-    />
-    <meta name="theme-color" content="#19130e" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Strata" />
-    <meta
-      property="og:description"
-      content="Lead a nation from its first city to Spaceflight: found cities, research, hold your own against two rivals. Free, in your browser, no account."
-    />
-    <meta property="og:image" content="https://weeebr.github.io/strata/cover.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/png" href="icon.png" />
-    <link rel="apple-touch-icon" href="icon.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="./stubs.css" />
-    <link rel="stylesheet" href="./style-01-base.css" />
-    <link rel="stylesheet" href="./style-02-moment.css" />
-    <link rel="stylesheet" href="./style-03-side.css" />
-    <link rel="stylesheet" href="./style-03-minor.css" />
-    <link rel="stylesheet" href="./style-04-home.css" />
-    <link rel="stylesheet" href="./style-05-news.css" />
-    <link rel="stylesheet" href="./style-06-new.css" />
-    <link rel="stylesheet" href="./style-07-tree.css" />
-    <link rel="stylesheet" href="./style-08-splash.css" />
-    <link rel="stylesheet" href="./style-09-open-research.css" />
-    <link rel="stylesheet" href="./style-10-nations-body.css" />
-    <link rel="stylesheet" href="./style-11-pick-nation.css" />
-    <link rel="stylesheet" href="./style-12-end.css" />
-    <link rel="stylesheet" href="./style-13-legend.css" />
-    <link rel="stylesheet" href="./style-13-wall.css" />
-    <link rel="stylesheet" href="./style-14-war.css" />
-    <link rel="stylesheet" href="./style-15-saves-body.css" />
-    <link rel="stylesheet" href="./style-16-research.css" />
-    <link rel="stylesheet" href="./style-17-new-form.css" />
-    <link rel="stylesheet" href="./style-18-stats.css" />
-    <link rel="stylesheet" href="./style-18-goto.css" />
-    <link rel="stylesheet" href="./style-19-status.css" />
-    <link rel="stylesheet" href="./style-20-pedia.css" />
-    <link rel="stylesheet" href="./style-nations.css" />
-    <link rel="stylesheet" href="./style-21-deal.css" />
-    <link rel="stylesheet" href="./style-21-nations.css" />
-    <link rel="stylesheet" href="./style-phone.css" />
-    <link rel="stylesheet" href="./style-21-screens.css" />
-    <link rel="stylesheet" href="./leader.css" />
-    <link rel="stylesheet" href="./empire.css" />
-    <link rel="stylesheet" href="./pictures.css" />
-    <link rel="stylesheet" href="./pictures-2.css" />
-    <link rel="stylesheet" href="./style-22-scroll.css" />
-    <link rel="stylesheet" href="./style-23-motion.css" />
-    <link rel="stylesheet" href="./style-24-newgame.css" />
-    <link rel="stylesheet" href="./style-25-overlays.css" />
-    <link rel="stylesheet" href="./style-25-queue.css" />
-    <link rel="stylesheet" href="./style-26-lenses.css" />
-    <link rel="stylesheet" href="./style-27-swap.css" />
-    <link rel="stylesheet" href="./style-29-site.css" />
-    <link rel="stylesheet" href="./style-28-end-footer.css" />
-    <link rel="stylesheet" href="./style-30-menu.css" />
-    <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./style-32-roll.css" />
-    <link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-scene.css" />
-    <link rel="preload" as="image" href="bg-menu.webp" />
-    <link rel="modulepreload" href="./game.js" />
-    <link rel="modulepreload" href="./tips.js" />
-    <link rel="modulepreload" href="./why.js" />
-    <link rel="modulepreload" href="./actions.js" />
-    <link rel="modulepreload" href="./hud.js" />
-    <link rel="modulepreload" href="./leader.js" />
-    <link rel="modulepreload" href="./empire.js" />
-    <link rel="modulepreload" href="./input.js" />
-    <link rel="modulepreload" href="./input-panels.js" />
-    <link rel="modulepreload" href="./flags.js" />
-    <link rel="modulepreload" href="./input-map.js" />
-    <link rel="modulepreload" href="./link.js" />
-    <link rel="modulepreload" href="./moments.js" />
-    <link rel="modulepreload" href="./page.js" />
-    <link rel="modulepreload" href="./city-states.js" />
-    <link rel="modulepreload" href="./panels.js" />
-    <link rel="modulepreload" href="./play.js" />
-    <link rel="modulepreload" href="./screens.js" />
-    <link rel="modulepreload" href="./nation-words.js" />
-    <link rel="modulepreload" href="./tree.js" />
-    <link rel="modulepreload" href="./pedia.js" />
-    <link rel="modulepreload" href="./pedia-rules.js" />
-    <link rel="modulepreload" href="./world.js" />
-    <link rel="modulepreload" href="./world-tables.js" />
-    <link rel="modulepreload" href="./world-ground.js" />
-    <link rel="modulepreload" href="./world-scenery.js" />
-    <link rel="modulepreload" href="./world-acts.js" />
-    <link rel="modulepreload" href="./templates-map.js" />
-    <link rel="modulepreload" href="./templates-screens.js" />
-    <link rel="modulepreload" href="./deal.js" />
-    <link rel="modulepreload" href="./choice.js" />
-    <link rel="modulepreload" href="./war.js" />
-    <link rel="modulepreload" href="./roll.js" />
-    <link rel="modulepreload" href="./sea.js" />
-    <link rel="modulepreload" href="./pictures.js" />
-    <link rel="modulepreload" href="./models.js" />
-    <link rel="modulepreload" href="./models-base.js" />
-    <link rel="modulepreload" href="./models-shapes.js" />
-    <link rel="modulepreload" href="./models-wild.js" />
-    <link rel="modulepreload" href="./models-town.js" />
-    <link rel="modulepreload" href="./models-squads.js" />
-    <link rel="modulepreload" href="./shaders.js" />
-    <link rel="modulepreload" href="./figures.js" />
-    <link rel="modulepreload" href="./figures-base.js" />
-    <link rel="modulepreload" href="./figures-people.js" />
-    <link rel="modulepreload" href="./figures-ranks.js" />
-    <link rel="modulepreload" href="./figures-arms.js" />
-    <link rel="modulepreload" href="./figures-engines.js" />
-    <link rel="modulepreload" href="./figures-beasts.js" />
-    <link rel="modulepreload" href="./figures-modern.js" />
-    <link rel="modulepreload" href="./kit.js" />
-    <link rel="modulepreload" href="./people.js" />
-    <link rel="modulepreload" href="./gear.js" />
-    <link rel="preload" as="script" href="./icons.js" />
-    <link rel="preload" as="script" href="./icons-works.js" />
-  </head>
-  <body class="loading">
-    <script src="./icons.js"></script>
-    <script src="./icons-works.js"></script>
-    <div id="map">
-      <canvas id="world"></canvas>
-      <canvas id="flat" aria-hidden="true" hidden></canvas>
-      <canvas id="overlay" aria-hidden="true"></canvas>
-      <div id="splash">
-        <div>
-          <h1>Strata</h1>
-          <p>Loading the game.</p>
-        </div>
-      </div>
-      <div id="labels">
-        <svg id="route"><polyline /><g></g></svg>
-      </div>
-    </div>
-    <div id="band" aria-hidden="true"></div>
-    <button id="lens" class="k-frame" popovertarget="lenses" aria-label="Map lenses" title="Map lenses (4, 5, 6 or O next, Y yields)" aria-pressed="false">
-      <i ><svg class="icon"><use href="#i-food" /></svg
-      ></i>
-    </button>
-    <div id="legend" class="k-plate" hidden></div>
-    <div id="lenses" class="panel" popover aria-label="Map lenses">
-      <button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button>
-      <button data-act="lens" data-b="settle" title="Key 4">Settler</button>
-      <button data-act="lens" data-b="political" title="Key 6" data-rule="Map lenses">Owners</button>
-      <button data-act="lens" data-b="government" title="Key 5">Governments</button>
-      <button data-act="lens" data-b="">No lens</button>
-      <button data-act="flat" data-rule="Map lenses" title="Key K">Flat view</button>
-      <button data-act="search" data-rule="Search on the map">Search the map</button>
-    </div>
-    <div id="find" class="panel" popover aria-label="Search the map">
-      <input id="find-text" type="search" placeholder="Resource, terrain, unit, city" aria-label="Search the map" autocomplete="off" />
-      <output id="find-count"></output>
-      <button id="find-back" class="square" aria-label="Previous" title="Previous (Shift Enter)">‹</button>
-      <button id="find-next" class="square" aria-label="Next" title="Next (Enter)">›</button>
-    </div>
-    <canvas id="minimap" width="220" height="150" aria-label="Small map" ></canvas>
-    <div id="status" class="panel">
-      <div id="stats"></div>
-      <button id="open-research" data-act="research">Research</button>
-    </div>
-    <div id="crest"></div>
-    <nav>
-      <button id="sound" data-act="sound" aria-label="Sound" aria-pressed="false" >
-        <svg class="icon"><use href="#i-mute" /></svg><span>Sound</span>
-      </button>
-      <button id="nations-button" data-act="nations">Nations</button>
-      <button class="square" popovertarget="menu" aria-label="Menu" title="Menu" >
-        <svg class="icon"><use href="#i-menu" /></svg>
-      </button>
-    </nav>
-    <div id="menu" class="panel" popover>
-      <button data-act="home">Main menu</button>
-      <button data-act="new">New game</button>
-      <button data-act="saves">Saved games</button><button id="retire-menu" data-act="retire" hidden>Retire</button>
-      <hr />
-      <button data-act="pedia">Encyclopedia</button>
-      <button data-act="roll">Cities and units</button>
-      <button data-act="log">News</button>
-      <hr />
-      <button popovertarget="lenses">Map lenses</button>
-      <button id="yields-menu" data-act="yields" aria-pressed="false"> Yields on the map </button>
-      <button id="keys-menu" data-act="keys">Keys</button>
-      <hr />
-      <button id="hints" data-act="hints" aria-pressed="true">Hints on</button>
-      <button data-act="rehint">Show hints again</button>
-      <button id="moments-mode" data-act="moments">Moments: Full</button>
-      <button id="follow" data-act="follow" aria-pressed="true"> Go to the next thing: on </button>
-      <hr />
-      <div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
-    </div>
-    <div id="simbar" class="panel" hidden>
-      <div id="sim-nations" role="group" aria-label="Watch as"></div>
-      <div id="sim-pace" role="group" aria-label="Speed">
-        <button data-act="pace" data-b="fast">Fast</button
-        ><button data-act="pace" data-b="slow">Slow</button>
-      </div>
-      <button data-act="home">Main menu</button>
-    </div>
-    <div id="hint" class="panel" popover="manual" hidden role="status" style=" position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding-right: var(--s3); pointer-events: none; " ></div>
-    <div id="feed">
-      <div id="moment" class="panel" hidden role="status"></div>
-      <ul id="news" class="panel" hidden aria-live="polite"></ul>
-    </div>
-    <aside id="side" class="panel" hidden></aside>
-    <div id="hover" class="panel" hidden></div>
-    <div id="choice" class="panel" hidden></div>
-    <button id="main" class="act" disabled>Loading...</button>
-    <button id="still" class="panel" data-act="still" title="Go to the next one. Key: N" hidden ></button>
-    <p id="link" class="panel" role="status" hidden></p>
-    <div id="tip" popover="manual" role="tooltip"></div>
-    <dialog id="home" aria-label="Main menu">
-      <div>
-        <h1>Strata</h1>
-        <p>Lead a nation from the first city to the last turn.</p>
-        <div class="ways">
-          <section>
-            <h2>Single player</h2>
-            <p>You against the computer.</p>
-            <button id="home-continue" class="act" data-act="home-single" ></button
-            ><button id="home-new" data-act="home-new">New game</button
-            ><button data-act="saves">Saved games</button
-            ><button data-act="fame">Hall of fame</button>
-          </section>
-          <section id="home-multi" hidden>
-            <h2>Multiplayer</h2>
-            <p>Two people in the same wifi, both taking their turn at once.</p>
-            <button id="home-together" class="act" data-act="home-result" hidden ></button
-            ><button data-act="together">Play together</button>
-          </section>
-          <section>
-            <h2>Simulation</h2>
-            <p>
-              The computer plays every nation. Watch through the eyes of any of
-              them.
-            </p>
-            <button data-act="simulate">Watch a game</button>
-          </section>
-        </div>
-        <div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
-      </div>
-    </dialog>
-    <dialog id="new">
-      <form id="new-form">
-        <header>
-          <h1>New game</h1>
-          <button type="button" class="quiet square" data-act="dismiss" aria-label="Close" >
-            <svg class="icon"><use href="#i-close" /></svg>
-          </button>
-        </header>
-        <div>
-          <p id="new-ways" style="margin: var(--s2) 0 0"></p>
-          <h3>Nation</h3>
-        </div>
-        <div id="pick-nation"></div>
-        <fieldset class="choice">
-          <legend>World</legend>
-          <div id="pick-world" class="choice"></div>
-          <p>Map size</p>
-          <div id="pick-size" class="choice"><label><input type="radio" name="rivals" value="2" checked /><span>Compact</span></label><label><input type="radio" name="rivals" value="1" /><span>Duel</span></label><label><input type="radio" name="rivals" value="3" /><span>Tiny</span></label><label><input type="radio" name="rivals" value="5" /><span>Small</span></label><label><input type="radio" name="rivals" value="7" /><span>Standard</span></label><label><input type="radio" name="rivals" value="9" /><span>Large</span></label><label><input type="radio" name="rivals" value="11" /><span>Huge</span></label></div>
-          <small class="size-line"><span data-r="2">3 nations and 4 city-states on a small, quick map.</span><span data-r="1">2 nations and 3 city-states.</span><span data-r="3">4 nations and 6 city-states.</span><span data-r="5">6 nations and 9 city-states.</span><span data-r="7">8 nations and 12 city-states.</span><span data-r="9">10 nations and 15 city-states.</span><span data-r="11">12 nations and 18 city-states.</span></small>
-          <p>Game speed</p>
-          <div id="pick-speed" class="choice"><label><input type="radio" name="speed" value="0" /><span>Online</span></label><label><input type="radio" name="speed" value="1" /><span>Quick</span></label><label><input type="radio" name="speed" value="2" checked /><span>Standard</span></label><label><input type="radio" name="speed" value="3" /><span>Epic</span></label><label><input type="radio" name="speed" value="4" /><span>Marathon</span></label></div>
-          <small class="speed-line"><span data-s="0">Everything costs half. The game ends at turn 250.</span><span data-s="1">Everything costs a third less. The game ends at turn 330.</span><span data-s="2">The usual pace. The game ends at turn 500.</span><span data-s="3">Everything costs half more. The game still ends at turn 500, mostly on score.</span><span data-s="4">Everything costs three times as much. The game still ends at turn 500, mostly on score.</span></small>
-        </fieldset>
-        <fieldset class="choice">
-          <legend>Difficulty</legend>
-          <div id="pick-level" class="choice">
-            <label ><input type="radio" name="level" value="1" checked /><span >Hard</span
-              ></label
-            ><label ><input type="radio" name="level" value="0" /><span >Easy</span
-              ></label
-            >
-          </div>
-          <small class="level-line" ><span data-l="1">Rivals play as well as they know how.</span
-            ><span data-l="0" >Rivals play as they did one version ago.</span
-            ></small
-          >
-        </fieldset>
-        <details class="more">
-          <summary>More</summary>
-          <label >World number (optional)<input id="pick-seed" name="seed" type="number" min="1" max="99999" placeholder="random" /><small>The same number gives the same map.</small></label
-          >
-        </details>
-        <p id="kept-here" hidden>
-          <small>Games are saved here for this build only.</small>
-        </p>
-        <p id="new-error" class="fight" role="alert" hidden></p>
-        <div class="actions">
-          <button type="button" class="quiet" data-act="dismiss">Cancel</button
-          ><button class="act" autofocus>Start game</button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="war" aria-labelledby="war-title"></dialog>
-    <dialog id="deal">
-      <button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
-      <div id="deal-body"></div>
-    </dialog>
-    <dialog id="government">
-      <header>
-        <div class="what">
-          <h1 id="government-name"></h1>
-          <p id="government-free" class="free" role="status"></p>
-        </div>
-        <button class="quiet square" data-act="dismiss" aria-label="Close" autofocus >
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <div id="government-tabs" role="group" aria-label="Trees">
-        <button data-act="tab" data-b="techs">Technologies</button
-        ><button data-act="tab" data-b="civics">Civics</button
-        ><button data-act="tab" data-b="government" aria-pressed="true"> Government </button>
-      </div>
-      <button class="waits" data-act="waits" hidden></button>
-      <div id="government-body"></div>
-    </dialog>
-    <dialog id="research">
-      <header style="flex-wrap: wrap">
-        <h2 id="research-title">Research</h2>
-        <button class="quiet square" id="tree-search" aria-label="Find in research" >
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" >
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="M15.5 15.5 21 21" />
-          </svg></button
-        ><input id="tree-find" type="search" placeholder="Find technology, unit or building" aria-label="Find in research" style="flex: 1 1 170px; min-width: 0" /><button data-act="studying">To my study</button
-        ><button class="quiet square" data-act="dismiss" aria-label="Close" autofocus >
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <div id="tree-tabs" role="group" aria-label="Trees">
-        <button data-act="tab" data-b="techs">Technologies</button
-        ><button data-act="tab" data-b="civics">Civics</button
-        ><button data-act="tab" data-b="government">Government</button>
-      </div>
-      <button class="waits" data-act="waits" hidden></button>
-      <p id="tree-way" role="status" hidden style="margin: 0; padding: var(--s1) var(--s4)" ></p>
-      <div id="tree-eras" role="group" aria-label="Eras" style=" display: flex; flex: none; gap: var(--s1); overflow-x: auto; scrollbar-width: none; padding: var(--s1) var(--s2); " ></div>
-      <div id="tree" style="flex: 1"><div id="tree-sheet"></div></div>
-    </dialog>
-    <dialog id="leader" aria-labelledby="leader-name">
-      <button class="quiet square" data-act="dismiss" aria-label="Close">
-        <svg class="icon"><use href="#i-close" /></svg>
-      </button>
-      <div id="leader-body"></div>
-    </dialog>
-    <dialog id="empire" closedby="any">
-      <header>
-        <h2>Empire</h2>
-        <div class="k-tabs" id="empire-tabs" role="group" aria-label="Report">
-          <button data-act="empiretab" data-b="cities">Cities</button>
-          <button data-act="empiretab" data-b="gold">Gold</button>
-          <button data-act="empiretab" data-b="resources">Resources</button>
-          <button data-act="empiretab" data-b="relations">Relations</button>
-        </div>
-        <button class="quiet square" data-act="dismiss" aria-label="Close">
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <div id="empire-body"></div>
-    </dialog>
-    <dialog id="nations">
-      <header>
-        <h1>Nations</h1>
-        <button class="quiet square" data-act="dismiss" aria-label="Close">
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <button class="waits" data-act="waits" hidden></button>
-      <div id="nations-body"></div>
-      <div id="way-card" class="panel" hidden></div>
-    </dialog>
-    <dialog id="saves">
-      <header>
-        <h1>Saved games</h1>
-        <button class="quiet square" data-act="dismiss" aria-label="Close">
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <div id="keep" hidden>
-        <small>These saves and exports work only with this build.</small>
-        <div class="actions">
-          <button data-act="export">Export games</button
-          ><button data-act="import">Import games</button>
-        </div>
-        <input id="import-file" type="file" accept=".json" hidden />
-      </div>
-      <div id="saves-body"></div>
-    </dialog>
-    <dialog id="log">
-      <header>
-        <h1>News</h1>
-        <button class="quiet square" data-act="dismiss" aria-label="Close">
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <div id="log-body"></div>
-    </dialog>
-    <dialog id="pedia" aria-label="Encyclopedia">
-      <header>
-        <h1>Encyclopedia</h1>
-        <input id="pedia-find" type="search" placeholder="Find anything" aria-label="Find in the encyclopedia" /><button class="quiet square" data-act="dismiss" aria-label="Close">
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <div id="pedia-kinds" role="group" aria-label="Kind"></div>
-      <div id="pedia-book">
-        <div id="pedia-list"></div>
-        <article id="pedia-page"></article>
-      </div>
-    </dialog>
-    <dialog id="keys">
-      <header>
-        <h1>Keys</h1>
-        <button class="quiet square" data-act="dismiss" aria-label="Close">
-          <svg class="icon"><use href="#i-close" /></svg>
-        </button>
-      </header>
-      <dl>
-        <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt> <dd>Next step, end the turn; <kbd>Space</kbd> skips a selected unit</dd>
-        <dt><kbd>Shift</kbd> <kbd>Enter</kbd></dt> <dd>End the turn at once</dd>
-        <dt><kbd>C</kbd></dt> <dd>Civics</dd>
-        <dt><kbd>Y</kbd></dt> <dd>Yields on the map</dd>
-        <dt><kbd>O</kbd></dt> <dd>Next map lens</dd>
-        <dt><kbd>K</kbd></dt> <dd>Flat view of the map</dd>
-        <dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt> <dd>Settler, government and owner lens</dd>
-        <dt><kbd>/</kbd></dt> <dd>Search the map</dd>
-        <dt><kbd>I</kbd> <kbd>F9</kbd></dt> <dd>Encyclopedia</dd>
-        <dt><kbd>P</kbd></dt> <dd>Cities and units</dd>
-        <dt><kbd>F7</kbd></dt> <dd>Government</dd>
-        <dt><kbd>G</kbd></dt> <dd>Stronger hex grid</dd>
-        <dt><kbd>N</kbd> <kbd>.</kbd></dt> <dd>Next unit that can still move</dd>
-        <dt><kbd>M</kbd> arrows <kbd>Enter</kbd></dt> <dd>Move or attack</dd>
-        <dt><kbd>B</kbd></dt> <dd>Found city</dd>
-        <dt><kbd>F</kbd></dt> <dd>Fortify</dd>
-        <dt><kbd>X</kbd> <kbd>Space</kbd></dt> <dd>Skip turn</dd>
-        <dt><kbd>Z</kbd> <kbd>H</kbd></dt> <dd>Sleep, heal or wake</dd>
-        <dt><kbd>E</kbd></dt> <dd>Explore</dd> <dt><kbd>R</kbd></dt> <dd>Aim an attack</dd> <dt>Drag a unit, or hold the right button</dt> <dd>Show the way, let go to move</dd>
-        <dt><kbd>U</kbd></dt> <dd>Upgrade the unit</dd>
-        <dt><kbd>Delete</kbd></dt> <dd>Disband, asks first</dd>
-        <dt><kbd>T</kbd></dt> <dd>Research</dd>
-        <dt><kbd>V</kbd> <kbd>F1</kbd></dt> <dd>Nations</dd>
-        <dt><kbd>L</kbd></dt> <dd>News</dd>
-        <dt><kbd>?</kbd></dt> <dd>This list</dd>
-        <dt>Arrows, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt> <dd>Move the view</dd>
-        <dt><kbd>Q</kbd>, <kbd>Shift</kbd> <kbd>Q</kbd></dt> <dd>Turn the view</dd>
-        <dt><kbd>+</kbd> <kbd>-</kbd></dt> <dd>Zoom</dd>
-        <dt><kbd>Esc</kbd></dt> <dd>Back one step, then the menu</dd>
-      </dl>
-    </dialog>
+<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Strata</title>
+<meta
+name="description"
+content="Lead a nation from its first city to Spaceflight: found cities, research, hold your own against two rivals. Free, in your browser, no account."
+/>
+<meta name="theme-color" content="#19130e" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Strata" />
+<meta
+property="og:description"
+content="Lead a nation from its first city to Spaceflight: found cities, research, hold your own against two rivals. Free, in your browser, no account."
+/>
+<meta property="og:image" content="https://weeebr.github.io/strata/cover.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="icon.png" />
+<link rel="apple-touch-icon" href="icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="./stubs.css" />
+<link rel="stylesheet" href="./style-01-base.css" />
+<link rel="stylesheet" href="./style-02-moment.css" />
+<link rel="stylesheet" href="./style-03-side.css" />
+<link rel="stylesheet" href="./style-03-minor.css" />
+<link rel="stylesheet" href="./style-04-home.css" />
+<link rel="stylesheet" href="./style-05-news.css" />
+<link rel="stylesheet" href="./style-06-new.css" />
+<link rel="stylesheet" href="./style-07-tree.css" />
+<link rel="stylesheet" href="./style-08-splash.css" />
+<link rel="stylesheet" href="./style-09-open-research.css" />
+<link rel="stylesheet" href="./style-10-nations-body.css" />
+<link rel="stylesheet" href="./style-11-pick-nation.css" />
+<link rel="stylesheet" href="./style-12-end.css" />
+<link rel="stylesheet" href="./style-13-legend.css" />
+<link rel="stylesheet" href="./style-13-wall.css" />
+<link rel="stylesheet" href="./style-14-war.css" />
+<link rel="stylesheet" href="./style-15-saves-body.css" />
+<link rel="stylesheet" href="./style-16-research.css" />
+<link rel="stylesheet" href="./style-17-new-form.css" />
+<link rel="stylesheet" href="./style-18-stats.css" />
+<link rel="stylesheet" href="./style-18-goto.css" />
+<link rel="stylesheet" href="./style-19-status.css" />
+<link rel="stylesheet" href="./style-20-pedia.css" />
+<link rel="stylesheet" href="./style-nations.css" />
+<link rel="stylesheet" href="./style-21-deal.css" />
+<link rel="stylesheet" href="./style-21-nations.css" />
+<link rel="stylesheet" href="./style-phone.css" />
+<link rel="stylesheet" href="./style-21-screens.css" />
+<link rel="stylesheet" href="./leader.css" />
+<link rel="stylesheet" href="./empire.css" />
+<link rel="stylesheet" href="./pictures.css" />
+<link rel="stylesheet" href="./pictures-2.css" />
+<link rel="stylesheet" href="./style-22-scroll.css" />
+<link rel="stylesheet" href="./style-23-motion.css" />
+<link rel="stylesheet" href="./style-24-newgame.css" />
+<link rel="stylesheet" href="./style-25-overlays.css" />
+<link rel="stylesheet" href="./style-25-queue.css" />
+<link rel="stylesheet" href="./style-26-lenses.css" />
+<link rel="stylesheet" href="./style-27-swap.css" />
+<link rel="stylesheet" href="./style-29-site.css" />
+<link rel="stylesheet" href="./style-28-end-footer.css" />
+<link rel="stylesheet" href="./style-30-menu.css" />
+<link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./style-32-roll.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-scene.css" />
+<link rel="preload" as="image" href="bg-menu.webp" />
+<link rel="modulepreload" href="./game.js" />
+<link rel="modulepreload" href="./tips.js" />
+<link rel="modulepreload" href="./why.js" />
+<link rel="modulepreload" href="./actions.js" />
+<link rel="modulepreload" href="./hud.js" />
+<link rel="modulepreload" href="./leader.js" />
+<link rel="modulepreload" href="./empire.js" />
+<link rel="modulepreload" href="./input.js" />
+<link rel="modulepreload" href="./input-panels.js" />
+<link rel="modulepreload" href="./flags.js" />
+<link rel="modulepreload" href="./input-map.js" />
+<link rel="modulepreload" href="./link.js" />
+<link rel="modulepreload" href="./moments.js" />
+<link rel="modulepreload" href="./page.js" />
+<link rel="modulepreload" href="./city-states.js" />
+<link rel="modulepreload" href="./panels.js" />
+<link rel="modulepreload" href="./play.js" />
+<link rel="modulepreload" href="./screens.js" />
+<link rel="modulepreload" href="./nation-words.js" />
+<link rel="modulepreload" href="./tree.js" />
+<link rel="modulepreload" href="./pedia.js" />
+<link rel="modulepreload" href="./pedia-rules.js" />
+<link rel="modulepreload" href="./world.js" />
+<link rel="modulepreload" href="./world-tables.js" />
+<link rel="modulepreload" href="./world-ground.js" />
+<link rel="modulepreload" href="./world-scenery.js" />
+<link rel="modulepreload" href="./world-acts.js" />
+<link rel="modulepreload" href="./templates-map.js" />
+<link rel="modulepreload" href="./templates-screens.js" />
+<link rel="modulepreload" href="./deal.js" />
+<link rel="modulepreload" href="./choice.js" />
+<link rel="modulepreload" href="./war.js" />
+<link rel="modulepreload" href="./roll.js" />
+<link rel="modulepreload" href="./sea.js" />
+<link rel="modulepreload" href="./pictures.js" />
+<link rel="modulepreload" href="./models.js" />
+<link rel="modulepreload" href="./models-base.js" />
+<link rel="modulepreload" href="./models-shapes.js" />
+<link rel="modulepreload" href="./models-wild.js" />
+<link rel="modulepreload" href="./models-town.js" />
+<link rel="modulepreload" href="./models-squads.js" />
+<link rel="modulepreload" href="./shaders.js" />
+<link rel="modulepreload" href="./figures.js" />
+<link rel="modulepreload" href="./figures-base.js" />
+<link rel="modulepreload" href="./figures-people.js" />
+<link rel="modulepreload" href="./figures-ranks.js" />
+<link rel="modulepreload" href="./figures-arms.js" />
+<link rel="modulepreload" href="./figures-engines.js" />
+<link rel="modulepreload" href="./figures-beasts.js" />
+<link rel="modulepreload" href="./figures-modern.js" />
+<link rel="modulepreload" href="./kit.js" />
+<link rel="modulepreload" href="./people.js" />
+<link rel="modulepreload" href="./gear.js" />
+<link rel="preload" as="script" href="./icons.js" />
+<link rel="preload" as="script" href="./icons-works.js" />
+</head>
+<body class="loading">
+<script src="./icons.js"></script>
+<script src="./icons-works.js"></script>
+<div id="map">
+<canvas id="world"></canvas>
+<canvas id="flat" aria-hidden="true" hidden></canvas>
+<canvas id="overlay" aria-hidden="true"></canvas>
+<div id="splash">
+<div>
+<h1>Strata</h1>
+<p>Loading the game.</p>
+</div>
+</div>
+<div id="labels">
+<svg id="route"><polyline /><g></g></svg>
+</div>
+</div>
+<div id="band" aria-hidden="true"></div>
+<button id="lens" class="k-frame" popovertarget="lenses" aria-label="Map lenses" title="Map lenses (4, 5, 6 or O next, Y yields)" aria-pressed="false">
+<i ><svg class="icon"><use href="#i-food" /></svg
+></i>
+</button>
+<div id="legend" class="k-plate" hidden></div>
+<div id="lenses" class="panel" popover aria-label="Map lenses">
+<button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button>
+<button data-act="lens" data-b="settle" title="Key 4">Settler</button>
+<button data-act="lens" data-b="political" title="Key 6" data-rule="Map lenses">Owners</button>
+<button data-act="lens" data-b="government" title="Key 5">Governments</button>
+<button data-act="lens" data-b="">No lens</button>
+<button data-act="flat" data-rule="Map lenses" title="Key K">Flat view</button>
+<button data-act="search" data-rule="Search on the map">Search the map</button>
+</div>
+<div id="find" class="panel" popover aria-label="Search the map">
+<input id="find-text" type="search" placeholder="Resource, terrain, unit, city" aria-label="Search the map" autocomplete="off" />
+<output id="find-count"></output>
+<button id="find-back" class="square" aria-label="Previous" title="Previous (Shift Enter)">‹</button>
+<button id="find-next" class="square" aria-label="Next" title="Next (Enter)">›</button>
+</div>
+<canvas id="minimap" width="220" height="150" aria-label="Small map" ></canvas>
+<div id="status" class="panel">
+<div id="stats"></div>
+<button id="open-research" data-act="research">Research</button>
+</div>
+<div id="crest"></div>
+<nav>
+<button id="sound" data-act="sound" aria-label="Sound" aria-pressed="false" >
+<svg class="icon"><use href="#i-mute" /></svg><span>Sound</span>
+</button>
+<button id="nations-button" data-act="nations">Nations</button>
+<button class="square" popovertarget="menu" aria-label="Menu" title="Menu" >
+<svg class="icon"><use href="#i-menu" /></svg>
+</button>
+</nav>
+<div id="menu" class="panel" popover>
+<button data-act="home">Main menu</button>
+<button data-act="new">New game</button>
+<button data-act="saves">Saved games</button><button id="retire-menu" data-act="retire" hidden>Retire</button>
+<hr />
+<button data-act="pedia">Encyclopedia</button>
+<button data-act="roll">Cities and units</button>
+<button data-act="log">News</button>
+<hr />
+<button popovertarget="lenses">Map lenses</button>
+<button id="yields-menu" data-act="yields" aria-pressed="false"> Yields on the map </button>
+<button id="keys-menu" data-act="keys">Keys</button>
+<hr />
+<button id="hints" data-act="hints" aria-pressed="true">Hints on</button>
+<button data-act="rehint">Show hints again</button>
+<button id="moments-mode" data-act="moments">Moments: Full</button>
+<button id="follow" data-act="follow" aria-pressed="true"> Go to the next thing: on </button>
+<hr />
+<div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
+</div>
+<div id="simbar" class="panel" hidden>
+<div id="sim-nations" role="group" aria-label="Watch as"></div>
+<div id="sim-pace" role="group" aria-label="Speed">
+<button data-act="pace" data-b="fast">Fast</button
+><button data-act="pace" data-b="slow">Slow</button>
+</div>
+<button data-act="home">Main menu</button>
+</div>
+<div id="hint" class="panel" popover="manual" hidden role="status" style=" position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding-right: var(--s3); pointer-events: none; " ></div>
+<div id="feed">
+<div id="moment" class="panel" hidden role="status"></div>
+<ul id="news" class="panel" hidden aria-live="polite"></ul>
+</div>
+<aside id="side" class="panel" hidden></aside>
+<div id="hover" class="panel" hidden></div>
+<div id="choice" class="panel" hidden></div>
+<button id="main" class="act" disabled>Loading...</button>
+<button id="still" class="panel" data-act="still" title="Go to the next one. Key: N" hidden ></button>
+<p id="link" class="panel" role="status" hidden></p>
+<div id="tip" popover="manual" role="tooltip"></div>
+<dialog id="home" aria-label="Main menu">
+<div>
+<h1>Strata</h1>
+<p>Lead a nation from the first city to the last turn.</p>
+<div class="ways">
+<section>
+<h2>Single player</h2>
+<p>You against the computer.</p>
+<button id="home-continue" class="act" data-act="home-single" ></button
+><button id="home-new" data-act="home-new">New game</button
+><button data-act="saves">Saved games</button
+><button data-act="fame">Hall of fame</button>
+</section>
+<section id="home-multi" hidden>
+<h2>Multiplayer</h2>
+<p>Two people in the same wifi, both taking their turn at once.</p>
+<button id="home-together" class="act" data-act="home-result" hidden ></button
+><button data-act="together">Play together</button>
+</section>
+<section>
+<h2>Simulation</h2>
+<p>
+The computer plays every nation. Watch through the eyes of any of
+them.
+</p>
+<button data-act="simulate">Watch a game</button>
+</section>
+</div>
+<div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
+</div>
+</dialog>
+<dialog id="new">
+<form id="new-form">
+<header>
+<h1>New game</h1>
+<button type="button" class="quiet square" data-act="dismiss" aria-label="Close" >
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<div>
+<p id="new-ways" style="margin: var(--s2) 0 0"></p>
+<h3>Nation</h3>
+</div>
+<div id="pick-nation"></div>
+<fieldset class="choice">
+<legend>World</legend>
+<div id="pick-world" class="choice"></div>
+<p>Map size</p>
+<div id="pick-size" class="choice"><label><input type="radio" name="rivals" value="2" checked /><span>Compact</span></label><label><input type="radio" name="rivals" value="1" /><span>Duel</span></label><label><input type="radio" name="rivals" value="3" /><span>Tiny</span></label><label><input type="radio" name="rivals" value="5" /><span>Small</span></label><label><input type="radio" name="rivals" value="7" /><span>Standard</span></label><label><input type="radio" name="rivals" value="9" /><span>Large</span></label><label><input type="radio" name="rivals" value="11" /><span>Huge</span></label></div>
+<small class="size-line"><span data-r="2">3 nations and 4 city-states on a small, quick map.</span><span data-r="1">2 nations and 3 city-states.</span><span data-r="3">4 nations and 6 city-states.</span><span data-r="5">6 nations and 9 city-states.</span><span data-r="7">8 nations and 12 city-states.</span><span data-r="9">10 nations and 15 city-states.</span><span data-r="11">12 nations and 18 city-states.</span></small>
+<p>Game speed</p>
+<div id="pick-speed" class="choice"><label><input type="radio" name="speed" value="0" /><span>Online</span></label><label><input type="radio" name="speed" value="1" /><span>Quick</span></label><label><input type="radio" name="speed" value="2" checked /><span>Standard</span></label><label><input type="radio" name="speed" value="3" /><span>Epic</span></label><label><input type="radio" name="speed" value="4" /><span>Marathon</span></label></div>
+<small class="speed-line"><span data-s="0">Everything costs half. The game ends at turn 250.</span><span data-s="1">Everything costs a third less. The game ends at turn 330.</span><span data-s="2">The usual pace. The game ends at turn 500.</span><span data-s="3">Everything costs half more. The game still ends at turn 500, mostly on score.</span><span data-s="4">Everything costs three times as much. The game still ends at turn 500, mostly on score.</span></small>
+</fieldset>
+<fieldset class="choice">
+<legend>Difficulty</legend>
+<div id="pick-level" class="choice">
+<label ><input type="radio" name="level" value="1" checked /><span >Hard</span
+></label
+><label ><input type="radio" name="level" value="0" /><span >Easy</span
+></label
+>
+</div>
+<small class="level-line" ><span data-l="1">Rivals play as well as they know how.</span
+><span data-l="0" >Rivals play as they did one version ago.</span
+></small
+>
+</fieldset>
+<details class="more">
+<summary>More settings</summary>
+<p>Ways to win <label><input type="checkbox" name="way" value="1" checked /> Science</label> <label><input type="checkbox" name="way" value="2" checked /> Domination</label> <label><input type="checkbox" name="way" value="4" checked /> Score</label> <label><input type="checkbox" name="raiders" value="1" checked /> Raiders</label></p>
+<p><label>City-states<select name="towns"><option value="">By map size</option><option value="0">None</option><option value="3">3</option><option value="6">6</option><option value="9">9</option><option value="12">12</option><option value="15">15</option><option value="18">18</option><option value="22">22</option></select></label> <label>World number (optional)<input id="pick-seed" name="seed" type="number" min="1" max="99999" placeholder="random" /></label></p>
+<small>The same number gives the same map.</small>
+</details>
+<p id="kept-here" hidden>
+<small>Games are saved here for this build only.</small>
+</p>
+<p id="new-error" class="fight" role="alert" hidden></p>
+<div class="actions">
+<button type="button" class="quiet" data-act="dismiss">Cancel</button
+><button class="act" autofocus>Start game</button>
+</div>
+</form>
+</dialog>
+<dialog id="war" aria-labelledby="war-title"></dialog>
+<dialog id="deal">
+<button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+<div id="deal-body"></div>
+</dialog>
+<dialog id="government">
+<header>
+<div class="what">
+<h1 id="government-name"></h1>
+<p id="government-free" class="free" role="status"></p>
+</div>
+<button class="quiet square" data-act="dismiss" aria-label="Close" autofocus >
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<div id="government-tabs" role="group" aria-label="Trees">
+<button data-act="tab" data-b="techs">Technologies</button
+><button data-act="tab" data-b="civics">Civics</button
+><button data-act="tab" data-b="government" aria-pressed="true"> Government </button>
+</div>
+<button class="waits" data-act="waits" hidden></button>
+<div id="government-body"></div>
+</dialog>
+<dialog id="research">
+<header style="flex-wrap: wrap">
+<h2 id="research-title">Research</h2>
+<button class="quiet square" id="tree-search" aria-label="Find in research" >
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" >
+<circle cx="10.5" cy="10.5" r="6.5" />
+<path d="M15.5 15.5 21 21" />
+</svg></button
+><input id="tree-find" type="search" placeholder="Find technology, unit or building" aria-label="Find in research" style="flex: 1 1 170px; min-width: 0" /><button data-act="studying">To my study</button
+><button class="quiet square" data-act="dismiss" aria-label="Close" autofocus >
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<div id="tree-tabs" role="group" aria-label="Trees">
+<button data-act="tab" data-b="techs">Technologies</button
+><button data-act="tab" data-b="civics">Civics</button
+><button data-act="tab" data-b="government">Government</button>
+</div>
+<button class="waits" data-act="waits" hidden></button>
+<p id="tree-way" role="status" hidden style="margin: 0; padding: var(--s1) var(--s4)" ></p>
+<div id="tree-eras" role="group" aria-label="Eras" style=" display: flex; flex: none; gap: var(--s1); overflow-x: auto; scrollbar-width: none; padding: var(--s1) var(--s2); " ></div>
+<div id="tree" style="flex: 1"><div id="tree-sheet"></div></div>
+</dialog>
+<dialog id="leader" aria-labelledby="leader-name">
+<button class="quiet square" data-act="dismiss" aria-label="Close">
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+<div id="leader-body"></div>
+</dialog>
+<dialog id="empire" closedby="any">
+<header>
+<h2>Empire</h2>
+<div class="k-tabs" id="empire-tabs" role="group" aria-label="Report">
+<button data-act="empiretab" data-b="cities">Cities</button>
+<button data-act="empiretab" data-b="gold">Gold</button>
+<button data-act="empiretab" data-b="resources">Resources</button>
+<button data-act="empiretab" data-b="relations">Relations</button>
+</div>
+<button class="quiet square" data-act="dismiss" aria-label="Close">
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<div id="empire-body"></div>
+</dialog>
+<dialog id="nations">
+<header>
+<h1>Nations</h1>
+<button class="quiet square" data-act="dismiss" aria-label="Close">
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<button class="waits" data-act="waits" hidden></button>
+<div id="nations-body"></div>
+<div id="way-card" class="panel" hidden></div>
+</dialog>
+<dialog id="saves">
+<header>
+<h1>Saved games</h1>
+<button class="quiet square" data-act="dismiss" aria-label="Close">
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<div id="keep" hidden>
+<small>These saves and exports work only with this build.</small>
+<div class="actions">
+<button data-act="export">Export games</button
+><button data-act="import">Import games</button>
+</div>
+<input id="import-file" type="file" accept=".json" hidden />
+</div>
+<div id="saves-body"></div>
+</dialog>
+<dialog id="log">
+<header>
+<h1>News</h1>
+<button class="quiet square" data-act="dismiss" aria-label="Close">
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<div id="log-body"></div>
+</dialog>
+<dialog id="pedia" aria-label="Encyclopedia">
+<header>
+<h1>Encyclopedia</h1>
+<input id="pedia-find" type="search" placeholder="Find anything" aria-label="Find in the encyclopedia" /><button class="quiet square" data-act="dismiss" aria-label="Close">
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<div id="pedia-kinds" role="group" aria-label="Kind"></div>
+<div id="pedia-book">
+<div id="pedia-list"></div>
+<article id="pedia-page"></article>
+</div>
+</dialog>
+<dialog id="keys">
+<header>
+<h1>Keys</h1>
+<button class="quiet square" data-act="dismiss" aria-label="Close">
+<svg class="icon"><use href="#i-close" /></svg>
+</button>
+</header>
+<dl>
+<dt><kbd>Enter</kbd> <kbd>Space</kbd></dt> <dd>Next step, end the turn; <kbd>Space</kbd> skips a selected unit</dd>
+<dt><kbd>Shift</kbd> <kbd>Enter</kbd></dt> <dd>End the turn at once</dd>
+<dt><kbd>C</kbd></dt> <dd>Civics</dd>
+<dt><kbd>Y</kbd></dt> <dd>Yields on the map</dd>
+<dt><kbd>O</kbd></dt> <dd>Next map lens</dd>
+<dt><kbd>K</kbd></dt> <dd>Flat view of the map</dd>
+<dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt> <dd>Settler, government and owner lens</dd>
+<dt><kbd>/</kbd></dt> <dd>Search the map</dd>
+<dt><kbd>I</kbd> <kbd>F9</kbd></dt> <dd>Encyclopedia</dd>
+<dt><kbd>P</kbd></dt> <dd>Cities and units</dd>
+<dt><kbd>F7</kbd></dt> <dd>Government</dd>
+<dt><kbd>G</kbd></dt> <dd>Stronger hex grid</dd>
+<dt><kbd>N</kbd> <kbd>.</kbd></dt> <dd>Next unit that can still move</dd>
+<dt><kbd>M</kbd> arrows <kbd>Enter</kbd></dt> <dd>Move or attack</dd>
+<dt><kbd>B</kbd></dt> <dd>Found city</dd>
+<dt><kbd>F</kbd></dt> <dd>Fortify</dd>
+<dt><kbd>X</kbd> <kbd>Space</kbd></dt> <dd>Skip turn</dd>
+<dt><kbd>Z</kbd> <kbd>H</kbd></dt> <dd>Sleep, heal or wake</dd>
+<dt><kbd>E</kbd></dt> <dd>Explore</dd> <dt><kbd>R</kbd></dt> <dd>Aim an attack</dd> <dt>Drag a unit, or hold the right button</dt> <dd>Show the way, let go to move</dd>
+<dt><kbd>U</kbd></dt> <dd>Upgrade the unit</dd>
+<dt><kbd>Delete</kbd></dt> <dd>Disband, asks first</dd>
+<dt><kbd>T</kbd></dt> <dd>Research</dd>
+<dt><kbd>V</kbd> <kbd>F1</kbd></dt> <dd>Nations</dd>
+<dt><kbd>L</kbd></dt> <dd>News</dd>
+<dt><kbd>?</kbd></dt> <dd>This list</dd>
+<dt>Arrows, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt> <dd>Move the view</dd>
+<dt><kbd>Q</kbd>, <kbd>Shift</kbd> <kbd>Q</kbd></dt> <dd>Turn the view</dd>
+<dt><kbd>+</kbd> <kbd>-</kbd></dt> <dd>Zoom</dd>
+<dt><kbd>Esc</kbd></dt> <dd>Back one step, then the menu</dd>
+</dl>
+</dialog>
 
-    <dialog id="end">
-      <header>
-        <h1 id="end-title"></h1>
-        <p id="end-line"></p>
-        <p id="end-how" hidden></p>
-        <p id="end-next" hidden></p>
-      </header>
-      <div id="end-body"></div>
-      <footer>
-        <small id="end-world"></small
-        ><button class="quiet" data-act="home">Main menu</button
-        ><button class="quiet" data-act="dismiss">Look at the map</button
-        ><button id="end-onward" data-act="onward">One more turn</button
-        ><button data-act="again" data-b="same">Same world again</button
-        ><button class="act" autofocus data-act="again" data-b="new"> New world </button>
-      </footer>
-    </dialog>
-    <dialog id="pair">
-      <header><h1 id="pair-title"></h1></header>
-      <div id="pair-body">
-        <div id="pair-view"></div>
-        <form id="pair-enter">
-          <div class="actions">
-            <input name="code" required inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" placeholder="Enter code" aria-label="Enter the four digits of the other device" /><button>Join</button>
-          </div>
-        </form>
-      </div>
-    </dialog>
-    <dialog id="fame"><header><h1>Hall of fame</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="fame-body"></div></dialog>
-    <dialog id="confirm">
-      <form method="dialog">
-        <p id="confirm-text"></p><div id="confirm-more"></div>
-        <div class="actions">
-          <button class="quiet" value="no">Cancel</button
-          ><button id="confirm-yes" class="act" value="yes"></button>
-        </div>
-      </form>
-    </dialog>
-    <script src="./failed.js"></script>
-    <script src="web.js"></script>
+<dialog id="end">
+<header>
+<h1 id="end-title"></h1>
+<p id="end-line"></p>
+<p id="end-how" hidden></p>
+<p id="end-next" hidden></p>
+</header>
+<div id="end-body"></div>
+<footer>
+<small id="end-world"></small
+><button class="quiet" data-act="home">Main menu</button
+><button class="quiet" data-act="dismiss">Look at the map</button
+><button id="end-onward" data-act="onward">One more turn</button
+><button data-act="again" data-b="same">Same world again</button
+><button class="act" autofocus data-act="again" data-b="new"> New world </button>
+</footer>
+</dialog>
+<dialog id="pair">
+<header><h1 id="pair-title"></h1></header>
+<div id="pair-body">
+<div id="pair-view"></div>
+<form id="pair-enter">
+<div class="actions">
+<input name="code" required inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" placeholder="Enter code" aria-label="Enter the four digits of the other device" /><button>Join</button>
+</div>
+</form>
+</div>
+</dialog>
+<dialog id="fame" closedby="any"><h1>Hall of fame</h1><div id="fame-body"></div></dialog>
+<dialog id="confirm">
+<form method="dialog">
+<p id="confirm-text"></p><div id="confirm-more"></div>
+<div class="actions">
+<button class="quiet" value="no">Cancel</button
+><button id="confirm-yes" class="act" value="yes"></button>
+</div>
+</form>
+</dialog>
+<script src="./failed.js"></script>
+<script src="web.js"></script>
 <script type="module" src="./game.js"></script>
-  </body>
+</body>
 </html>

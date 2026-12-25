@@ -1,0 +1,48 @@
+import { fill, game, icon } from './page.js'
+import standIns from './pictures.js'
+
+export const civicGifts = (civic) => {
+const r = game.rules
+const mine = r.nations[game.state.nations[0].type].name
+const owns = (prefix, list) => list.filter((x) => x.civic === civic.name && (!x.nation || x.nation === mine)).map((x) => [prefix, x])
+return {
+things: [...owns('gov', r.governments), ...owns('b', r.buildings), ...owns('i', r.improvements), ...owns('unit', r.units), ...owns('card', r.cards)],
+words: [
+civic.name === r.bordersCivic && 'Closed borders',
+civic.name === r.allianceCivic && 'Alliances',
+['War of Reclaiming', 'War of Liberation', 'War of Retribution', 'Colonial War', 'War of Expansion', 'War of Ideas'][r.casusCivics.indexOf(civic.name)],
+civic.name === r.plant.civic && `Plant ${r.plant.feature.toLowerCase()}s`,
+civic.envoys && `+${civic.envoys} ${civic.envoys > 1 ? 'envoys' : 'envoy'}`,
+(civic.routes || r.nations[game.state.nations[0].type].routeCivic === civic.name) && 'Trade route',
+].filter(Boolean),
+}
+}
+
+export const techGifts = (name) => {
+const r = game.rules
+const mine = r.nations[game.state.nations[0].type].name
+const own = (x) => !x.nation || x.nation === mine
+return [
+...r.resources.filter((x) => x.revealedBy === name).map((x) => ['r', x]),
+...r.units.filter((u) => u.tech === name && own(u) && !r.units.some((o) => o.nation === mine && o.replaces === u.name)).map((u) => ['unit', u]),
+...r.buildings.filter((b) => b.tech === name && own(b)).map((b) => ['b', b]),
+...r.improvements.filter((i) => (i.tech === name || i.better === name) && own(i)).map((i) => ['i', i]),
+]
+}
+
+export const giftPicture = (prefix, x) => {
+const file = `${prefix}-${x.name.toLowerCase().replace(/ /g, '-')}`
+return `${standIns[file] ?? file}.webp`
+}
+
+const marks = { gov: () => 'capital', b: (x) => x.wonder ? 'capital' : 'city', i: () => 'civil', r: () => 'civil', unit: (x) => x.name === 'Settler' ? 'settler' : x.class }
+
+const medal = ([prefix, x]) => prefix === 'card' ? fill('node-policy', { kind: x.kind[0], title: x.name })
+: fill('node-medal', { icon: icon(marks[prefix](x)), pic: giftPicture(prefix, x), title: prefix === 'r' ? `Reveals ${x.name}` : x.name })
+
+export const civicMarks = (civic) => {
+const { things, words } = civicGifts(civic)
+return things.map(medal).join('') + words.map((text) => fill('node-gift', { text })).join('')
+}
+
+export const techMarks = (name) => techGifts(name).slice(0, 4).map(medal).join('')

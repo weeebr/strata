@@ -1,332 +1,332 @@
 #deal {
-  color-scheme: dark;
-  --text: #f4eddf;
-  --quiet: #c6b89f;
-  width: min(940px, calc(100vw - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 32px);
-  padding: var(--s4);
-  border: 2px solid #c9a45c;
-  border-radius: 14px;
-  color: var(--text);
-  background: linear-gradient(#19130ed6, #19130ef2 55%), var(--painting, linear-gradient(#0000, #0000)) left top / auto max(200%, 640px), var(--painting-t, none) left top / auto max(200%, 640px), #19130e;
-  overflow: auto;
+color-scheme: dark;
+--text: #f4eddf;
+--quiet: #c6b89f;
+width: min(940px, calc(100vw - 32px));
+max-width: none;
+max-height: calc(100dvh - 32px);
+padding: var(--s4);
+border: 2px solid #c9a45c;
+border-radius: 14px;
+color: var(--text);
+background: linear-gradient(#19130ed6, #19130ef2 55%), var(--painting, linear-gradient(#0000, #0000)) left top / auto max(200%, 640px), var(--painting-t, none) left top / auto max(200%, 640px), #19130e;
+overflow: auto;
 }
 #deal[open] {
-  animation: rise var(--move);
+animation: rise var(--move);
 }
 #deal::backdrop {
-  background: #0b0806b3;
+background: #0b0806b3;
 }
 #deal > button {
-  position: absolute;
-  top: var(--s2);
-  right: var(--s2);
+position: absolute;
+top: var(--s2);
+right: var(--s2);
 }
 #deal header {
-  display: flex;
-  align-items: center;
-  gap: var(--s4);
-  margin-bottom: var(--s3);
+display: flex;
+align-items: center;
+gap: var(--s4);
+margin-bottom: var(--s3);
 }
 #deal header .k-frame {
-  flex: none;
-  width: 108px;
-  height: 108px;
+flex: none;
+width: 108px;
+height: 108px;
 }
 #deal header h2 {
-  font: 400 30px/1.1 var(--serif);
+font: 400 30px/1.1 var(--serif);
 }
 #deal header small {
-  color: #d9b669;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+color: #d9b669;
+letter-spacing: .12em;
+text-transform: uppercase;
 }
 #deal header p {
-  margin: var(--s1) 0 0;
-  font: italic 18px/1.35 var(--serif);
+margin: var(--s1) 0 0;
+font: italic 18px/1.35 var(--serif);
 }
 #deal .table {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s4);
-  align-items: start;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: var(--s4);
+align-items: start;
 }
 #deal section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-  min-width: 0;
+display: flex;
+flex-direction: column;
+gap: var(--s2);
+min-width: 0;
 }
 #deal h3 {
-  font: 400 20px var(--serif);
-  border-bottom: 1px solid #c9a45c73;
-  padding-bottom: var(--s1);
+font: 400 20px var(--serif);
+border-bottom: 1px solid #c9a45c73;
+padding-bottom: var(--s1);
 }
 #deal :is(.put, .have) {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  align-content: start;
-  grid-auto-rows: max-content;
-  gap: var(--s2);
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+align-content: start;
+grid-auto-rows: max-content;
+gap: var(--s2);
 }
 #deal .put {
-  min-height: 76px;
-  padding: var(--s2);
-  border-radius: 10px;
-  background: #0006;
-  box-shadow: inset 0 3px 12px #000c, 0 1px 0 #ffffff14;
+min-height: 76px;
+padding: var(--s2);
+border-radius: 10px;
+background: #0006;
+box-shadow: inset 0 3px 12px #000c, 0 1px 0 #ffffff14;
 }
 #deal .have {
-  max-height: 250px;
-  overflow-y: auto;
+max-height: 250px;
+overflow-y: auto;
 }
 #deal .k-row {
-  flex: none;
-  min-height: 60px;
-  justify-content: flex-start;
+flex: none;
+min-height: 60px;
+justify-content: flex-start;
 }
 #deal .k-row > i {
-  display: grid;
-  place-items: center;
-  background-color: #3a2a1c;
-  color: #e9c35b;
+display: grid;
+place-items: center;
+background-color: #3a2a1c;
+color: #e9c35b;
 }
 #deal .k-row > i > .icon {
-  width: 26px;
-  height: 26px;
+width: 26px;
+height: 26px;
 }
 #deal .put .k-row {
-  animation: rise var(--move);
+animation: rise var(--move);
 }
 #deal .k-row[aria-pressed=true] {
-  border-color: #f0d8a0;
-  box-shadow: 0 0 12px #f0c25a66;
+border-color: #f0d8a0;
+box-shadow: 0 0 12px #f0c25a66;
 }
 #deal .nothing {
-  margin: auto;
-  color: var(--quiet);
-  font-size: var(--t1);
+margin: auto;
+color: var(--quiet);
+font-size: var(--t1);
 }
 #deal .mutual {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  justify-content: center;
-  margin-top: var(--s3);
+display: flex;
+flex-wrap: wrap;
+gap: var(--s2);
+justify-content: center;
+margin-top: var(--s3);
 }
 #deal footer {
-  position: sticky;
-  bottom: calc(-1 * var(--s4));
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s3);
-  margin: var(--s4) calc(-1 * var(--s4)) calc(-1 * var(--s4));
-  padding: var(--s3) var(--s4) var(--s4);
-  background: linear-gradient(#19130e00, #19130e 35%);
+position: sticky;
+bottom: calc(-1 * var(--s4));
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: var(--s3);
+margin: var(--s4) calc(-1 * var(--s4)) calc(-1 * var(--s4));
+padding: var(--s3) var(--s4) var(--s4);
+background: linear-gradient(#19130e00, #19130e 35%);
 }
 #deal footer:empty {
-  display: none;
+display: none;
 }
 #deal .k-seal.ask:not(:disabled) {
-  background: radial-gradient(circle at 50% 0, #4a3826, #2a1d14);
+background: radial-gradient(circle at 50% 0, #4a3826, #2a1d14);
 }
 #deal .amount > span {
-  flex: 1;
-  min-width: 0;
+flex: 1;
+min-width: 0;
 }
 #deal .amount button {
-  flex: none;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid #c9a45c;
-  background: #2b2014;
-  color: #f4eddf;
-  font: 400 22px/1 var(--serif);
+flex: none;
+width: var(--tap);
+height: var(--tap);
+padding: 0;
+border-radius: 50%;
+border: 1px solid #c9a45c;
+background: #2b2014;
+color: #f4eddf;
+font: 400 22px/1 var(--serif);
 }
 #deal .amount button:disabled {
-  opacity: .4;
+opacity: .4;
 }
 #deal .amount output {
-  flex: none;
-  min-width: 3ch;
-  text-align: center;
-  font: 400 22px/1 var(--serif);
+flex: none;
+min-width: 3ch;
+text-align: center;
+font: 400 22px/1 var(--serif);
 }
 #deal :is(.put, .have) > .k-row:not(.amount) {
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: var(--s1);
-  min-width: 0;
-  padding: var(--s2) var(--s1);
-  text-align: center;
+flex-direction: column;
+justify-content: flex-start;
+gap: var(--s1);
+min-width: 0;
+padding: var(--s2) var(--s1);
+text-align: center;
 }
 #deal :is(.put, .have) > .k-row:not(.amount) > i {
-  width: 48px;
-  height: 48px;
+width: 48px;
+height: 48px;
 }
 #deal :is(.put, .have) > .k-row:not(.amount) b {
-  display: block;
-  font-size: 15px;
-  line-height: 1.2;
+display: block;
+font-size: 15px;
+line-height: 1.2;
 }
 #deal :is(.put, .have) > .k-row:not(.amount) small {
-  display: block;
-  font-size: 12px;
-  line-height: 1.25;
+display: block;
+font-size: 12px;
+line-height: 1.25;
 }
 #deal .put > :is(.amount, .nothing),
 #deal .have > .nothing {
-  grid-column: 1 / -1;
+grid-column: 1 / -1;
 }
 @media (min-width: 701px) {
-  #deal .have {
-    max-height: max(112px, calc(100dvh - 476px));
-  }
+#deal .have {
+max-height: max(112px, calc(100dvh - 476px));
+}
 }
 @media (min-width: 701px) and (max-height: 760px) {
-  #deal header .k-frame {
-    width: 64px;
-    height: 64px;
-  }
-  #deal header h2 {
-    font-size: 24px;
-  }
-  #deal .put {
-    min-height: 62px;
-    padding: var(--s1);
-  }
-  #deal .mutual,
-  #deal footer {
-    margin-top: var(--s2);
-  }
+#deal header .k-frame {
+width: 64px;
+height: 64px;
+}
+#deal header h2 {
+font-size: 24px;
+}
+#deal .put {
+min-height: 62px;
+padding: var(--s1);
+}
+#deal .mutual,
+#deal footer {
+margin-top: var(--s2);
+}
 }
 @media (max-width: 700px) {
-  #deal {
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    padding: var(--s3);
-  }
-  #deal header .k-frame {
-    width: 72px;
-    height: 72px;
-  }
-  #deal header h2 {
-    font-size: 24px;
-  }
-  #deal header p {
-    font-size: 15px;
-  }
-  #deal .table {
-    grid-template-columns: 1fr;
-    gap: var(--s2);
-  }
-  #deal .have {
-    max-height: 196px;
-  }
-  #deal .put {
-    min-height: 44px;
-  }
-  #deal[open] {
-    display: flex;
-    flex-direction: column;
-  }
-  #deal-body {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-  }
-  #deal footer {
-    position: sticky;
-    bottom: calc(-1 * var(--s3));
-    margin: auto calc(-1 * var(--s3)) calc(-1 * var(--s3));
-    padding: var(--s3);
-    background: #19130e;
-    flex-wrap: nowrap;
-  }
-  #deal footer > button {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: var(--s2);
-  }
+#deal {
+width: 100%;
+height: 100%;
+max-height: 100%;
+margin: 0;
+border: 0;
+border-radius: 0;
+padding: var(--s3);
+}
+#deal header .k-frame {
+width: 72px;
+height: 72px;
+}
+#deal header h2 {
+font-size: 24px;
+}
+#deal header p {
+font-size: 15px;
+}
+#deal .table {
+grid-template-columns: 1fr;
+gap: var(--s2);
+}
+#deal .have {
+max-height: 196px;
+}
+#deal .put {
+min-height: 44px;
+}
+#deal[open] {
+display: flex;
+flex-direction: column;
+}
+#deal-body {
+flex: 1 0 auto;
+display: flex;
+flex-direction: column;
+}
+#deal footer {
+position: sticky;
+bottom: calc(-1 * var(--s3));
+margin: auto calc(-1 * var(--s3)) calc(-1 * var(--s3));
+padding: var(--s3);
+background: #19130e;
+flex-wrap: nowrap;
+}
+#deal footer > button {
+flex: 1 1 0;
+min-width: 0;
+padding-inline: var(--s2);
+}
 }
 @media (min-width: 701px) and (max-height: 760px) {
-  #deal .have > .k-row:not(.amount) small {
-    display: none;
-  }
-  #deal :is(.put, .have) > .k-row:not(.amount) > i {
-    width: 40px;
-    height: 40px;
-  }
+#deal .have > .k-row:not(.amount) small {
+display: none;
+}
+#deal :is(.put, .have) > .k-row:not(.amount) > i {
+width: 40px;
+height: 40px;
+}
 }
 #deal .worth {
-  display: block;
-  color: #e9c35b;
-  font: 400 13px/1.3 var(--serif);
+display: block;
+color: #e9c35b;
+font: 400 13px/1.3 var(--serif);
 }
 #deal .worth:empty {
-  display: none;
+display: none;
 }
 @media (max-width: 700px) and (min-height: 700px) {
-  #deal-body {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-  #deal .table {
-    flex: 1 1 0;
-    min-height: 0;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
-  #deal section {
-    min-height: 0;
-  }
-  #deal .put {
-    flex: 0 1 auto;
-    overflow-y: auto;
-  }
-  #deal .have {
-    flex: 1 1 0;
-    min-height: 56px;
-    max-height: none;
-  }
+#deal-body {
+flex: 1 1 0;
+min-height: 0;
+}
+#deal .table {
+flex: 1 1 0;
+min-height: 0;
+grid-template-rows: repeat(2, minmax(0, 1fr));
+align-items: stretch;
+}
+#deal section {
+min-height: 0;
+}
+#deal .put {
+flex: 0 1 auto;
+overflow-y: auto;
+}
+#deal .have {
+flex: 1 1 0;
+min-height: 56px;
+max-height: none;
+}
 }
 
 #deal .k-row:disabled { cursor: default; }
 @media (min-width: 1101px) and (min-height: 501px) {
-  body.leader-open:not(#_) #deal {
-    margin-left: calc(50% - 130px);
-    width: min(740px, calc(50% + 114px));
-  }
-  body.leader-open:not(#_) #deal::backdrop {
-    background: #0b080633;
-  }
-  body.deal-open:not(#_) #leader .words {
-    opacity: 0;
-  }
-  body.leader-open #deal header .k-frame {
-    display: none;
-  }
+body.leader-open:not(#_) #deal {
+margin-left: calc(50% - 130px);
+width: min(740px, calc(50% + 114px));
+}
+body.leader-open:not(#_) #deal::backdrop {
+background: #0b080633;
+}
+body.deal-open:not(#_) #leader .words {
+opacity: 0;
+}
+body.leader-open #deal header .k-frame {
+display: none;
+}
 }
 body.deal-open #leader > .square { display: none; }
 #deal .table:not(:has(.put > :not(.nothing))) .put { min-height: 0; padding: var(--s1) var(--s2); }
 
 @media (min-width: 701px) and (max-height: 500px) {
-  #deal header { margin-bottom: var(--s2); }
-  #deal header .k-frame { width: 48px; height: 48px; }
-  #deal header h2 { font-size: 20px; }
-  #deal .have { max-height: max(112px, calc(100dvh - 262px)); }
-  #deal footer { margin-top: var(--s2); padding-block: var(--s2); background: #19130e; }
+#deal header { margin-bottom: var(--s2); }
+#deal header .k-frame { width: 48px; height: 48px; }
+#deal header h2 { font-size: 20px; }
+#deal .have { max-height: max(112px, calc(100dvh - 262px)); }
+#deal footer { margin-top: var(--s2); padding-block: var(--s2); background: #19130e; }
 }
 
 @media (max-width: 700px) {
-  #deal#deal .put > .k-row:not(.amount) { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; min-height: 52px; gap: var(--s3); padding: var(--s1) var(--s2); text-align: left; }
-  #deal#deal .put > .k-row:not(.amount) > i { width: 40px; height: 40px; }
+#deal#deal .put > .k-row:not(.amount) { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; min-height: 52px; gap: var(--s3); padding: var(--s1) var(--s2); text-align: left; }
+#deal#deal .put > .k-row:not(.amount) > i { width: 40px; height: 40px; }
 }

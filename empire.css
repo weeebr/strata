@@ -64,29 +64,29 @@
 #empire .good.off { opacity: .6; }
 
 @media (max-width: 900px) {
-  #empire .money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #empire .money > .buy { grid-column: 1 / -1; }
-  #empire :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 44px 48px repeat(5, minmax(30px, .6fr)) 60px minmax(110px, 1.4fr); gap: var(--s1); padding-inline: var(--s2); }
-  #empire .ledger-row .work i[style] { display: none; }
-  #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 72px 90px minmax(140px, 2fr) 52px 60px; }
+#empire .money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#empire .money > .buy { grid-column: 1 / -1; }
+#empire :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 44px 48px repeat(5, minmax(30px, .6fr)) 60px minmax(110px, 1.4fr); gap: var(--s1); padding-inline: var(--s2); }
+#empire .ledger-row .work i[style] { display: none; }
+#empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 72px 90px minmax(140px, 2fr) 52px 60px; }
 }
 @media (max-width: 700px) {
-  #empire { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
-  #empire > header { flex-wrap: wrap; gap: var(--s2); }
-  #empire > header h2 { flex: 1; }
-  #empire > header .k-tabs { order: 3; flex: 1 0 100%; }
-  #empire > header .k-tabs button { flex: 1; min-width: 0; min-height: 44px; }
-  #empire-body { padding: var(--s3); }
-  #empire .money { grid-template-columns: minmax(0, 1fr); }
-  #empire .ledger-head { display: none; }
-  #empire .ledger-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  #empire .ledger-row .town { grid-column: span 4; }
-  #empire .ledger-row .work { grid-column: 1 / -1; }
-  #empire .ledger-row .work i[style] { display: block; }
-  #empire .ledger-row :is(.room, .border) { display: none; }
-  #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #empire .ledger.relations .ledger-row .town, #empire .ledger.relations .pacts { grid-column: 1 / -1; }
-  #empire .ledger-row.sum b { grid-column: span 4; }
-  #empire .ledger-row.sum > span:empty { display: none; }
-  #empire .goods > div { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+#empire { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+#empire > header { flex-wrap: wrap; gap: var(--s2); }
+#empire > header h2 { flex: 1; }
+#empire > header .k-tabs { order: 3; flex: 1 0 100%; }
+#empire > header .k-tabs button { flex: 1; min-width: 0; min-height: 44px; }
+#empire-body { padding: var(--s3); }
+#empire .money { grid-template-columns: minmax(0, 1fr); }
+#empire .ledger-head { display: none; }
+#empire .ledger-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#empire .ledger-row .town { grid-column: span 4; }
+#empire .ledger-row .work { grid-column: 1 / -1; }
+#empire .ledger-row .work i[style] { display: block; }
+#empire .ledger-row :is(.room, .border) { display: none; }
+#empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#empire .ledger.relations .ledger-row .town, #empire .ledger.relations .pacts { grid-column: 1 / -1; }
+#empire .ledger-row.sum b { grid-column: span 4; }
+#empire .ledger-row.sum > span:empty { display: none; }
+#empire .goods > div { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }

@@ -1,41 +1,41 @@
 #labels > .marvel {
-  flex-direction: row;
-  gap: var(--s1);
-  padding: 2px var(--s2);
-  border: 1px solid #c9a45c;
-  border-radius: 999px;
-  background: var(--glass);
-  box-shadow: var(--shadow);
-  color: #f0d99a;
-  font: 400 14px/1.2 var(--serif);
-  letter-spacing: .02em;
-  pointer-events: auto;
-  cursor: pointer;
+flex-direction: row;
+gap: var(--s1);
+padding: 2px var(--s2);
+border: 1px solid #c9a45c;
+border-radius: 999px;
+background: var(--glass);
+box-shadow: var(--shadow);
+color: #f0d99a;
+font: 400 14px/1.2 var(--serif);
+letter-spacing: .02em;
+pointer-events: auto;
+cursor: pointer;
 }
 
 #labels > .marvel b {
-  font-weight: 400;
+font-weight: 400;
 }
 
 #labels > .marvel svg {
-  width: 9px;
-  height: 9px;
-  fill: currentColor;
+width: 9px;
+height: 9px;
+fill: currentColor;
 }
 
 #labels > .marvel.far {
-  padding: 4px;
+padding: 4px;
 }
 
 #labels > .marvel.far b {
-  display: none;
+display: none;
 }
 
 #labels > .marvel.far svg {
-  width: 11px;
-  height: 11px;
+width: 11px;
+height: 11px;
 }
 
 #labels > .marvel.unseen {
-  opacity: .7;
+opacity: .7;
 }

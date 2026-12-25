@@ -1,20 +1,20 @@
 button,
 #pick-nation > label {
-  transition:
-    background-color var(--move),
-    opacity var(--move),
-    translate 60ms ease-out,
-    scale 60ms ease-out;
+transition:
+background-color var(--move),
+opacity var(--move),
+translate 60ms ease-out,
+scale 60ms ease-out;
 }
 button:active:not(:disabled, [aria-disabled="true"]),
 #pick-nation > label:active {
-  scale: 0.96;
+scale: 0.96;
 }
 @media (prefers-reduced-motion: reduce) {
-  button:active,
-  #pick-nation > label:active {
-    scale: none;
-  }
+button:active,
+#pick-nation > label:active {
+scale: none;
+}
 }
 #moment,
 #choice,
@@ -23,18 +23,18 @@ button:active:not(:disabled, [aria-disabled="true"]),
 #find,
 #still,
 dialog {
-  transition:
-    opacity var(--out),
-    display var(--out) allow-discrete,
-    overlay var(--out) allow-discrete;
+transition:
+opacity var(--out),
+display var(--out) allow-discrete,
+overlay var(--out) allow-discrete;
 }
 :is(#moment, #choice, #still)[hidden],
 #menu:not(:popover-open),
 #lenses:not(:popover-open),
 #find:not(:popover-open),
 dialog:not([open]) {
-  opacity: 0;
-  pointer-events: none;
+opacity: 0;
+pointer-events: none;
 }
 #choice:not([hidden]),
 #menu:popover-open,
@@ -42,27 +42,27 @@ dialog:not([open]) {
 #find:popover-open,
 #legend:not([hidden]),
 #still:not([hidden]) {
-  animation: rise var(--move);
+animation: rise var(--move);
 }
 
 .reward {
-  position: fixed;
-  z-index: 60;
-  border-radius: 14px;
-  box-shadow: 0 0 0 2px #f2cf7a, 0 0 18px 6px #f2cf7ab3, inset 0 0 14px #f2cf7a80;
-  pointer-events: none;
+position: fixed;
+z-index: 60;
+border-radius: 14px;
+box-shadow: 0 0 0 2px #f2cf7a, 0 0 18px 6px #f2cf7ab3, inset 0 0 14px #f2cf7a80;
+pointer-events: none;
 }
 .gain {
-  position: fixed;
-  z-index: 60;
-  color: #f2cf7a;
-  font: 700 var(--t2) / 1 var(--sans);
-  text-shadow: 0 1px 4px #000, 0 0 8px #000;
-  pointer-events: none;
+position: fixed;
+z-index: 60;
+color: #f2cf7a;
+font: 700 var(--t2) / 1 var(--sans);
+text-shadow: 0 1px 4px #000, 0 0 8px #000;
+pointer-events: none;
 }
 @starting-style {
-  #side:not([hidden]),
-  :is(#hint, #news):not([hidden]) {
-    opacity: 0;
-  }
+#side:not([hidden]),
+:is(#hint, #news):not([hidden]) {
+opacity: 0;
+}
 }

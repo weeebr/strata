@@ -1,489 +1,489 @@
       #side,
-      #hint,
-      #news {
-        transition:
-          opacity var(--out),
-          translate var(--out),
-          display var(--out) allow-discrete;
-      }
-      #side[hidden] {
-        opacity: 0;
-        translate: 0 10px;
-      }
-      :is(#hint, #news)[hidden] {
-        opacity: 0;
-        translate: 10px 0;
-      }
-      @keyframes rise {
-        from {
-          opacity: 0;
-          translate: 0 8px;
-        }
-      }
-      #minimap {
-        position: fixed;
-        right: 124px;
-        bottom: 14px;
-        border-radius: var(--r2);
-        background: #54473a;
-        border: 3px solid #19130e;
-        box-shadow:
-          0 0 0 1px var(--edge),
-          0 10px 28px #0007;
-        width: 162px !important;
-        height: auto;
-      }
-      .choice:has(#pick-level [value="1"]:checked) .level-line [data-l="0"],
-      .choice:has(#pick-level [value="0"]:checked) .level-line [data-l="1"] {
-        display: none;
-      }
-      body.sim #minimap {
-        right: 20px;
-        bottom: 96px;
-      }
-      #tip {
-        position: fixed;
-        inset: auto;
-        margin: 0;
-        width: max-content;
-        max-width: min(280px, calc(100vw - 16px));
-        max-height: calc(100dvh - 16px);
-        overflow: hidden;
-        padding: var(--s3);
-        background: var(--surface);
-        border: 0;
-        border-radius: var(--r2);
-        font: var(--t2)/1.4 var(--sans);
-        pointer-events: none;
-        box-shadow: var(--shadow);
-      }
-      #tip:popover-open {
-        animation: tip var(--move);
-      }
-      @keyframes tip {
-        from {
-          opacity: 0;
-        }
-      }
-      #tip > b {
-        display: block;
-        font: 600 var(--t3)/1.35 var(--sans);
-      }
-      #tip p {
-        margin: var(--s1) 0 0;
-      }
-      #tip .more {
-        margin-top: var(--s2);
-        padding-top: var(--s1);
-        border-top: 1px solid var(--line);
-        color: var(--quiet);
-        font-size: var(--t1);
-      }
-      #tip .bad {
-        color: var(--danger);
-      }
-      #tip .due {
-        display: flex;
-        justify-content: space-between;
-        gap: var(--s4);
-      }
-      #tip .due span + span {
-        color: var(--quiet);
-      }
-      #tip .yield {
-        margin-right: var(--s2);
-      }
-      @media (min-width: 701px) and (max-width: 1100px) {
-        #crest {
-          display: none;
-        }
-      }
-      @media (min-width: 861px) {
-        #sound, nav #nations-button {
-          height: 32px;
-        }
-      }
-      @media (max-width: 860px) {
-        #sound {
-          width: var(--tap);
-          padding: 0;
-        }
-        #sound span {
-          display: none;
-        }
-        #sound .icon {
-          width: 24px;
-          height: 24px;
-        }
-      }
-      @media (max-width: 700px) {
-        #crest {
-          display: none;
-        }
-        #side.city.full .scroll > :first-child {
-          margin-top: auto;
-        }
-        #side.city.full .foot button.square {
-          flex: none;
-          width: var(--tap);
-        }
-        #stats > * {
-          padding: 0 0 0 var(--s3);
-          gap: 4px;
-          font-size: var(--t2);
-        }
-        #stats b {
-          font-size: var(--t2);
-        }
-        #open-research > span:last-child {
-          min-width: 0;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        #open-research {
-          height: var(--bar);
-          min-height: 0;
-          min-width: 0;
-          padding: 0 0 0 var(--s2);
-          gap: 4px;
-        }
-        #open-research > span:first-child:not(:only-child) {
-          font-size: 0;
-        }
-        #stats small,
-        #stats .word {
-          display: none;
-        }
-        nav #sound {
-          display: none;
-        }
-        .state b {
-          white-space: nowrap;
-        }
-        #open-research > span:first-child {
-          padding: 0;
-        }
-        #nations-button {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-          min-width: var(--tap);
-          justify-content: center;
-          padding: 0 var(--s1);
-        }
-        #nations-button .near {
-          border-left: 0;
-          font-size: var(--t1);
-        }
-        #news.open {
-        --paper: #19130ef7;
-      }
-      #news:not(.open) {
-          display: flex;
-        }
-        #news:not(.open) li {
-          min-width: 0;
-        }
-        #news:not(.open) li:first-child {
-          flex: 1;
-        }
-        #news:not(.open) li:first-child button {
-          font-size: var(--t1);
-        }
-        #news:not(.open) li:not(:first-child, .more) {
-          display: none;
-        }
-        #news .more {
-          display: block;
-        }
-        #news:not(.open) .more {
-          width: 56px;
-          flex: none;
-        }
-        #news .more button {
-          justify-content: center;
-        }
-        #side {
-          left: 8px;
-          right: 8px;
-          bottom: 8px;
-          width: auto;
-          max-height: 50%;
-          anchor-name: --side;
-        }
-        #side:has(.body.unit) {
-          width: auto;
-          min-height: 0;
-          padding-left: 82px;
-        }
-        #side:has(.body.unit) .orders {
-          margin-left: -74px;
-        }
-        #side
-          .head[data-unit]
-          > .swatch:has(
-            use:is(
-              [href="#i-settler"],
-              [href="#i-civil"],
-              [href="#i-scout"],
-              [href="#i-melee"],
-              [href="#i-ranged"],
-              [href="#i-spear"],
-              [href="#i-mounted"],
-              [href="#i-siege"],
-              [href="#i-air"]
-            )
-          ) {
-          width: 70px;
-          height: 70px;
-        }
-        #side.city.full {
-          top: auto;
-          height: auto;
-          max-height: 88%;
-          background: #19130efa;
-        }
-        #side .grip {
-          flex: none;
-          width: 100%;
-          min-height: 44px;
-          height: 44px;
-          padding: 0;
-          background: none;
-          color: var(--brass);
-        }
-        #side .grip .icon {
-          width: 28px;
-          height: 16px;
-        }
-        #side.city .name .yields {
-          flex-wrap: nowrap;
-          gap: var(--s2);
-          font-size: var(--t1);
-        }
-        #side.city .scroll .body {
-          padding: 0;
-        }
-        #side.city .scroll .foot {
-          margin: 0 -8px;
-        }
-        #hover {
-          top: 110px;
-          bottom: auto;
-          max-width: min(280px, calc(100% - 16px));
-        }
-        #main {
-          right: 8px;
-          width: 84px;
-          height: 84px;
-          bottom: calc(anchor(--side top, 2px) + 8px);
-          transition:
-            --share 250ms ease-out,
-            background-color var(--move);
-        }
-        #main small {
-          max-width: calc(100vw - 16px);
-        }
-        #still {
-          right: 8px;
-          min-height: var(--tap);
-          bottom: calc(anchor(--side top, 2px) + 100px);
-        }
-        body.side-full:not(#_) :is(#main, #still) {
-          display: none;
-        }
-        #minimap {
-          display: none;
-        }
-        button.way {
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        }
-        .way .what {
-          grid-column: 1 / -1;
-          flex-direction: row !important;
-          flex-wrap: wrap;
-          align-items: baseline;
-        }
-        #saves article {
-          row-gap: 0;
-        }
-        #saves article > .name {
-          flex-basis: calc(100% - 32px);
-        }
-        #saves article > [data-act="resume"] {
-          margin: var(--s2) 0 0 18px;
-        }
-        #saves article > :is([data-act="fromturn"], .rewind) {
-          margin-top: var(--s2);
-        }
-        #saves article > .name ~ small {
-          margin-left: 18px;
-        }
-        #end > footer {
-          padding: var(--s2);
-        }
-        #end > footer small {
-          display: none;
-        }
-        #end > footer button {
-          flex: 1;
-        }
-        #end > footer .act {
-          flex-basis: 100%;
-          order: -1;
-        }
-        #end-title {
-          font-size: 28px;
-        }
-        .cols {
-          grid-template-columns: minmax(0, 1fr);
-          gap: var(--s4);
-        }
-        #end[open],
-        #end.short[open],
-        #log,
-        #saves,
-        #nations {
-          width: 100%;
-          max-width: 100%;
-          height: 100%;
-          max-height: 100%;
-          border-radius: 0;
-        }
-      }
-      #side .head[data-unit="Settler"] > .swatch::before {
-        background: url(unit-settler.webp) center / cover;
-      }
-      #side .head[data-unit="Settler"] > .swatch::after {
-        mask-image: url(mask-settler.webp);
-      }
-      #side .head[data-unit="Builder"] > .swatch::before {
-        background: url(unit-builder.webp) center / cover;
-      }
-      #side .head[data-unit="Builder"] > .swatch::after {
-        mask-image: url(mask-builder.webp);
-      }
-      #side .head[data-unit="Scout"] > .swatch::before {
-        background: url(unit-scout.webp) center / cover;
-      }
-      #side .head[data-unit="Scout"] > .swatch::after {
-        mask-image: url(mask-scout.webp);
-      }
-      #side .head[data-unit="Warrior"] > .swatch::before {
-        background: url(unit-warrior.webp) center / cover;
-      }
-      #side .head[data-unit="Warrior"] > .swatch::after {
-        mask-image: url(mask-warrior.webp);
-      }
-      #side .head[data-unit="Archer"] > .swatch::before {
-        background: url(unit-archer.webp) center / cover;
-      }
-      #side .head[data-unit="Archer"] > .swatch::after {
-        mask-image: url(mask-archer.webp);
-      }
-      #side .head[data-unit="Spearman"] > .swatch::before {
-        background: url(unit-spearman.webp) center / cover;
-      }
-      #side .head[data-unit="Spearman"] > .swatch::after {
-        mask-image: url(mask-spearman.webp);
-      }
-      #side .head[data-unit="Horseman"] > .swatch::before {
-        background: url(unit-horseman.webp) center / cover;
-      }
-      #side .head[data-unit="Horseman"] > .swatch::after {
-        mask-image: url(mask-horseman.webp);
-      }
-      #side .head[data-unit="Swordsman"] > .swatch::before {
-        background: url(unit-swordsman.webp) center / cover;
-      }
-      #side .head[data-unit="Swordsman"] > .swatch::after {
-        mask-image: url(mask-swordsman.webp);
-      }
-      #side .head[data-unit="Catapult"] > .swatch::before {
-        background: url(unit-catapult.webp) center / cover;
-      }
-      #side .head[data-unit="Catapult"] > .swatch::after {
-        mask-image: url(mask-catapult.webp);
-      }
-      #side .head[data-unit="Pikeman"] > .swatch::before {
-        background: url(unit-pikeman.webp) center / cover;
-      }
-      #side .head[data-unit="Pikeman"] > .swatch::after {
-        mask-image: url(mask-pikeman.webp);
-      }
-      #side .head[data-unit="Crossbowman"] > .swatch::before {
-        background: url(unit-crossbowman.webp) center / cover;
-      }
-      #side .head[data-unit="Crossbowman"] > .swatch::after {
-        mask-image: url(mask-crossbowman.webp);
-      }
-      #side .head[data-unit="Knight"] > .swatch::before {
-        background: url(unit-knight.webp) center / cover;
-      }
-      #side .head[data-unit="Knight"] > .swatch::after {
-        mask-image: url(mask-knight.webp);
-      }
-      #side .head[data-unit="Musketman"] > .swatch::before {
-        background: url(unit-musketman.webp) center / cover;
-      }
-      #side .head[data-unit="Musketman"] > .swatch::after {
-        mask-image: url(mask-musketman.webp);
-      }
-      #side .head[data-unit="Cannon"] > .swatch::before {
-        background: url(unit-cannon.webp) center / cover;
-      }
-      #side .head[data-unit="Cannon"] > .swatch::after {
-        mask-image: url(mask-cannon.webp);
-      }
-      #side .head[data-unit="Cavalry"] > .swatch::before {
-        background: url(unit-cavalry.webp) center / cover;
-      }
-      #side .head[data-unit="Cavalry"] > .swatch::after {
-        mask-image: url(mask-cavalry.webp);
-      }
-      #side .head[data-unit="Rifleman"] > .swatch::before {
-        background: url(unit-rifleman.webp) center / cover;
-      }
-      #side .head[data-unit="Rifleman"] > .swatch::after {
-        mask-image: url(mask-rifleman.webp);
-      }
-      #side .head[data-unit="Tank"] > .swatch::before {
-        background: url(unit-tank.webp) center / cover;
-      }
-      #side .head[data-unit="Tank"] > .swatch::after {
-        mask-image: url(mask-tank.webp);
-      }
-      #side .head[data-unit="Legionary"] > .swatch::before {
-        background: url(unit-legionary.webp) center / cover;
-      }
-      #side .head[data-unit="Legionary"] > .swatch::after {
-        mask-image: url(mask-legionary.webp);
-      }
-      #side .head[data-unit="War Chariot"] > .swatch::before {
-        background: url(unit-war-chariot.webp) center / cover;
-      }
-      #side .head[data-unit="War Chariot"] > .swatch::after {
-        mask-image: url(mask-war-chariot.webp);
-      }
-      #side .head[data-unit="Horse Archer"] > .swatch::before {
-        background: url(unit-horse-archer.webp) center / cover;
-      }
-      #side .head[data-unit="Horse Archer"] > .swatch::after {
-        mask-image: url(mask-horse-archer.webp);
-      }
-      #side .head[data-unit="Hoplite"] > .swatch::before {
-        background: url(unit-hoplite.webp) center / cover;
-      }
-      #side .head[data-unit="Hoplite"] > .swatch::after {
-        mask-image: url(mask-hoplite.webp);
-      }
-      #side .head[data-unit="Berserker"] > .swatch::before {
-        background: url(unit-berserker.webp) center / cover;
-      }
-      #side .head[data-unit="Berserker"] > .swatch::after {
-        mask-image: url(mask-berserker.webp);
-      }
-      #side .head[data-unit="Repeating Crossbow"] > .swatch::before {
-        background: url(unit-repeating-crossbow.webp) center / cover;
-      }
+#hint,
+#news {
+transition:
+opacity var(--out),
+translate var(--out),
+display var(--out) allow-discrete;
+}
+#side[hidden] {
+opacity: 0;
+translate: 0 10px;
+}
+:is(#hint, #news)[hidden] {
+opacity: 0;
+translate: 10px 0;
+}
+@keyframes rise {
+from {
+opacity: 0;
+translate: 0 8px;
+}
+}
+#minimap {
+position: fixed;
+right: 124px;
+bottom: 14px;
+border-radius: var(--r2);
+background: #54473a;
+border: 3px solid #19130e;
+box-shadow:
+0 0 0 1px var(--edge),
+0 10px 28px #0007;
+width: 162px !important;
+height: auto;
+}
+.choice:has(#pick-level [value="1"]:checked) .level-line [data-l="0"],
+.choice:has(#pick-level [value="0"]:checked) .level-line [data-l="1"] {
+display: none;
+}
+body.sim #minimap {
+right: 20px;
+bottom: 96px;
+}
+#tip {
+position: fixed;
+inset: auto;
+margin: 0;
+width: max-content;
+max-width: min(280px, calc(100vw - 16px));
+max-height: calc(100dvh - 16px);
+overflow: hidden;
+padding: var(--s3);
+background: var(--surface);
+border: 0;
+border-radius: var(--r2);
+font: var(--t2)/1.4 var(--sans);
+pointer-events: none;
+box-shadow: var(--shadow);
+}
+#tip:popover-open {
+animation: tip var(--move);
+}
+@keyframes tip {
+from {
+opacity: 0;
+}
+}
+#tip > b {
+display: block;
+font: 600 var(--t3)/1.35 var(--sans);
+}
+#tip p {
+margin: var(--s1) 0 0;
+}
+#tip .more {
+margin-top: var(--s2);
+padding-top: var(--s1);
+border-top: 1px solid var(--line);
+color: var(--quiet);
+font-size: var(--t1);
+}
+#tip .bad {
+color: var(--danger);
+}
+#tip .due {
+display: flex;
+justify-content: space-between;
+gap: var(--s4);
+}
+#tip .due span + span {
+color: var(--quiet);
+}
+#tip .yield {
+margin-right: var(--s2);
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+#crest {
+display: none;
+}
+}
+@media (min-width: 861px) {
+#sound, nav #nations-button {
+height: 32px;
+}
+}
+@media (max-width: 860px) {
+#sound {
+width: var(--tap);
+padding: 0;
+}
+#sound span {
+display: none;
+}
+#sound .icon {
+width: 24px;
+height: 24px;
+}
+}
+@media (max-width: 700px) {
+#crest {
+display: none;
+}
+#side.city.full .scroll > :first-child {
+margin-top: auto;
+}
+#side.city.full .foot button.square {
+flex: none;
+width: var(--tap);
+}
+#stats > * {
+padding: 0 0 0 var(--s3);
+gap: 4px;
+font-size: var(--t2);
+}
+#stats b {
+font-size: var(--t2);
+}
+#open-research > span:last-child {
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+#open-research {
+height: var(--bar);
+min-height: 0;
+min-width: 0;
+padding: 0 0 0 var(--s2);
+gap: 4px;
+}
+#open-research > span:first-child:not(:only-child) {
+font-size: 0;
+}
+#stats small,
+#stats .word {
+display: none;
+}
+nav #sound {
+display: none;
+}
+.state b {
+white-space: nowrap;
+}
+#open-research > span:first-child {
+padding: 0;
+}
+#nations-button {
+display: flex;
+align-items: center;
+gap: 4px;
+min-width: var(--tap);
+justify-content: center;
+padding: 0 var(--s1);
+}
+#nations-button .near {
+border-left: 0;
+font-size: var(--t1);
+}
+#news.open {
+--paper: #19130ef7;
+}
+#news:not(.open) {
+display: flex;
+}
+#news:not(.open) li {
+min-width: 0;
+}
+#news:not(.open) li:first-child {
+flex: 1;
+}
+#news:not(.open) li:first-child button {
+font-size: var(--t1);
+}
+#news:not(.open) li:not(:first-child, .more) {
+display: none;
+}
+#news .more {
+display: block;
+}
+#news:not(.open) .more {
+width: 56px;
+flex: none;
+}
+#news .more button {
+justify-content: center;
+}
+#side {
+left: 8px;
+right: 8px;
+bottom: 8px;
+width: auto;
+max-height: 50%;
+anchor-name: --side;
+}
+#side:has(.body.unit) {
+width: auto;
+min-height: 0;
+padding-left: 82px;
+}
+#side:has(.body.unit) .orders {
+margin-left: -74px;
+}
+#side
+.head[data-unit]
+> .swatch:has(
+use:is(
+[href="#i-settler"],
+[href="#i-civil"],
+[href="#i-scout"],
+[href="#i-melee"],
+[href="#i-ranged"],
+[href="#i-spear"],
+[href="#i-mounted"],
+[href="#i-siege"],
+[href="#i-air"]
+)
+) {
+width: 70px;
+height: 70px;
+}
+#side.city.full {
+top: auto;
+height: auto;
+max-height: 88%;
+background: #19130efa;
+}
+#side .grip {
+flex: none;
+width: 100%;
+min-height: 44px;
+height: 44px;
+padding: 0;
+background: none;
+color: var(--brass);
+}
+#side .grip .icon {
+width: 28px;
+height: 16px;
+}
+#side.city .name .yields {
+flex-wrap: nowrap;
+gap: var(--s2);
+font-size: var(--t1);
+}
+#side.city .scroll .body {
+padding: 0;
+}
+#side.city .scroll .foot {
+margin: 0 -8px;
+}
+#hover {
+top: 110px;
+bottom: auto;
+max-width: min(280px, calc(100% - 16px));
+}
+#main {
+right: 8px;
+width: 84px;
+height: 84px;
+bottom: calc(anchor(--side top, 2px) + 8px);
+transition:
+--share 250ms ease-out,
+background-color var(--move);
+}
+#main small {
+max-width: calc(100vw - 16px);
+}
+#still {
+right: 8px;
+min-height: var(--tap);
+bottom: calc(anchor(--side top, 2px) + 100px);
+}
+body.side-full:not(#_) :is(#main, #still) {
+display: none;
+}
+#minimap {
+display: none;
+}
+button.way {
+grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.way .what {
+grid-column: 1 / -1;
+flex-direction: row !important;
+flex-wrap: wrap;
+align-items: baseline;
+}
+#saves article {
+row-gap: 0;
+}
+#saves article > .name {
+flex-basis: calc(100% - 32px);
+}
+#saves article > [data-act="resume"] {
+margin: var(--s2) 0 0 18px;
+}
+#saves article > :is([data-act="fromturn"], .rewind) {
+margin-top: var(--s2);
+}
+#saves article > .name ~ small {
+margin-left: 18px;
+}
+#end > footer {
+padding: var(--s2);
+}
+#end > footer small {
+display: none;
+}
+#end > footer button {
+flex: 1;
+}
+#end > footer .act {
+flex-basis: 100%;
+order: -1;
+}
+#end-title {
+font-size: 28px;
+}
+.cols {
+grid-template-columns: minmax(0, 1fr);
+gap: var(--s4);
+}
+#end[open],
+#end.short[open],
+#log,
+#saves,
+#nations {
+width: 100%;
+max-width: 100%;
+height: 100%;
+max-height: 100%;
+border-radius: 0;
+}
+}
+#side .head[data-unit="Settler"] > .swatch::before {
+background: url(unit-settler.webp) center / cover;
+}
+#side .head[data-unit="Settler"] > .swatch::after {
+mask-image: url(mask-settler.webp);
+}
+#side .head[data-unit="Builder"] > .swatch::before {
+background: url(unit-builder.webp) center / cover;
+}
+#side .head[data-unit="Builder"] > .swatch::after {
+mask-image: url(mask-builder.webp);
+}
+#side .head[data-unit="Scout"] > .swatch::before {
+background: url(unit-scout.webp) center / cover;
+}
+#side .head[data-unit="Scout"] > .swatch::after {
+mask-image: url(mask-scout.webp);
+}
+#side .head[data-unit="Warrior"] > .swatch::before {
+background: url(unit-warrior.webp) center / cover;
+}
+#side .head[data-unit="Warrior"] > .swatch::after {
+mask-image: url(mask-warrior.webp);
+}
+#side .head[data-unit="Archer"] > .swatch::before {
+background: url(unit-archer.webp) center / cover;
+}
+#side .head[data-unit="Archer"] > .swatch::after {
+mask-image: url(mask-archer.webp);
+}
+#side .head[data-unit="Spearman"] > .swatch::before {
+background: url(unit-spearman.webp) center / cover;
+}
+#side .head[data-unit="Spearman"] > .swatch::after {
+mask-image: url(mask-spearman.webp);
+}
+#side .head[data-unit="Horseman"] > .swatch::before {
+background: url(unit-horseman.webp) center / cover;
+}
+#side .head[data-unit="Horseman"] > .swatch::after {
+mask-image: url(mask-horseman.webp);
+}
+#side .head[data-unit="Swordsman"] > .swatch::before {
+background: url(unit-swordsman.webp) center / cover;
+}
+#side .head[data-unit="Swordsman"] > .swatch::after {
+mask-image: url(mask-swordsman.webp);
+}
+#side .head[data-unit="Catapult"] > .swatch::before {
+background: url(unit-catapult.webp) center / cover;
+}
+#side .head[data-unit="Catapult"] > .swatch::after {
+mask-image: url(mask-catapult.webp);
+}
+#side .head[data-unit="Pikeman"] > .swatch::before {
+background: url(unit-pikeman.webp) center / cover;
+}
+#side .head[data-unit="Pikeman"] > .swatch::after {
+mask-image: url(mask-pikeman.webp);
+}
+#side .head[data-unit="Crossbowman"] > .swatch::before {
+background: url(unit-crossbowman.webp) center / cover;
+}
+#side .head[data-unit="Crossbowman"] > .swatch::after {
+mask-image: url(mask-crossbowman.webp);
+}
+#side .head[data-unit="Knight"] > .swatch::before {
+background: url(unit-knight.webp) center / cover;
+}
+#side .head[data-unit="Knight"] > .swatch::after {
+mask-image: url(mask-knight.webp);
+}
+#side .head[data-unit="Musketman"] > .swatch::before {
+background: url(unit-musketman.webp) center / cover;
+}
+#side .head[data-unit="Musketman"] > .swatch::after {
+mask-image: url(mask-musketman.webp);
+}
+#side .head[data-unit="Cannon"] > .swatch::before {
+background: url(unit-cannon.webp) center / cover;
+}
+#side .head[data-unit="Cannon"] > .swatch::after {
+mask-image: url(mask-cannon.webp);
+}
+#side .head[data-unit="Cavalry"] > .swatch::before {
+background: url(unit-cavalry.webp) center / cover;
+}
+#side .head[data-unit="Cavalry"] > .swatch::after {
+mask-image: url(mask-cavalry.webp);
+}
+#side .head[data-unit="Rifleman"] > .swatch::before {
+background: url(unit-rifleman.webp) center / cover;
+}
+#side .head[data-unit="Rifleman"] > .swatch::after {
+mask-image: url(mask-rifleman.webp);
+}
+#side .head[data-unit="Tank"] > .swatch::before {
+background: url(unit-tank.webp) center / cover;
+}
+#side .head[data-unit="Tank"] > .swatch::after {
+mask-image: url(mask-tank.webp);
+}
+#side .head[data-unit="Legionary"] > .swatch::before {
+background: url(unit-legionary.webp) center / cover;
+}
+#side .head[data-unit="Legionary"] > .swatch::after {
+mask-image: url(mask-legionary.webp);
+}
+#side .head[data-unit="War Chariot"] > .swatch::before {
+background: url(unit-war-chariot.webp) center / cover;
+}
+#side .head[data-unit="War Chariot"] > .swatch::after {
+mask-image: url(mask-war-chariot.webp);
+}
+#side .head[data-unit="Horse Archer"] > .swatch::before {
+background: url(unit-horse-archer.webp) center / cover;
+}
+#side .head[data-unit="Horse Archer"] > .swatch::after {
+mask-image: url(mask-horse-archer.webp);
+}
+#side .head[data-unit="Hoplite"] > .swatch::before {
+background: url(unit-hoplite.webp) center / cover;
+}
+#side .head[data-unit="Hoplite"] > .swatch::after {
+mask-image: url(mask-hoplite.webp);
+}
+#side .head[data-unit="Berserker"] > .swatch::before {
+background: url(unit-berserker.webp) center / cover;
+}
+#side .head[data-unit="Berserker"] > .swatch::after {
+mask-image: url(mask-berserker.webp);
+}
+#side .head[data-unit="Repeating Crossbow"] > .swatch::before {
+background: url(unit-repeating-crossbow.webp) center / cover;
+}

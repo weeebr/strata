@@ -1,93 +1,93 @@
 #menu hr {
-  flex: none;
-  width: calc(100% - 2 * var(--s3));
-  margin: var(--s1) var(--s3);
-  border: 0;
-  border-top: 1px solid var(--line);
+flex: none;
+width: calc(100% - 2 * var(--s3));
+margin: var(--s1) var(--s3);
+border: 0;
+border-top: 1px solid var(--line);
 }
 .loud {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  padding: 0 var(--s1);
+flex: none;
+display: flex;
+align-items: center;
+gap: var(--s2);
+padding: 0 var(--s1);
 }
 .loud input {
-  width: 120px;
-  height: 44px;
-  touch-action: none;
-  accent-color: var(--brass);
+width: 120px;
+height: 44px;
+touch-action: none;
+accent-color: var(--brass);
 }
 .loud button.quiet.square {
-  flex: none;
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  min-height: 44px;
-  padding: 0;
+flex: none;
+width: 44px;
+min-width: 44px;
+height: 44px;
+min-height: 44px;
+padding: 0;
 }
 @media (pointer: coarse) and (max-height: 500px) {
-  #menu:popover-open {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    width: min(460px, calc(100vw - 16px));
-  }
-  #menu:popover-open hr {
-    display: none;
-  }
+#menu:popover-open {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+align-content: start;
+width: min(460px, calc(100vw - 16px));
+}
+#menu:popover-open hr {
+display: none;
+}
 }
 #home .loud button.quiet.square[aria-pressed],
 #menu .loud button.quiet.square[aria-pressed] {
-  box-shadow: none;
+box-shadow: none;
 }
 #menu .loud button {
-  justify-content: center;
+justify-content: center;
 }
 #home .loud {
-  align-self: flex-start;
-  margin-top: var(--s1);
-  padding: 0;
+align-self: flex-start;
+margin-top: var(--s1);
+padding: 0;
 }
 #home .loud button.quiet {
-  justify-content: center;
-  box-shadow: none;
-  background: none;
+justify-content: center;
+box-shadow: none;
+background: none;
 }
 #home .loud button.quiet:hover:not(:disabled) {
-  translate: none;
-  background: var(--fill);
+translate: none;
+background: var(--fill);
 }
 #log .turns li > div {
-  padding-inline: calc(var(--s4) + 1px);
+padding-inline: calc(var(--s4) + 1px);
 }
 @media (min-width: 1024px) and (min-height: 600px) {
-  body dialog#log#log[open] {
-    width: 460px;
-    height: auto;
-    max-height: calc(100dvh - 96px);
-    margin: 64px var(--s3) auto auto;
-    border: 1px solid #c9a45c;
-    border-radius: 14px;
-    background: #19130ef7;
-    box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 24px 60px #000c;
-  }
-  body dialog#log#log::backdrop {
-    background: #0008;
-  }
-  body dialog#log#log > :is(header, #log-body) {
-    padding-inline: var(--s4);
-  }
-  body dialog#log#log > header {
-    box-shadow: none;
-    clip-path: none;
-  }
-  body dialog#log#log > header h1 {
-    font-size: 26px;
-  }
+body dialog#log#log[open] {
+width: 460px;
+height: auto;
+max-height: calc(100dvh - 96px);
+margin: 64px var(--s3) auto auto;
+border: 1px solid #c9a45c;
+border-radius: 14px;
+background: #19130ef7;
+box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 24px 60px #000c;
+}
+body dialog#log#log::backdrop {
+background: #0008;
+}
+body dialog#log#log > :is(header, #log-body) {
+padding-inline: var(--s4);
+}
+body dialog#log#log > header {
+box-shadow: none;
+clip-path: none;
+}
+body dialog#log#log > header h1 {
+font-size: 26px;
+}
 }
 @media (min-width: 701px) {
-  body dialog#log#log h3 { margin: var(--s2) 0 var(--s1); padding: 0; background: none; color: #c9a45c; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
-  body dialog#log#log #log-body li > button { min-height: 44px; margin-bottom: var(--s1); padding-inline: var(--s3); }
-  body dialog#log#log .turns li > div { min-height: 36px; padding-block: var(--s1); padding-inline: calc(var(--s3) + 1px); }
+body dialog#log#log h3 { margin: var(--s2) 0 var(--s1); padding: 0; background: none; color: #c9a45c; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+body dialog#log#log #log-body li > button { min-height: 44px; margin-bottom: var(--s1); padding-inline: var(--s3); }
+body dialog#log#log .turns li > div { min-height: 36px; padding-block: var(--s1); padding-inline: calc(var(--s3) + 1px); }
 }

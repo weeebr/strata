@@ -1,59 +1,59 @@
 #labels > .site {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--ivory);
-  border-radius: 50%;
-  background: var(--glass);
-  color: var(--ivory);
-  box-shadow: var(--shadow);
-  pointer-events: auto;
+display: grid;
+place-items: center;
+width: 30px;
+height: 30px;
+border: 2px solid var(--ivory);
+border-radius: 50%;
+background: var(--glass);
+color: var(--ivory);
+box-shadow: var(--shadow);
+pointer-events: auto;
 }
 
 #labels > .site .icon {
-  width: 18px;
-  height: 18px;
+width: 18px;
+height: 18px;
 }
 
 #labels > .site.best {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #f2c14e;
-  color: #f2c14e;
+width: 40px;
+height: 40px;
+border: 3px solid #f2c14e;
+color: #f2c14e;
 }
 
 #labels > .site.best .icon {
-  width: 24px;
-  height: 24px;
+width: 24px;
+height: 24px;
 }
 
 #labels > .site > b {
-  display: none;
-  position: absolute;
-  bottom: calc(100% + 4px);
-  width: max-content;
-  max-width: 220px;
-  padding: 4px 8px;
-  border-radius: var(--r2);
-  background: var(--glass);
-  color: var(--ivory);
-  box-shadow: var(--shadow);
-  font-weight: 600;
-  white-space: normal;
-  text-align: center;
+display: none;
+position: absolute;
+bottom: calc(100% + 4px);
+width: max-content;
+max-width: 220px;
+padding: 4px 8px;
+border-radius: var(--r2);
+background: var(--glass);
+color: var(--ivory);
+box-shadow: var(--shadow);
+font-weight: 600;
+white-space: normal;
+text-align: center;
 }
 
 #labels > .site:is(:hover, .shown) {
-  z-index: 3;
+z-index: 3;
 }
 
 #labels > .site:is(:hover, .shown) > b {
-  display: block;
+display: block;
 }
 
 @media (max-width: 700px) {
-  #labels > .site:is(:hover, .shown) > b {
-    display: none;
-  }
+#labels > .site:is(:hover, .shown) > b {
+display: none;
+}
 }

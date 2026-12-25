@@ -1,57 +1,57 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = '36fadcdfec5c'
+const build = 'c7bc89017e24'
 
 const openStore = (name) => new Promise((done, fail) => {
-  const request = indexedDB.open(name, 1)
-  request.onupgradeneeded = () => {
-    const database = request.result
-    database.createObjectStore('runs')
-    database.createObjectStore('files')
-    database.createObjectStore('commands')
-  }
-  request.onerror = () => fail(request.error)
-  request.onsuccess = () => {
-    const database = request.result
-    const ask = (kind, mode, act) => new Promise((resolve, reject) => {
-      const transaction = database.transaction(kind, mode, { durability: 'strict' })
-      const operation = act(transaction.objectStore(kind))
-      transaction.oncomplete = () => resolve(operation.result)
-      transaction.onabort = () => reject(transaction.error)
-    })
-    done({
-      get: (kind, key) => ask(kind, 'readonly', (table) => table.get(key)),
-      put: (kind, key, value) => ask(kind, 'readwrite', (table) => table.put(value, key)),
-      del: (kind, key) => ask(kind, 'readwrite', (table) => table.delete(key)),
-      all: (kind) => ask(kind, 'readonly', (table) => table.getAll()),
-    })
-  }
+const request = indexedDB.open(name, 1)
+request.onupgradeneeded = () => {
+const database = request.result
+database.createObjectStore('runs')
+database.createObjectStore('files')
+database.createObjectStore('commands')
+}
+request.onerror = () => fail(request.error)
+request.onsuccess = () => {
+const database = request.result
+const ask = (kind, mode, act) => new Promise((resolve, reject) => {
+const transaction = database.transaction(kind, mode, { durability: 'strict' })
+const operation = act(transaction.objectStore(kind))
+transaction.oncomplete = () => resolve(operation.result)
+transaction.onabort = () => reject(transaction.error)
+})
+done({
+get: (kind, key) => ask(kind, 'readonly', (table) => table.get(key)),
+put: (kind, key, value) => ask(kind, 'readwrite', (table) => table.put(value, key)),
+del: (kind, key) => ask(kind, 'readwrite', (table) => table.delete(key)),
+all: (kind) => ask(kind, 'readonly', (table) => table.getAll()),
+})
+}
 })
 
 const fingerprint = async (bytes) => {
-  const hash = await crypto.subtle.digest('SHA-256', bytes)
-  return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+const hash = await crypto.subtle.digest('SHA-256', bytes)
+return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 const fetched = async (name) => {
-  const response = await fetch(name)
-  if (!response.ok) throw new Error(`${name} did not load`)
-  return response
+const response = await fetch(name)
+if (!response.ok) throw new Error(`${name} did not load`)
+return response
 }
 
 const host = (async () => {
-  const [data, rules] = await Promise.all([fetched('strata.wasm').then((r) => r.arrayBuffer()), fetched('rules.json').then((r) => r.text())])
-  const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
-  const own = `strata-3-${program}-${digest}`
-  const store = await openStore(own)
-  indexedDB.databases?.().then(async (all) => {
-    for (const { name } of all) if (name.startsWith('strata-3-') && name !== own) await (await openStore(name)).del('files', IDBKeyRange.bound('mark:', 'states\uffff'))
-  }).catch((error) => console.warn('Old game states were not cleared:', error.message))
-  return { handle: createHost({ store, open: () => boot(module), program, rules, digest }), from: [build, program, digest] }
+const [data, rules] = await Promise.all([fetched('strata.wasm').then((r) => r.arrayBuffer()), fetched('rules.json').then((r) => r.text())])
+const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
+const own = `strata-3-${program}-${digest}`
+const store = await openStore(own)
+indexedDB.databases?.().then(async (all) => {
+for (const { name } of all) if (name.startsWith('strata-3-') && name !== own) await (await openStore(name)).del('files', IDBKeyRange.bound('mark:', 'states\uffff'))
+}).catch((error) => console.warn('Old game states were not cleared:', error.message))
+return { handle: createHost({ store, hall: await openStore('strata-hall'), open: () => boot(module), program, rules, digest }), from: [build, program, digest] }
 })()
 
 onmessage = async ({ data: { id, path, body } }) => {
-  const reply = await host.then(async ({ handle, from }) => ({ from, ...await handle(path, body) }), (error) => ({ status: 500, text: JSON.stringify({ error: `The game could not start: ${error.message}. Reload the page.` }) }))
-  postMessage({ id, ...reply })
+const reply = await host.then(async ({ handle, from }) => ({ from, ...await handle(path, body) }), (error) => ({ status: 500, text: JSON.stringify({ error: `The game could not start: ${error.message}. Reload the page.` }) }))
+postMessage({ id, ...reply })
 }

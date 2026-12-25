@@ -8,10 +8,10 @@
 #nations-body button.name:is(:hover, :focus-visible) .dot { box-shadow: 0 0 0 2px #f4d791, 0 0 18px #f4d79180; }
 #nations-body button.name:is(:hover, :focus-visible) .talk { background: #f4d791; color: #1c130c; }
 @media (max-width: 700px), (max-height: 500px) {
-  #nations-body article[data-nation] > .name { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: start; justify-items: start; flex: 1 1 100%; }
-  #nations-body article[data-nation] > .name > .dot { grid-column: 1; grid-row: 1 / span 4; }
-  #nations-body article[data-nation] > .name > :not(.dot) { grid-column: 2; }
-  #nations-body button.name > .talk { order: 1; align-self: start; justify-self: start; margin: var(--s1) 0 0; }
+#nations-body article[data-nation] > .name { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: start; justify-items: start; flex: 1 1 100%; }
+#nations-body article[data-nation] > .name > .dot { grid-column: 1; grid-row: 1 / span 4; }
+#nations-body article[data-nation] > .name > :not(.dot) { grid-column: 2; }
+#nations-body button.name > .talk { order: 1; align-self: start; justify-self: start; margin: var(--s1) 0 0; }
 }
 #nations-body article[data-nation] .acts > button:has(small:not(:empty)) { border-radius: 14px; }
 #nations-body article[data-nation] > .name { justify-content: flex-start; }
@@ -27,8 +27,8 @@
 #nations-body article[data-nation] .figures small, #nations-body article[data-nation] > .name > .detail { color: var(--quiet); font-size: 12px; }
 #nations-body .talk.blank { visibility: hidden; }
 @media (min-width: 701px) {
-  #nations-body article[data-nation] > .name > .dot { margin-bottom: var(--s1); }
-  #nations-body article[data-nation] > .acts { grid-template-rows: 72px 36px; }
-  #nations-body article[data-nation] > .acts > button[data-act="place"] { grid-row: 2; }
+#nations-body article[data-nation] > .name > .dot { margin-bottom: var(--s1); }
+#nations-body article[data-nation] > .acts { grid-template-rows: 72px 36px; }
+#nations-body article[data-nation] > .acts > button[data-act="place"] { grid-row: 2; }
 }
 @media (max-width: 700px) { #nations-body .talk.blank { display: none; } }
