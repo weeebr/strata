@@ -182,6 +182,7 @@ export const actWorld = (live) => {
       const land = tiles[last]?.terrain
       segment = null
       if (land > lake && land !== snow) { puff('dust', nodes[0][0], nodes[0][1], 1.1, when, .32); puff('dust', end[0], end[1], 1.1, when + long * .7, .32); for (let i = 1; i < nodes.length; i++) puff('dust', (nodes[i - 1][0] + nodes[i][0]) / 2, (nodes[i - 1][1] + nodes[i][1]) / 2, 1.3, when + long * (i - .5) / (nodes.length - 1), .4) }
+      else if (land <= lake) for (let i = 1; i < nodes.length; i++) for (let j = 1; j <= 4; j++) puff('wake', nodes[i - 1][0] + (nodes[i][0] - nodes[i - 1][0]) * j / 4, nodes[i - 1][1] + (nodes[i][1] - nodes[i - 1][1]) * j / 4, 1.5, when + long * (i - 1 + j / 4) / (nodes.length - 1), .55)
       Object.assign(u, { hex: last, x: end[0], z: end[1], turn: turns.at(-1) })
       if (now && now.hex === last) now.turn = u.turn
     }
@@ -228,12 +229,13 @@ export const actWorld = (live) => {
         const round = (kind, count, far, size, at, long, up) => { for (let i = 0; i < count; i++) { const a = i / count * Math.PI * 2 + up * 3; puff(kind, x + Math.cos(a) * far * big * (.86 + .14 * (i % 3)), z + Math.sin(a) * far * big * (.86 + .14 * (i % 3)), size * big, at, long, up * big) } }
         puff('fireball', x, z, 14 * big, when, .8, .1)
         round('fireball', 6, .3, 7, when + .05, .9, .05)
-        for (let k = 0; k < 3; k++) round('billow', 16 + k * 8, .5 + k * .45, 4, when + .15 + k * .2, 1.4, .02)
-        for (let k = 0; k < 9; k++) puff('billow', x, z, (7 - k * .2) * big, when + .2 + k * .08, 2.9 - k * .08, k * .16 * big)
-        round('fireball', 5, .2, 8, when + .65, 1.1, 1.4)
-        round('billow', 10, .46, 8, when + .85, 2.8, 1.38)
-        round('billow', 6, .24, 9, when + 1, 2.8, 1.62)
-        puff('billow', x, z, 12 * big, when + 1.1, 2.8, 1.72 * big)
+        for (let k = 0; k < 3; k++) round('soot', 9 + k * 5, .45 + k * .42, 5.5 - k, when + .15 + k * .2, 1.4, .01)
+        for (let k = 0; k < 9; k++) puff('soot', x, z, (8 - k * .35) * big, when + .2 + k * .08, 2.9 - k * .08, k * .16 * big)
+        round('fireball', 7, .42, 8, when + .65, 2.1, 1.3)
+        round('soot', 9, .48, 9, when + .85, 2.8, 1.36)
+        round('billow', 7, .4, 10, when + .9, 2.8, 1.55)
+        round('billow', 4, .2, 11, when + 1, 2.8, 1.74)
+        puff('billow', x, z, 13 * big, when + 1.1, 2.8, 1.86 * big)
         tail = Math.max(tail, when - t + 4)
         end = Math.max(end, when - t + 1.6)
         continue
@@ -241,6 +243,7 @@ export const actWorld = (live) => {
       if (act.k === 'wonder') {
         for (let i = 0; i < 12; i++) { const a = i * 2.4; puff('clash', X[act.hex] + Math.cos(a) * .3, Z[act.hex] + Math.sin(a) * .3, 1.3, when + i * .08, .5, .15 + i * .035) }
         ring(act.hex, when)
+        for (let i = 0; i < 2; i++) puff('shine', X[act.hex], Z[act.hex], 2.6 - i * .6, when + i * .35, 1, .08)
         tail = Math.max(tail, when - t + 1.5)
         continue
       }
@@ -248,7 +251,7 @@ export const actWorld = (live) => {
         flying.add(act.hex); dirty.add('banner'); urgent.add('banner')
         const from = Math.max(when, t + clashed)
         ring(act.hex, from + .2 * pace)
-        for (let i = 0; i < 5; i++) { const a = i * 1.2566 + .4, bx = X[act.hex] + Math.cos(a) * .62, bz = Z[act.hex] + Math.sin(a) * .62, at = from + i * .07 * pace; puff('blast', bx, bz, 1.7, at, .3 * pace, .12); puff('dust', bx, bz, 2.3, at + .05 * pace, .55 * pace, .05); for (let j = 0; j < 3; j++) puff('plume', X[act.hex] + Math.cos(a) * .36, Z[act.hex] + Math.sin(a) * .36, 2.2 + j * .5, at + (.1 + j * .16) * pace, .9 * pace, .22 + j * .2) }
+        for (let i = 0; i < 5; i++) { const a = i * 1.2566 + .4, bx = X[act.hex] + Math.cos(a) * .62, bz = Z[act.hex] + Math.sin(a) * .62, at = from + i * .07 * pace; puff('blast', bx, bz, 1.7, at, .3 * pace, .12); puff('dust', bx, bz, 2.3, at + .05 * pace, .55 * pace, .05); puff('soot', X[act.hex] + Math.cos(a) * .36, Z[act.hex] + Math.sin(a) * .36, 2.6, at + .14 * pace, .8 * pace, .2) }
         banners(act.hex, act.from, 0, from, .32 * pace)
         banners(act.hex, act.owner, 1, from + .32 * pace, .38 * pace)
         end = Math.max(end, from - t + .7 * pace)

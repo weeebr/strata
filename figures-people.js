@@ -103,7 +103,8 @@ const trot = [[[.05, .55], [.05, 0]], [[.1, .6], [.06, .12]], [[-.1, .56], [-.12
 export const mounted = (m, { coat, mane, hands, spec, seat }) => {
   m.pivot = 1.12 * scale
   m.wrist('still', horseLegs(m), () => horse(m, { coat, mane, legs: trot }))
-  rider(m, { hands, stout: 1.2, skin: 0xa86c4a, face: { hair: 0x5a3a20, skin: 0xa86c4a, beard: .3 }, ...spec })
+  const dress = m.dress
+  rider(m, { hands, stout: 1.2, skin: 0xa86c4a, face: { hair: 0x5a3a20, skin: 0xa86c4a, beard: .3 }, ...spec, ...dress && { skin: dress.skin, face: { hair: dress.hair, skin: dress.skin, beard: .3 } }, ...dress?.tunic && { tunic: dress.tunic, trim: dress.trim } })
   m.at([0, .62, 0], {}, () => seat(m, [0, 1.67, .082], [[.175, 1.46, .05], [-.175, 1.46, .05]]))
 }
 export const riderCloak = (m, shoulders, seed) => cloak(m, { left: add(shoulders[1], [-.01, -.02, -.09]), right: add(shoulders[0], [.01, -.02, -.09]), fall: .5, wide: .28, back: .34, wind: -.1, seed })
@@ -112,7 +113,7 @@ export const horseman = (m) => mounted(m, {
   coat: 0x8a5530, mane: 0x2a1c10, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0xc2b08a, trim: 0x5a4028, sleeves: .4, grips: [[0, 1, 0], [0, .78, .62]] },
   seat: (m, head, shoulders) => {
     m.wrist('strike', [], () => spear(m, [-.34, .76, -.3], [-.32, 2.2, .86], { head: .34 }))
-    bowlHelmet(m, head, { colour: palette.bronze })
+    if (!hatted(m, head)) bowlHelmet(m, head, { colour: palette.bronze })
     board(m, [.36, 1.14, .2], { wide: .6, high: .66, round: 1, field: 0xffffff, rim: 0xc8ae7c, boss: palette.bronze, ry: 1.2, curve: .1 })
     riderCloak(m, shoulders, 4)
   },
@@ -135,7 +136,7 @@ export const horseArcher = (m) => mounted(m, {
   seat: (m, [x, y, z]) => {
     bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .7 })
     quiver(m, [.12, 1.02, -.18], [-.16, 1.56, -.2])
-    m.paint(0x8a3f2a, 'cloth').loft([[x, y + .04, z - .01, .11, .125], [x, y + .12, z - .02, .07, .08], [x, y + .24, z - .05, .012, .014]], { sides: 20, caps: false })
+    if (!hatted(m, [x, y, z])) m.paint(0x8a3f2a, 'cloth').loft([[x, y + .04, z - .01, .11, .125], [x, y + .12, z - .02, .07, .08], [x, y + .24, z - .05, .012, .014]], { sides: 20, caps: false })
   },
 })
 

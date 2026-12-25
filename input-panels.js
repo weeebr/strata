@@ -25,7 +25,7 @@ $("tree-find").addEventListener("keydown", (e) => {
       ) ?? hits[0];
   next?.scrollIntoView({ block: "center" });
 });
-setTimeout(() => (window.requestIdleCallback ?? setTimeout)(warmTrees), 1500);
+setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees()), 8000);
 for (const type of ["pointerover", "focusin"])
   $("tree-sheet").addEventListener(type, (e) => pointTree(e));
 

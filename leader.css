@@ -180,6 +180,64 @@
     justify-content: center;
   }
 }
+@media (min-width: 701px) {
+  #leader-body {
+    grid-template-columns: minmax(0, 380px) minmax(0, 660px);
+  }
+  #leader .words {
+    position: relative;
+  }
+  #leader .words > [data-act="place"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  #leader .deeds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #leader section:has(> dl) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s3);
+  }
+  #leader section > dl {
+    flex: 1 1 0;
+    gap: 2px 18px;
+  }
+  #leader dl > div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  #leader dd {
+    font-size: 17px;
+  }
+}
+@media (min-width: 701px) and (max-height: 820px) {
+  #leader h2 {
+    font-size: 30px;
+  }
+  #leader .words {
+    gap: var(--s2);
+  }
+  #leader .ruler {
+    margin: 0;
+    font-size: 14px;
+  }
+  #leader .said {
+    padding: var(--s2) 0;
+    font-size: 17px;
+  }
+  #leader section p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  #leader .deeds > button {
+    min-height: 52px;
+    justify-content: flex-start;
+  }
+}
 @media (min-width: 701px) and (max-height: 660px) {
   #leader h2 {
     font-size: 28px;

@@ -55,9 +55,12 @@ export const actions = {
     drawNews()
   },
   sound: () => {
-    localStorage.audio = soundOn() ? 'off' : 'on'
-    if (soundOn()) wake()
-    else sound.stop()
+    const on = soundOn() && localStorage.volume !== '0'
+    if (!on && localStorage.volume === '0') localStorage.volume = 0.8
+    localStorage.audio = on ? 'off' : 'on'
+    sound.volume(+(localStorage.volume ?? 0.8))
+    if (on) sound.stop()
+    else wake()
     drawSound()
     tips.hide()
   },
@@ -257,6 +260,7 @@ export const actions = {
   },
   leader: ({ b }) => openLeader(+b),
   plead: ({ b }) => say([verbs.ask, +b, 0]),
+  muster: ({ b }) => say([verbs.ask, +b, 1]),
   denounce: ({ b }) => say([verbs.denounce, +b, 0]),
   nations: () => {
     game.way = ''

@@ -28,7 +28,7 @@ export const orchestra = {
   shot: { variants: 3, gain: .42, send: .5 },
   boom: { variants: 2, gain: .6, send: .55 },
   rumble: { variants: 2, gain: .55, send: .15 },
-  bird: { variants: 8, gain: .4, send: .6 },
+  bird: { variants: 8, gain: .8, send: .6 },
   cricket: { variants: 2, gain: .07, send: .3 },
 }
 

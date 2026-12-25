@@ -37,7 +37,7 @@ layout(location=0) in vec3 a_pos; layout(location=1) in vec4 a_norm; layout(loca
 out vec3 v_pos; out vec3 v_norm; out vec4 v_ground, v_other;
 void main() { v_pos = a_pos; v_norm = a_norm.xyz; v_ground = a_ground; v_other = a_other; float y = max(a_pos.y, 0.) * smoothstep(.5, .92, known(a_pos.xz).r); gl_Position = u_view * vec4(a_pos.x, y, a_pos.z, 1.); }`,
 head + light + water + `
-uniform usampler2D u_hexes; uniform sampler2D u_river; uniform vec3 u_colours[17]; uniform float u_radius, u_grid; uniform vec3 u_mark;
+uniform usampler2D u_hexes; uniform sampler2D u_river; uniform vec3 u_colours[17]; uniform float u_radius, u_grid; uniform vec3 u_mark, u_karst; uniform float u_shimmer;
 in vec3 v_pos; in vec3 v_norm; in vec4 v_ground, v_other; out vec4 o;
 uvec4 hexData(vec2 h) { return texelFetch(u_hexes, ivec2(h + u_radius + 1.), 0); }
 void main() {
@@ -166,7 +166,7 @@ void main() {
       float joints = step(.14, fract(p.x * 19. + floor(p.z * 19.) * .5)) * step(.14, fract(p.z * 19.));
       paving *= era < 1. ? .85 + .3 * fine.r : era < 3. ? 1. - .22 * (1. - joints) * close + .12 * (fine.b - .5) : 1. + .2 * (fine.b - .5);
       if (era > 2.) paving = mix(paving, vec3(.8, .66, .28), (1. - smoothstep(.004, .012, arm)) * step(.26 + .02 * size, r) * step(.5, fract(r * 14.)));
-      if (here.a > 0u) paving = mix(paving, vec3(.80, .66, .42), 1. - smoothstep(.012, .02, abs(r - .2)));
+      if ((here.a & 1u) > 0u) paving = mix(paving, vec3(.80, .66, .42), 1. - smoothstep(.012, .02, abs(r - .2)));
       c = mix(c, paving, clamp(road, 0., 1.));
       if (here.r > 0u) {
         float remote = smoothstep(11., 23., away), wide = mix(.022, .012, close) + .032 * remote, off = abs(r - reach - .07), band = 1. - smoothstep(wide - .012, wide + .012, off);
@@ -186,6 +186,14 @@ void main() {
     if (bank < .085) {
       c = mix(c, mix(vec3(.62, .50, .28), vec3(.17, .25, .06), smoothstep(.012, .06, bank)), smoothstep(.085, .03, bank) * .85);
       c = mix(c, vec3(.17, .12, .06), smoothstep(.024, .006, bank) * .75);
+    }
+    float karst = u_karst.z > 0. ? smoothstep(u_karst.z, u_karst.z - .3, distance(p.xz, u_karst.xy) + (mid.r - .5) * .24) : 0.;
+    if (karst > 0.) {
+      vec3 slab = texture(u_noise, p.xz * vec2(3.1, 1.3) + p.y * .45).rgb, grit = texture(u_noise, p.xz * 6.3 + p.y * 1.1).rgb;
+      float bare = karst * smoothstep(.24, .4, p.y + (grit.b - .5) * .12), fissure = 1. - smoothstep(.012, .05, abs(slab.g - .5));
+      vec3 lime = mix(vec3(.27, .27, .26), vec3(.57, .56, .51), smoothstep(.34, .66, slab.r * .5 + grit.r * .5)) * (1. - .34 * fissure);
+      c = mix(mix(c, vec3(.045, .085, .03) * (.7 + .8 * grit.g), karst * (1. - bare) * .8), lime, bare);
+      n = normalize(n + (vec3(slab.b, .5, grit.g) - .5) * 1.7 * bare);
     }
     c = shade(c, n, shadow);
     if (bank < .012) {
@@ -207,6 +215,13 @@ void main() {
     accent = max(accent, .6 * line);
     c = mix(c, vec3(.82, .76, .62), casing * .7 * (p.y < 0. ? .4 : 1.));
     c = mix(c, ink * .9, max(line * .9, .12 * (1. - smoothstep(.03, .12, gap))) * (p.y < 0. ? .5 : 1.));
+  }
+  if ((here.a & 2u) > 0u && (hexData(k.xy + step1).a & 2u) == 0u) {
+    float rule = max(1. - smoothstep(.011, .011 + thin, abs(gap - .045)), .75 * (1. - smoothstep(.004, .004 + thin, abs(gap - .088))));
+    float glint = .5 + .5 * sin(atan(l.x, l.y) * 2. - u_time * u_shimmer * .9 + (p.x + p.z) * 1.3);
+    c = mix(c, c * vec3(.5, .4, .26), (1. - smoothstep(.02, .12, gap)) * .45);
+    c = mix(c, mix(vec3(.93, .62, .17), vec3(1.3, 1.08, .6), glint * glint * glint), rule * (.7 + .3 * mask.g));
+    accent = max(accent, rule);
   }
   float drawn = clamp((u_time - u_mark.z - length(p.xz - l - u_mark.xy) * .025) / .07, 0., 1.);
   if ((here.g & 1u) > 0u && (hexData(k.xy + step1).g & 5u) == 0u) c = mix(c, vec3(.93, .95, .97), .5 * drawn * (1. - smoothstep(0., thin * 1.3, gap)));
@@ -360,7 +375,7 @@ void main() {
   vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
   c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
   bool mote = int(i_act.z + .001) == 17;
-  if (mote && v_kind == 0) c = mix(c, vec3(.93, .87, .72), .55);
+  if (mote && v_kind == 0) c = mix(c, vec3(.93, .87, .72), .3);
   v_colour = pow(c, vec3(2.2)) * (mote ? 1. : mix(.46, 1., smoothstep(-.01, .09, a_pos.y))); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
 }`, head + light + `
 in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; out vec4 o;

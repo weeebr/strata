@@ -208,19 +208,6 @@
       #menu button:hover {
         background: var(--fill);
       }
-      #menu label {
-        display: flex;
-        align-items: center;
-        gap: var(--s3);
-        padding: 0 var(--s3);
-        min-height: var(--tap);
-      }
-      #volume {
-        flex: 1;
-        min-width: 0;
-        height: var(--tap);
-        accent-color: var(--brass);
-      }
       #feed {
         position: fixed;
         right: var(--s2);

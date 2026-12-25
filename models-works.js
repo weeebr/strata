@@ -23,10 +23,11 @@ export const modelsWorks = {
     p.paint(0xe8862a); p.cone(.24, 0, .11, .004, .004, .07, 4); p.box(.26, .062, .11, .04, .016, .006)
   }),
   missileSilo: shape((p) => {
-    p.paint(0x9a968a, 'stone'); p.cone(0, -.02, 0, .2, .18, .045, 14); p.paint(0x2c2e31); p.cone(0, .025, 0, .095, .095, .004, 14)
-    p.paint(0xe9ebec); p.cone(0, .02, 0, .05, .05, .13, 10); p.paint(0xc0392b); p.cone(0, .15, 0, .05, .004, .075, 10)
-    p.paint(0x6c7278); p.box(-.15, .04, 0, .03, .016, .19); p.box(.15, .04, 0, .03, .016, .19)
-    p.paint(0xffffff, 'owner'); p.box(.12, .06, .12, .05, .05, .004); p.paint(0x3a3c40); p.cone(.095, 0, .12, .004, .004, .09, 4)
+    p.paint(0x8f8b80, 'stone'); p.cone(0, -.02, 0, .23, .21, .034, 8)
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, b = (i + 1) / 16 * Math.PI * 2, at = (t, r) => [Math.cos(t) * r, .0155, Math.sin(t) * r]; p.paint(i % 2 ? 0x2b2b2d : 0xd7a92c); p.face3(at(a, .11), at(b, .11), at(b, .135), [0, 1, 0]); p.face3(at(a, .11), at(b, .135), at(a, .135), [0, 1, 0]) }
+    p.paint(0x17181a); p.cone(0, .016, 0, .11, .11, .002, 16); p.paint(0x7c838a); p.cone(0, .014, 0, .048, .048, .016, 10); p.cone(0, .03, 0, .048, .006, .045, 10)
+    for (const s of [1, -1]) { p.paint(0x6d7072, 'stone'); p.face3([s * .115, .016, -.09], [s * .115, .016, .09], [s * .2, .1, .09], [-s, 1, 0]); p.face3([s * .115, .016, -.09], [s * .2, .1, .09], [s * .2, .1, -.09], [-s, 1, 0]); p.face3([s * .125, .012, -.09], [s * .125, .012, .09], [s * .21, .096, .09], [s, -1, 0]); p.face3([s * .125, .012, -.09], [s * .21, .096, .09], [s * .21, .096, -.09], [s, -1, 0]) }
+    p.paint(0x85806f, 'stone'); p.box(-.04, -.02, -.2, .12, .07, .06); p.paint(0x33363a); p.box(-.04, -.02, -.169, .03, .048, .003); p.paint(0x3a3c40); p.cone(.075, 0, -.19, .004, .003, .15, 4); p.paint(0xffffff, 'owner'); p.box(.093, .12, -.19, .036, .026, .003)
   }),
   coral: shape((p) => {
     for (const [x, z, high, colour] of [[-.045, -.02, .03, 0xc4675c], [.035, -.035, .022, 0xc99a4e], [.055, .035, .034, 0xb4668a], [-.02, .045, .02, 0x57907f]]) {
@@ -36,14 +37,18 @@ export const modelsWorks = {
     p.paint(0x77756a); p.ball(-.07, -.004, .03, .022, .017, .02, 6, 3); p.paint(0xa8795a); p.ball(.012, -.006, .004, .022, .015, .02, 7, 4)
   }),
   fissure: shape((p) => {
-    for (const [x, z, r, colour] of [[0, 0, .19, 0xa89a78], [-.11, .05, .11, 0xc2a95c], [.1, -.06, .1, 0xd6cfb8], [.12, .08, .08, 0xa89a78], [-.06, -.1, .075, 0xd6cfb8]]) { p.paint(colour); p.cone(x, -.025, z, r, r * .8, .028 + r * .03, 9) }
+    const crust = (x, z, r, y, colour, seed) => {
+      const rim = Array.from({ length: 17 }, (_, i) => { const a = i / 17 * Math.PI * 2, far = r * (.68 + .55 * Math.abs(Math.sin(i * 12.9898 + seed * 4.1)) ** .7); return [x + Math.cos(a) * far, z + Math.sin(a) * far * .86] })
+      p.paint(colour); rim.forEach(([ax, az], i) => { const [bx, bz] = rim[(i + 1) % rim.length]; p.face3([x, y, z], [ax, y - .016, az], [bx, y - .016, bz], [0, 1, 0]) })
+    }
+    for (const [i, [x, z, r, colour]] of [[0, 0, .2, 0x8f8462], [-.13, .06, .12, 0xb0994f], [.12, -.07, .11, 0xc4bba0], [.14, .09, .08, 0x7d7a58], [-.06, -.11, .085, 0xc4bba0], [.01, .02, .11, 0xa08e6a]].entries()) crust(x, z, r, .012 + i * .0006, colour, i)
     for (const crack of [[[-.19, .04], [-.14, .002], [-.1, .026], [-.05, -.004], [0, .016], [.04, -.022], [.1, -.008], [.14, -.035], [.18, -.014]], [[-.05, -.004], [-.035, -.05], [-.055, -.085]], [[.04, -.022], [.065, .025], [.055, .07]]]) for (let i = 1; i < crack.length; i++) {
       const [ax, az] = crack[i - 1], [bx, bz] = crack[i], far = Math.hypot(bx - ax, bz - az), wide = crack.length > 3 ? .002 + .007 * Math.sin((i - .5) / crack.length * Math.PI) : .004 - i * .0012, nx = (az - bz) / far * wide, nz = (bx - ax) / far * wide
       p.paint(0x54402f); p.face3([ax + nx, .0096, az + nz], [bx + nx, .0096, bz + nz], [bx - nx, .0096, bz - nz], [0, 1, 0]); p.face3([ax + nx, .0096, az + nz], [bx - nx, .0096, bz - nz], [ax - nx, .0096, az - nz], [0, 1, 0])
       if (crack.length > 3) { p.paint(0xff8a3a, 'glow'); p.face3([ax + nx * .25, .0104, az + nz * .25], [bx + nx * .25, .0104, bz + nz * .25], [bx - nx * .25, .0104, bz - nz * .25], [0, 1, 0]) }
     }
-    for (const [x, z, r] of [[-.09, -.09, .036], [.09, .09, .03]]) { p.paint(0xe9e2cc); p.cone(x, -.01, z, r * 1.3, r, .022, 9); p.paint(0x3fbfc0, 'glow'); p.cone(x, .012, z, r * .8, r * .78, .002, 9) }
-    for (const [x, z, high] of [[-.05, .09, .05], [.03, -.085, .04], [.14, .012, .03]]) { p.paint(0x8a7e68, 'stone'); p.cone(x, -.02, z, high * .75, high * .22, high + .02, 7); p.paint(0x2b231d); p.cone(x, high, z, high * .2, high * .18, .003, 7) }
+    for (const [x, z, r] of [[-.09, -.09, .046], [.09, .09, .036]]) { crust(x, z, r * 1.5, .019, 0xe9e2cc, 7); crust(x, z, r, .0215, 0x4aa9a2, 9); crust(x + r * .1, z, r * .5, .023, 0x2d7f8f, 11) }
+    for (const [x, z, r] of [[-.05, .09, .05], [.03, -.085, .042], [.14, .012, .032]]) { crust(x, z, r, .024, 0xb9ac8a, r * 90); crust(x, z, r * .62, .036, 0xcfc5a6, r * 70); crust(x, z, r * .26, .039, 0x2b231d, r * 50) }
   }),
   geothermalPlant: shape((p) => {
     p.paint(0xb9ae93, 'stone'); p.cone(0, -.035, 0, .25, .21, .045, 10)

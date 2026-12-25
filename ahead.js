@@ -6,7 +6,7 @@ const asked = new Set()
 export const askAhead = (state) => {
   const rules = game.rules, span = rules.tuning.ageTurns, ages = ['dark', 'normal', 'golden', 'heroic']
   const soon = [
-    'bg-era-3', 'bg-era-5', 'bg-government', 'gov-chiefdom', 'm-war', 'm-village', 'm-first-city',
+    'm-first-city', 'm-village', 'gov-chiefdom', 'bg-government', 'm-war', 'bg-era-3', 'bg-era-5',
     ...state.turn > 1 ? [`bg-era-${Math.min(5, Math.max(0, ...state.techs.map((t) => rules.techs[t].era)) + 1)}`, 'bg-era-1'] : [],
     ...span && (state.turn - 1) % span >= span - 8 ? ages.map((age) => `m-${age}-age`) : [],
     ...[...state.studies.map(([t]) => `t-${rules.techs[t].name}`), ...(state.civics?.open ?? []).map(([c]) => `c-${rules.civics[c].name}`)].map((file) => standIns[file.toLowerCase().replace(/ /g, '-')] ?? file.toLowerCase().replace(/ /g, '-')),

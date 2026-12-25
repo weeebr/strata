@@ -258,8 +258,8 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         />
       </symbol>
       <symbol id="i-o-improve-airstrip" viewBox="0 0 24 24">
-        <path fill="currentColor" fill-opacity=".3" d="M8 21.5l2.500-19h3l2.500 19z" />
-        <path d="M8 21.500l2.500-19h3l2.500 19zM12 5.500v2M12 11v2.500M12 17v2.500" />
+        <path fill="currentColor" fill-opacity=".3" d="M2 16h20v5H2z" />
+        <path d="M2 16h20M2 21h20M5 18.5h3M11 18.5h3M17 18.5h2M12 2v10M5 9l7-3 7 3M9 12l3-1.5 3 1.5" />
       </symbol>
       <symbol id="i-o-improve-missile-silo" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M9 15V8l3-5.5L15 8v7z" />
@@ -351,12 +351,8 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path d="M9.500 12l-1 7.500h7l-1-7.500M4 21.500h16M9 16h6" />
       </symbol>
       <symbol id="i-o-fusion" viewBox="0 0 24 24">
-        <path
-          fill="currentColor"
-          fill-opacity=".3"
-          d="M5 9a7 5.5 0 0114 0c0 2-3 3-7 3s-7-1-7-3z"
-        />
-        <path d="M9.500 12l-1 7.500h7l-1-7.500M4 21.500h16M2.500 13.500c3 2.500 16 2.500 19 0M2 4l2 1.500M22 4l-2 1.500" />
+        <path fill="currentColor" fill-opacity=".3" d="M12 1l2 6.5L20 4l-3.5 6L23 12l-6.5 2L20 20l-6-3.5L12 23l-2-6.5L4 20l3.5-6L1 12l6.5-2L4 4l6 3.5z" />
+        <circle cx="12" cy="12" r="2.5" />
       </symbol>
       <symbol id="i-o-labour" viewBox="0 0 24 24">
         <path

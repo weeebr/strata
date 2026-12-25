@@ -148,3 +148,24 @@ export const tank = (m) => {
   for (const x of [-.5, .5]) m.paint(0xffffff, 'owner').box([x * 1.02, .9, -.16], .03, .18, .5, .01)
   m.paint(0xffffff, 'owner').box([0, .735, .84], .5, .02, .2, .005)
 }
+
+export const mainTank = (m) => {
+  const paintwork = 0xa08c64, skirt = 0x857350, dark = 0x2e2d28
+  for (const x of [-.66, .66]) {
+    for (const z of [-.86, -.43, 0, .43, .86]) m.paint(dark, 'leather').tube([[x - .11, .19, z, .18], [x + .11, .19, z, .18]], { sides: 10 })
+    m.paint(dark, 'leather').box([x, .07, 0], .24, .08, 2.1, .03)
+    m.paint(skirt, 'metal').box([x, .42, -.02], .34, .3, 2.45, .04)
+  }
+  m.paint(paintwork, 'metal').box([0, .5, -.02], 1.05, .22, 2.3, .05)
+  m.paint(paintwork, 'metal').loft([[0, .6, .98, .5, .26], [0, .68, .82, .42, .22]], { sides: 4 })
+  m.paint(paintwork, 'metal').loft([[0, .62, -.3, .66, .74], [0, .86, -.34, .6, .68], [0, .98, -.42, .36, .46]], { sides: 6 })
+  m.paint(skirt, 'metal').box([0, .8, -1.02], .8, .2, .34, .04)
+  m.paint(dark, 'metal').box([.2, 1.02, -.5], .24, .1, .24, .03)
+  m.paint(skirt, 'metal').box([-.22, 1.05, -.2], .16, .14, .2, .02)
+  m.paint(skirt, 'metal').tube([[0, .8, .3, .14], [0, .8, .56, .1]], { sides: 8 })
+  m.tube([[0, .8, .56, .048], [0, .83, 2.12, .042]], { sides: 10 })
+  m.tube([[0, .815, 1.24, .07], [0, .822, 1.48, .07]], { sides: 10 })
+  for (const x of [-.34, .34]) m.paint(dark, 'metal').tube([[x, .98, -.78, .01], [x * 1.1, 1.72, -.98, .004]], { sides: 4 })
+  for (const x of [-.85, .85]) m.paint(0xffffff, 'owner').box([x, .46, -.3], .02, .16, .62, .005)
+  m.paint(0xffffff, 'owner').box([0, .99, -.42], .34, .02, .3, .005)
+}

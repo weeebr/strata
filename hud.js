@@ -2,7 +2,7 @@ import { drawEmpire } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yieldNames, yields } from './page.js'
-import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
+import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, naturalAt, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
 import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route, trace } from './play.js'
 import { adviser } from './sites.js'
 import { turnsAlong } from './way.js'
@@ -60,6 +60,7 @@ export const drawTop = () => {
   paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { wars }) : '', near: s.ending ? '' : near && fill('near', { mine: mine ? ' mine' : '', near }) }))
   document.body.style.setProperty('--nations', $('nations-button').offsetWidth + 'px')
   paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: `t-${game.rules.techs[s.research].name.toLowerCase().replace(/ /g, '-')}.webp`, done: Math.min(1, study[2] / study[1]).toFixed(2) }) : fill('study-none', { icon: icon('science') }) }))
+  $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('nations-button').parentElement.getBoundingClientRect().left ? 'hidden' : ''
 }
 
 export const spot = (hex) => [110 + (game.world.X[hex] - game.centre[0]) * game.scale, 75 + (game.world.Z[hex] - game.centre[1]) * game.scale]
@@ -199,11 +200,11 @@ export const drawSide = () => {
   }
   if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
   const managing = city?.owner === 0 && game.manage === city.id
-  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) + siloOrders(tile) }) : ''
+  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) }) : ''
   document.body.classList.toggle('selected', !!html)
   $('side').hidden = !html
   $('side').classList.toggle('city', city?.owner === 0 && !managing)
-  $('side').classList.toggle('full', city?.owner === 0 && game.full && !managing)
+  $('side').classList.toggle('full', game.full && !managing)
   const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
   const fresh = $('side').key !== key
   $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift', trade: 'caravan' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
@@ -381,7 +382,7 @@ export const place = () => {
     const front = labels.get(item.stack)
     if (!front?.at) continue
     item.under = front.under
-    put(item, front.at[0] - 12, front.at[1] - 9)
+    put(item, front.at[0] - 19, front.at[1] - 13)
   }
   trace()
   drawOverlay()

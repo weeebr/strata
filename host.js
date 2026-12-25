@@ -50,10 +50,12 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     const { engine, opening } = found || await launch(run.setup)
     if (!found && opening.hash !== run.setup.start) throw new Unstartable('The saved starting position does not match.')
     const begun = performance.now()
-    for (const command of run.commands.slice(found ? found.count : 0)) {
+    for (let count = found ? found.count : 0; count < run.commands.length;) {
+      const command = run.commands[count++]
       const words = command.split(' ')
       const state = JSON.parse(await engine.line('quiet ' + words.slice(0, -4).join(' ')))
       if (state.turn !== +words.at(-4) || state.hash !== words.at(-3)) throw new Unstartable('The saved game does not match this build.')
+      if (!whole) snapshots.mark(run, engine, count)
     }
     run.engine = engine
     run.fresh = true
@@ -176,6 +178,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
         throw new Unstartable('The move could not be saved. Free space and reload this game.')
       }
       snapshots.keep(current)
+      snapshots.mark(current, current.engine, current.commands.length)
       if (state.ending) await record(state)
     }
     answer(state)

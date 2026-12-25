@@ -1,8 +1,9 @@
-import { batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank } from './figures.js'
+import { batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank } from './figures.js'
 import { hypaspist, ngao, mandekalu, okihtcitaw, roughRider, mountie, highlander, conquistador, wingedHussar, huszar, malonRaider, carolean, digger, khevsureti, toa, domrey } from './figures-nations.js'
 import { shape } from './models-base.js'
 import { timber, plaster, stone, dark, iron, slate, umber, steel, bronze, crag, sculpted, person, bow, cape, pole, courses, windows, house } from './models-shapes.js'
 
+const cloudlet = (tones) => shape((p) => { for (let i = 0; i < 16; i++) { const a = i * 2.4, r = i ? .018 + (i % 5) * .009 : 0, s = i ? .014 + ((i * 7) % 5) * .0055 : .044; p.paint(tones[i % 3]); p.ball(Math.cos(a) * r, .035 + Math.sin(i * 1.7) * .02, Math.sin(a) * r, s, s * .82, s, 9, 6) } })
 export const modelsTown = {
   derrick: shape((p) => {
     const top = .46
@@ -34,7 +35,7 @@ export const modelsTown = {
       p.paint(i % 2 ? 0x9a8670 : 0x8a7862, 'stone'); p.face3([ax, -.12, az], [bx, -.12, bz], [dx, .085, dz], out); p.face3([ax, -.12, az], [dx, .085, dz], [cx, .085, cz], out)
       p.paint(0xd8ccb0, 'stone'); p.tube([[cx, .088, cz, .008], [dx, .088, dz, .008]], 4) }
     p.paint(0x74894a); for (let i = 1; i < 4; i++) p.face3([top[0][0], .082, top[0][1]], [top[i][0], .082, top[i][1]], [top[i + 1][0], .082, top[i + 1][1]], [0, 1, 0])
-    p.paint(0x3a3a3e); p.tube([[-.02, .1, .045, .013], [-.055, .102, .095, .008]], 6); p.tube([[.02, .1, .045, .013], [.055, .102, .095, .008]], 6)
+    p.paint(0x3a3a3e); p.tube([[-.022, .095, .05, .007], [-.043, .096, .082, .0045]], 6); p.tube([[.022, .095, .05, .007], [.043, .096, .082, .0045]], 6)
     p.paint(0xa8604a, 'stone'); p.cone(0, .082, -.008, .026, .026, .045, 6); p.paint(0x586069, 'roof'); p.cone(0, .127, -.008, .034, 0, .04, 6); p.paint(0xffffff, 'owner'); p.box(.014, .172, -.008, .028, .018, .003); p.paint(0x3a322b); p.box(0, .16, -.008, .003, .036, .003)
   }),
   windmill: shape((p) => { p.paint(plaster); p.cone(0, -.06, 0, .06, .042, .24, 8); p.paint(timber); p.cone(0, .18, 0, .05, 0, .06, 8); p.move('rotor', .17); p.paint(0xf0e8d6); p.box(.058, .035, 0, .006, .27, .028); p.box(.058, .156, 0, .006, .028, .27) }),
@@ -330,12 +331,6 @@ export const modelsTown = {
     p.paint(0x5c4a38); p.box(0, -.08, 0, .012, .24, .012)
     for (let i = 0; i < 7; i++) for (const side of [-1, 1]) { p.paint([0x3f6fb8, 0xf4f2ea, 0xc8493a, 0x4c8c4a, 0xeab23a][i % 5]); p.box(side * (.022 + i * .027), .128 - i * .027, 0, .02, .026, .004) }
   }),
-  tsingy: shape((p) => {
-    for (let i = 0; i < 74; i++) { const a = i * 2.39996, d = .74 * Math.sqrt((i + .5) / 74), x = Math.cos(a) * d, z = Math.sin(a) * d, h = (.2 + .34 * Math.abs(Math.sin(i * 4.7))) * (1.15 - d * .7), w = .028 + .026 * Math.abs(Math.sin(i * 2.9))
-      if (i % 9 === 4) { p.paint(i % 2 ? 0x4f8040 : 0x66944a); p.ball(x, .08, z, .07, .08, .07, 7, 4); continue }
-      p.paint([0x8f877c, 0x756e65, 0xa39a8c][i % 3], 'stone'); p.cone(x, -.04, z, w, w * .55, h * .66, 5); p.cone(x, h * .66 - .04, z, w * .55, 0, h * .46, 5) }
-    p.paint(0x55763a); p.cone(0, -.05, 0, .82, .78, .056, 15)
-  }),
   uluru: shape((p) => {
     const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, sides = 26
     const rows = [[1.06, -.04], [1, .05], [.95, .17], [.86, .25], [.62, .285]].map(([out, y], level) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2, groove = i % 2 && level < 4 ? .93 : 1, wide = out * groove * (.93 + .12 * at(i, 1)); return [Math.cos(a) * .54 * wide, y * (.9 + .18 * at(i, 2)), Math.sin(a) * .25 * wide] }))
@@ -371,21 +366,24 @@ export const modelsTown = {
   chariot: sculpted(chariot, 'mid'), eagleWarrior: sculpted(eagleWarrior), immortal: sculpted(immortal), samurai: sculpted(samurai), warCart: sculpted(warCart, 'mid'), batteringRam: sculpted(batteringRam, 'mid'), siegeTower: sculpted(siegeTower, 'mid'), cossack: sculpted(cossack), impi: sculpted(impi), redcoat: sculpted(redcoat), hwacha: sculpted(hwacha, 'mid'),
   catapult: sculpted(catapult),
   cannon: sculpted(cannon),
-  tank: sculpted(tank),
+  tank: sculpted(tank), mainTank: sculpted(mainTank),
   wagon: sculpted(wagon),
   supplyTruck: sculpted(supplyTruck), ambulance: sculpted(ambulance), aaGun: sculpted(aaGun), samTruck: sculpted(samTruck), balloon: sculpted(balloon), drone: sculpted(drone),
   fighter: sculpted(fighter, 'mid'), propBomber: sculpted(propBomber, 'mid'), biplane: sculpted(biplane, 'mid'), jetFighter: sculpted(jetFighter, 'mid'), jetBomber: sculpted(jetBomber, 'mid'),
   warakaq: sculpted(warakaq), sakaArcher: sculpted(sakaArcher), mamluk: sculpted(mamluk), warElephant: sculpted(warElephant, 'mid'),
   slinger: sculpted(slinger),
   machineGun: sculpted(machineGun), howitzer: sculpted(howitzer), helicopter: sculpted(helicopter), carrier: sculpted(carrier), rocketTruck: sculpted(rocketTruck), bomber: sculpted(bomber), robot: sculpted(robot),
-  janissary: sculpted(janissary), gardeImperiale: sculpted(gardeImperiale), pitati: sculpted(pitati), llanero: sculpted(llanero), manAtArms: sculpted(manAtArms), skirmisher: sculpted(skirmisher), infantry: sculpted(infantry), courser: sculpted(courser), cuirassier: sculpted(cuirassier), trebuchet: sculpted(trebuchet), bombard: sculpted(bombard),
-  arrow: shape((p) => { p.paint(0x3a2c20); p.box(0, -.006, 0, .15, .012, .012); p.paint(0xeef2f5); p.box(.082, -.011, 0, .032, .022, .022); p.paint(0xfbf6e8); p.box(-.07, -.02, 0, .04, .04, .006); p.box(-.07, -.004, 0, .04, .008, .04) }),
+  janissary: sculpted(janissary), gardeImperiale: sculpted(gardeImperiale), pitati: sculpted(pitati), llanero: sculpted(llanero), manAtArms: sculpted(manAtArms), skirmisher: sculpted(skirmisher), infantry: sculpted(infantry), launcher: sculpted(launcher), courser: sculpted(courser), cuirassier: sculpted(cuirassier), trebuchet: sculpted(trebuchet), bombard: sculpted(bombard),
+  arrow: shape((p) => { p.paint(0x4a3826); p.box(0, -.0025, 0, .11, .005, .005); p.paint(0xb9bec4); p.box(.06, -.004, 0, .016, .008, .008); p.paint(0xe9e2d0); p.box(-.048, -.01, 0, .024, .02, .002); p.box(-.048, -.001, 0, .024, .002, .02) }),
   shot: shape((p) => { p.paint(0x5f574e); p.ball(0, 0, 0, .019, .018, .019, 7, 5); p.paint(0xd9d2c4); p.tube([[-.015, 0, 0, .009], [-.07, 0, 0, .005], [-.14, 0, 0, .0005]], 4) }),
   clash: shape((p) => { p.paint(0xffe6a0, 'glow'); for (let i = 0; i < 9; i++) { const a = i * .7, c = Math.cos(a), s = Math.sin(a), far = i % 2 ? .06 : .11, from = .025; p.vane([c * from - s * .006, .1 + s * from + c * .006, 0], [c * from + s * .006, .1 + s * from - c * .006, 0], [c * far, .1 + s * far, (i % 3 - 1) * .04]) } for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .03 + (i % 5) * .026; p.paint(i % 2 ? 0xcbb894 : 0xb09a76); p.ball(Math.cos(a) * r, .012 + (i % 3) * .014, Math.sin(a) * r, .026, .018, .026, 5, 2) } }),
-  blast: shape((p) => { p.paint(0xff8a1e, 'glow'); p.ball(0, .06, 0, .06, .06, .06, 6, 3); p.paint(0xffd860, 'glow'); for (let i = 0; i < 9; i++) { const a = i * .7; p.cone(Math.cos(a) * .05, .05 + (i % 3) * .02, Math.sin(a) * .05, .018, 0, .1 + (i % 2) * .05, 4) } for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .05 + (i % 4) * .026, s = .018 + (i % 3) * .008; p.paint([0x8a8078, 0xa79c8e, 0x6e655e][i % 3]); p.ball(Math.cos(a) * r, .03 + (i % 5) * .034, Math.sin(a) * r, s * 1.15, s, s * 1.15, 5, 2) } }),
-  dust: shape((p) => { for (let i = 0; i < 7; i++) { const a = i * 2.4, r = .016 + (i % 4) * .016; p.paint(i % 2 ? 0x9a8462 : 0x86724f); p.ball(Math.cos(a) * r, .01 + (i % 3) * .01, Math.sin(a) * r, .019, .013, .019, 7, 4) } }),
+  blast: shape((p) => { p.paint(0xff8a1e, 'glow'); p.ball(0, .06, 0, .06, .06, .06, 6, 3); p.paint(0xffd860, 'glow'); for (let i = 0; i < 9; i++) { const a = i * .7; p.cone(Math.cos(a) * .05, .05 + (i % 3) * .02, Math.sin(a) * .05, .018, 0, .1 + (i % 2) * .05, 4) } for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .05 + (i % 4) * .026, s = .007 + (i % 3) * .005; p.paint([0x574d45, 0x7a6d5e, 0x3d3631][i % 3]); p.ball(Math.cos(a) * r, .03 + (i % 5) * .034, Math.sin(a) * r, s * 1.15, s, s * 1.15, 5, 2) } }),
+  dust: shape((p) => { for (let i = 0; i < 18; i++) { const a = i * 2.4, r = .012 + (i % 6) * .012, s = .007 + ((i * 5) % 4) * .003; p.paint(i % 2 ? 0x9a8462 : 0x86724f); p.ball(Math.cos(a) * r, .008 + (i % 4) * .007, Math.sin(a) * r, s * 1.3, s * .75, s * 1.3, 5, 3) } }),
+  wake: shape((p) => { p.paint(0xf2f7f8); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = .085 + (i % 3) * .012, s = .008 + (i % 4) * .004; p.ball(Math.cos(a) * r, -.004, Math.sin(a) * r, s * 1.5, s * .35, s * 1.5, 5, 3) } }),
+  shine: shape((p) => { for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7, r = .12 + (i % 3) * .016, x = Math.cos(a) * r, z = Math.sin(a) * r, tall = .14 + ((i * 5) % 4) * .05, wide = .004 + (i % 2) * .003; p.paint(i % 2 ? 0xffd45a : 0xffedb0, 'glow'); p.vane([x - Math.sin(a) * wide, 0, z + Math.cos(a) * wide], [x + Math.sin(a) * wide, 0, z - Math.cos(a) * wide], [x * 1.12, tall, z * 1.12]) } }),
   muzzle: shape((p) => { p.paint(0xdedad2); for (let i = 0; i < 6; i++) { const a = i * 2.4, r = .012 * i; p.ball(Math.cos(a) * r, .02 + i * .012, Math.sin(a) * r, .04, .036, .04, 4, 2) } }),
-  billow: shape((p) => { for (let i = 0; i < 11; i++) { const a = i * 2.4, r = i ? .026 + (i % 3) * .009 : 0, s = .032 - (i % 4) * .003; p.paint([0xb5a793, 0x8d8173, 0xcabeac][i % 3]); p.ball(Math.cos(a) * r, .035 + (i % 5 - 2) * .012, Math.sin(a) * r, s, s * .9, s, 9, 6) } }),
+  billow: cloudlet([0xb0a291, 0x857769, 0xc9bbaa]),
+  soot: cloudlet([0x6e5d4e, 0x51453c, 0x877262]),
   fireball: shape((p) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? .032 : 0, s = .042 - (i % 3) * .007; p.paint([0xff9a2a, 0xffd25a, 0xe8641c][i % 3], 'glow'); p.ball(Math.cos(a) * r, .045 + (i % 4 - 1) * .014, Math.sin(a) * r, s, s, s, 9, 6) } }),
   ruin: shape((p) => { p.paint(0x5d554d, 'stone'); p.box(0, -.06, .045, .12, .13, .018); p.box(-.052, -.06, 0, .018, .17, .09); p.paint(0x2b2624); p.box(-.052, .11, .02, .018, .04, .03); p.box(.04, .07, .045, .03, .035, .018); p.paint(0x241c18); p.at(0, 0, 0, .7, 1, () => p.box(.015, .025, -.012, .15, .014, .014)); p.paint(0x6e645a, 'stone'); for (let i = 0; i < 6; i++) p.ball(.02 + Math.cos(i * 2.1) * .045, .005, -.02 + Math.sin(i * 2.1) * .04, .024, .016, .022, 4, 2) }),
   shade: shape((p) => { p.paint(0x000000); p.cone(0, .012, 0, .085, 0, .0004, 12) }),

@@ -85,6 +85,8 @@ export const receive = (state) => {
   game.motion?.then(place)
   for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
   const fresh = state.news.filter(([kind]) => kind !== 14)
+  const unmet = 'An unknown nation finished the ', far = fresh.filter(([, , , text]) => text.startsWith(unmet))
+  if (far.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !far.includes(entry)), [far[0][0], far[0][1], far[0][2], `${unmet}${far.map(([, , , text]) => text.slice(unmet.length).split(/\.| before /)[0]).join(', the ')}.`])
   if (state.turn === 1 && state.ambitions?.length && ![...fresh, ...game.news].some(([kind]) => kind === 17)) fresh.push([17, -2, 0, `Three great deeds in this world, ${state.ambitions[0].points} points each to the first nation: ${state.ambitions.map((a) => `${a.name} (${a.text})`).join(', ')}.`])
   const work = state.cities.filter((c) => c.owner === 0 && c.buy && c.item >= 0).sort((a, b) => b.price - a.price)[0]
   const nagged = game.log.findLast(([, hex]) => hex === -3)?.[0] ?? 0
@@ -155,7 +157,7 @@ export const catchUp = async () => {
 export const adopt = async (state) => {
   Object.assign(game.rules, await request('/rules'))
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
-  begin(state)
+  await begin(state)
 }
 
 export const say = async (words, carried) => {
@@ -259,13 +261,14 @@ export const sendQueued = () => {
   }
 }
 
-export const begin = (state) => {
+export const begin = async (state) => {
+  const canvas = document.createElement('canvas'), colours = [...nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)), raiderColour]
+  const world = await createWorld(canvas, { radius: state.radius, seed: state.seed, colours, rules: game.rules, onView: () => { game.heard = false; drawFrame(); place(); tips.moved() } })
   document.body.classList.remove('loading')
   game.world?.stop()
-  const canvas = document.createElement('canvas')
   $('world').replaceWith(canvas)
   canvas.id = 'world'
-  game.colours = [...nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)), raiderColour]
+  game.colours = colours
   game.queued.clear()
   Object.assign(game, { back: null, queuing: undefined, going: -1, worked: -1, routesAsked: 0, draft: undefined, armed: -1, aim: -1, route: [], chart: null })
   Object.assign(game, { tiles: [], sel: null, hover: -1, news: [], error: '', ended: !!state.ending, full: false, allNews: false, way: '', bought: state.turn, log: logged(state.run), passed: new Set(), due: 0, at: -1, near: [], warned: new Set(), told: new Set() })
@@ -274,7 +277,7 @@ export const begin = (state) => {
   labels.clear()
   for (const f of floats) f.el.remove()
   floats.clear()
-  game.world = createWorld(canvas, { radius: state.radius, seed: state.seed, colours: game.colours, rules: game.rules, onView: () => { game.heard = false; drawFrame(); place(); tips.moved() } })
+  game.world = world
   game.mapRev = (game.mapRev ?? 0) + 1
   receive(state)
   const first = state.units.find((u) => u.owner === 0)
@@ -282,5 +285,5 @@ export const begin = (state) => {
   const settler = !ownCities().length && ownUnits().find((u) => u.found && idle(u))
   if (settler && !game.sim) game.sel = { kind: 'unit', id: settler.id, type: settler.type, owner: 0 }
   else if (!game.sim) game.due = performance.now()
-  draw()
+  requestAnimationFrame(() => setTimeout(draw))
 }

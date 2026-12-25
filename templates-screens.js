@@ -15,7 +15,7 @@ export const templatesScreens = {
   'culture': `<span class="yield y4" title="culture per turn">{icon}+{rate}</span>`,
   'civic-node': `<button class="node{mood}" data-act="civic" data-b="{civic}" data-state="{state}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"><i class="art" data-civic="{name}">{icon}</i><span class="node-name">{name}</span><span class="node-turns">{turns}</span><span class="node-opens" title="{gives}" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;font-size:12px;line-height:1.2">{gives}</span>{deed}{ring}{needs}</button>`,
   'council': `<div class="council"><section class="seat"><div class="k-frame"><i class="gov" data-name="{gov}"></i></div><h2>{gov}</h2><p>{text}</p><div class="signs">{signs}</div>{change}</section><section class="wall">{rows}{said}<div class="sum"><span class="totals">{sum}</span>{unlock}<button class="k-seal" data-act="seat" data-off="{off}">Confirm</button></div></section><section class="choose"><div class="k-tabs" role="group" aria-label="Kind of card">{kinds}</div><div class="hand k-open">{hand}</div></section></div>`,
-  'ladder': `<div class="ladder">{tiers}{back}</div>`,
+  'ladder': `<div class="ladder">{tiers}<div class="feet">{back}</div></div>`,
   'tier': `<div class="tier k-open">{plates}</div>`,
   'sign': `<i class="k-kind-{kind}"><svg class="icon"><use href="#{icon}"/></svg></i>`,
   'bench': `<div class="bench k-kind-{kind}"><i><svg class="icon"><use href="#{icon}"/></svg></i>{holders}</div>`,

@@ -101,5 +101,6 @@ const resources = () => {
   const groups = [['luxury', 'Luxuries', `Each different one: +${game.rules.tuning.luxuryPercent}% to all yields in every city`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]
     .map(([kind, title, note]) => [title, note, all.filter((r) => game.rules.resources[r].kind === kind)])
     .filter(([, , list]) => list.length)
-  return groups.map(([title, note, list]) => fill('empire-group', { title, note, tiles: list.map(tile).join('') })).join('') || fill('empire-none', { text: 'Your land holds no resources yet.' })
+  const world = s.condition ? fill('empire-none', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : ''
+  return world + (groups.map(([title, note, list]) => fill('empire-group', { title, note, tiles: list.map(tile).join('') })).join('') || fill('empire-none', { text: 'Your land holds no resources yet.' }))
 }

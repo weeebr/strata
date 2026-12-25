@@ -8,7 +8,7 @@ import { groundWorld } from './world-ground.js'
 import { sceneryWorld } from './world-scenery.js'
 import { actWorld } from './world-acts.js'
 
-export const createWorld = (canvas, { radius, seed, colours, rules, onView }) => {
+export const createWorld = async (canvas, { radius, seed, colours, rules, onView }) => {
   const live = {}
   live.colours = colours
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' })
@@ -67,21 +67,25 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const p = gl.createProgram()
     const parts = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map((kind, i) => { const s = gl.createShader(kind); gl.shaderSource(s, sources[i]); gl.compileShader(s); gl.attachShader(p, s); return s })
     gl.linkProgram(p)
-    return () => {
+    return Object.assign(() => {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) + parts.map((s, i) => gl.getShaderInfoLog(s) && '\n' + gl.getShaderInfoLog(s) + '\n' + sources[i].split('\n').map((l, n) => `${n + 1} ${l}`).join('\n').slice(0, 4000)).join(''))
       const places = {}
       for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const name = gl.getActiveUniform(p, i).name.replace('[0]', ''); places[name] = gl.getUniformLocation(p, name) }
       return { p, places }
-    }
+    }, { p })
   }
   const buffer = (data, kind = gl.ARRAY_BUFFER, usage = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(kind, b); gl.bufferData(kind, data, usage); return b }
   const attribute = (index, size, type, normal, step, start, divisor = 0) => { gl.enableVertexAttribArray(index); gl.vertexAttribPointer(index, size, type, normal, step, start); gl.vertexAttribDivisor(index, divisor) }
   const texture = (unit, filter, wrap) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t }
 
   Object.assign(live, { chance, smooth, radius, hexAt, extent, tiles, gl, r, q, hexes, noise, near, X, Z, sample, heightOf, attribute, rules, land, canvas, phone, still })
+  const rest = () => new Promise((r) => setTimeout(r))
+  await rest()
   groundWorld(live)
+  await rest()
   const { climates, hexSlot, hexData, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData } = live
   sceneryWorld(live)
+  await rest()
   const { sacked, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, settle } = live
   const update = (state) => {
     live.finish()
@@ -96,7 +100,11 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     live.tainted = toxic
     if (state.nations) live.kin = state.nations.map((n) => rules.nations[n.type]?.name)
     live.cityAt = new Map(state.cities.map((c) => [c.hex, c]))
-    if (state.wonders) natural = new Map(state.wonders)
+    if (state.wonders) {
+      natural = new Map(state.wonders)
+      for (const h of natural.keys()) hexData[hexSlot(h) + 3] = 2
+      live.hexDirty = true
+    }
     if (state.cityStates) live.minors = new Map(state.cityStates.map((c) => [c.hex, c]))
     for (const sent of state.changed) {
       const t = natural.has(sent.hex) && sent.terrain === mountains && !shaped.has(natural.get(sent.hex)) ? { ...sent, terrain: natural.get(sent.hex) === 'Uluru' ? desert : grassland } : sent, before = tiles[t.hex]
@@ -218,7 +226,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     set('u_view', 'uniformMatrix4fv', false, live.view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
     set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
     set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5)
-    set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_grid', 'uniform1f', clamp(1.5 - live.camera.away / 16, .12, .42))
+    set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', clamp(1.5 - live.camera.away / 16, .12, .42))
   }
   const tiny = { tuft: 17, meadow: 30, flower: 20, stones: 26, grain: 22, lamp: 20, barrels: 22, bird: 26 }
   const ground = (all) => {
@@ -301,8 +309,12 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   }
   let programs; live.masks = undefined; let shadowMap, shadowFrame; live.groundBuffer = undefined; let groundArray
   live.kinds = {}
-  const allocate = () => {
-    programs = Object.fromEntries(Object.entries(shaders).map(([name, source]) => [name, program(source)]).map(([name, finish]) => [name, finish()]))
+  const allocate = async () => {
+    const linking = Object.entries(shaders).map(([name, source]) => [name, program(source)])
+    const parallel = gl.getExtension('KHR_parallel_shader_compile')
+    do await new Promise((r) => setTimeout(r, 30))
+    while (parallel && !gl.isContextLost() && linking.some(([, { p }]) => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)))
+    programs = Object.fromEntries(linking.map(([name, finish]) => [name, finish()]))
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
     texture(0, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, noiseSize, noiseSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseData); gl.generateMipmap(gl.TEXTURE_2D)
     const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
@@ -331,7 +343,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     buffer(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])); gl.bindVertexArray(mistArray); attribute(0, 2, gl.FLOAT, false, 8, 0); gl.bindVertexArray(null)
     timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); query = null
   }
-  allocate()
+  await allocate()
 
   live.levelOf = (reach) => live.camera.away > farAway * reach ? 'far' : live.camera.away > midAway * reach ? 'mid' : 'close'
   const { formOf, waiting, stop: stopBaking } = meshes({ gl, kinds: live.kinds, stride, buffer, attribute, aimSlots, arrived: () => { live.sceneChanged = true; live.wake() } })
@@ -350,6 +362,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const fast = moving || !!tour || !!live.play || live.clock - live.markedAt < .5, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
     const gap = fast && active ? fastGap : loading || live.drifting ? frameGap : !active ? idleGap : live.clock - live.stirred < stirFor ? frameGap : calmGap
     if (document.hidden || gl.isContextLost() || now - live.last < gap || (still && !live.awake)) return
+    const over = document.querySelector('dialog:modal')
+    if (stats.frames && over && over.id !== 'home' && over.offsetWidth >= canvas.clientWidth && over.offsetHeight >= canvas.clientHeight) return
     const passed = Math.min(.1, (now - live.last) / 1000); live.last = now
     live.clock += still ? 0 : passed
     let busy = false
@@ -381,8 +395,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focus', 'visibilitychange']) addEventListener(type, live.wake, { capture: true, passive: true, signal: listening.signal })
   for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { tour = null; live.finish() }, { capture: true, passive: true, signal: listening.signal })
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), { signal: listening.signal })
-  canvas.addEventListener('webglcontextrestored', () => {
-    allocate()
+  canvas.addEventListener('webglcontextrestored', async () => {
+    await allocate()
     for (let h = 0; h < hexes; h++) if (tiles[h]) unlaid.add(h)
     live.seenFrom = null; live.sceneChanged = true
     live.wake()

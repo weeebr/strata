@@ -344,13 +344,13 @@ export const forge = () => {
     const section = (name) => zones[name].map((midi) => () => ensemble(name, midi))
     const jobs = [
       () => hall(e.data.rate),
+      ...section('cellos'),
       effects,
+      ...section('violins'),
+      ...zones.harp.map((midi) => () => harp(midi)),
       touches,
       ...section('horns'),
       percussion.timpani,
-      ...section('cellos'),
-      ...section('violins'),
-      ...zones.harp.map((midi) => () => harp(midi)),
       ...section('trumpets'),
       ...section('brass'),
       ...section('basses'),

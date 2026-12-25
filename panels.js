@@ -57,7 +57,7 @@ export const askPanel = () => {
   const pick = kind === 'pick' && game.state.picks[id]
   const study = game.state.studies.find(([t]) => t === game.state.research)
   const named = game.state.nations[pick?.nation]?.type >= 0 && nationName(pick.nation)
-  const title = pick ? { village: 'Village', camp: 'Raider camp', town: 'Taken town', emergency: 'Emergency', border: 'Settling', promise: 'Your promise' }[pick.kind] ?? (named || 'Travellers') : city.name
+  const title = pick ? { village: 'Village', camp: 'Raider camp', town: 'Taken town', emergency: 'Emergency', border: 'Settling', troops: 'Your army', promise: 'Your promise' }[pick.kind] ?? (named || 'Travellers') : city.name
   const notes = { nation: [`You see their capital. No war from them until turn ${game.state.turn + 30}.`, 'You learn no more for now.'] }[pick?.kind]
   const text = pick ? askedText(pick) : kind === 'offer' ? `${city.name} can take more land. Choose a tile.` : `${game.state.tilePrice} gold each. Choose a tile.`
   const rows = pick ? pick.options.map((o, k) => {
@@ -86,7 +86,7 @@ export const pending = () => [
     drawDeal()
   } }] : [],
   ...ownCities().filter((c) => c.offer?.length).map((c) => ({ key: `offer${c.id}:${c.offer}`, label: 'Choose a tile', sel: { kind: 'offer', id: c.id }, hex: c.hex })),
-  ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', emergency: 'Answer the emergency', border: 'Answer about settling', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: game.tiles[p.hex] ? p.hex : undefined, of: p.kind }, hex: game.tiles[p.hex] ? p.hex : undefined })),
+  ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', emergency: 'Answer the emergency', border: 'Answer about settling', troops: 'Answer about your army', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: game.tiles[p.hex] ? p.hex : undefined, of: p.kind }, hex: game.tiles[p.hex] ? p.hex : undefined })),
 ].filter((p) => !game.passed.has(p.key))
 
 export const waitingAsk = () => pending().find((p) => ['nation', 'town'].includes(p.sel.of) || p.sel.kind === 'deal')
@@ -288,7 +288,7 @@ export const cityPanel = (c) => {
   const wonder = c.item >= 100 && game.rules.buildings[c.item - 100].wonder
   const project = c.item >= 100 && !!game.rules.buildings[c.item - 100].convert
   const why = c.buy ? `Buy now${c.item < 100 ? ', moves next turn' : ''}` : c.price > game.state.gold ? `Needs ${c.price - game.state.gold} more gold` : c.buyRefusal || 'Not possible this turn'
-  const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: c.stock, cost: c.cost, time: c.stock < c.cost ? inTurns(turnsFor(c.cost - c.stock, rate)) : c.people < 2 && game.rules.units[c.item]?.name === 'Settler' ? 'waits for a second citizen' : 'waits for room', meter: meter(c.stock, c.cost),
+  const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: Math.min(c.stock, c.cost), cost: c.cost, time: c.stock < c.cost ? inTurns(turnsFor(c.cost - c.stock, rate)) : c.people < 2 && game.rules.units[c.item]?.name === 'Settler' ? 'waits for a second citizen' : 'waits for room', meter: meter(c.stock, c.cost),
     launch: launch ? fill('small', { text: `This work cannot be rushed: at least ${launch} turns.` }) : '', buy: wonder || c.stock >= c.cost ? '' : fill(c.buy ? 'buy' : 'buy-off', { price: c.price, why, coin: icon(yieldNames[2]) }) })
   const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), surplus: signed(c.surplus), food: c.food, need: c.need, share: Math.max(0, Math.min(1, c.food / c.need)) })
   const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
@@ -321,10 +321,17 @@ export const cityPanel = (c) => {
   return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: routes + list, about, built, focus })
 }
 
-export const tileText = (t) => {
-  const r = game.rules
-  const site = t.site ? t.site === 1 ? ', Village' : ', Raider camp' : ''
-  return fill('tile', { name: tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
+export const naturalAt = (hex) => {
+  const name = game.state.wonders?.find(([h]) => h === hex)?.[1]
+  return name && game.rules.naturalWonders.find((w) => w.name === name)
+}
+
+export const tileText = (t, headed) => {
+  const r = game.rules, wonder = naturalAt(t.hex)
+  const gives = (list) => list.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
+  const marvel = wonder ? `. Natural wonder${wonder.own ? `: ${gives(wonder.own)} on it` : ''}${wonder.beside ? `${wonder.own ? ',' : ':'} ${gives(wonder.beside)} beside it` : ''}` : ''
+  const site = (t.site ? t.site === 1 ? ', Village' : ', Raider camp' : '') + marvel
+  return fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
 }
 
 export const levelsUp = (u, hex) => {

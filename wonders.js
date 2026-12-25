@@ -1,9 +1,14 @@
 const near01 = (v) => Math.max(0, Math.min(1, v)), cone = (dx, dz, reach) => Math.max(0, 1 - Math.hypot(dx, dz) / reach)
-const marvels = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Crater Lake': 'crater', Pantanal: 'pantanal', 'Mount Everest': 'everest', 'Tsingy de Bemaraha': 'tsingy', Uluru: 'uluru' }
-export const shaped = new Set(['Great Barrier Reef', 'Pantanal', 'Mount Everest', 'Mount Kilimanjaro', 'Matterhorn', 'Torres del Paine', 'Yosemite', 'Crater Lake', 'Piopiotahi'])
+const marvels = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Crater Lake': 'crater', Pantanal: 'pantanal', 'Mount Everest': 'everest', Uluru: 'uluru' }
+export const shaped = new Set(['Great Barrier Reef', 'Pantanal', 'Mount Everest', 'Mount Kilimanjaro', 'Matterhorn', 'Torres del Paine', 'Yosemite', 'Crater Lake', 'Piopiotahi', 'Tsingy de Bemaraha'])
 
 export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
   let groups = new Map()
+  const gorge = (g, x, z) => {
+    const u = x - g.x + (noise(x * 2.1 + 7, z * 2.1) - .5) * .34, v = z - g.z + (noise(x * 2.1, z * 2.1 + 19) - .5) * .34
+    const cut = Math.min(Math.abs(v + .36 - .1 * Math.sin(u * 5 + 1)), Math.abs(v - .1 - .12 * Math.sin(u * 4 + 4)), Math.abs(v - .55 - .08 * Math.sin(u * 6)), Math.abs(u + .28 - .16 * v), Math.abs(u - .34 - .12 * Math.sin(v * 5)))
+    return near01((.17 - cut) / .11)
+  }
   const wet = (h) => h >= 0 && tiles[h] && tiles[h].terrain <= lake
   const nearest = (g, x, z) => Math.min(...g.hexes.map((h) => Math.hypot(x - X[h], z - Z[h])))
   const axial = (g, x, z) => [(x - g.x) * g.ax + (z - g.z) * g.az, (z - g.z) * g.ax - (x - g.x) * g.az]
@@ -29,6 +34,10 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
   const flat = (g, x, z, y, reach, floor) => { const w = near01((reach - Math.hypot(x - g.x, z - g.z)) / .3); return y * (1 - w) + w * floor }
   const forms = {
     'Mount Everest': (g, x, z, y) => { const [u, v] = axial(g, x, z); return y + 1.3 * cone(u * .7, v, 1.2) ** 1.5 + .45 * cone(u + .95, v - .2, .55) + .36 * cone(u - 1, v + .12, .5) },
+    'Tsingy de Bemaraha': (g, x, z, y) => {
+      const w = near01((1.02 - Math.hypot(x - g.x, z - g.z)) / .34), sharp = 1 - Math.abs(2 * noise(x * 6.3, z * 6.3) - 1), crest = .5 + .2 * cone(x - g.x, z - g.z, .9) + .26 * sharp * sharp
+      return y * (1 - w) + w * (crest - gorge(g, x, z) * (crest - .17))
+    },
     'Mount Kilimanjaro': (g, x, z, y) => { const dx = x - g.x, dz = z - g.z, w = near01((1 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .8) + w * (.58 + Math.min(.82 * cone(dx, dz, .98), .58) - .3 * cone(dx, dz, .34)) },
     Matterhorn: (g, x, z, y) => flat(g, x, z, y, 1.15, Math.min(y, .36) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
     'Torres del Paine': (g, x, z, y) => flat(g, x, z, y, 1.25, Math.hypot((x - g.x) * .7, z - g.z - .66) + (noise(x * 5, z * 5) - .5) * .2 < .34 ? -.07 : Math.min(y, .4) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
@@ -74,6 +83,10 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
       }
       return
     }
+    if (g.name === 'Tsingy de Bemaraha') {
+      for (let k = 0; k < 150; k++) { const a = k * 2.4, d = 1.05 * Math.sqrt((k + .5) / 150), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d, y = heightOf(x, z); if (y > .03 && y < .3 && gorge(g, x, z) > .4) put('fir', x, z, .32 + .22 * roll(k, 87), k) }
+      return
+    }
     const peak = { Matterhorn: [['matterhorn', 0, 0]], 'Torres del Paine': [['torres', 0, -.12]], Yosemite: [['halfDome', -.62, -.1], ['capitan', .62, -.1]] }[g.name]
     if (peak) {
       if (!first) return
@@ -87,5 +100,6 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
     put(kind, X[h], Z[h], first ? 1.05 : .8, roll(0, 73) * 6, level)
     if (kind === 'reef' && !first) put(kind, (X[h] + g.x) / 2, (Z[h] + g.z) / 2, .7, roll(1, 73) * 6, level)
   }
-  return { build, shape, furnish }
+  const karst = () => { const g = [...groups.values()].find((each) => each.name === 'Tsingy de Bemaraha'); return g ? [g.x, g.z, 1.08] : [0, 0, 0] }
+  return { build, shape, furnish, karst }
 }

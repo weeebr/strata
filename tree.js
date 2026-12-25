@@ -120,7 +120,7 @@ export const drawGovernment = () => {
   const said = seen ? fill('laidsay', { name: seen.name, text: seen.text }) : ''
   if (first) return paint($('government-body'), fill('first-government', { gov: first.name, text: first.text, signs: signs(first), civic: first.civic,
     cards: r.cards.map((x, i) => x.civic === first.civic ? card(i, { pressed: 'false', mood: '', off: true }) : '').join('') }))
-  paint($('government-body'), game.governing ? fill('ladder', { tiers, back: fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: held ? signs(held) : '', change, rows, said, sum, unlock, off: String(draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
+  paint($('government-body'), game.governing ? fill('ladder', { tiers, back: (locked ? unlock : '') + fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: held ? signs(held) : '', change, rows, said, sum, unlock, off: String(draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
   const confirm = $('government-body').querySelector('[data-act=seat]')
   if (confirm) confirm.disabled = confirm.dataset.off === 'true'
 }
@@ -193,9 +193,9 @@ export const layTree = (width) => {
     const far = rowOf[to] - rowOf[from] > 1 && taken(i, rowOf[from], rowOf[to]) && taken(j, rowOf[from], rowOf[to])
     return (i === j ? 0 : 6 + 3 * Math.abs(i - j)) + (far ? 8 : 0)
   }
-  const clashes = (p) => {
+  const clashes = (p, among) => {
     let count = 0
-    for (const q of links) if (q !== p && crosses(p, q)) count++
+    for (const q of among) if (q !== p && crosses(p, q)) count++
     return count
   }
   const crosses = (p, q) => rowOf[p.from] < rowOf[q.to] && rowOf[q.from] < rowOf[p.to] && (column[p.from] - column[q.from]) * (column[p.to] - column[q.to]) < 0
@@ -207,7 +207,9 @@ export const layTree = (width) => {
       rows.forEach((_, index) => {
         const r = pass % 2 ? rows.length - 1 - index : index, row = rows[r]
         const near = links.filter((link) => rowOf[link.from] <= r && rowOf[link.to] >= r)
-        const cost = () => near.reduce((sum, p) => sum + bend(p) + 4 * clashes(p), 0)
+        const touches = (p) => rowOf[p.from] === r || rowOf[p.to] === r
+        const beside = near.map((p) => links.filter((q) => (touches(p) || touches(q)) && rowOf[p.from] < rowOf[q.to] && rowOf[q.from] < rowOf[p.to]))
+        const cost = () => near.reduce((sum, p, n) => sum + bend(p) + 4 * clashes(p, beside[n]), 0)
         let kept = row.map((t) => column[t]), low = cost()
         for (const choice of choices[row.length]) {
           row.forEach((t, i) => column[t] = choice[i])
@@ -219,7 +221,7 @@ export const layTree = (width) => {
     }
     for (const t of order) {
       const mine = links.filter((link) => link.from === t || link.to === t)
-      const local = () => mine.reduce((sum, p) => sum + bend(p) + 4 * clashes(p), 0)
+      const local = () => mine.reduce((sum, p) => sum + bend(p) + 4 * clashes(p, links), 0)
       let low = local()
       const from = Math.max(0, ...needs[t].map((n) => rowOf[n] + 1)), to = Math.min(rows.length - 1, ...links.filter((link) => link.from === t).map((link) => rowOf[link.to] - 1))
       let kept = [rowOf[t], column[t]]
@@ -341,15 +343,15 @@ export const layOut = (width = narrow.matches ? $('tree').clientWidth : Math.min
   return game.tree = trees.get(rules)
 }
 
-export const warmTrees = () => {
-  if (!game.rules) return void setTimeout(warmTrees, 500)
-  const { branch, tree } = game
-  for (const each of ['techs', 'civics']) {
-    if (!game.rules[each]) continue
+export const warmTrees = (branches = ['techs', 'civics']) => {
+  if (!game.rules) return void setTimeout(() => warmTrees(branches), 500)
+  const { branch, tree } = game, [each, ...rest] = branches
+  if (game.rules[each]) {
     game.branch = each
     layOut(narrow.matches ? innerWidth : Math.min(1200, innerWidth - 16))
+    Object.assign(game, { branch, tree })
   }
-  Object.assign(game, { branch, tree })
+  if (rest.length) setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees(rest)), 500)
 }
 
 export const paintTree = (lines, cards) => {

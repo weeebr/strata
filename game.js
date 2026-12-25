@@ -1,9 +1,10 @@
 import { createTips } from "./tips.js";
 import { actions } from "./actions.js";
 import { draw } from "./hud.js";
+import "./fade.js";
 import { joinByLink } from "./input.js";
 import { beat, begin, request, say } from "./link.js";
-import { listen, showMoment } from "./moments.js";
+import { listen, showMoment, soundOn, wake } from "./moments.js";
 import {
   $,
   bindSound,
@@ -20,6 +21,7 @@ import { drawHint, drawNews, levelsUp } from "./panels.js";
 import { choose, coming } from "./play.js";
 import { wayTo } from "./way.js";
 import {
+  drawSound,
   drawSwitches,
   openEnd,
   openHome,
@@ -33,11 +35,25 @@ import { openResearch } from "./tree.js";
 import "./input.js";
 
 drawSwitches();
-$("volume").value = localStorage.volume ?? 0.8;
-sound.volume(+$("volume").value);
-$("volume").addEventListener("input", (e) =>
-  sound.volume(+(localStorage.volume = e.target.value)),
-);
+sound.volume(+(localStorage.volume ?? 0.8));
+let former = localStorage.volume ?? 0.8;
+for (const slider of document.querySelectorAll(".loud input")) {
+  for (const type of ["focus", "pointerdown"])
+    slider.addEventListener(type, () => (former = +localStorage.volume || former));
+  slider.addEventListener("input", () => {
+    const level = +slider.value;
+    if (level > 0) sound.volume((localStorage.volume = level));
+    if (level > 0 !== soundOn()) {
+      localStorage.audio = level > 0 ? "on" : "off";
+      if (level > 0) wake();
+      else sound.stop();
+    }
+    drawSound();
+  });
+  slider.addEventListener("change", () => {
+    if (+slider.value === 0) localStorage.volume = former;
+  });
+}
 setInterval(listen, 600);
 
 navigator.serviceWorker?.register("sw.js").catch(() => {});
@@ -70,14 +86,14 @@ bindTips(
     fine: () => fine.matches,
   }),
 );
-begin(state);
+await begin(state);
 requestAnimationFrame(() =>
   setTimeout(() =>
     import("./sound.js").then((module) => {
       const made = module.createSound();
       bindSound(made);
       if (localStorage.audio !== "off") made.prepare();
-      sound.volume(+$("volume").value);
+      sound.volume(+(localStorage.volume ?? 0.8));
       if ($("home").open) sound.bed("menu");
     }),
   ),

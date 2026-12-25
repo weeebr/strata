@@ -28,8 +28,8 @@ export const squads = {
   Bombard: [['bombard', .05, .1, 1.15], ['bombard', .05, -.11, 1.15], ['musketman', -.17, 0, 1.5]],
   Trebuchet: [['trebuchet', .02, 0, 1.25], ['crew', -.19, .14, 1.45], ['crewReady', -.19, -.14, 1.45]],
   'Man-at-Arms': ['manAtArms', 3], Skirmisher: ['skirmisher', 3], Courser: ['courser', 2], Cuirassier: ['cuirassier', 2], 'Pike and Shot': [['pikeman', .09, .12, 1.65], ['musketman', .09, -.12, 1.65], ['pikemanReady', -.14, 0, 1.65]],
-  'Machine Gun': [['machineGun', .08, 0, 1.3], ['infantry', -.1, .14, 1.55], ['infantryReady', -.1, -.14, 1.55]], 'Special Forces': ['infantry', 3], 'Modern Anti-Tank': [['infantry', .09, .11, 1.65], ['infantryReady', .09, -.11, 1.65], ['infantry', -.13, 0, 1.65]],
-  Helicopter: [['helicopter', 0, 0, 1.3]], 'Mechanized Infantry': [['carrier', .06, .1, 1.3], ['infantry', -.14, -.12, 1.5]], 'Rocket Artillery': [['rocketTruck', .04, .14, 1.25], ['rocketTruck', -.1, -.16, 1.25]], 'Modern Armour': [['tank', 0, .17, 1.3], ['tank', -.12, -.18, 1.3]], 'Stealth Bomber': [['bomber', 0, 0, 1.25]], 'Giant Death Robot': [['robot', 0, 0, 1.05]],
+  'Machine Gun': [['machineGun', .08, 0, 1.3], ['infantry', -.1, .14, 1.55], ['infantryReady', -.1, -.14, 1.55]], 'Special Forces': ['infantry', 3], 'Modern Anti-Tank': [['launcher', .09, .11, 1.65], ['launcher', .09, -.11, 1.65], ['infantry', -.13, 0, 1.65]],
+  Helicopter: [['helicopter', 0, 0, 1.3]], 'Mechanized Infantry': [['carrier', .06, .1, 1.3], ['infantry', -.14, -.12, 1.5]], 'Rocket Artillery': [['rocketTruck', .04, .14, 1.25], ['rocketTruck', -.1, -.16, 1.25]], 'Modern Armour': [['mainTank', 0, .17, 1.25], ['mainTank', -.12, -.18, 1.25]], 'Stealth Bomber': [['bomber', 0, 0, 1.25]], 'Giant Death Robot': [['robot', 0, 0, 1.05]],
   'Field Cannon': [['cannon', .05, .1, 1.1], ['cannon', .05, -.11, 1.1], ['musketman', -.17, 0, 1.5]], 'Line Infantry': ['rifleman', 3], Ranger: ['skirmisher', 3], Infantry: ['infantry', 3], Artillery: [['howitzer', .05, .13, 1.2], ['howitzer', .05, -.14, 1.2], ['infantry', -.18, 0, 1.5]], 'Anti-Tank Crew': [['cannon', .08, 0, .85], ['infantry', -.08, .15, 1.6], ['infantryReady', -.08, -.15, 1.6]],
   Tank: [['tank', 0, .17, 1.15], ['tank', -.12, -.18, 1.15]],
 }
@@ -48,4 +48,8 @@ for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', '
   const { draw } = models[figure]
   for (const [look, dress] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = dress; draw(m) })
 }
-for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'dust', 'billow', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].far = null
+for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbowman', 'skirmisher', 'knight', 'manAtArms', 'musketman', 'rifleman', 'infantry', 'launcher', 'cavalry', 'cuirassier'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
+  const { draw } = models[figure], light = /^(horse|courser|pikeman|crossbowman|skirmisher)/.test(figure)
+  for (const [look, dress] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? dress : { skin: dress.skin, hair: dress.hair }; draw(m) })
+}
+for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].far = null

@@ -43,7 +43,7 @@ export const createLand = (kit) => {
 
   const layer = () => {
     const t = kit.ctx.currentTime
-    const wanted = { surf: weights.sea, wind: Math.max(weights.cold, weights.desert * .7, weights.height, weights.forest * .5, .2), town: weights.city * (1 - weights.height * .6), river: weights.river * (1 - weights.height * .7) }
+    const wanted = { surf: weights.sea, wind: Math.max(weights.cold, weights.desert * .7, weights.height, weights.forest * .5, .3), town: weights.city * (1 - weights.height * .6), river: weights.river * (1 - weights.height * .7) }
     for (const name in beds) {
       const spec = beds[name], w = Math.min(1, wanted[name]), buffer = buffers.get(spec.noise)
       let node = running[name]

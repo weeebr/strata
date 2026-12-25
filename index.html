@@ -62,6 +62,7 @@
     <link rel="stylesheet" href="./style-27-swap.css" />
     <link rel="stylesheet" href="./style-29-site.css" />
     <link rel="stylesheet" href="./style-28-end-footer.css" />
+    <link rel="stylesheet" href="./style-30-menu.css" />
     <link rel="stylesheet" href="./style-scene.css" />
     <link rel="preload" as="image" href="bg-menu.webp" />
     <link rel="modulepreload" href="./game.js" />
@@ -172,19 +173,22 @@
     <div id="menu" class="panel" popover>
       <button data-act="home">Main menu</button>
       <button data-act="new">New game</button>
-      <button id="sound-menu" data-act="sound" aria-pressed="false"> Sound off </button>
       <button data-act="saves">Saved games</button>
+      <hr />
       <button data-act="pedia">Encyclopedia</button>
       <button data-act="roll">Cities and units</button>
       <button data-act="log">News</button>
+      <hr />
       <button popovertarget="lenses">Map lenses</button>
       <button id="yields-menu" data-act="yields" aria-pressed="false"> Yields on the map </button>
       <button id="keys-menu" data-act="keys">Keys</button>
+      <hr />
       <button id="hints" data-act="hints" aria-pressed="true">Hints on</button>
       <button data-act="rehint">Show hints again</button>
       <button id="moments-mode" data-act="moments">Moments: Full</button>
       <button id="follow" data-act="follow" aria-pressed="true"> Go to the next thing: on </button>
-      <label >Volume <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
+      <hr />
+      <div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
     </div>
     <div id="simbar" class="panel" hidden>
       <div id="sim-nations" role="group" aria-label="Watch as"></div>
@@ -233,7 +237,7 @@
             <button data-act="simulate">Watch a game</button>
           </section>
         </div>
-        <button id="home-sound" data-act="sound" aria-pressed="true"> Sound on </button>
+        <div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
       </div>
     </dialog>
     <dialog id="new">

@@ -19,16 +19,16 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path d="M3 21v-7l5 3v-3l5 3v-5h8v9zM16 12V9M19 12V9M16 7c-1-1 1-2 0-4M19 7c-1-1 1-2 0-4" />
       </symbol>
       <symbol id="i-o-improve-offshore-wind-farm" viewBox="0 0 24 24">
-        <path fill="currentColor" fill-opacity=".3" d="M12 9c-.5-2 0-5 0-7 2 2 2 4 0 7zM12 9c2 1 4 2 6 4-2 0-5-1-6-4zM12 9c-2 1-3 3-6 4 1-2 3-4 6-4z" />
-        <path d="M12 9l-1 10M12 9l1 10M2 20c2-1.500 3-1.500 5 0s3 1.500 5 0 3-1.500 5 0 3 1.500 5 0" />
+        <circle cx="12" cy="8" r="1.5" />
+        <path d="M12 6.5v-5M13.3 8.8l4.6 2.7M10.7 8.8L6.1 11.5M11.5 9.5L11 17M12.5 9.5L13 17M2 20c2-1.5 3-1.5 5 0s3 1.5 5 0 3-1.5 5 0 3 1.5 5 0" />
       </symbol>
       <symbol id="i-o-improve-oil-well" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M8 21.5l3-17h2l3 17z" />
         <path d="M5 21.5h14M9.5 13h5M12 4.5V2.5M8.800 17h6.4" />
       </symbol>
       <symbol id="i-o-improve-wind-farm" viewBox="0 0 24 24">
-        <path fill="currentColor" fill-opacity=".3" d="M12 10c-.5-3 0-6 0-8 2 2 2 5 0 8zM12 10c3 1 5 3 7 5-3 0-6-2-7-5zM12 10c-2 2-4 4-7 5 1-3 4-5 7-5z" />
-        <path d="M12 10l-1 11.500h2z M7 21.500h10" />
+        <circle cx="12" cy="9" r="1.5" />
+        <path d="M12 7.5V1.5M13.3 9.8l5.2 3M10.7 9.8l-5.2 3M11.4 10.5l-1.4 11M12.6 10.5l1.4 11M7 21.5h10" />
       </symbol>
       <symbol id="i-o-improve-solar-farm" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M5 6h16l-3 10H2z" />

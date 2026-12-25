@@ -138,7 +138,7 @@ export const createSound = () => {
     if (kind === 'relief') warred = false
     if (kind !== 'race') racing = 0
     const { beat, lines } = compose(kind, { n: nations[nation], count: turn++, weights, era, theirs: rival(), racing: kind === 'race' ? racing++ : 0 })
-    piece = bus(music, 1)
+    piece = bus(music, { opening: 1.6, war: .7 }[kind] ?? 1)
     piece.kind = kind
     queue = written(lines, at, beat)
     const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)

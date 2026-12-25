@@ -1,3 +1,4 @@
+import { hatted } from './figures-dress.js'
 import { rgb, add, mul, mix, noise, smooth } from './kit.js'
 import { palette, spear } from './people.js'
 import { board, bow, quiver, sword, mail, kettle } from './gear.js'
@@ -123,11 +124,21 @@ export const infantry = (m) => {
   owned(m, body, 23, .2)
 }
 
+export const launcher = (m) => {
+  const body = man(m, { feet: [[.14, .24], [-.16, -.2]], hands: [[-.14, 1.4, .34], [-.2, 1.34, .04]], elbows: [[1, -.9, -.2], [-1, -.8, -.4]], grips: [[0, 1, .2], [0, 1, .2]], arms: ['still', 'still'], tunic: 0x66643f, trim: 0x4a482c, trousers: 0x66643f, boots: 0x2a2018, sleeves: 1, hem: .7 }), [x, y, z] = body.head
+  m.paint(0x3f4632, 'metal').tube([[-.17, 1.5, -.62, .085], [-.17, 1.5, -.5, .062], [-.17, 1.5, .44, .062], [-.17, 1.5, .52, .078]], { sides: 12 })
+  m.paint(0x55603a, 'metal').tube([[-.17, 1.5, .52, .06], [-.17, 1.5, .62, .095], [-.17, 1.5, .86, .002]], { sides: 12 })
+  m.paint(0x22251c, 'metal').box([-.09, 1.57, .1], .045, .07, .14, .008)
+  m.paint(0x4a5236, 'metal').loft([[x, y + .045, z, .14, .152], [x, y + .085, z, .128, .14], [x, y + .15, z, .09, .1], [x, y + .175, z, .02, .02]], { sides: 18 })
+  m.paint(0x5a5238, 'cloth').loft([[0, 1.02, -.18, .14, .09], [0, 1.24, -.22, .16, .11], [0, 1.4, -.17, .12, .08]], { sides: 12 })
+  owned(m, body, 23, .2)
+}
+
 export const courser = (m) => mounted(m, {
   coat: 0xa06a3c, mane: 0x3a2410, hands: [[.14, 1.1, .34], [-.3, 1.3, .22]], spec: { tunic: 0x7a6a44, trim: 0x46381f, sleeves: .8, trousers: 0x5a4a34, grips: [[0, 1, 0], [-.1, .9, .45]] },
   seat: (m, [x, y, z], shoulders) => {
     spear(m, [-.31, 1.0, -.2], [-.31, 2.1, .7], { head: .2, metal: palette.steel })
-    m.paint(0x5a4028, 'leather').loft([[x, y + .04, z, .105, .118], [x, y + .12, z, .085, .095], [x, y + .17, z - .03, .02, .02]], { sides: 18 })
+    if (!hatted(m, [x, y, z])) m.paint(0x5a4028, 'leather').loft([[x, y + .04, z, .105, .118], [x, y + .12, z, .085, .095], [x, y + .17, z - .03, .02, .02]], { sides: 18 })
     m.paint(0xffffff, 'owner').tube([[x, y + .15, z - .02, .016], [x, y + .28, z - .1, .03], [x, y + .26, z - .24, .004]], { sides: 6 })
     riderCloak(m, shoulders, 9)
   },

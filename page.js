@@ -50,7 +50,8 @@ export const paint = (el, html) => {
   if (held) el.querySelector(`[data-act="${held.act}"]${['b', 'verb', 'run'].map((k) => held[k] === undefined ? '' : `[data-${k}="${held[k]}"]`).join('')}`)?.focus()
 }
 export const leaderOf = (n) => game.rules.nations[game.state.nations[n]?.type]?.leader
-export const warQuestion = (n) => `Declare war on ${nationName(n)}${leaderOf(n) ? `, ruled by ${leaderOf(n).name}` : ''}?`
+export const warTerms = (kind) => ({ surprise: 'A surprise war: all who know you both will hold it against you.', formal: 'A formal war: it costs less than a surprise.' })[kind] ?? `${kind}: you have cause, so it costs you less than a formal war.`
+export const warQuestion = (n) => `Declare war on ${nationName(n)}${leaderOf(n) ? `, ruled by ${leaderOf(n).name}` : ''}?${game.state.nations[n]?.warKind ? ` ${warTerms(game.state.nations[n].warKind)}` : ''}`
 export const nationName = (n) => n === game.state.nations.length ? 'Raiders' : game.state.nations[n].type < 0 ? 'Unknown nation' : game.rules.nations[game.state.nations[n].type].name
 export const itemName = (item) => item >= 100 ? game.rules.buildings[item - 100].name : game.rules.units[item].name
 export const turnsFor = (left, rate) => rate > 0 ? Math.max(1, Math.ceil(left / rate)) : 0

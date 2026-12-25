@@ -107,7 +107,7 @@ export const drawNations = () => {
     return fill('emergency-row', { name: e.name, who: `${e.target ? `${nationName(e.target)} took it` : 'You took it'} from ${called(e.victim)}. Against ${called(e.target)}: ${members || 'nobody yet'}.`, time: e.open ? `${inTurns(e.left)} left to free it.` : `Fighting starts next turn and lasts ${inTurns(e.left)}.`, stakes: `If freed, the members share ${e.gold} gold and heal 5 more in ${e.target ? 'their' : 'your'} land. If not, ${e.target ? `${nationName(e.target)}'s` : 'your'} city strikes hit members 2 harder.`, show: city ? fill('show', { hex: city.hex }) : '' })
   }).join('')
   const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: fill('show', { hex: c.hex }) })).join('')
-  paint($('nations-body'), fill('nations', { emergencies: emergencies ? fill('emergencies', { rows: emergencies }) : '', states: states ? fill('states', { rows: states }) : '', unmet: (s.condition ? fill('small', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : '') + (met ? '' : fill('nations-unmet')), ways: rows, war }))
+  paint($('nations-body'), fill('nations', { emergencies: emergencies ? fill('emergencies', { rows: emergencies }) : '', states: states ? fill('states', { rows: states }) : '', unmet: met ? '' : fill('nations-unmet'), ways: rows, war }))
 }
 
 export const dotOf = (i) => fill('dot', { nation: nationStyle(i), type: game.state.nations[i]?.type })
@@ -202,9 +202,10 @@ export const openEnd = () => {
   const sim = !!game.sim
   $('end').classList.toggle('sim', sim)
   $('end-onward').hidden = sim || gone || !!s.beyond
-  Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space && s.winner === 0 })
+  Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space })
   $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} masters ${space.toLowerCase()}` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
-  const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. You had ${game.rules.techs.length - 1 - s.techs.length} technologies to go. ` : ''
+  const toGo = game.rules.techs.length - 1 - s.techs.length
+  const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. ${toGo > 0 ? `You had ${toGo} ${toGo === 1 ? 'technology' : 'technologies'} to go` : `You had only ${space} left to learn`}. ` : ''
   $('end-line').textContent = `${told}You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}. Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`
   $('end-world').textContent = `${nationName(0)} on ${/^[AEIOU]/.test(game.rules.worlds[s.world].name) ? 'an' : 'a'} ${game.rules.worlds[s.world].name} world. Map ${s.seed}.`
   $('end').classList.toggle('short', !s.moments && !s.history)
@@ -385,15 +386,12 @@ export const drawSwitches = () => {
 }
 
 export const drawSound = () => {
-  const on = soundOn()
-  $('sound').setAttribute('aria-pressed', on)
-  $('sound').querySelector('use').setAttribute('href', on ? '#i-sound' : '#i-mute')
-  $('sound-menu').setAttribute('aria-pressed', on)
-  $('sound-menu').textContent = on ? 'Sound on' : 'Sound off'
-  if ($('home-sound')) {
-    $('home-sound').setAttribute('aria-pressed', on)
-    $('home-sound').textContent = on ? 'Sound on' : 'Sound off'
+  const level = +(localStorage.volume ?? 0.8), on = soundOn() && level > 0
+  for (const button of document.querySelectorAll('[data-act=sound]')) {
+    button.setAttribute('aria-pressed', on)
+    button.querySelector('use').setAttribute('href', on ? '#i-sound' : '#i-mute')
   }
+  for (const slider of document.querySelectorAll('.loud input')) if (slider !== document.activeElement) slider.value = on ? level : 0
 }
 
 export const openHome = async () => {
