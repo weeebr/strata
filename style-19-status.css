@@ -50,9 +50,6 @@
           display: block;
           color: var(--quiet);
         }
-        #side h3:has(+ [data-act="route"])::after {
-          display: none;
-        }
         #main {
           width: 92px;
           height: 92px;

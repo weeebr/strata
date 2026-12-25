@@ -210,3 +210,10 @@
           display: none;
         }
       }
+      @media (min-width: 701px) and (min-height: 501px) {
+        #moment[data-id="17"]:not(.stage) { position: fixed; inset: auto auto 104px 50%; translate: -50% 0; width: min(460px, 100vw - 32px); }
+        #moment[data-id="17"]:not(.stage) .picture { display: none; }
+        #moment[data-id="17"]:not(.stage) .go { justify-content: center; text-align: center; padding: var(--s3) var(--s4); }
+        #moment[data-id="17"]:not(.stage) .headline { font: var(--t5, 28px)/1.2 var(--serif); }
+        #moment[data-id="17"]:not(.stage) .words { align-items: center; }
+      }

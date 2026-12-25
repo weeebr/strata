@@ -1,6 +1,6 @@
 import { drawMarks } from './hud.js'
 import { say } from './link.js'
-import { game, nationName, verbs, warQuestion } from './page.js'
+import { game, nationName, verbs, warQuestion, warReasons } from './page.js'
 import { drawNews, minorAt } from './panels.js'
 import { foeAt, neighbours, order, refuse } from './play.js'
 import { confirmThen } from './screens.js'
@@ -23,7 +23,7 @@ export const warAsk = (hex, unit) => {
     await say([verbs.war, foe, 0])
     const now = game.state.units.find((u) => u.id === unit.id)
     if (game.state.nations[foe].war && now) order(hex, null, now)
-  }, nationName(foe))
+  }, nationName(foe), warReasons(foe))
   return true
 }
 

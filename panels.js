@@ -309,7 +309,8 @@ export const cityPanel = (c) => {
     const owner = game.state.cities.find((o) => o.id === id)?.owner, t = game.rules.tuning
     return owner === 0 ? `+${t.routeHomeFood} food, +${t.routeHomeProduction} production` : `+${t.routeGold + (game.state.nations[owner]?.friend ? t.friendGold : 0)} gold, +${t.routeScience} science`
   }
-  const routes = (game.state.freeRoutes && c.targets?.length ? fill('group', { title: `Send a trade route (${game.state.freeRoutes} free)`, rows: c.targets.map((id) => fill('route', { target: id, name: town(id).replace(/^a /, 'A '), note: `${carried(id)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') }) : '') + (c.routes ?? []).map(([id, turns]) => fill('small', { text: `Trades with ${town(id)}: ${carried(id)}, ${inTurns(turns)} left.` })).join('')
+  const sends = game.state.freeRoutes && c.targets?.length ? fill('sends', { open: String(!!game.sending), text: `Send a trade route (${game.state.freeRoutes} free)`, rows: game.sending ? c.targets.map((id) => fill('route', { target: id, name: town(id).replace(/^a /, 'A '), note: `${carried(id)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') : '' }) : ''
+  const running = (c.routes ?? []).map(([id, turns]) => fill('small', { text: `Trades with ${town(id)}: ${carried(id)}, ${inTurns(turns)} left.` })).join('')
   const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') + fill('citizens', { chosen: String(game.manage === c.id) }) })
   const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? sourceTable(c) : '')
   const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
@@ -317,8 +318,8 @@ export const cityPanel = (c) => {
   const about = `${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
   const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => game.rules.buildings[b].name).join(', ')}` }) : ''
   const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '', ownCities().length > 1 ? fill('city-steps') : '')
-  if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: routes + list, built, focus })
-  return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: routes + list, about, built, focus })
+  if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: sends + list + running, built, focus })
+  return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: sends + list + running, about, built, focus })
 }
 
 export const naturalAt = (hex) => {

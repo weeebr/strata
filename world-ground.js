@@ -1,10 +1,11 @@
 import { root3, detail, patch, slotFloats, blocks, lake, grassland, plains, desert, tundra, snow, mountains, forest, rainforest, marsh, clamp } from './world-tables.js'
 
-export const groundWorld = (live) => {
-  const { chance, smooth, radius, hexAt, extent, tiles, gl, r, q, hexes, noise, near, X, Z, sample, heightOf, attribute } = live
+export const groundWorld = async (live) => {
+  const { chance, smooth, radius, hexAt, extent, tiles, gl, r, q, hexes, noise, near, X, Z, sample, heightOf, attribute, rest } = live
   const noiseSize = 256, noiseData = new Uint8Array(noiseSize * noiseSize * 4)
   const sums = new Float64Array(noiseSize * noiseSize), from = new Uint8Array(noiseSize), to = new Uint8Array(noiseSize), part = new Float64Array(noiseSize)
   for (let c = 0; c < 4; c++) {
+    await rest()
     sums.fill(0)
     for (const [k, [cells, weight]] of [[8, .5], [16, .27], [32, .15], [64, .08]].entries()) {
       const grid = Float32Array.from({ length: cells * cells }, (_, i) => chance(i, c, k + 200))
@@ -17,8 +18,10 @@ export const groundWorld = (live) => {
     for (let i = 0; i < sums.length; i++) noiseData[i * 4 + c] = clamp((sums[i] - .5) * 1.7 + .5, 0, 1) * 255
   }
 
+  await rest()
   const maskSize = radius > 16 ? 512 : 256, maskHex = new Int16Array(maskSize * maskSize)
   for (let j = 0; j < maskSize; j++) for (let i = 0; i < maskSize; i++) maskHex[j * maskSize + i] = hexAt(((i + .5) / maskSize * 2 - 1) * extent, ((j + .5) / maskSize * 2 - 1) * extent)
+  await rest()
   live.revealAt = -9
   const sharpMask = new Uint8Array(maskSize * maskSize * 2), softMask = new Uint8Array(sharpMask.length)
   live.painted = null

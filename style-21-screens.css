@@ -200,3 +200,14 @@ body:has(#moment:not([hidden])) #tip { display: none; }
 #side#side.city button.yields { width: 100%; min-height: 0; padding: 0; border: 0; color: inherit; font: inherit; }
 #side#side.city .head button.yields { display: flex; justify-content: space-between; background: none; box-shadow: none; }
 .ladder > .feet { position: sticky; bottom: 0; z-index: 2; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); padding: var(--s3) 0 var(--s2); background: linear-gradient(transparent, #120c08 45%); }
+#side .sends { display: flex; flex-direction: column; gap: var(--s1); margin-bottom: var(--s2); }
+#side#side .sends > [data-act="sends"]::after { content: "›"; margin-left: auto; padding-left: var(--s2); }
+#side#side .sends > [data-act="sends"] { display: flex; }
+#side#side .sends > [data-act="sends"][aria-expanded="true"]::after { rotate: 90deg; }
+#confirm .reasons { width: 100%; margin: 0 0 var(--s1); border-collapse: collapse; font-size: var(--t1); }
+#confirm .reasons :is(th, td) { padding: 2px var(--s2); text-align: right; font-weight: 400; }
+#confirm .reasons th:first-child { text-align: left; }
+#confirm .reasons thead th, #confirm .reasons tr[data-used="false"], #confirm .reasons-note { color: var(--quiet); }
+#confirm .reasons tr[data-used="true"] { font-weight: 700; }
+#confirm .reasons tr[data-used="true"] :is(th, td) { font-weight: 600; }
+#confirm .reasons-note { display: block; margin-bottom: var(--s4); text-align: center; }

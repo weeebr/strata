@@ -422,4 +422,12 @@
           left: 652px;
         }
       }
-    
+      @media (min-width: 1000px) and (min-height: 521px) {
+        #pedia-page { padding-inline: var(--s4); }
+        #pedia-page .pedia-art { float: left; width: 300px; height: 300px; margin: 0 24px 16px 0; border: 1px solid var(--brass); border-radius: var(--r2, 10px); background-size: cover; box-shadow: 0 8px 24px #0008; }
+        #pedia-page h2 { font-size: 34px; font-weight: 500; line-height: 1.15; }
+        #pedia-page > small { display: block; margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid #c9a45c66; color: var(--quiet); }
+        #pedia-page > p { max-width: 62ch; font-size: 16px; line-height: 1.55; }
+        #pedia-page dd { font-weight: 600; }
+        #pedia-page section { overflow: hidden; }
+      }

@@ -168,7 +168,7 @@
         transition: opacity var(--move);
       }
       @media (hover: hover) and (pointer: fine) {
-        .orders button:is([data-verb="found"], [data-verb="fortify"], [data-verb="skip"], [data-verb="sleep"], [data-verb="explore"], [data-verb="upgrade"], [data-verb="clear"], [data-verb="harvest"], [data-verb="plant"], [data-verb="link"], [data-verb="halt"], [data-verb="pave"]):has(> .icon) > span {
+        .orders:has(button:nth-of-type(4)) button:is([data-verb="found"], [data-verb="fortify"], [data-verb="skip"], [data-verb="sleep"], [data-verb="explore"], [data-verb="upgrade"], [data-verb="clear"], [data-verb="harvest"], [data-verb="plant"], [data-verb="link"], [data-verb="halt"], [data-verb="pave"]):has(> .icon) > span {
           visibility: hidden;
         }
       }

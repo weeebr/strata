@@ -333,8 +333,7 @@
       #side[data-scene="siege"] {
         --scene: url(m-siege.webp); --scene-t: var(--t-m-siege, none);
       }
-      #side[data-scene]:not([data-scene=""]) .body::before,
-      #side h3:has(+ [data-act="route"])::after {
+      #side[data-scene]:not([data-scene=""]) .body::before {
         content: "";
         display: block;
         flex: none;
@@ -344,15 +343,8 @@
         border-radius: var(--r1);
         background: var(--scene) center / cover, var(--scene-t, none) center / cover;
       }
-      #side[data-scene="siege"] .body::before,
-      #side h3:has(+ [data-act="route"])::after {
+      #side[data-scene="siege"] .body::before {
         aspect-ratio: 4 / 1;
-      }
-      #side h3:has(+ [data-act="route"])::after {
-        background-image: url(m-caravan.webp), var(--t-m-caravan, none);
-      }
-      #side[data-scene="siege"] h3:has(+ [data-act="route"])::after {
-        display: none;
       }
       #moment.short .go {
         flex-direction: row;

@@ -50,7 +50,9 @@ const shutSheet = (sheet) => glide(sheet, sheet.offsetHeight + 24, () => {
   game.full = false
   choose(sheet.id === 'war' ? null : game.back, -1)
   game.due = 0
-  if (sheet.id === 'war') sheet.close()
+  if (sheet.id !== 'war') return
+  sheet.addEventListener('close', () => (game.due = 0), { once: true })
+  sheet.close()
 })
 
 let hold = null

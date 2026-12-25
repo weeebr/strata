@@ -1,4 +1,4 @@
-import { askAt, closeChoice, eaten } from './choice.js'
+import { askAt, closeChoice, eaten, inTown } from './choice.js'
 import { draw, drawMarks, drawPick, drawSide } from './hud.js'
 import { queue, say } from './link.js'
 import { dedicationDue, endMoment, showMoment } from './moments.js'
@@ -73,6 +73,7 @@ export const nextStep = () => {
   const trader = routeStep()
   if (trader) return { label: 'Send trade route', sel: { kind: 'city', id: trader.id }, hex: trader.hex, run: () => {
     game.routesAsked = s.freeRoutes
+    game.sending = true
     choose({ kind: 'city', id: trader.id }, trader.hex)
   } }
   const ask = pending()[0]
@@ -176,7 +177,7 @@ export const coming = () => {
   const gap = rival ? s.nations[rival].score - s.nations[0].score : 0
   return {
     rows,
-    notes: [deed && `Deed, ${deed.points} points: ${deed.text}, you have ${deed.own}`, rival && (gap > 0 ? `${nationName(rival)} leads you by ${gap} points` : gap ? `You lead by ${-gap} points` : `Level with ${nationName(rival)} on score`)].filter(Boolean),
+    notes: [deed && `Deed, ${deed.points} points: ${deed.text} (so far ${deed.own} of ${deed.target})`, rival && (gap > 0 ? `${nationName(rival)} leads you by ${gap} points` : gap ? `You lead by ${-gap} points` : `Level with ${nationName(rival)} on score`)].filter(Boolean),
   }
 }
 
@@ -311,6 +312,9 @@ export const select = (hex, key) => {
   if (!key && claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
   if (key?.[0] === 's' || key?.[0] === 'n') return choose({ kind: 'tile', hex }, -1)
   if (!key && game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
+  const pressed = key?.[0] === 'u' && game.state.units.find((u) => u.id === +key.slice(1))
+  if (pressed) return game.sel?.kind === 'unit' && game.sel.id === pressed.id ? undefined : choose({ kind: 'unit', id: pressed.id, type: pressed.type, owner: pressed.owner }, -1)
+  if (!key && inTown(hex).length > 1) return askAt(null, hex, null, inTown(hex))
   const here = [
     ...game.state.units.filter((u) => u.hex === hex).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: u.owner })),
     ...game.state.cities.filter((c) => c.hex === hex).map((c) => ({ kind: 'city', id: c.id, owner: c.owner })),
@@ -412,21 +416,18 @@ export const tap = (hex, key) => {
     drawMarks()
     trace()
   }
-  if (mine && unit.goal >= 0 && (key ? key === `u${unit.id}` : hex === unit.hex)) return say(['go', unit.id, unit.hex])
+  if (mine && unit.goal >= 0 && (key ? key === `u${unit.id}` : hex === unit.hex && town?.owner !== 0)) return say(['go', unit.id, unit.hex])
   if (key) {
     const id = +key.slice(1), held = game.sel?.kind[0] === key[0] && game.sel.id === id
     const u = key[0] === 'u' && game.state.units.find((x) => x.id === id)
-    const home = u?.owner === 0 && game.state.cities.find((c) => c.hex === u.hex && c.owner === 0)
-    if (held && !home) return leave()
-    if (!held) choose(u ? { kind: 'unit', id, type: u.type, owner: u.owner } : { kind: 'city', id }, -1)
-    if (home) askAt(u, u.hex, null, { kind: 'city', id: home.id })
-    return
+    if (held) return u ? undefined : leave()
+    return choose(u ? { kind: 'unit', id, type: u.type, owner: u.owner } : { kind: 'city', id }, -1)
   }
   if (game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? leave() : choose({ kind: 'tile', hex }, -1)
   if (claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
   const swapped = mine && !key && swapMate(unit, hex)
-  if (swapped) return askAt(unit, hex, [verbs.move, unit.id, hex], town ? { kind: 'city', id: town.id } : { kind: 'unit', id: swapped.id, type: swapped.type, owner: 0 })
+  if (swapped) return askAt(unit, hex, [verbs.move, unit.id, hex], town?.owner === 0 ? inTown(hex) : [{ kind: 'unit', id: swapped.id, type: swapped.type, owner: 0 }])
   const civil = (type) => game.rules.units[type].class === 'civil'
   const mates = units.filter((u) => u.owner === 0 && u.id !== unit?.id)
   const like = mine && mates.find((u) => game.rules.units[u.type].class !== 'air' && game.rules.units[unit.type].class !== 'air' && civil(u.type) === civil(unit.type))
@@ -442,16 +443,16 @@ export const tap = (hex, key) => {
         if (preview.back.has(near)) goal = near
       }
     }
-    const other = home ? { kind: 'city', id: home.id } : mate ? { kind: 'unit', id: mate.id, type: mate.type, owner: 0 } : { kind: 'tile', hex }
+    const others = home ? inTown(hex) : [mate ? { kind: 'unit', id: mate.id, type: mate.type, owner: 0 } : { kind: 'tile', hex }]
     const beside = taken && gap(unit.hex, hex) > 1.8 && freeNextTo(hex, unit.hex)
-    if (taken) return askAt(unit, hex, beside ? ['go', unit.id, beside.hex] : null, other, `Your ${game.rules.units[like.type].name} already holds ${home.name}.`)
-    if (goal < 0) return choose(other, -1)
+    if (taken) return askAt(unit, hex, beside ? ['go', unit.id, beside.hex] : null, others, `Your ${game.rules.units[like.type].name} already holds ${home.name}.`)
+    if (goal < 0) return others.length > 1 ? askAt(unit, hex, null, others) : choose(others[0], -1)
     const words = unit.reach?.includes(goal) ? [verbs.move, unit.id, goal] : ['go', unit.id, goal]
-    if (home || mate || !unit.moves) return askAt(unit, hex, words, other)
+    if (home || mate || !unit.moves) return askAt(unit, hex, words, others)
     return walk(words)
   }
-  if (mine && !key && hex === unit.hex && town?.owner === 0) return choose({ kind: 'city', id: town.id }, -1)
-  const here = [...units.filter((u) => u.owner === 0).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: 0 })), ...town?.owner === 0 ? [{ kind: 'city', id: town.id }] : []]
+  const here = town?.owner === 0 ? inTown(hex) : units.filter((u) => u.owner === 0).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: 0 }))
+  if (town?.owner === 0 && here.length > 1) return askAt(null, hex, null, here)
   if (here.length) {
     const next = here[here.findIndex((s) => s.kind === game.sel?.kind && s.id === game.sel.id) + 1]
     return next ? choose(next, -1) : leave()

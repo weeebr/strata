@@ -292,3 +292,5 @@
     max-height: none;
   }
 }
+
+#deal .k-row:disabled { opacity: .6; cursor: default; }

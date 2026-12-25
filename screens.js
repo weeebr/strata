@@ -195,7 +195,8 @@ export const openEnd = () => {
   const winner = s.winner < 0 ? '' : s.winner === 0 && !game.sim ? 'You' : nationName(s.winner)
   const gone = !s.nations[0].alive
   const space = s.ending === 2 && s.winner >= 0 && game.rules.techs.find((t) => t.victory)?.name
-  const how = space ? `${winner} learned ${space} first` : !winner || gone ? '' : s.ending === 1 ? `${winner} ${s.winner ? 'holds' : 'hold'} every capital` : `${winner} ${s.winner ? 'leads' : 'lead'} the world`
+  const who = winner === 'You' ? 'you' : winner
+  const how = space ? `${who} learned ${space} first` : !winner || gone ? '' : s.ending === 1 ? `${who} ${s.winner ? 'holds' : 'hold'} every capital` : `${who} ${s.winner ? 'leads' : 'lead'} the world`
   const ranked = s.nations.map((n, i) => [n, i]).sort(([a, i], [b, k]) => !gone && (k === s.winner) - (i === s.winner) || b.alive - a.alive || b.score - a.score)
   const place = ranked.findIndex(([, i]) => !i) + 1
   const [rival, at] = ranked.filter(([n, i]) => i && n.alive).sort(([a], [b]) => b.score - a.score)[0] ?? []
@@ -366,9 +367,10 @@ export const openSaves = async () => {
   }
 }
 
-export const confirmThen = (text, yes, run, nation) => {
+export const confirmThen = (text, yes, run, nation, more = '') => {
   $('confirm').dataset.nation = nation ?? ''
   $('confirm-text').textContent = text
+  paint($('confirm-more'), more)
   $('confirm-yes').textContent = yes
   $('confirm').onclose = () => $('confirm').returnValue === 'yes' && run()
   $('confirm').returnValue = ''

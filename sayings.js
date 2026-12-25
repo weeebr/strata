@@ -188,3 +188,20 @@ export const sayings = {
   'Statue of Liberty': 'She holds the light for those still arriving.',
   'Amundsen-Scott Research Station': 'At the bottom of the world, a lamp stays on.',
 }
+
+export const sights = {
+  'Great Barrier Reef': 'A wall built by living things, longer than any of ours.',
+  'Galápagos Islands': 'Beasts here have never learned to fear us.',
+  'Cliffs of Dover': 'White walls stand out of the sea, as if the land had been cut with one stroke.',
+  'Crater Lake': 'A mountain burned itself hollow, and the sky moved in.',
+  'Dead Sea': 'Nothing sinks here, and nothing lives in it.',
+  'Pantanal': 'For half the year the land is a lake full of wings.',
+  'Mount Everest': 'No higher ground exists; the air itself gives up before the top.',
+  'Mount Kilimanjaro': 'Snow rests over the burning plain.',
+  'Matterhorn': 'One sharp horn of stone that no cloud can hide for long.',
+  'Torres del Paine': 'Three towers of granite that no mason raised.',
+  'Yosemite': 'Sheer faces of rock guard a green floor.',
+  'Tsingy de Bemaraha': 'A forest of stone blades that lets no one walk straight.',
+  'Piopiotahi': 'The sea reaches far inland between walls that weep.',
+  'Uluru': 'One red stone, alone on the plain, and it changes colour with the day.',
+}

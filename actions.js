@@ -3,7 +3,7 @@ import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
-import { $, beside, game, inTurns, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
+import { $, beside, game, inTurns, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion, warReasons } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note, select } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
@@ -115,6 +115,10 @@ export const actions = {
   dealno: async () => {
     await say([verbs.deal, 0, 2])
     $('deal').close()
+  },
+  sends: () => {
+    game.sending = !game.sending
+    draw()
   },
   why: () => {
     game.why = !game.why
@@ -392,7 +396,7 @@ export const actions = {
     if (turns) return confirmThen(`Going back to ${game.rules.governments[+b].name} means unrest for ${inTurns(turns)}.`, 'Change anyway', change)
     change()
   },
-  war: ({ b }) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b)),
+  war: ({ b }) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b), warReasons(+b)),
   peace: ({ b }) => say([verbs.peace, +b, 0]),
   onward: () => {
     $('end').close()

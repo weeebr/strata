@@ -78,10 +78,10 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
   const attribute = (index, size, type, normal, step, start, divisor = 0) => { gl.enableVertexAttribArray(index); gl.vertexAttribPointer(index, size, type, normal, step, start); gl.vertexAttribDivisor(index, divisor) }
   const texture = (unit, filter, wrap) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t }
 
-  Object.assign(live, { chance, smooth, radius, hexAt, extent, tiles, gl, r, q, hexes, noise, near, X, Z, sample, heightOf, attribute, rules, land, canvas, phone, still })
-  const rest = () => new Promise((r) => setTimeout(r))
+  Object.assign(live, { chance, smooth, radius, hexAt, extent, tiles, gl, r, q, hexes, noise, near, X, Z, sample, heightOf, attribute, rules, land, canvas, phone, still, rest: () => new Promise((r) => setTimeout(r)) })
+  const { rest } = live
   await rest()
-  groundWorld(live)
+  await groundWorld(live)
   await rest()
   const { climates, hexSlot, hexData, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData } = live
   sceneryWorld(live)

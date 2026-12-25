@@ -7,7 +7,7 @@ import { openResearch, unlocks } from './tree.js'
 import { emergencyMoments } from './emergency.js'
 import { gap } from './play.js'
 import standIns from './pictures.js'
-import { sayings } from './sayings.js'
+import { sayings, sights } from './sayings.js'
 import { askAhead } from './ahead.js'
 
 export const showMoment = (state, before, asked) => {
@@ -51,7 +51,7 @@ export const showMoment = (state, before, asked) => {
     const [, hex, value] = marvel, { name, own, beside } = game.rules.naturalWonders[value]
     const gives = (yields) => yields?.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
     const painting = standIns[`scene-nw-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
-    found.push({ id: 17, stage: !!painting, scene: painting, symbol: 'scout', owner: 0, hex, headline: name, sentence: 'Your people found a natural wonder.', numbers: [gives(own) && `${gives(own)} on it`, gives(beside) && `${gives(beside)} beside it`].filter(Boolean).join(' \u00b7 '), time: 6000 })
+    found.push({ id: 17, stage: !!painting, scene: painting, symbol: 'scout', owner: 0, hex, headline: name, sentence: sights[name] ?? 'Your people found a natural wonder.', numbers: [gives(own) && `${gives(own)} on it`, gives(beside) && `${gives(beside)} beside it`].filter(Boolean).join(' \u00b7 '), time: 9000 })
   }
   if (gift && localStorage.village !== String(state.run)) {
     localStorage.village = state.run
@@ -83,7 +83,7 @@ const present = (moment) => {
   if (!moment) return
   const mode = localStorage.moments ?? 'full'
   const seen = JSON.parse(localStorage.momentsSeen ?? '{}')
-  const short = !moment.picks && moment.id !== 16 && (mode === 'short' || !moment.stage && seen[moment.id] >= 3)
+  const short = !moment.picks && ![16, 17].includes(moment.id) && (mode === 'short' || !moment.stage && seen[moment.id] >= 3)
   const stage = !!(moment.picks || moment.id === 16 || moment.stage && !short && (moment.stays || game.staged !== game.state.turn))
   if (stage) game.staged = game.state.turn
   localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
@@ -112,7 +112,8 @@ const present = (moment) => {
   if (rows.length === 1) takeVow(rows[0])
   el.hidden = false
   el.style.translate = ''
-  if (moment.hex >= 0 && !stage) {
+  if (moment.id === 17 && game.tiles[moment.hex]) game.world.focus(moment.hex, 7)
+  if (moment.hex >= 0 && !stage && moment.id !== 17) {
     const [x, y, depth] = game.world.place(moment.hex), box = el.getBoundingClientRect()
     if (depth > 0 && x > box.left - 40 && x < box.right + 40 && y > box.top - 40 && y < box.bottom + 60) {
       const panel = $('side').getBoundingClientRect(), min = panel.width && panel.left < innerWidth / 2 ? panel.right + 8 : 8, max = innerWidth - 8 - box.width
@@ -187,8 +188,8 @@ export const greatMoments = (state, before) => {
     const town = before.cities.find((c) => c.owner === 0 && c.item === 100 + value)
     if (victory) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
       : { id: 12, scene: 'm-space', owner: Math.max(0, owner), symbol: 'science', headline: `${who} stands on the Moon`, sentence: 'The whole world looked up, to them.', numbers: `+${points} points for ${owner > 0 ? who : 'them'} \u00b7 ${left}`, time: 6000 })
-    else found.push(owner === 0 ? { id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 }
-      : { id: 6, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: town ? `${town.name} keeps the ${town.stock} production for other work.` : '', time: 6000 })
+    else if (owner === 0) found.push({ id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 })
+    else if (town) found.push({ id: 6, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: `${town.name} keeps the ${town.stock} production for other work.`, time: 6000 })
   }
   const lost = state.news.find(([k]) => k === 5)
   const veteran = lost && before.units.find((u) => u.owner === 0 && u.type === lost[2] && u.level && !state.units.some((o) => o.id === u.id))
