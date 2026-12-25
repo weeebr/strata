@@ -52,7 +52,7 @@ export const nextIdle = () => {
 export const nextStep = () => {
   const s = game.state
   if (s.ending) return { label: 'Show result', run: openEnd }
-  const alarm = pending().find((p) => p.sel.of === 'town') ?? threatened()[0]
+  const alarm = pending().find((p) => ['town', 'nation'].includes(p.sel.of)) ?? threatened()[0]
   if (alarm) return { label: alarm.label, sel: alarm.sel, hex: alarm.hex, run: () => {
     game.warned.add(alarm.key)
     choose(alarm.sel, alarm.hex)

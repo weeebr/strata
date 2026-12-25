@@ -77,7 +77,7 @@ const present = (moment) => {
   const mode = localStorage.moments ?? 'full'
   const seen = JSON.parse(localStorage.momentsSeen ?? '{}')
   const short = !moment.picks && (mode === 'short' || !moment.stage && seen[moment.id] >= 3)
-  const stage = !!moment.picks || moment.id === 16 || moment.stage && !short && game.staged !== game.state.turn
+  const stage = !!(moment.picks || moment.id === 16 || moment.stage && !short && game.staged !== game.state.turn)
   if (stage) game.staged = game.state.turn
   localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
   const words = `${moment.headline} ${moment.sentence} ${moment.numbers}`.split(/\s+/).length
