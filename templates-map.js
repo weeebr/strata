@@ -38,6 +38,7 @@ export const templatesMap = {
   'offered-tile': `<button class="row" data-act="{act}" data-b="{hex}" data-hex="{hex}" aria-label="{verb} this tile: {name}"><span><b>{name}</b></span><span class="yields">{yields}</span></button>`,
   'site': `{icon}<b>{words}</b>`,
   'order': `<button data-act="order" data-verb="{verb}"><svg class="icon"><use href="#i-o-{verb}"/></svg><span>{label}</span></button>`,
+  'order-dig': `<button data-act="order" data-verb="{verb}" data-b="{b}"><svg class="icon"><use href="#i-o-{sign}"/></svg><i class="aim" style="rotate:{turn}deg"></i><span>{label}</span></button>`,
   'order-on': `<button data-act="order" data-verb="{verb}" data-b="{b}"><svg class="icon"><use href="#i-o-{sign}"/></svg><span>{label}</span></button>`,
   'order-found-off': `<button data-act="order" data-verb="found" disabled title="{why}" data-why="{why}"><svg class="icon"><use href="#i-o-found"/></svg><span>Found city</span></button>`,
   'disband': `<button class="quiet danger" data-act="disband"><svg class="icon"><use href="#i-o-disband"/></svg><span>Disband</span></button>`,

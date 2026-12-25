@@ -188,7 +188,7 @@ export const inSight = (hex) => {
 export const drawSide = () => {
   const unit = selectedUnit(), city = selectedCity()
   const tile = game.sel?.kind === 'tile' && game.tiles[game.sel.hex]
-  const war = game.sel?.kind === 'pick' && game.state.picks[game.sel.id].kind === 'nation'
+  const war = game.sel?.kind === 'pick' && game.state.picks?.[game.sel.id]?.kind === 'nation'
   if (war) {
     const them = game.state.picks[game.sel.id]
     $('war').dataset.kind = them.kind
@@ -272,7 +272,7 @@ export const label = (key, hex, up, cls, html, at) => {
     $('labels').append(item.el)
     labels.set(key, item)
   }
-  Object.assign(item, { hex, up, dx: 0, order: undefined, under: false, within: false, live: true }, at)
+  Object.assign(item, { hex, up, dx: 0, order: undefined, stack: undefined, under: false, within: false, live: true }, at)
   item.el.dataset.key = key
   if (item.el.className !== cls) item.el.className = cls
   paint(item.el, html)
@@ -283,11 +283,12 @@ export const drawLabels = () => {
   const cityHexes = new Set(game.state.cities.map((c) => c.hex))
   const units = game.state.units.toSorted((a, b) => !!a.owner - !!b.owner || a.id - b.id)
   const foes = game.state.units.filter(hostile)
-  const inside = Map.groupBy(units.filter((u) => cityHexes.has(u.hex)), (u) => u.hex)
+  const behind = (u) => u.escort >= 0 && game.rules.units[u.type].class === 'civil'
+  const inside = Map.groupBy(units.filter((u) => cityHexes.has(u.hex) && !behind(u)), (u) => u.hex)
   for (const [order, u] of units.entries()) {
     const kind = game.rules.units[u.type], row = inside.get(u.hex)
     const picked = game.sel?.kind === 'unit' && game.sel.id === u.id
-    label('u' + u.id, u.hex, row ? 1 : .55, `badge${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
+    label('u' + u.id, u.hex, row ? 1 : .55, `badge${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
   }
   if (['offer', 'land'].includes(game.sel?.kind)) {
     const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id)
@@ -345,7 +346,10 @@ export const place = () => {
     }
     return hit
   }
-  const put = (item, x, y) => item.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, ${item.under ? '1px' : '-100%'})`
+  const put = (item, x, y) => {
+    item.at = [x, y]
+    item.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, ${item.under ? '1px' : '-100%'})`
+  }
   for (const item of [...labels.values(), ...floats]) {
     const [x, y, depth] = game.world.place(item.hex, item.up)
     const shown = depth > 0 && (item.within || x > -80 && x < width + 80) && y > -40 && y < height + 60
@@ -358,6 +362,7 @@ export const place = () => {
       continue
     }
     if (item.live) item.el.style.opacity = game.world.fighting?.(item.hex) ? .2 : ''
+    if (item.stack) continue
     if (item.order !== undefined) free.push([item, x, y])
     else {
       const side = item.within && item.el.offsetWidth / 2 + 8
@@ -371,6 +376,12 @@ export const place = () => {
     for (let hit; hit = collision(at, middle);) at = hit[0] + Math.sqrt(spacing ** 2 - (hit[1] - middle) ** 2)
     occupy(at, middle)
     put(item, at, y)
+  }
+  for (const item of labels.values()) if (item.stack) {
+    const front = labels.get(item.stack)
+    if (!front?.at) continue
+    item.under = front.under
+    put(item, front.at[0] - 12, front.at[1] - 9)
   }
   trace()
   drawOverlay()

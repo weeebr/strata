@@ -92,7 +92,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   const tile = (hex) => {
     const t = tiles()[hex]
-    if (!t || t.terrain === 0 && t.resource < 0) return null
+    if (!t || t.terrain === 0 && t.resource < 0 && !t.feature) return null
     const town = state().cities.find((c) => c.owner === 0 && c.worked?.includes(hex))
     const name = [rules.terrains[t.terrain].name + (t.hills ? ' hills' : ''), t.feature && rules.features[t.feature].name, t.river >= 0 && 'river'].filter(Boolean).join(', ')
     const whose = t.owner < 0 ? 'Unclaimed' : t.owner ? nationName(t.owner) + ' land' : town ? `Worked by ${town.name}` : 'Your land, not worked'
@@ -102,6 +102,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const site = t.site === 1 ? '. Village: walk in for a gift' : t.site ? `. Raider camp: clear it for ${rules.tuning.campGold} gold` : ''
     const lines = [line(yields(t.yields) || 'Yields nothing'), line(`${whose}${t.visible ? '' : ', out of sight'}${site}`)]
     if (poison(state(), hex)) lines.push(line(poison(state(), hex)))
+    if (rules.features[t.feature]?.name === 'Ice') lines.push(line('Nothing can cross the ice'))
     const go = way(hex)
     if (go) lines.push(line(go))
     if (t.resource >= 0) lines.push(resource(t))
@@ -210,7 +211,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
     if (i >= 100) {
       const b = rules.buildings[i - 100]
-      return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`] }
+      return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
     }
     const u = rules.units[i]
     const facts = u.strength ? `Strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves` : `${u.move} moves`

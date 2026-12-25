@@ -293,13 +293,15 @@ export const chart = (width) => {
   const height = Math.round(width * (width < 500 ? .6 : .45))
   const top = Math.max(1, ...history.flat())
   const left = Math.max(32, 12 + String(top).length * 8)
-  const x = (t) => left + (t - 1) / Math.max(1, turn - 1) * (width - 80 - left), y = (v) => height - 24 - v / top * (height - 40)
-  const grid = [0, .5, 1].map((part) => fill('chart-grid', { left, textX: left - 8, right: width - 80, y: y(top * part), textY: y(top * part) + 4, value: Math.round(top * part) })).join('')
+  const names = game.state.nations.map((n, i) => i ? nationName(i) : 'You')
+  const right = width - 16 - 8 * Math.max(...names.map((name) => name.length))
+  const x = (t) => left + (t - 1) / Math.max(1, turn - 1) * (right - left), y = (v) => height - 24 - v / top * (height - 40)
+  const grid = [0, .5, 1].map((part) => fill('chart-grid', { left, textX: left - 8, right, y: y(top * part), textY: y(top * part) + 4, value: Math.round(top * part) })).join('')
   const marks = moments.map(([t], i) => fill('chart-mark', { x: x(t), bottom: height - 24, number: i + 1 })).join('')
   const ends = game.state.nations.map((n, i) => [y(history.at(-1)[i]), i]).sort(([a], [b]) => a - b)
   ends.forEach((end, k) => end.push(Math.max(end[0] + 4, k ? ends[k - 1][2] + 14 : 0)))
-  const lines = ends.map(([, i, at]) => fill('chart-line', { colour: css(game.colours[i]), points: history.map((scores, t) => x(t + 1) + ',' + y(scores[i])).join(' '), x: width - 72, y: at, name: i ? nationName(i) : 'You' })).join('')
-  return fill('chart', { left, width, height, grid, marks, lines, textY: height - 4, right: width - 80, turn })
+  const lines = ends.map(([, i, at]) => fill('chart-line', { colour: css(game.colours[i]), points: history.map((scores, t) => x(t + 1) + ',' + y(scores[i])).join(' '), x: right + 8, y: at, name: names[i] })).join('')
+  return fill('chart', { left, width, height, grid, marks, lines, textY: height - 4, right, turn })
 }
 
 export { openRoll } from './roll.js'

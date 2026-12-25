@@ -112,7 +112,7 @@ export const unitPanel = (u) => {
   const facts = [['Health', u.health + '\u2009/\u2009100']]
   if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${u.move ?? kind.move}`])
   if (kind.strength) facts.push(['Strength', kind.strength])
-  if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range}`])
+  if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range || kind.volley}`])
   if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
   if (u.owner === 0 && ['Builder', 'Military Engineer'].includes(kind.name)) facts.push(['Charges', u.charges])
   const table = factLine(facts) + meter(u.health, 100)
@@ -132,7 +132,7 @@ export const unitPanel = (u) => {
   for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair (no charge)' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
   for (const [hex, kind] of u.pave ?? []) {
     const { X, Z } = game.world, side = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'][(Math.round(Math.atan2(Z[hex] - Z[u.hex], X[hex] - X[u.hex]) / Math.PI * 3) + 6) % 6]
-    orders.push(fill('order-on', { verb: 'pave', sign: `improve-${['', 'road', 'railroad', 'tunnel'][kind]}`, b: hex, label: ['', 'Build a road', 'Lay a railroad (no job spent)', `Dig a tunnel into the mountain to the ${side}`][kind] }))
+    orders.push(fill(kind === 3 ? 'order-dig' : 'order-on', { verb: 'pave', turn: Math.round(Math.atan2(Z[hex] - Z[u.hex], X[hex] - X[u.hex]) * 180 / Math.PI), sign: `improve-${['', 'road', 'railroad', 'tunnel'][kind]}`, b: hex, label: ['', 'Build a road', 'Lay a railroad (no job spent)', `Dig a tunnel into the mountain to the ${side}`][kind] }))
   }
   for (const [done, what, food, production] of u.chores ?? []) {
     const verb = Object.keys(verbs).find((key) => verbs[key] === done), name = what === 'Forest' ? 'woods' : what.toLowerCase()

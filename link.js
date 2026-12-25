@@ -109,7 +109,7 @@ export const receive = (state) => {
   }
   if (game.sel?.kind === 'city' && selectedCity()?.owner !== 0) game.sel = null
   if (game.sel?.kind === 'research' && (state.research >= 0 || !state.studies.length)) game.sel = null
-  if (game.sel?.kind === 'pick' && (state.picks?.[game.sel.id]?.hex !== game.sel.hex || state.picks[game.sel.id].kind !== game.sel.of)) game.sel = null
+  if (game.sel?.kind === 'pick' && (!state.picks?.[game.sel.id] || state.picks[game.sel.id].hex !== game.sel.hex || state.picks[game.sel.id].kind !== game.sel.of)) game.sel = null
   if (['offer', 'land'].includes(game.sel?.kind) && !ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'offer' ? 'offer' : 'buyable']?.length) game.sel = null
   const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 'nation'].includes(p.kind) && !before.picks?.some((q) => q.kind === p.kind && q.hex === p.hex && q.nation === p.nation)) ?? -1 : -1
   if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: state.picks[town].kind }

@@ -9,7 +9,7 @@ const lenses = ['', 'settle', 'political', 'government']
 export const lensView = () => {
   if (game.found) return { colour: game.found, outline: true }
   const unit = selectedUnit()
-  const settler = unit?.owner === 0 && !game.state.ending && game.rules.units[unit.type].name === 'Settler'
+  const settler = unit?.owner === 0 && !game.state.ending && game.rules.units[unit.type].name === 'Settler' && game.lensPick !== unit.id
   const lens = settler ? 'settle' : localStorage.lens ?? ''
   if (!lens) return null
   if (game.painted?.state !== game.state || game.painted.lens !== lens) game.painted = { state: game.state, lens, ...views[lens]() }
@@ -26,6 +26,7 @@ export const drawLens = (view) => {
 
 export const setLens = (lens) => {
   localStorage.lens = lens
+  game.lensPick = selectedUnit()?.id
   sound.play('select')
   place()
 }

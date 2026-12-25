@@ -129,7 +129,9 @@ const held = () => !game.state || game.sim || game.busy || game.walking || game.
 
 setInterval(() => {
   if (game.state && $('news').classList.contains('folded') !== newsFolded()) drawNews()
+  if (!game.moment && game.waiting.length && !dedicationDue()) game.waiting = game.waiting.filter((m) => m.id !== 16)
   if (!game.moment) return game.waiting.length && !held() ? present(game.waiting.shift()) : null
+  if ($('moment').querySelector('.picks [data-act=vow]') && !dedicationDue()) return endMoment()
   const waits = $('moment').matches(':hover') || document.querySelector('dialog[open]') || narrow.matches && $('side').classList.contains('full')
   if (!waits && !game.moment.picks && !(game.moment.stays && $('moment').classList.contains('stage')) && (game.moment.left -= 250) <= 0) endMoment()
 }, 250)
