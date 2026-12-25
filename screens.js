@@ -4,7 +4,7 @@ import { adopt, receive, request } from './link.js'
 import { soundOn } from './moments.js'
 import { $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
 import { whyNoWar } from './leader.js'
-import { drawNews, meter } from './panels.js'
+import { drawNews, drawWaits, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
 
 export const otherName = () => game.rules.nations[game.pair.nations[1 - game.pair.me]]?.name ?? 'the other player'
@@ -133,12 +133,12 @@ export const standings = () => {
   const gap = met.length ? s.nations[0].score - s.nations[scoreLead].score : 0
   const capitalText = (i) => [`${held(i)} of ${count} capitals`, held(i) / count]
   const ways = [
-    ...space < 0 ? [] : [{ key: 'science', name: 'Science', short: `First to learn ${r.techs[space].name}`, you: studied(0), rival: met.length && [sage, ...studied(sage)], alert: !!flying, take: `Be the first to learn ${r.techs[space].name}.`, stop: 'Take their capital while they study it, or finish first.' }],
-    { key: 'conquest', name: 'Domination', short: 'Hold every capital', you: capitalText(0), rival: met.length && [capitalLead, ...capitalText(capitalLead)], alert: met.some((i) => held(i) > 1 && held(i) === count - 1), take: 'Hold the capital of every nation at the same time.', stop: 'Keep your capital: walls and a soldier inside.' },
+    ...space < 0 ? [] : [{ key: 'science', name: 'Science', short: `First to learn ${r.techs[space].name}`, you: studied(0), rival: met.length && [sage, ...studied(sage)], alert: !s.beyond && !!flying, take: `Be the first to learn ${r.techs[space].name}.`, stop: 'Take their capital while they study it, or finish first.' }],
+    { key: 'conquest', name: 'Domination', short: 'Hold every capital', you: capitalText(0), rival: met.length && [capitalLead, ...capitalText(capitalLead)], alert: !s.beyond && met.some((i) => held(i) > 1 && held(i) === count - 1), take: 'Hold the capital of every nation at the same time.', stop: 'Keep your capital: walls and a soldier inside.' },
     { key: 'score', name: 'Points', short: s.beyond ? 'The game is decided, you play on' : `Most when turn ${s.turns} ends, ${Math.max(0, s.turns - s.turn)} turns left`, you: [met.length ? `${s.nations[0].score}, ${gap < 0 ? -gap + ' behind' : gap ? 'ahead by ' + gap : 'level'}` : `${s.nations[0].score}`, -1], rival: met.length && [scoreLead, `${s.nations[scoreLead].score}`, -1], take: `Have the most points when turn ${s.turns} ends.`, stop: 'Grow, research, raise culture and do great deeds.', moonLine },
   ]
-  const soon = flying ? `${nationName(flying)} wins in ${inTurns(s.nations[flying].study)}` : met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} needs 1 more capital` : ''
-  const mine = s.nations[0].study >= 0 ? `You win in ${inTurns(s.nations[0].study)}` : held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
+  const soon = s.beyond ? '' : flying ? `${nationName(flying)} wins in ${inTurns(s.nations[flying].study)}` : met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} needs 1 more capital` : ''
+  const mine = s.beyond ? '' : s.nations[0].study >= 0 ? `You win in ${inTurns(s.nations[0].study)}` : held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
   return { ways, met: met.length, near: soon || mine, mine: !soon && !!mine }
 }
 
@@ -165,6 +165,7 @@ export const wayDetail = (w) => {
 export const openNations = () => {
   drawNations()
   $('nations').showModal()
+  drawWaits()
 }
 
 export const openNew = (mine = game.state.nations[0].type) => {

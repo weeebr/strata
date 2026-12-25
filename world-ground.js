@@ -110,7 +110,7 @@ export const groundWorld = (live) => {
   }
   const riverSize = 512, riverData = new Uint8Array(riverSize * riverSize * 4), banks = new Float32Array(riverSize * riverSize), texel = extent * 2 / riverSize
   const cell = (v) => clamp(Math.floor((v + extent) / texel), 0, riverSize - 1)
-  live.tracks = [], live.paved = '', live.tunnels = new Set()
+  live.tracks = [], live.paved = '', live.tunnels = new Set(), live.tainted = new Set()
   const digRivers = (x0 = 0, z0 = 0, x1 = riverSize - 1, z1 = riverSize - 1) => {
     for (let j = z0; j <= z1; j++) for (let i = x0, k = j * riverSize + x0; i <= x1; i++, k++) { banks[k] = .3; riverData[k * 4 + 1] = riverData[k * 4 + 2] = 128; riverData[k * 4 + 3] = 255 }
     for (const lines of courses) for (const { points } of lines ?? []) for (let s = 1; s < points.length; s++) {

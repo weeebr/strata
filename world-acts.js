@@ -222,6 +222,21 @@ export const actWorld = (live) => {
         tail = Math.max(tail, when - t + 1.2)
         continue
       }
+      if (act.k === 'nuke') {
+        const x = X[act.hex], z = Z[act.hex], big = act.size
+        const round = (kind, count, far, size, at, long, up) => { for (let i = 0; i < count; i++) { const a = i / count * Math.PI * 2 + up * 3; puff(kind, x + Math.cos(a) * far * big * (.86 + .14 * (i % 3)), z + Math.sin(a) * far * big * (.86 + .14 * (i % 3)), size * big, at, long, up * big) } }
+        puff('fireball', x, z, 14 * big, when, .8, .1)
+        round('fireball', 6, .3, 7, when + .05, .9, .05)
+        for (let k = 0; k < 3; k++) round('billow', 16 + k * 8, .5 + k * .45, 4, when + .15 + k * .2, 1.4, .02)
+        for (let k = 0; k < 9; k++) puff('billow', x, z, (7 - k * .2) * big, when + .2 + k * .08, 2.9 - k * .08, k * .16 * big)
+        round('fireball', 5, .2, 8, when + .65, 1.1, 1.4)
+        round('billow', 10, .46, 8, when + .85, 2.8, 1.38)
+        round('billow', 6, .24, 9, when + 1, 2.8, 1.62)
+        puff('billow', x, z, 12 * big, when + 1.1, 2.8, 1.72 * big)
+        tail = Math.max(tail, when - t + 4)
+        end = Math.max(end, when - t + 1.6)
+        continue
+      }
       if (act.k === 'wonder') {
         for (let i = 0; i < 12; i++) { const a = i * 2.4; puff('clash', X[act.hex] + Math.cos(a) * .3, Z[act.hex] + Math.sin(a) * .3, 1.3, when + i * .08, .5, .15 + i * .035) }
         ring(act.hex, when)

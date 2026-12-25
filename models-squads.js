@@ -43,4 +43,4 @@ for (const [name, plan] of Object.entries(squads)) {
   squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other : figure, count === 2 ? (i ? -.07 : .07) : i < 2 ? deep / 2 : -deep, count === 2 ? (i ? gap : -gap) * .6 : i < 2 ? (i ? gap : -gap) / 2 : 0, mounted ? 1.25 : 1.65])
 }
 for (const plan of Object.values(squads)) for (const [figure] of plan) if (!models[figure].sculpted) models[figure].far = null
-for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'dust', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].far = null
+for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'dust', 'billow', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].far = null

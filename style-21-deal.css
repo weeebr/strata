@@ -67,6 +67,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   align-content: start;
+  grid-auto-rows: max-content;
   gap: var(--s2);
 }
 #deal .put {

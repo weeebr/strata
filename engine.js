@@ -51,5 +51,11 @@ export const boot = async (module) => {
       send(text)
       return receive(exports.strata_line())
     },
+    image: () => memory.buffer.slice(0),
+    restore: (image) => {
+      const short = image.byteLength - memory.buffer.byteLength
+      if (short > 0) memory.grow(short / 65536)
+      new Uint8Array(memory.buffer).set(new Uint8Array(image))
+    },
   }
 }

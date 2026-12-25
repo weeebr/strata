@@ -13,10 +13,69 @@ fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="1
 @media (min-width: 701px) {
   #new header {
     background: #120d09;
+    box-shadow: 0 0 0 100vmax #120d09;
+    clip-path: inset(0 -100vmax);
   }
 }
 @media (min-width: 960px) and (min-height: 501px) {
   #new #pick-nation {
     max-height: max(200px, calc(100dvh - 400px));
+  }
+}
+@media (min-width: 960px) and (min-height: 501px) {
+  #new {
+    --edge-x: max(16px, 50% - 520px);
+    --card: min(100dvh - 300px, 560px);
+    --face: calc(var(--card) + 60px);
+  }
+  #new #new-ways,
+  #new #new-form > fieldset {
+    max-width: 574px;
+  }
+  #new #pick-world > label {
+    padding-inline: 4px;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  #new #pick-nation > label:has(:checked)::before {
+    display: block;
+    position: fixed;
+    inset: 60px var(--edge-x) auto calc(var(--edge-x) + 590px);
+    width: auto;
+    height: var(--face);
+    aspect-ratio: auto;
+    border-radius: var(--r2);
+    background: var(--art) center 12% / cover;
+    box-shadow: inset 0 0 0 1px #c9a45c59;
+    mask-image: linear-gradient(#000 calc(100% - 80px), #0000);
+  }
+  #new #pick-nation > label:has(:checked) em {
+    left: calc(var(--edge-x) + 590px);
+    right: var(--edge-x);
+    top: var(--card);
+    bottom: auto;
+    max-height: calc(100dvh - var(--card) - 68px);
+    width: auto;
+    max-width: none;
+    overflow: auto;
+    padding: var(--s2) var(--s3);
+    font-size: 14px;
+    line-height: 1.35;
+    pointer-events: auto;
+  }
+  #new #pick-nation > label:has(:checked) em::before {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    font-size: 30px;
+  }
+  #new #pick-nation em > span {
+    margin-bottom: 4px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  #new #pick-nation em > span > strong {
+    display: inline;
+    margin-right: 6px;
+    font-size: 15px;
   }
 }

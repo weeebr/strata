@@ -115,11 +115,14 @@ export const modelsWorks = {
     const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
     for (let k = 0; k < 18; k++) { const a = k * 2.4, d = .48 + .34 * Math.sqrt((k + .5) / 18), w = .32 - d * .18; crag(p, Math.cos(a) * d, Math.sin(a) * d, w, .34 - d * .24 + .1 * jolt(k), k + 4, [0x857a6e, 0x6f665c, 0x968d83], k % 3 ? 0 : 0xeef3f7) }
     const spine = [[0, -.08, 0, .86], [.01, .24, 0, .62], [.02, .55, 0, .43], [.04, .86, -.01, .3], [.08, 1.18, -.01, .2], [.13, 1.44, -.02, .14], [.23, 1.76, -.03, 0]]
-    const rows = spine.map(([x, y, z, r], k) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + .25, out = r * ([1, .74, .66][i % 3] + jolt(k * 17 + i) * .16); return [x + Math.cos(a) * out, y + (k && r ? jolt(k * 31 + i) * .09 : 0), z + Math.sin(a) * out] }))
-    for (let k = 0; k < 6; k++) for (let i = 0; i < 12; i++) {
-      const j = (i + 1) % 12, a = rows[k][i], b = rows[k][j], c = rows[k + 1][j], d = rows[k + 1][i], out = [a[0] + b[0], .5, a[2] + b[2]]
-      const snow = i > 0 && i < 4 && k > 0 && k < 5 || i > 6 && i < 10 && k > 2 || k === 5 && i % 3 === 0
-      p.paint(snow ? [0xf4f7fa, 0xe6edf3][i % 2] : [0x857a6e, 0x776e65, 0x8d8377][i % 3]); p.face3(a, b, c, out); p.face3(a, c, d, out)
+    const sides = p.coarse ? 12 : 16, levels = p.coarse ? 6 : 13
+    const rows = Array.from({ length: levels + 1 }, (_, k) => { const t = k / levels * 6, low = Math.min(5, Math.floor(t)), [x, y, z, r] = spine[low].map((v, n) => v + (spine[low + 1][n] - v) * (t - low)); return Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2 + .25 + jolt(i * 5) * .2, out = r * ([1.14, .76, .66, .82][i % 4] + jolt(k * 17 + i) * .34); return [x + Math.cos(a) * out, y + (k && r ? jolt(k * 31 + i) * .11 : 0), z + Math.sin(a) * out] }) })
+    for (let k = 0; k < levels; k++) for (let i = 0; i < sides; i++) {
+      const n = (i + 1) % sides, a = rows[k][i], b = rows[k][n], c = rows[k + 1][n], d = rows[k + 1][i], out = [a[0] + b[0], .5, a[2] + b[2]], high = k / levels
+      for (const [half, face] of [[0, [a, b, c]], [1, [a, c, d]]]) {
+        const lies = high > .12 && jolt(k * 53 + i * 11 + half * 7) * .4 + (i % 4 === 1 || i % 4 === 2 ? .34 : -.12) + high * .3 > .3
+        p.paint(lies ? [0xf4f7fa, 0xe6edf3][(k >> 2) % 2] : [0x857a6e, 0x776e65, 0x8d8377, 0x7e746a][(i % 4 + (k >> 1) + half) % 4]); p.face3(...face, out)
+      }
     }
   }),
   torres: shape((p) => {
@@ -140,7 +143,7 @@ export const modelsWorks = {
     const at = (i, j) => { const a = Math.PI + i / 10 * Math.PI, b = j / 7 * Math.PI / 2, out = 1 + (i && i < 10 ? jolt(i * 11 + j) * .16 : 0); return [Math.cos(a) * .42 * Math.cos(b) ** .55 * out, -.08 + Math.sin(b) ** .8 * 1.28, Math.sin(a) * .36 * Math.cos(b) ** .55 * out] }
     for (let i = 0; i < 10; i++) for (let j = 0; j < 7; j++) {
       const out = [at(i + .5, j)[0], .3, at(i + .5, j)[2]]
-      p.paint(j > 4 ? [0xece9e2, 0xdfdbd2][i % 2] : [0xc9c5bd, 0xb5b0a7, 0xd5d1c9][(i + j * 2) % 3]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out)
+      p.paint(jolt(i * 3 + 40) > .18 ? [0x8f8a81, 0x7d786f][j % 2] : j > 4 ? [0xece9e2, 0xdfdbd2][i % 2] : [0xc9c5bd, 0xb5b0a7, 0xd5d1c9][(i + j * 2) % 3]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.paint(jolt(i * 7 + j * 19) > .3 ? 0x928d84 : [0xd5d1c9, 0xc3bfb6][(i + j) % 2]); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out)
     }
     for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) {
       const cut = (u, v) => [at(0, v)[0] * (1 - u / 3), at(0, v)[1], u && u < 6 ? jolt(u * 5 + v) * .05 : 0]
@@ -150,16 +153,20 @@ export const modelsWorks = {
   }),
   capitan: shape((p) => {
     const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
-    const foot = [[-.34, -.24], [-.3, .08], [-.12, .13], [.02, .08], [.18, .14], [.32, .06], [.34, -.24]]
-    const at = (i, j) => [foot[i][0] * (1 - j * .03) + jolt(i * 9 + j) * .035, -.08 + j * .225, foot[i][1] * (1 - j * .035) + jolt(i * 13 + j) * .035]
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) {
-      const out = [(foot[i][0] + foot[i + 1][0]) / 2, 0, (foot[i][1] + foot[i + 1][1]) / 2 + .1]
-      p.paint([0xdcd6ca, 0xc6bfb2, 0xd1cabd, 0xb4ada1][(i + (j >> 2)) % 4]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out)
+    const xs = [-.38, -.29, -.19, -.08, .02, .1, .18, .28, .38], front = [-.06, .06, .15, .08, .14, .06, .17, .09, -.04], high = [.42, .72, 1.02, .9, 1.16, .96, 1.08, .74, .4]
+    const lean = (i, t) => front[i] - t * t * .12
+    const at = (i, j) => { const t = j / 6; return [xs[i] * (1 - t * t * .14) + jolt(i * 9 + j) * .06, -.08 + t * (high[i] + .08), lean(i, t) + (j && j < 6 ? jolt(i * 13 + j) * .09 : 0)] }
+    const rear = (i, up) => [xs[i] * (up ? .8 : 1), up ? high[i] * .8 + jolt(i * 17) * .1 : -.08, up ? -.2 : -.28]
+    const rock = [0xdcd6ca, 0xc2bbae, 0xd1cabd, 0xaba499, 0xe6e1d6]
+    for (let i = 0; i < 8; i++) {
+      for (let j = 0; j < 6; j++) { const out = [(xs[i] + xs[i + 1]) / 2, 0, 1]; p.paint(rock[(i * 3 + (j >> 1)) % 5]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.paint(rock[(i * 3 + (j >> 1) + 1) % 5]); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out) }
+      p.paint(rock[(i + 2) % 5]); p.face3(at(i, 6), at(i + 1, 6), rear(i + 1, 1), [0, 1, .2]); p.face3(at(i, 6), rear(i + 1, 1), rear(i, 1), [0, 1, -.2])
+      p.paint(rock[(i + 3) % 5]); p.face3(rear(i, 0), rear(i + 1, 0), rear(i + 1, 1), [0, 0, -1]); p.face3(rear(i, 0), rear(i + 1, 1), rear(i, 1), [0, 0, -1])
     }
-    for (let i = 1; i < 5; i++) { p.paint(0x5f7a3a); p.face3(at(0, 5), at(i, 5), at(i + 1, 5), [0, 1, 0]); p.face3(at(0, 5), at(i + 1, 5), at(6, 5), [0, 1, 0]) }
-    for (const [x, z] of [[-.19, -.08], [-.06, -.14], [.07, -.04], [.19, -.1], [-.12, .02]]) { p.paint(0x2f5a36); p.cone(x, 1.03, z, .045, 0, .14, 5) }
-    p.paint(0xf2fbff, 'glow'); for (let k = 0; k < 14; k++) p.ball(.1 + jolt(k) * .03, 1.04 - k * .077, .11 + k * .006, .02 + k * .0016, .06, .014, 5, 3)
-    for (const [x, z, w, h, seed] of [[-.28, .12, .1, .11, 43], [.29, .11, .09, .1, 47]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
+    for (const [i, side] of [[0, -1], [8, 1]]) { p.paint(rock[1]); for (let j = 0; j < 6; j++) p.face3(at(i, j), at(i, j + 1), rear(i, 0), [side, 0, 0]); p.face3(at(i, 6), rear(i, 1), rear(i, 0), [side, .3, 0]) }
+    for (const [x, y, z] of [[-.2, .9, -.08], [.03, 1.04, -.06], [.19, .95, -.09], [-.3, .24, .08], [.27, .34, .1]]) { p.paint(0x2f5a36); p.cone(x, y, z, .04, 0, .13, 5) }
+    p.paint(0xf2fbff, 'glow'); for (let k = 0; k < 15; k++) { const y = .9 - k * .066; p.ball(-.04 + jolt(k) * .03, y, lean(3, (y + .08) / .98) + .045 + k * .004, .018 + k * .0017, .058, .016, 5, 3) }
+    for (const [x, z, w, h, seed] of [[-.34, .1, .1, .34, 43], [.33, .1, .11, .26, 47], [-.17, .19, .075, .16, 51], [.14, .2, .09, .13, 53], [-.02, .2, .06, .06, 57]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
   }),
   spray: shape((p) => { p.paint(0xeaf6fb, 'glow'); p.ball(0, .006, 0, .036, .02, .036, 6, 3); p.ball(.018, 0, .016, .022, .014, .018, 5, 3); p.ball(-.02, .002, -.014, .024, .014, .022, 5, 3) }),
 }

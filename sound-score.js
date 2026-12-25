@@ -114,6 +114,7 @@ export const war = { beat: .545, lines: {
 
 export const moments = {
   moon: { length: 5, weight: 1.1, beat: .6, full: true, lead: 2, lines: { drum: '@.8 x', horns: '@.6 r D4 A4 G#4:3^', choir: '@.45 r D3+A3+D#4:5^', timpani: 'r:2 @.5 D2~3 @.8 D2' } },
+  nuke: { length: 7, weight: 1.45, beat: .5, full: true, lines: { taiko: '@1 x:3 @.8 x', drum: '@1 x:3 x', brass: '@.9 D2+A2+D#3:8', boom: '@1 x:3 @.7 x', rumble: '@.9 x:4 x', tamtam: '@1 x', timpani: '@.8 D2~4 @1 D2', choir: 'r:4 @.55 D3+A3+D#4:6^', cellos: 'r:4 @.6 D2:3 C#2:5' } },
   cap: { length: 2.6, weight: 1, beat: .5, lines: { brass: '@.65 D3+F3:1.5 C#3+E3:3', timpani: '@.6 D2 r:.5 A2:.5' } },
   army: { length: 2.4, weight: 1, beat: .4, lines: { horns: '@.65 A3:.5 A3:.5 D4:1.5 A3:2', snare: '@.5 x:.5 x:.25 x:.25 x x' } },
   lost: { length: 2.6, weight: 1, beat: .6, lines: { cellos: '@.65 D3:1 A#2:1 A2:2.5', drum: '@.45 r:2 x' } },

@@ -2,6 +2,10 @@ button.row[data-act=produce][data-name="Toa"]::before { background: url(unit-toa
 #side .head[data-unit="Toa"] > .swatch::before { background: url(unit-toa.webp) center / cover; }
 #side .head[data-unit="Toa"] > .swatch::after { mask-image: url(mask-toa.webp); }
 button.row[data-act=produce][data-name="Monument"]::before { background: url(b-monument.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Ancestral Hall"]::before { background: url(b-monument.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Warlord's Throne"]::before { background: url(b-barracks.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="War Department"]::before { background: url(b-armory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Royal Society"]::before { background: url(b-university.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Granary"]::before { background: url(b-granary.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Library"]::before { background: url(b-library.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Barracks"]::before { background: url(b-barracks.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }

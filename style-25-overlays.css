@@ -20,18 +20,22 @@
         }
         #moment:not(.stage) .picture,
         #moment[data-id="3"] .picture,
-        #moment[data-id="3"].short .picture {
+        #moment[data-id="3"].short .picture,
+        #moment[data-id="13"]:not(.stage) .picture {
           flex: none;
           width: 52px;
           height: 52px;
         }
-        #moment[data-id="3"].painted .scene {
+        #moment[data-id="3"].painted .scene,
+        #moment[data-id="13"].painted:not(.stage) .scene {
           display: none;
         }
-        #moment[data-id="3"] .numbers {
+        #moment[data-id="3"] .numbers,
+        #moment[data-id="13"]:not(.stage) .numbers {
           order: -1;
         }
-        #moment[data-id="3"] .headline {
+        #moment[data-id="3"] .headline,
+        #moment[data-id="13"]:not(.stage) .headline {
           order: -2;
         }
         #moment:not(.stage) .picture .icon {
@@ -160,4 +164,14 @@
       :is(#confirm, #leader)[open] button,
       #moment.stage button {
         animation: arrive 0.45s !important;
+      }
+      @media (max-width: 700px), (max-height: 700px) {
+        #side[data-scene]:not([data-scene=""]) .body::before {
+          aspect-ratio: 4 / 1;
+        }
+      }
+      @media (max-height: 700px) {
+        #side[data-scene]:not([data-scene=""]) .body::before {
+          display: none;
+        }
       }

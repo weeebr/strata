@@ -312,7 +312,8 @@
       #moment.painted .picture {
         display: none;
       }
-      #moment[data-id="3"] .picture {
+      #moment[data-id="3"] .picture,
+      #moment[data-id="13"]:not(.stage) .picture {
         display: block;
         align-self: center;
         flex: none;
@@ -321,10 +322,12 @@
         border: 3px solid var(--nation);
         background: var(--face) 50% 12% / cover;
       }
-      #moment[data-id="3"] .picture .icon {
+      #moment[data-id="3"] .picture .icon,
+      #moment[data-id="13"]:not(.stage) .picture .icon {
         display: none;
       }
-      #moment[data-id="3"].short .picture {
+      #moment[data-id="3"].short .picture,
+      #moment[data-id="13"]:not(.stage).short .picture {
         width: 64px;
         height: 64px;
       }

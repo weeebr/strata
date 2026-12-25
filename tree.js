@@ -2,7 +2,7 @@ import standIns from './pictures.js'
 import { actions } from './actions.js'
 import { draw } from './hud.js'
 import { $, eras, fill, game, icon, inTurns, narrow, noUnlocks, paint, turnsFor, yieldNames } from './page.js'
-import { barred } from './panels.js'
+import { barred, drawWaits } from './panels.js'
 
 export const unlocks = (name) => {
   const r = game.rules, mine = r.nations[game.state.nations[0].type].name
@@ -35,6 +35,7 @@ export const openResearch = (branch = 'techs') => {
   $('tree-sheet').style.contentVisibility = 'hidden'
   $('research').showModal()
   drawResearch()
+  drawWaits()
   requestAnimationFrame(() => setTimeout(() => {
     $('tree-sheet').style.contentVisibility = ''
     actions.studying()

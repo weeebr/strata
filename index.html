@@ -141,7 +141,7 @@
       <button data-act="lens" data-b="political" title="Key 6" data-rule="Map lenses">Owners</button>
       <button data-act="lens" data-b="government" title="Key 5">Governments</button>
       <button data-act="lens" data-b="">No lens</button>
-      <button popovertarget="find" data-rule="Search on the map">Search the map</button>
+      <button data-act="search" data-rule="Search on the map">Search the map</button>
     </div>
     <div id="find" class="panel" popover aria-label="Search the map">
       <input id="find-text" type="search" placeholder="Resource, terrain, unit, city" aria-label="Search the map" autocomplete="off" />
@@ -300,6 +300,7 @@
         ><button data-act="tab" data-b="civics">Civics</button
         ><button data-act="tab" data-b="government" aria-pressed="true"> Government </button>
       </div>
+      <button class="waits" data-act="waits" hidden></button>
       <div id="government-body"></div>
     </dialog>
     <dialog id="research">
@@ -320,6 +321,7 @@
         ><button data-act="tab" data-b="civics">Civics</button
         ><button data-act="tab" data-b="government">Government</button>
       </div>
+      <button class="waits" data-act="waits" hidden></button>
       <p id="tree-way" role="status" hidden style="margin: 0; padding: var(--s1) var(--s4)" ></p>
       <div id="tree-eras" role="group" aria-label="Eras" style=" display: flex; flex: none; gap: var(--s1); overflow-x: auto; scrollbar-width: none; padding: var(--s1) var(--s2); " ></div>
       <div id="tree" style="flex: 1"><div id="tree-sheet"></div></div>
@@ -337,6 +339,7 @@
           <svg class="icon"><use href="#i-close" /></svg>
         </button>
       </header>
+      <button class="waits" data-act="waits" hidden></button>
       <div id="nations-body"></div>
       <div id="way-card" class="panel" hidden></div>
     </dialog>

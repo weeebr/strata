@@ -72,3 +72,17 @@ ol.queue li button .icon {
     min-height: 40px;
   }
 }
+
+.waits {
+  flex: none;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 0;
+  background: #6d2f22;
+  color: #faf6ec;
+  font-weight: 600;
+}
+
+.waits::after {
+  content: " \203a";
+}

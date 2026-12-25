@@ -90,6 +90,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     climates.length = 0
     const scorched = new Set([...(state.burnt ?? []), ...(state.fallout ?? [])]), relit = [...scorched, ...live.razed].filter((h) => scorched.has(h) !== live.razed.has(h) && tiles[h])
     live.razed = scorched
+    const struck = (state.fallout ?? []).filter((h) => !live.tainted.has(h) && tiles[h])
+    live.tainted = new Set(state.fallout)
     if (state.nations) live.kin = state.nations.map((n) => rules.nations[n.type]?.name)
     live.cityAt = new Map(state.cities.map((c) => [c.hex, c]))
     if (state.wonders) natural = new Map(state.wonders)
@@ -121,6 +123,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (`${state.roads}/${state.rails}` !== live.paved) {
       live.paved = `${state.roads}/${state.rails}`
       const laid = new Set(state.roads), iron = new Set(state.rails)
+      for (const [x, z, , , rail] of live.tracks) if (rail) for (let h = 0; h < hexes; h++) if (X[h] === x && Z[h] === z) touched.add(h)
+      for (const h of iron) touched.add(h)
       live.tracks = [...laid].flatMap((a) => near[a].filter((b) => b > a && laid.has(b) && !near[a].some((c) => c >= 0 && c < a && laid.has(c) && near[b].includes(c))).flatMap((b) => {
         const bend = (chance(a, b, 90) - .5) * .34, x = (X[a] + X[b]) / 2 - (Z[b] - Z[a]) * bend / root3, z = (Z[a] + Z[b]) / 2 + (X[b] - X[a]) * bend / root3
         const rail = iron.has(a) && iron.has(b)
@@ -144,7 +148,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.health, moves: u.moves, x, z, turn, done: u.owner === 0 && u.moves === 0, rest: u.owner === 0 && !!u.rest && !u.exploring, sleeps: u.owner === 0 && !!u.asleep, goes: u.owner === 0 && u.goal >= 0 })
     }
     const passed = state.units.some((u) => u.owner === 0 && u.moves > prior.get(u.id)?.moves)
-    const acts = !prior.size || still ? [] : (state.acts ?? live.derive(prior, seen, oldCities, state.cities, !passed)).concat(state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })), worked.filter((h) => [...prior.values()].some((u) => u.hex === h && rules.units[u.type].name === 'Builder')).map((hex) => ({ k: 'work', hex })))
+    const acts = !prior.size || still ? [] : (state.acts ?? live.derive(prior, seen, oldCities, state.cities, !passed)).concat(state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })), worked.filter((h) => [...prior.values()].some((u) => u.hex === h && rules.units[u.type].name === 'Builder')).map((hex) => ({ k: 'work', hex })), struck.length > 2 ? [{ k: 'nuke', hex: struck.reduce((best, h) => struck.filter((n) => live.apart(h, n) <= 1).length > struck.filter((n) => live.apart(best, n) <= 1).length ? h : best), size: struck.length > 7 ? 1.5 : 1 }] : [])
     const camped = live.sieged
     live.sieged = new Map()
     for (const u of state.units) if (rules.units[u.type].class !== 'civil' && tiles[u.hex]?.terrain > lake) for (const c of state.cities) if (c.owner !== u.owner && c.health < rules.tuning.cityHealth && live.apart(u.hex, c.hex) <= 2 && u.hex !== c.hex) live.sieged.set(u.hex, [X[c.hex], Z[c.hex]])

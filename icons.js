@@ -391,6 +391,9 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         />
         <circle fill="currentColor" stroke="none" cx="12" cy="12" r="1.1" />
       </symbol>
+      <symbol id="i-o-link" viewBox="0 0 24 24">
+        <path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.6-5.6l-1.7 1.6M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.6 5.6l1.7-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
       <symbol id="i-o-skip" viewBox="0 0 24 24">
         <path
           fill="currentColor"

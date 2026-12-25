@@ -1,6 +1,7 @@
+import { blastAt } from './war.js'
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yieldNames, yields } from './page.js'
-import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, stateStyle, tileText, unitPanel } from './panels.js'
+import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
 import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route, trace } from './play.js'
 import { turnsAlong } from './way.js'
 import { drawLeader } from './leader.js'
@@ -27,6 +28,7 @@ export const draw = () => {
   if ($('nations').open) drawNations()
   if ($('leader').open) drawLeader()
   if ($('deal').open) drawDeal()
+  drawWaits()
 }
 
 export const drawPick = () => {
@@ -167,6 +169,14 @@ export const advance = () => {
   if (at >= 0) game.world.focus(at, undefined, 0, narrow.matches ? ($('side').getBoundingClientRect().top + 56 - innerHeight) / 2 : 0)
 }
 
+const siloOrders = (t) => {
+  if (game.rules.improvements[t.improvement]?.name !== 'Missile Silo' || t.owner !== 0 || game.state.ending) return ''
+  if (game.drop) return fill('small', { text: `${fine.matches ? 'Click' : 'Tap'} an outlined tile to strike it. The red tiles are the blast.` }) + fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: 'Cancel the launch' })
+  const silo = game.state.silos?.find(([h]) => h === t.hex)
+  const orders = [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]].filter(([, , i]) => silo?.[i + 1].length).map(([verb, what, i]) => fill('order-on', { verb: 'aim', sign: 'nuke', b: verb, label: `Launch ${what} (${game.state.devices[i]} ready)` }))
+  return orders.join('') || fill('small', { text: game.state.devices.some(Boolean) ? 'No target now: it fires once a turn, at explored land, and only at nations you are at war with.' : 'No nuclear device ready. Cities build them after the Manhattan Project.' })
+}
+
 export const inSight = (hex) => {
   const [x, y, depth] = game.world.place(hex)
   return depth > 0 && $('map').contains(document.elementFromPoint(x, y))
@@ -185,7 +195,7 @@ export const drawSide = () => {
   }
   if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
   const managing = city?.owner === 0 && game.manage === city.id
-  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) }) : ''
+  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) + siloOrders(tile) }) : ''
   document.body.classList.toggle('selected', !!html)
   $('side').hidden = !html
   $('side').classList.toggle('city', city?.owner === 0 && !managing)
@@ -194,10 +204,10 @@ export const drawSide = () => {
   const fresh = $('side').key !== key
   $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift', trade: 'caravan' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
   paint($('side'), html)
-  const choosing = ['offer', 'land'].includes(game.sel?.kind) ? `${key}:${game.state.turn}` : ''
+  const choosing = ['offer', 'land'].includes(game.sel?.kind) || game.sel?.of === 'town' ? `${key}:${game.state.turn}` : ''
   if (choosing && choosing !== game.framed) {
     const panel = $('side').getBoundingClientRect()
-    const town = ownCities().find((c) => c.id === game.sel.id)
+    const town = game.sel.of === 'town' ? game.sel : ownCities().find((c) => c.id === game.sel.id)
     if (town) game.world.focus(town.hex, undefined, narrow.matches ? 0 : panel.right / 2, narrow.matches ? (panel.top - innerHeight) / 2 : 0)
   }
   game.framed = choosing
@@ -224,9 +234,14 @@ export const drawMarks = () => {
   const flags = new Map()
   const add = (h, f) => h >= 0 && flags.set(h, (flags.get(h) ?? 0) | f)
   const unit = selectedUnit(), city = selectedCity()
+  if (game.drop) {
+    for (const h of game.drop.hexes) add(h, 1)
+    const aim = game.drop.hexes.includes(game.hover) ? game.hover : game.drop.at
+    if (aim !== undefined) for (const h of blastAt(aim, game.drop.verb)) add(h, 2)
+  }
   if (unit) {
-    for (const h of unit.reach ?? []) add(h, 1)
-    for (const h of game.drop?.id === unit.id ? game.drop.hexes : (unit.targets ?? []).map(([at]) => at)) add(h, 2)
+    for (const h of game.drop ? [] : unit.reach ?? []) add(h, 1)
+    for (const h of game.drop ? [] : (unit.targets ?? []).map(([at]) => at)) add(h, 2)
     add(unit.hex, 4)
     if (unit.goal >= 0) add(unit.goal, 4)
     for (const h of goldDots(unit)) add(h, 36)
@@ -281,6 +296,7 @@ export const drawLabels = () => {
     const mark = `<svg viewBox="0 0 16 16" width="18" height="18" role="img" aria-label="${kept ? 'Kept by you' : used ? 'Worked' : 'Free'}" style="vertical-align:middle;fill:${used ? '#f2c14e' : 'none'};stroke:${used ? '#f2c14e' : 'currentColor'};stroke-width:1.6">${kept ? '<path d="M3.5 7.5h9v6.5h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"/>' : '<circle cx="8" cy="5" r="2.8"/><path d="M2.8 14c.4-3.4 2.4-5 5.2-5s4.8 1.6 5.2 5z"/>'}</svg>`
     label(`tile${tile.hex}`, tile.hex, .4, 'goal', fill('goal', { text: mark + yields(tile.yields) }))
   }
+  for (const hex of managed && managed.swap || []) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: `Swap tile ${yields(game.tiles[hex].yields)}` }))
   const walker = game.state.units.find((u) => u.owner === 0 && u.goal >= 0 && (u.id === game.going || game.sel?.kind === 'unit' && u.id === game.sel.id))
   if (walker) {
     const turns = turnsAlong(walker, route(walker.hex, walker.goal))

@@ -279,12 +279,12 @@ export const aimable = () => {
   if (game.state.ending || game.busy) return null;
   if (unit)
     return unit.owner === 0
-      ? { from: unit.hex, targets: (unit.targets ?? []).map(([hex]) => hex) }
+      ? { from: unit.hex, targets: game.drop?.hexes ?? (unit.targets ?? []).map(([hex]) => hex) }
       : null;
   const city = selectedCity();
   return city?.strikes?.length
     ? { from: city.hex, targets: city.strikes }
-    : null;
+    : game.drop ? { from: game.sel.hex, targets: game.drop.hexes } : null;
 };
 
 export const aimStep = (dx, dy) => {

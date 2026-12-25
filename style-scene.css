@@ -189,7 +189,7 @@
           min-height: 0;
         }
         #feed #moment[data-id="16"] .words {
-          padding-bottom: var(--s5);
+          padding-bottom: var(--s4);
         }
         #moment[data-id="16"] .picks {
           position: relative;

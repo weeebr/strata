@@ -23,6 +23,24 @@
   const waiting = new Map()
   const network = window.fetch.bind(window)
   let sent = 0
+  const stamp = ["a1bf06c526c1", "95d90602e84467726dd5fc16d9df6ba9e1ba216e55346c424b1a89115a80b9a8", "b69b5863c19caab371d3e1bbbb9b39da21d3f1a2b7c539e94cf801146278f04f"], files = ["actions.js", "bake-worker.js", "bg-menu.webp", "choice.js", "cover.png", "deal.js", "engine.js", "figures-arms.js", "figures-base.js", "figures-beasts.js", "figures-engines.js", "figures-modern.js", "figures-nations.js", "figures-people.js", "figures-ranks.js", "figures.js", "find.js", "forms.js", "game.js", "gear.js", "host.js", "hud.js", "icon.png", "icons-works.js", "icons.js", "index.html", "input-map.js", "input-panels.js", "input.js", "kit.js", "leader.css", "leader.js", "lens.js", "link.js", "manifest.webmanifest", "models-base.js", "models-shapes.js", "models-squads.js", "models-styles.js", "models-town.js", "models-wild.js", "models-works.js", "models.js", "moments.js", "nation-words.js", "page.js", "pair.js", "panels.js", "pedia-rules.js", "pedia.js", "people.js", "pictures-2.css", "pictures.css", "pictures.js", "placing.js", "play.js", "queue.js", "roll.js", "rules.json", "screens.js", "sea.js", "shaders.js", "snapshot.js", "sound-cues.js", "sound-field.js", "sound-forge.js", "sound-land.js", "sound-score.js", "sound-write.js", "sound.js", "strata.wasm", "style-01-base.css", "style-02-moment.css", "style-03-minor.css", "style-03-side.css", "style-04-home.css", "style-05-news.css", "style-06-new.css", "style-07-tree.css", "style-08-splash.css", "style-09-open-research.css", "style-10-nations-body.css", "style-11-pick-nation.css", "style-12-end.css", "style-13-legend.css", "style-13-wall.css", "style-14-war.css", "style-15-saves-body.css", "style-16-research.css", "style-17-new-form.css", "style-18-goto.css", "style-18-stats.css", "style-19-status.css", "style-20-pedia.css", "style-21-deal.css", "style-21-nations.css", "style-21-screens.css", "style-22-scroll.css", "style-23-motion.css", "style-24-newgame.css", "style-25-overlays.css", "style-25-queue.css", "style-26-lenses.css", "style-27-swap.css", "style-28-end-footer.css", "style-nations.css", "style-phone.css", "style-scene.css", "templates-map.js", "templates-screens.js", "tips.js", "tree.js", "war.js", "way.js", "web.js", "wonders.js", "worker.js", "works.js", "world-acts.js", "world-ground.js", "world-scenery.js", "world-tables.js", "world.js"]
+  let checked
+
+  const renew = async (from) => {
+    try {
+      if (String(from) === String(stamp)) return sessionStorage.removeItem('strata-renewed')
+      if (sessionStorage.getItem('strata-renewed')) return
+      if (!(await network(`sw.js?${Date.now()}`, { cache: 'no-store' })).ok) return
+      sessionStorage.setItem('strata-renewed', '1')
+      for (const key of await caches.keys()) if (key.startsWith('strata-')) await caches.delete(key)
+      await (await navigator.serviceWorker?.getRegistration())?.unregister()
+      await Promise.all(files.map(async (file) => (await network(file, { cache: 'reload' })).arrayBuffer()))
+      location.reload()
+      await new Promise(() => {})
+    } catch (error) {
+      console.warn('The game could not renew its files:', error.message)
+    }
+  }
 
   const ask = (path, body) => new Promise((done) => {
     waiting.set(++sent, done)
@@ -50,7 +68,8 @@
     }
   }
 
-  engine.onmessage = ({ data: { id, status, text } }) => {
+  engine.onmessage = async ({ data: { id, status, text, from } }) => {
+    await (checked ??= renew(from))
     waiting.get(id)({ status, text })
     waiting.delete(id)
   }

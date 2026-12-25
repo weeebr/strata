@@ -20,7 +20,7 @@ export const arrival = (turns) => turns ? `arrives in ${inTurns(turns)}` : 'arri
 
 export const wayTo = (hex) => {
   const unit = selectedUnit()
-  if (unit?.owner !== 0 || game.state.ending || unit.targets?.some(([h]) => h === hex)) return ''
+  if (unit?.owner !== 0 || game.drop || game.state.ending || unit.targets?.some(([h]) => h === hex)) return ''
   const goal = goalOf(unit, hex)
   const path = goal < 0 ? [] : route(unit.hex, goal)
   if (path.length < 2) return ''

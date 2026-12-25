@@ -1,3 +1,5 @@
+import { createSnapshots } from './snapshot.js'
+
 const endings = ['running', 'by conquest', 'by science', 'on score']
 const kept = 50
 const format = 2
@@ -15,6 +17,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const boot = String(Date.now()), missed = []
   const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
   let current = null, unheard = []
+  const snapshots = createSnapshots(store, open)
   const compatible = (setup) => setup?.format === format && setup.program === program && setup.rules === digest
   const updated = 'The game was updated. Your last game belongs to the older version and cannot be continued, so this is a new one.'
   const runs = async () => (await store.all('runs')).filter((run) => compatible(run.setup)).sort((a, b) => b.used - a.used)
@@ -31,6 +34,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const drop = async (run) => {
     for (let i = 0; i < countOf(run); i++) await store.del('commands', `${run.id}:${i}`)
     await store.del('runs', run.id)
+    snapshots.drop(run.id)
   }
 
   const launch = async (setup) => {
@@ -40,17 +44,21 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     return { engine, opening }
   }
 
-  const replay = async (run) => {
+  const replay = async (run, whole) => {
     if (!compatible(run.setup)) throw new Unstartable('This save requires a different game build.')
-    const { engine, opening } = await launch(run.setup)
-    if (opening.hash !== run.setup.start) throw new Unstartable('The saved starting position does not match.')
-    for (const command of run.commands) {
+    const found = !whole && await snapshots.restore(run)
+    const { engine, opening } = found || await launch(run.setup)
+    if (!found && opening.hash !== run.setup.start) throw new Unstartable('The saved starting position does not match.')
+    const begun = performance.now()
+    for (const command of run.commands.slice(found ? found.count : 0)) {
       const words = command.split(' ')
       const state = JSON.parse(await engine.line('quiet ' + words.slice(0, -4).join(' ')))
       if (state.turn !== +words.at(-4) || state.hash !== words.at(-3)) throw new Unstartable('The saved game does not match this build.')
     }
     run.engine = engine
     run.fresh = true
+    run.spent = performance.now() - begun
+    if (!whole) snapshots.keep(run)
   }
 
   const save = async (run) => {
@@ -155,7 +163,9 @@ export const createHost = ({ store, open, program, rules, digest }) => {
       return { ...await look(), refused: 'This window was out of date. Your command was not applied. It now shows the current game.' }
     }
     if (body.rev == null || current.fresh) await current.engine.line('forget')
+    const begun = performance.now()
     const state = JSON.parse(await current.engine.line(command))
+    current.spent = (current.spent ?? 0) + performance.now() - begun
     current.fresh = false
     if (state.changed) {
       current.commands.push(`${command} ${state.turn} ${state.hash} ${state.ending} ${state.winner}`)
@@ -165,6 +175,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
         current.engine = null
         throw new Unstartable('The move could not be saved. Free space and reload this game.')
       }
+      snapshots.keep(current)
       if (state.ending) await record(state)
     }
     answer(state)
@@ -299,7 +310,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
         clean.from = { run: from.run, turn: from.turn }
       }
       const run = { id: String(id), setup: clean, commands, used }
-      await replay({ ...run })
+      await replay({ ...run }, true)
       found.push(run)
     }
     let added = 0

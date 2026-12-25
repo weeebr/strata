@@ -7,7 +7,7 @@ import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign } from './way.js'
 import { barsCity, buildSites, drawHover, drawNews, errand, freeTiles, minorAt, pending } from './panels.js'
 import { confirmThen, hasEnded, openEnd, otherName, pairWait } from './screens.js'
-import { warAsk } from './war.js'
+import { dropAt, warAsk } from './war.js'
 import { culture, fits, openGovernment, openResearch, turnsToLearn } from './tree.js'
 
 export const press = (force) => {
@@ -202,7 +202,7 @@ export const goalOf = (unit, hex) => {
 export const plot = () => {
   const unit = selectedUnit()
   game.route = []
-  if (unit?.owner !== 0 || game.state.ending || unit.targets?.some(([h]) => h === game.hover)) return
+  if (unit?.owner !== 0 || game.drop || game.state.ending || unit.targets?.some(([h]) => h === game.hover)) return
   const aimed = (fine.matches || game.aim >= 0 || game.armed === game.hover) && game.hover >= 0 ? goalOf(unit, game.hover) : -1
   const to = aimed >= 0 ? aimed : unit.goal >= 0 ? unit.goal : errand(unit)
   if (to >= 0) game.route = route(unit.hex, to)
@@ -255,6 +255,7 @@ export const route = (from, to) => {
 }
 export const leave = () => {
   if (closeChoice()) return
+  if (game.drop) return (game.drop = null), draw()
   if (game.moment && $('moment').checkVisibility()) return endMoment()
   if (game.allNews) {
     game.allNews = false
@@ -294,6 +295,7 @@ export const choose = (sel, hex) => {
 }
 
 const keepCitizen = (hex) => {
+  if (!game.state.ending && selectedCity()?.swap?.includes(hex)) return say([verbs.swap, game.sel.id, hex])
   if (!game.state.ending && game.tiles[hex]?.city === game.sel.id && selectedCity()?.hex !== hex) return say([verbs.citizen, game.sel.id, hex])
   game.manage = -1
   draw()
@@ -320,6 +322,7 @@ const claims = (hex) => ['offer', 'land'].includes(game.sel?.kind) && !game.stat
 
 export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   if (game.state.ending || hex < 0) return
+  if (game.drop?.id < 0) return dropAt(hex)
   if (game.busy) {
     if (city?.strikes?.includes(hex)) queue('city', city.id, hex)
     else if (unit?.owner === 0 && hex !== unit.hex) queue('unit', unit.id, hex)

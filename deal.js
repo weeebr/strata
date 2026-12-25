@@ -5,11 +5,11 @@ export const drawDeal = () => {
   if (!table) return $('deal').close()
   const { nation, terms, sides, reply, why, gap } = table
   const name = nationName(nation), type = game.state.nations[nation].type
-  const titles = ['Gold', 'Gold a turn', '', 'Open borders', 'Friendship', 'Peace']
-  const notes = ['Paid at once', `Every turn for ${game.rules.tuning.friendTurns} turns`, '', `Units may cross for ${game.rules.tuning.openTurns} turns`, `${game.rules.tuning.friendTurns} turns without war`, 'The war ends']
+  const titles = ['Gold', 'Gold a turn', '', 'Open borders', 'Friendship', 'Peace', '', 'War on']
+  const notes = ['Paid at once', `Every turn for ${game.rules.tuning.friendTurns} turns`, '', `Units may cross for ${game.rules.tuning.openTurns} turns`, `${game.rules.tuning.friendTurns} turns without war`, 'The war ends', '', 'You both declare war']
   const row = (side, kind, what, n, amount, chosen) => {
     const resource = kind === 2 ? game.rules.resources[what] : null, [, town, price] = kind === 6 ? sides[side].towns.find(([k]) => k === what) : [], worth = price ?? sides[side].worth[kind]
-    return fill('deal-row', { art: resource ? `--pic:url(r-${resource.name.toLowerCase().replaceAll(' ', '-')}.webp)` : '', code: side * 1000 + kind * 100 + what, n, chosen: String(chosen), icon: resource ? '' : icon(kind < 2 ? 'gold' : kind === 4 ? 'culture' : kind === 6 ? 'city' : 'nations'), name: resource ? resource.name : town || titles[kind] + (amount ? `: ${amount}` : ''), worth: worth ? `Worth ${worth}${kind === 1 ? ' each' : ''}` : '', note: chosen ? `${fine.matches ? 'Click' : 'Tap'} to take it off` : resource ? (resource.kind === 'luxury' ? 'Luxury' : 'Strategic resource') + `, ${game.rules.tuning.friendTurns} turns` : kind === 6 ? 'The town changes hands for good' : notes[kind] })
+    return fill('deal-row', { art: resource ? `--pic:url(r-${resource.name.toLowerCase().replaceAll(' ', '-')}.webp)` : '', code: side * 1000 + kind * 100 + what, n, chosen: String(chosen), icon: resource ? '' : icon(kind < 2 ? 'gold' : kind === 4 ? 'culture' : kind === 6 ? 'city' : 'nations'), name: resource ? resource.name : kind === 7 ? `${titles[kind]} ${nationName(what)}` : town || titles[kind] + (amount ? `: ${amount}` : ''), worth: worth ? `Worth ${worth}${kind === 1 ? ' each' : ''}` : '', note: chosen ? `${fine.matches ? 'Click' : 'Tap'} to take it off` : resource ? (resource.kind === 'luxury' ? 'Luxury' : 'Strategic resource') + `, ${game.rules.tuning.friendTurns} turns` : kind === 6 ? 'The town changes hands for good' : notes[kind] })
   }
   const column = (side) => {
     const { gold, income, resources, borders, towns = [] } = sides[side]
@@ -28,8 +28,8 @@ export const drawDeal = () => {
     })
     return fill('deal-side', { head: side ? `${name} gives` : 'You give', put: put.join('') || fill('deal-nothing'), have: have.join('') || fill('deal-bare') })
   }
-  const mutual = (table.war ? [5] : table.friends ? [] : [4]).map((kind) => row(0, kind, 0, terms.some((t) => t[1] === kind) ? 0 : 1, 0, terms.some((t) => t[1] === kind))).join('')
+  const mutual = [...(table.war ? [[5, 0]] : table.friends ? [] : [[4, 0]]), ...sides[0].wars.map((target) => [7, target])].map(([kind, what]) => row(0, kind, what, terms.some((t) => t[1] === kind && t[2] === what) ? 0 : 1, 0, terms.some((t) => t[1] === kind && t[2] === what))).join('')
   const line = table.offer ? { 5: 'Enough blood has been spilled. We ask for peace.', 4: 'Our peoples have grown close. Let us be friends.', 3: 'Open your borders to us, and ours are open to you.' }[Math.max(...terms.map((t) => t[1]))] ?? 'We have goods to trade. Look at what we lay before you.' : reply === 1 ? 'Agreed. We have a deal.' : !terms.length ? table.war ? 'You come to talk while our armies fight. What do you offer?' : 'What do you propose?' : why ? `${why}.` : reply === 2 ? 'That is not enough for us.' : reply === 3 ? 'With that, we would agree.' : reply === 4 ? 'Nothing you have would make that work.' : 'We are listening.'
-  paint($('deal-body'), fill('deal', { type, name, mood: `${leaderOf(nation) ? `${leaderOf(nation).name} \u00b7 ` : ''}` + (table.war ? 'At war' : table.friends ? 'Your friend' : 'At peace'), line, mine: column(0), theirs: column(1), mutual, footer: table.offer ? fill('deal-theirs') : fill('deal-own', { asked: terms.length && !why && gap > 0 ? '' : 'disabled', ready: terms.length && !why ? '' : 'disabled' }) }))
+  paint($('deal-body'), fill('deal', { type, name, mood: `${leaderOf(nation) ? `${leaderOf(nation).name} \u00b7 ` : ''}` + (table.war ? 'At war' : table.friends ? 'Your friend' : 'At peace'), line, mine: column(0), theirs: column(1), mutual, footer: reply === 1 && !terms.length ? fill('deal-done') : table.offer ? fill('deal-theirs') : fill('deal-own', { asked: terms.length && !why && gap > 0 ? '' : 'disabled', ready: terms.length && !why ? '' : 'disabled' }) }))
   $('deal').style.setProperty('--painting', `url(bg-nation-${type}.webp)`)
 }

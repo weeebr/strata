@@ -1,6 +1,8 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
+const build = 'a1bf06c526c1'
+
 const openStore = (name) => new Promise((done, fail) => {
   const request = indexedDB.open(name, 1)
   request.onupgradeneeded = () => {
@@ -42,10 +44,10 @@ const host = (async () => {
   const [data, rules] = await Promise.all([fetched('strata.wasm').then((r) => r.arrayBuffer()), fetched('rules.json').then((r) => r.text())])
   const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
   const store = await openStore(`strata-3-${program}-${digest}`)
-  return createHost({ store, open: () => boot(module), program, rules, digest })
+  return { handle: createHost({ store, open: () => boot(module), program, rules, digest }), from: [build, program, digest] }
 })()
 
 onmessage = async ({ data: { id, path, body } }) => {
-  const reply = await host.then((handle) => handle(path, body), (error) => ({ status: 500, text: JSON.stringify({ error: `The game could not start: ${error.message}. Reload the page.` }) }))
+  const reply = await host.then(async ({ handle, from }) => ({ from, ...await handle(path, body) }), (error) => ({ status: 500, text: JSON.stringify({ error: `The game could not start: ${error.message}. Reload the page.` }) }))
   postMessage({ id, ...reply })
 }

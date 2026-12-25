@@ -157,3 +157,13 @@
 .badge > span::after {
   inset: -12px;
 }
+
+@media (max-width: 700px) {
+  #side.city .foot {
+    margin-inline: var(--s1);
+  }
+  #side.city .foot button {
+    min-width: var(--tap);
+    padding: 0;
+  }
+}

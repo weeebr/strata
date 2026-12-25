@@ -16,3 +16,22 @@ button:active:not(:disabled, [aria-disabled="true"]),
     scale: none;
   }
 }
+#moment,
+#choice,
+#menu,
+dialog {
+  transition:
+    opacity var(--out),
+    display var(--out) allow-discrete,
+    overlay var(--out) allow-discrete;
+}
+:is(#moment, #choice)[hidden],
+#menu:not(:popover-open),
+dialog:not([open]) {
+  opacity: 0;
+  pointer-events: none;
+}
+#choice:not([hidden]),
+#menu:popover-open {
+  animation: rise var(--move);
+}

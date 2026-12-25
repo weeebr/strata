@@ -4,7 +4,7 @@ import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
 import { $, beside, game, inTurns, nationName, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
-import { drawHint, drawNews } from './panels.js'
+import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { openRoll } from './roll.js'
@@ -83,6 +83,10 @@ export const actions = {
     place()
   },
   lens: ({ b }) => setLens(b),
+  search: () => {
+    $('lenses').hidePopover()
+    $('find').showPopover()
+  },
   offer: () => choose({ kind: 'offer', id: selectedCity().id }, -1),
   land: () => choose({ kind: 'land', id: selectedCity().id }, -1),
   deal: async ({ b }) => {
@@ -112,10 +116,12 @@ export const actions = {
   order: ({ verb, b }) => {
     if (verb === 'aim') {
       const unit = selectedUnit()
-      game.drop = { id: unit.id, verb: b, hexes: unit[b] }
-      Object.assign(unit, { targets: [], reach: [] })
-      drawMarks()
-      return note('Choose a red tile.')
+      game.drop = unit ? { id: unit.id, verb: b, hexes: unit[b] } : { id: -1 - game.sel.hex, verb: b, hexes: game.state.silos.find(([h]) => h === game.sel.hex)[b === 'nuke' ? 1 : 2] }
+      return draw()
+    }
+    if (verb === 'unaim') {
+      game.drop = null
+      return draw()
     }
     if (!['clear', 'harvest', 'plant'].includes(verb)) return say(verb === 'explore' || verb === 'goto' ? ['go', selectedUnit().id, verb === 'goto' ? +b : -1] : [verbs[verb], selectedUnit().id, +(b ?? 0)])
     const { id, hex, chores } = selectedUnit(), [, , food, production] = chores.find(([done]) => done === verbs[verb])
@@ -166,6 +172,15 @@ export const actions = {
     game.world.focus(+b)
   },
   research: () => openResearch(),
+  waits: () => {
+    const ask = waitingAsk()
+    for (const open of document.querySelectorAll('dialog[open]')) open.close()
+    if (ask?.open) ask.open()
+    else if (ask) {
+      game.warned.add(ask.key)
+      choose(ask.sel, ask.hex)
+    }
+  },
   keys: () => {
     $('menu').hidePopover()
     $('keys').showModal()
