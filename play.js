@@ -4,13 +4,15 @@ import { queue, say } from './link.js'
 import { endMoment } from './moments.js'
 import { $, fill, fine, game, idle, inTurns, itemName, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
+import { swapMate, swapSign } from './way.js'
 import { barsCity, buildSites, drawHover, drawNews, errand, freeTiles, minorAt, pending } from './panels.js'
 import { confirmThen, hasEnded, openEnd, otherName, pairWait } from './screens.js'
 import { warAsk } from './war.js'
 import { culture, fits, openGovernment, openResearch, turnsToLearn } from './tree.js'
 
-export const press = () => {
+export const press = (force) => {
   if (game.sim || game.busy || performance.now() - game.since <= 300) return
+  if (force === true && !game.state.ending) return say([verbs.end, 0, 0])
   const step = pairWait() ?? nextStep()
   const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id
   step.run()
@@ -197,31 +199,6 @@ export const goalOf = (unit, hex) => {
   return open ? freeNextTo(hex, unit.hex)?.hex ?? -1 : -1
 }
 
-export const turnsAlong = (unit, path) => {
-  const move = afloat(unit.hex) ? game.rules.tuning.seaMove ?? 3 : unit.move ?? game.rules.units[unit.type].move
-  let turns = unit.moves ? 0 : 1, left = unit.moves || move
-  for (let i = 1; i < path.length; ++i) {
-    if (!left) {
-      turns++
-      left = afloat(path[i - 1]) ? game.rules.tuning.seaMove ?? 3 : move
-    }
-    left = Math.max(0, left - stepCost(path[i], path[i - 1]))
-  }
-  return turns
-}
-
-export const arrival = (turns) => turns ? `arrives in ${inTurns(turns)}` : 'arrives this turn'
-
-export const wayTo = (hex) => {
-  const unit = selectedUnit()
-  if (unit?.owner !== 0 || game.state.ending || unit.targets?.some(([h]) => h === hex)) return ''
-  const goal = goalOf(unit, hex)
-  const path = goal < 0 ? [] : route(unit.hex, goal)
-  if (path.length < 2) return ''
-  const shore = afloat(path[0]) !== afloat(path[1])
-  return `${game.aim >= 0 ? 'Enter to move' : fine.matches ? 'Right-click to move' : unit.moves ? 'Tap to move' : 'Tap to send it there'}: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
-}
-
 export const plot = () => {
   const unit = selectedUnit()
   game.route = []
@@ -229,6 +206,7 @@ export const plot = () => {
   const aimed = (fine.matches || game.aim >= 0 || game.armed === game.hover) && game.hover >= 0 ? goalOf(unit, game.hover) : -1
   const to = aimed >= 0 ? aimed : unit.goal >= 0 ? unit.goal : errand(unit)
   if (to >= 0) game.route = route(unit.hex, to)
+  swapSign(aimed < 0 ? -1 : game.hover)
 }
 
 export const trace = () => $('route').firstElementChild.setAttribute('points', game.route.map((h) => game.world.place(h, .15)).filter(([, , depth]) => depth > 0).map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(' '))
@@ -299,6 +277,7 @@ export const leave = () => {
 export const choose = (sel, hex) => {
   closeChoice()
   game.queuing = undefined
+  if (sel?.kind === 'city') localStorage.lens = ''
   if (sel?.kind !== 'city' || sel.id !== game.manage) game.manage = -1
   if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? `select ${game.rules.units[game.state.units.find((u) => u.id === sel.id)?.type]?.name}` : 'select')
   const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
@@ -308,7 +287,7 @@ export const choose = (sel, hex) => {
   game.full = false
   game.back = ['offer', 'land', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
   game.sel = sel
-  game.armed = game.aim = -1
+  game.armed = game.aim = -1, game.drop = null
   game.error = ''
   if (hex >= 0) game.world.focus(hex)
   drawPick()
@@ -352,7 +331,7 @@ export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   if (unit?.owner !== 0 || hex === unit.hex) return
   if (warAsk(hex, unit)) return
   if (unit.targets?.some(([h]) => h === hex)) return say([verbs.attack, unit.id, hex])
-  if (unit.reach?.includes(hex)) return say([verbs.move, unit.id, hex])
+  if (unit.reach?.includes(hex) || swapMate(unit, hex)) return say([verbs.move, unit.id, hex])
   const tile = game.tiles[hex], kind = game.rules.units[unit.type]
   if (!tile) return refuse('You have not seen that tile yet.')
   if (kind.class === 'air') return refuse('Aircraft strike within their range or move to your city with room.')
@@ -434,6 +413,8 @@ export const tap = (hex, key) => {
   if (game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? leave() : choose({ kind: 'tile', hex }, -1)
   if (claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
+  const swapped = mine && !key && swapMate(unit, hex)
+  if (swapped) return askAt(unit, hex, [verbs.move, unit.id, hex], town ? { kind: 'city', id: town.id } : { kind: 'unit', id: swapped.id, type: swapped.type, owner: 0 })
   const civil = (type) => game.rules.units[type].class === 'civil'
   const mates = units.filter((u) => u.owner === 0 && u.id !== unit?.id)
   const like = mine && mates.find((u) => game.rules.units[u.type].class !== 'air' && game.rules.units[unit.type].class !== 'air' && civil(u.type) === civil(unit.type))

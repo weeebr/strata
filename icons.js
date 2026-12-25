@@ -185,6 +185,12 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         />
         <path d="M16.500 9.200l5.400 5.6M21.900 9.200l-5.4 5.6" />
       </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24">
+        <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
       <symbol id="i-close" viewBox="0 0 24 24">
         <path d="M6 6l12 12M18 6L6 18" />
       </symbol>
@@ -333,6 +339,14 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path
           d="M12 21.500c-2 0-3-1.400-3-3s2-2.500 3-5c1 2.500 3 3.400 3 5s-1 3-3 3z"
         />
+      </symbol>
+      <symbol id="i-o-nuke" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          fill-opacity=".3"
+          d="M5 9a7 5.5 0 0114 0c0 2-3 3-7 3s-7-1-7-3z"
+        />
+        <path d="M9.500 12l-1 7.500h7l-1-7.500M4 21.500h16M9 16h6" />
       </symbol>
       <symbol id="i-o-labour" viewBox="0 0 24 24">
         <path

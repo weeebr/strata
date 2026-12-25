@@ -39,7 +39,7 @@ export const drawLeader = () => {
   ].filter(Boolean)
   const act = (verb, label, note, off, mood = '') => fill('leader-act', { act: verb, nation: i, name: label, note, mood, off: off ? ' disabled' : '' })
   const actions = !n.alive ? '' : [
-    !s.ending && !game.pair ? act('deal', n.war ? 'Offer peace' : 'Make a deal', n.war ? 'Opens the table with peace on it.' : 'Trade gold, resources and agreements.') : '',
+    !s.ending && !game.pair ? act('deal', n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal', n.war ? 'Opens the table with peace on it.' : 'Trade gold, resources and agreements.') : '',
     !n.war && n.canDenounce ? act('denounce', 'Denounce', 'Ends friendship. Five turns later a war costs you less.') : '',
     n.war && game.pair
       ? act('peace', n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace', n.canPeace ? 'The fighting ends for both.' : n.asked ? 'Waiting for their answer.' : 'They will not talk about peace yet.', !n.canPeace, ' act')

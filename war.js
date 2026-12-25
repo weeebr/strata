@@ -1,11 +1,13 @@
+import { drawMarks } from './hud.js'
 import { say } from './link.js'
 import { game, nationName, verbs, warQuestion } from './page.js'
 import { minorAt } from './panels.js'
-import { foeAt, order, refuse } from './play.js'
+import { foeAt, neighbours, order, refuse } from './play.js'
 import { confirmThen } from './screens.js'
 import { whyNoWar } from './leader.js'
 
 export const warAsk = (hex, unit) => {
+  if (game.drop?.id === unit.id) return dropAt(hex)
   const kind = game.rules.units[unit.type], minor = minorAt(hex)
   if (kind.class === 'civil') return false
   if (minor && foeAt(hex) === undefined) {
@@ -22,5 +24,24 @@ export const warAsk = (hex, unit) => {
     const now = game.state.units.find((u) => u.id === unit.id)
     if (game.state.nations[foe].war && now) order(hex, null, now)
   }, nationName(foe))
+  return true
+}
+
+const dropAt = (hex) => {
+  const { id, verb, hexes } = game.drop
+  if (!hexes.includes(hex)) {
+    game.drop = null
+    drawMarks()
+    refuse('The bomber cannot drop it there.')
+    return true
+  }
+  const [what, reach] = verb === 'fusion' ? ['thermonuclear device', 2] : ['atomic bomb', 1]
+  const blast = new Set([hex, ...neighbours(hex)])
+  if (reach > 1) for (const h of [...blast]) for (const n of neighbours(h)) blast.add(n)
+  const own = [...game.state.units, ...game.state.cities].some((x) => x.owner === 0 && blast.has(x.hex)) || [...blast].some((h) => game.tiles[h]?.owner === 0)
+  confirmThen(`Drop the ${what}? Everything within ${reach === 1 ? '1 tile' : '2 tiles'} of this tile is destroyed and the land is poisoned.${own ? ' YOUR OWN land, units or city are in the blast.' : ''}`, 'Drop it', async () => {
+    game.drop = null
+    await say([verbs[verb], id, hex])
+  })
   return true
 }

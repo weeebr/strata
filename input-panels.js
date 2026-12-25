@@ -123,6 +123,7 @@ addEventListener("click", (e) => {
       "buyrow",
       "focus",
       "then",
+      "move",
       "route",
     ].includes(act) &&
     !selectedCity()
@@ -133,7 +134,7 @@ addEventListener("click", (e) => {
     game.sel?.kind !== (act === "border" ? "offer" : "land")
   )
     return drawSide();
-  actions[act]?.(button.dataset, button);
+  actions[act]?.(button.dataset, button, e);
 });
 
 $("new-form").addEventListener("submit", (e) => {

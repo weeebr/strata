@@ -30,9 +30,9 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
   const forms = {
     'Mount Everest': (g, x, z, y) => { const [u, v] = axial(g, x, z); return y + 1.3 * cone(u * .7, v, 1.2) ** 1.5 + .45 * cone(u + .95, v - .2, .55) + .36 * cone(u - 1, v + .12, .5) },
     'Mount Kilimanjaro': (g, x, z, y) => { const dx = x - g.x, dz = z - g.z, w = near01((1 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .8) + w * (.58 + Math.min(.82 * cone(dx, dz, .98), .58) - .3 * cone(dx, dz, .34)) },
-    Matterhorn: (g, x, z, y) => flat(g, x, z, y, 1.05, .12),
-    'Torres del Paine': (g, x, z, y) => flat(g, x, z, y, 1.15, Math.hypot((x - g.x) * .7, z - g.z - .62) < .34 ? -.07 : .12),
-    Yosemite: (g, x, z, y) => { const [u, v] = axial(g, x, z); return flat(g, x, z, y, 1.45, Math.abs(u + .08 * Math.sin(v * 5)) < .1 && Math.abs(v) < 1 ? -.07 : .1) },
+    Matterhorn: (g, x, z, y) => flat(g, x, z, y, 1.15, Math.min(y, .36) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
+    'Torres del Paine': (g, x, z, y) => flat(g, x, z, y, 1.25, Math.hypot((x - g.x) * .7, z - g.z - .66) + (noise(x * 5, z * 5) - .5) * .2 < .34 ? -.07 : Math.min(y, .4) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
+    Yosemite: (g, x, z, y) => { const [u, v] = axial(g, x, z); return flat(g, x, z, y, 1.45, Math.abs(u + .08 * Math.sin(v * 5)) < .1 && Math.abs(v) < 1 ? -.07 : .09 + (noise(x * 6, z * 6) - .5) * .16 + Math.min(y, .4) * .3) },
     'Crater Lake': (g, x, z, y) => { const r = Math.hypot(x - g.x, z - g.z), w = near01((.6 - r) / .12); return y * (1 - w) - w * .18 + .5 * Math.exp(-(((r - .7) / .14) ** 2)) * (.7 + .6 * noise(x * 5, z * 5)) + near01((r - .7) / .1) * near01((1.3 - r) / .2) * Math.max(0, .1 - y) },
     'Great Barrier Reef': (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))) + (noise(x * 3.1, z * 3.1) - .5) * .7, w = near01((.62 - d) / .16); return y >= 0 ? y : y * (1 - w) - w * (.022 + .09 * noise(x * 6, z * 6) ** 2) },
     Pantanal: (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))), w = near01((.8 - d) / .2) * near01((noise(x * 2.3 + 3, z * 2.3) - .46) / .14); return y * (1 - w) - w * .07 },

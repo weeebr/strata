@@ -2,7 +2,7 @@ import { createWorld } from './world.js'
 import { draw, drawFrame, drawLabels, float, inSight, place, strike } from './hud.js'
 import { pointers } from './input.js'
 import { endMoment, hear, showMoment } from './moments.js'
-import { $, bad, fill, fixedColours, floats, game, idle, itemName, keep, labels, logged, narrow, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, sound, spareColours, tips, verbs } from './page.js'
+import { $, bad, fill, floats, game, idle, itemName, keep, labels, logged, narrow, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, nationColours, sound, tips, verbs } from './page.js'
 import { hideHint, learn } from './panels.js'
 import { drawMain, order, refuse } from './play.js'
 import { hasEnded, openEnd, otherName, pairing } from './screens.js'
@@ -61,7 +61,7 @@ export const receive = (state) => {
   const sounds = game.sounds = sound.acts(state.acts, { rules: game.rules, tiles: game.tiles, where: (hex) => { const [x, y, depth] = game.world?.place(hex) ?? [0, 0, 0]; return depth > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight ? x / innerWidth * 2 - 1 : null } })
   hear(state, before)
   game.heard = false
-  const met = state.nations.map((n, i) => [n.type < 0 ? null : fixedColours[game.rules.nations[n.type].name], i]).filter(([colour, i]) => colour && game.colours[i] !== colour)
+  const met = nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)).map((colour, i) => [colour, i]).filter(([colour, i]) => state.nations[i].type >= 0 && game.colours[i] !== colour)
   for (const [colour, i] of met) {
     game.colours[i] = colour
     sound.play('nation ' + state.nations[i].type)
@@ -70,7 +70,7 @@ export const receive = (state) => {
   const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, out]) => ({ hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, yields: out }))
   for (const t of changed) game.tiles[t.hex] = t
   if (changed.length || before?.cities.length !== state.cities.length || state.cities.some((c, i) => c.hex !== before.cities[i]?.hex || c.owner !== before.cities[i]?.owner || c.capital !== before.cities[i]?.capital)) game.mapRev = (game.mapRev ?? 0) + 1
-  game.dots = game.settle = null
+  game.dots = game.painted = null
   const blows = !!game.world.play && !!state.acts?.some((a) => a.k === 'hit')
   const onHit = ({ at, from, dealt, taken, by, foe, id }) => {
     sounds.hit({ at })
@@ -79,7 +79,7 @@ export const receive = (state) => {
     if (dealt && mine !== at) float(at, dealt, from)
     if (taken && from >= 0) float(mine ?? from, taken, at)
   }
-  game.world.update({ changed, units: state.units, cities: state.cities, roads: state.roads, rails: state.rails, tunnels: state.tunnels, burnt: state.burnt, nations: state.nations, wonders: state.wonders, cityStates: state.cityStates })
+  game.world.update({ changed, units: state.units, cities: state.cities, roads: state.roads, rails: state.rails, tunnels: state.tunnels, burnt: state.burnt, fallout: state.fallout, nations: state.nations, wonders: state.wonders, cityStates: state.cityStates })
   game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
   game.motion?.then(place)
   for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
@@ -110,8 +110,9 @@ export const receive = (state) => {
   if (game.sel?.kind === 'research' && (state.research >= 0 || !state.studies.length)) game.sel = null
   if (game.sel?.kind === 'pick' && (state.picks?.[game.sel.id]?.hex !== game.sel.hex || state.picks[game.sel.id].kind !== game.sel.of)) game.sel = null
   if (['offer', 'land'].includes(game.sel?.kind) && !ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'offer' ? 'offer' : 'buyable']?.length) game.sel = null
-  const town = before?.run === state.run ? state.picks?.findIndex((p) => p.kind === 'town' && !before.picks?.some((q) => q.kind === 'town' && q.hex === p.hex)) ?? -1 : -1
-  if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: 'town' }
+  const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 'nation'].includes(p.kind) && !before.picks?.some((q) => q.kind === p.kind && q.hex === p.hex && q.nation === p.nation)) ?? -1 : -1
+  if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: state.picks[town].kind }
+  game.drop = null
   game.armed = game.aim = -1
   if (game.motion) game.motion.then(() => game.state === state && showMoment(state, before))
   else showMoment(state, before)
@@ -212,7 +213,7 @@ export const say = async (words, carried) => {
       try { await game.motion } finally { game.walking = false }
     }
     if (verb === 'go' && words[2] >= 0 && unit?.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex) refuse('There is no way there.')
-    const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.friend || verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refuse' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
+    const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refuse' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
     sound.play(eurekas(state) > earned ? 'boost' : cue)
     const founded = verb === verbs.found && state.cities.find((c) => c.hex === unit.hex)
     if (founded) {
@@ -229,7 +230,7 @@ export const say = async (words, carried) => {
     if (verb === verbs.buytile && !moved) game.sel = { kind: 'city', id: a }
     game.at = unit?.hex ?? state.cities.find((c) => c.id === a)?.hex ?? game.at
     game.worked = [verbs.move, verbs.attack, verbs.improve, verbs.upgrade, 'go'].includes(verb) ? a : -1
-    if (!moved && verb !== verbs.focus) game.due = performance.now() + 250
+    if (!moved && ![verbs.focus, verbs.queue, verbs.reorder, verbs.buy, verbs.shop, verbs.buytile, verbs.citizen].includes(verb)) game.due = performance.now() + 250
   } catch (error) {
     game.error = error.message
     game.queued.clear()
@@ -262,8 +263,7 @@ export const begin = (state) => {
   const canvas = document.createElement('canvas')
   $('world').replaceWith(canvas)
   canvas.id = 'world'
-  let spare = 0
-  game.colours = [...state.nations.map((n) => n.type < 0 ? spareColours[spare++ % spareColours.length] : fixedColours[game.rules.nations[n.type].name]), raiderColour]
+  game.colours = [...nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)), raiderColour]
   game.queued.clear()
   Object.assign(game, { back: null, queuing: undefined, going: -1, worked: -1, routesAsked: 0, draft: undefined, armed: -1, aim: -1, route: [], chart: null })
   Object.assign(game, { tiles: [], sel: null, hover: -1, news: [], error: '', ended: !!state.ending, full: false, allNews: false, way: '', bought: state.turn, log: logged(state.run), passed: new Set(), due: 0, at: -1, near: [], warned: new Set(), told: new Set() })

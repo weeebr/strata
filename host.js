@@ -102,7 +102,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
       return change(run)
     }
     const seeds = table.worlds[0].first
-    return newRun(seeds?.length ? seeds[Math.floor(Math.random() * seeds.length)] : randomSeed())
+    return newRun(seeds?.length ? seeds[Math.floor(Math.random() * seeds.length)] : randomSeed(), 0, 0, 2, undefined, { idle: true })
   }
 
   const recover = async () => {
@@ -118,7 +118,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
 
   const answer = (state) => {
     state.news = [...missed.splice(0), ...state.news]
-    return Object.assign(state, { run: current.id, rev: revOf(current), level: current.setup.level })
+    return Object.assign(state, { run: current.id, rev: revOf(current), level: current.setup.level, idle: !!current.setup.idle && !current.commands.length })
   }
 
   const look = async () => {
@@ -251,7 +251,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const list = async () => {
     const rows = []
     for (const run of await runs()) {
-      if (run.setup.two && !taken(await hydrate(run))) continue
+      if (!lastOf(run) && run.setup.idle || run.setup.two && !taken(await hydrate(run))) continue
       rows.push(run)
       if (rows.length === 10) break
     }

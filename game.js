@@ -17,7 +17,8 @@ import {
   verbs,
 } from "./page.js";
 import { drawHint, drawNews, levelsUp } from "./panels.js";
-import { choose, coming, wayTo } from "./play.js";
+import { choose, coming } from "./play.js";
+import { wayTo } from "./way.js";
 import {
   drawSwitches,
   openEnd,

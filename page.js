@@ -3,9 +3,15 @@ import { templatesScreens } from './templates-screens.js'
 export const fixedColours = { Scythia: 0xb08d2f, Inca: 0x2f7a4a, Arabia: 0x1f6f5c, India: 0x4a2f8f, Macedon: 0x9a9a3a, Kongo: 0xa8502a, Mali: 0x8f2f6a, Cree: 0x3f6f8f, America: 0x2b4f9e, Scotland: 0x3b6ea5, Canada: 0xb23b3b, Spain: 0xc98a1e, Poland: 0xc2185b, Sweden: 0x1565c0, Hungary: 0x2e7d32, Mapuche: 0x00838f, Australia: 0xd4a017, Brazil: 0x388e3c, Georgia: 0xad1457, Germany: 0x546e7a, Netherlands: 0xef6c00, Khmer: 0x6d4c41, Indonesia: 0xd32f2f, Maori: 0x5d4037, Phoenicia: 0x7b1fa2, Russia: 0xc9a227, Zulu: 0x8a5a2b, England: 0x9c2f45, Korea: 0x2f5f8f, Rome: 0xb5322c, Egypt: 0xe0ac2b, Mongolia: 0x7a4ea3, Greece: 0x3f8fd2, Norway: 0x24796b, China: 0xe8702a, France: 0x3a4a9f, Ottomans: 0x8c1f4a, Nubia: 0x6b4a2b, 'Gran Colombia': 0xc9b23a, Sumeria: 0x8a8f3a, Aztec: 0x2f9e5b, Persia: 0xb8468c, Japan: 0xd9d3c2 }
 export const spareColours = [0x5a7d3a, 0x9c5b7e, 0x4c6a9c, 0x8c6a3f, 0x6f7f87]
 export const raiderColour = 0x2d2a28
+export const nationColours = (names) => {
+  const taken = [], seconds = [0xe8e2d0, 0x1e88e5, 0x43a047, 0xfdd835, 0x8e24aa, 0x00acc1, 0xfb8c00, 0x3949ab, ...spareColours]
+  const apart = (a, b) => Math.hypot(...[16, 8, 0].map((bit) => (a >> bit & 255) - (b >> bit & 255)))
+  for (const name of names) taken.push((name ? [fixedColours[name], ...seconds] : [...spareColours, ...seconds]).find((colour) => taken.every((other) => apart(colour, other) > 60)) ?? fixedColours[name] ?? spareColours[0])
+  return taken
+}
 export const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Information', 'Future']
 export const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
-export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, give: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, friend: 29, next: 30, dedicate: 31, envoy: 32, open: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, denounce: 39, pave: 43 }
+export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, give: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, open: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46 }
 export const water = [0, 1, 2, 8]
 export const spacing = 40
 export const noUnlocks = 'Leads to later technologies'
@@ -16,7 +22,7 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)')
 export const fine = matchMedia('(pointer: fine)')
 export const beside = matchMedia('(min-width: 1200px) and (hover: hover)')
 
-export const game = { quiet: 0, rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), branch: 'techs', governing: false, slot: 0, moment: null, ticker: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
+export const game = { quiet: 0, rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, bought: 0, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), branch: 'techs', governing: false, slot: 0, moment: null, waiting: [], staged: 0, breath: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
 export const labels = new Map()
 export let tips = null
 export const bindTips = (next) => { tips = next }

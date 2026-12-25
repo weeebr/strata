@@ -8,8 +8,8 @@ export const drawDeal = () => {
   const titles = ['Gold', 'Gold a turn', '', 'Open borders', 'Friendship', 'Peace']
   const notes = ['Paid at once', `Every turn for ${game.rules.tuning.friendTurns} turns`, '', `Units may cross for ${game.rules.tuning.openTurns} turns`, `${game.rules.tuning.friendTurns} turns without war`, 'The war ends']
   const row = (side, kind, what, n, amount, chosen) => {
-    const resource = kind === 2 ? game.rules.resources[what] : null, town = kind === 6 ? sides[side].towns.find(([k]) => k === what)?.[1] : ''
-    return fill('deal-row', { art: resource ? `--pic:url(r-${resource.name.toLowerCase().replaceAll(' ', '-')}.webp)` : '', code: side * 1000 + kind * 100 + what, n, chosen: String(chosen), icon: resource ? '' : icon(kind < 2 ? 'gold' : kind === 4 ? 'culture' : kind === 6 ? 'city' : 'nations'), name: resource ? resource.name : town || titles[kind] + (amount ? `: ${amount}` : ''), note: chosen ? `${fine.matches ? 'Click' : 'Tap'} to take it off` : resource ? (resource.kind === 'luxury' ? 'Luxury' : 'Strategic resource') + `, ${game.rules.tuning.friendTurns} turns` : kind === 6 ? 'The town changes hands for good' : notes[kind] })
+    const resource = kind === 2 ? game.rules.resources[what] : null, [, town, price] = kind === 6 ? sides[side].towns.find(([k]) => k === what) : [], worth = price ?? sides[side].worth[kind]
+    return fill('deal-row', { art: resource ? `--pic:url(r-${resource.name.toLowerCase().replaceAll(' ', '-')}.webp)` : '', code: side * 1000 + kind * 100 + what, n, chosen: String(chosen), icon: resource ? '' : icon(kind < 2 ? 'gold' : kind === 4 ? 'culture' : kind === 6 ? 'city' : 'nations'), name: resource ? resource.name : town || titles[kind] + (amount ? `: ${amount}` : ''), worth: worth ? `Worth ${worth}${kind === 1 ? ' each' : ''}` : '', note: chosen ? `${fine.matches ? 'Click' : 'Tap'} to take it off` : resource ? (resource.kind === 'luxury' ? 'Luxury' : 'Strategic resource') + `, ${game.rules.tuning.friendTurns} turns` : kind === 6 ? 'The town changes hands for good' : notes[kind] })
   }
   const column = (side) => {
     const { gold, income, resources, borders, towns = [] } = sides[side]
@@ -24,7 +24,7 @@ export const drawDeal = () => {
     const put = terms.filter((t) => t[0] === side && (t[1] < 4 || t[1] === 6)).map(([, kind, what, amount]) => {
       if (kind > 1) return row(side, kind, what, 0, 0, true)
       const step = kind ? 1 : 25, most = kind ? income : gold
-      return fill('deal-amount', { icon: icon('gold'), name: titles[kind], note: notes[kind], code: side * 1000 + kind * 100 + what, amount, less: Math.max(0, amount - step), more: Math.min(most, amount + step), off: amount < most ? '' : 'disabled' })
+      return fill('deal-amount', { icon: icon('gold'), name: titles[kind], note: kind ? `${notes[kind]}, worth ${amount * sides[side].worth[1]}` : notes[kind], code: side * 1000 + kind * 100 + what, amount, less: Math.max(0, amount - step), more: Math.min(most, amount + step), off: amount < most ? '' : 'disabled' })
     })
     return fill('deal-side', { head: side ? `${name} gives` : 'You give', put: put.join('') || fill('deal-nothing'), have: have.join('') || fill('deal-bare') })
   }

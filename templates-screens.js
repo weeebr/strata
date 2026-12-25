@@ -118,7 +118,7 @@ export const templatesScreens = {
   'deal-own': `<button class="k-seal ask" data-act="dealask" {asked}>What would make it work?</button><button class="k-seal" data-act="dealdo" {ready}>Propose deal</button>`,
   'deal-theirs': `<button class="k-seal ask" data-act="dealno">Decline</button><button class="k-seal" data-act="dealdo">Agree</button>`,
   'deal-side': `<section><h3>{head}</h3><div class="put">{put}</div><div class="have">{have}</div></section>`,
-  'deal-row': `<button class="k-row" data-act="term" data-b="{code}" data-n="{n}" aria-pressed="{chosen}"><i style="{art}">{icon}</i><span><b>{name}</b><small>{note}</small></span></button>`,
+  'deal-row': `<button class="k-row" data-act="term" data-b="{code}" data-n="{n}" aria-pressed="{chosen}"><i style="{art}">{icon}</i><span><b>{name}</b><small>{note}</small><em class="worth">{worth}</em></span></button>`,
   'deal-amount': `<div class="k-row amount"><i>{icon}</i><span><b>{name}</b><small>{note}</small></span><button data-act="term" data-b="{code}" data-n="{less}" aria-label="Less {name}">−</button><output>{amount}</output><button data-act="term" data-b="{code}" data-n="{more}" aria-label="More {name}" {off}>+</button></div>`,
   'deal-nothing': `<p class="nothing">Nothing on the table</p>`,
   'deal-bare': `<p class="nothing">Nothing more to give</p>`,

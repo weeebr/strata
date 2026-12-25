@@ -1,8 +1,10 @@
 import { pointers } from './input.js'
-import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, water, yieldNames, yields } from './page.js'
-import { askPanel, barsCity, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, stateStyle, tileText, unitPanel } from './panels.js'
-import { drawMain, gap, goldDots, hostile, leave, neighbours, nextStep, plot, route, trace, turnsAlong } from './play.js'
+import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yieldNames, yields } from './page.js'
+import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, stateStyle, tileText, unitPanel } from './panels.js'
+import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route, trace } from './play.js'
+import { turnsAlong } from './way.js'
 import { drawLeader } from './leader.js'
+import { drawLens, lensView } from './lens.js'
 import { drawNations, hasEnded, standings } from './screens.js'
 import { drawDeal } from './deal.js'
 import { culture, drawGovernment, drawResearch, techRow, turnsToLearn } from './tree.js'
@@ -47,7 +49,7 @@ export const drawTop = () => {
   const c = culture()
   const own = s.nations[0].age, age = game.rules.tuning.ageTurns && s.turn > game.rules.tuning.ageTurns && own !== undefined ? fill('age-mark', { age: ['dark', 'normal', 'golden', 'heroic'][own + 1] }) : ''
   const civic = c && (c.current >= 0 ? `${game.rules.civics[c.current].name}${c.open.find(([id]) => id === c.current)?.[3] > 0 ? `: ${inTurns(c.open.find(([id]) => id === c.current)[3])}` : ''}` : c.open.length ? 'Choose civic' : 'All civics known')
-  paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), gold: s.gold, income: `${s.income < 0 ? '' : '+'}${s.income}` }))
+  paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: s.beyond ? fill('turn-on', { turn: s.turn, age }) : left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), gold: s.gold, income: `${s.income < 0 ? '' : '+'}${s.income}` }))
   const { near, mine } = standings()
   const wars = s.nations.filter((n) => n.war && n.alive).length
   paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { wars }) : '', near: s.ending ? '' : near && fill('near', { mine: mine ? ' mine' : '', near }) }))
@@ -140,7 +142,7 @@ export const drawFrame = () => {
 }
 
 export const advance = () => {
-  if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.moment || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], #menu:popover-open, input:focus, select:focus')) return
+  if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.moment || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
   game.due = 0
   const s = game.state
   if (game.sim || s.ending || localStorage.follow === 'off' || hasEnded(0)) return
@@ -183,7 +185,7 @@ export const drawSide = () => {
   }
   if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
   const managing = city?.owner === 0 && game.manage === city.id
-  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= Math.min(200, game.state.turns - game.state.turn) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) }) : ''
+  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) }) : ''
   document.body.classList.toggle('selected', !!html)
   $('side').hidden = !html
   $('side').classList.toggle('city', city?.owner === 0 && !managing)
@@ -224,7 +226,7 @@ export const drawMarks = () => {
   const unit = selectedUnit(), city = selectedCity()
   if (unit) {
     for (const h of unit.reach ?? []) add(h, 1)
-    for (const [h] of unit.targets ?? []) add(h, 2)
+    for (const h of game.drop?.id === unit.id ? game.drop.hexes : (unit.targets ?? []).map(([at]) => at)) add(h, 2)
     add(unit.hex, 4)
     if (unit.goal >= 0) add(unit.goal, 4)
     for (const h of goldDots(unit)) add(h, 36)
@@ -284,7 +286,7 @@ export const drawLabels = () => {
     const turns = turnsAlong(walker, route(walker.hex, walker.goal))
     label('goal', walker.goal, .4, 'goal', fill('goal', { text: turns ? inTurns(turns) : 'this turn' }))
   }
-  for (const c of game.state.cities) label('c' + c.id, c.hex, 1, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: nationStyle(c.owner), people: c.people, name: c.name, capital: c.capital ? icon('capital') : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
+  for (const c of game.state.cities) label('c' + c.id, c.hex, 1, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: nationStyle(c.owner), people: c.people, name: c.name, capital: c.capital ? icon('capital') : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
   for (const c of game.state.cityStates ?? []) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.mine, name: `${c.name} · ${c.type}`, capital: c.led === 0 ? icon('capital') : '', meter: '' }))
   for (const [key, item] of labels) if (!item.live) {
     item.el.remove()
@@ -354,48 +356,46 @@ export const place = () => {
 
 export const drawOverlay = () => {
   const canvas = $('overlay'), ratio = devicePixelRatio, width = Math.round(innerWidth * ratio), height = Math.round(innerHeight * ratio)
-  const unit = selectedUnit()
-  const settling = unit?.owner === 0 && !game.state.ending && game.rules.units[unit.type].name === 'Settler'
+  const view = lensView()
   const counting = localStorage.yields === 'on'
   if (canvas.counting !== counting) {
     canvas.counting = counting
-    $('lens').setAttribute('aria-pressed', counting)
     $('yields-menu').setAttribute('aria-pressed', counting)
+    $('lens-yields').setAttribute('aria-pressed', counting)
   }
-  if ($('legend').hidden === settling) $('legend').hidden = !settling
-  if (!settling && !counting && !canvas.painted) return
-  canvas.painted = settling || counting
+  drawLens(view)
+  if (!view && !counting && !canvas.painted) return
+  canvas.painted = !!view || counting
   if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
   const pen = canvas.getContext('2d')
   pen.setTransform(1, 0, 0, 1, 0, 0)
   pen.clearRect(0, 0, width, height)
-  if (!settling && !counting) return
+  if (!view && !counting) return
   pen.setTransform(ratio, 0, 0, ratio, 0, 0)
   const projected = [], colours = ['#a6cd7a', '#eda36c', '#e9c35b', '#84c7e0', '#d6aadd']
   const project = h => projected[h] ??= game.world.place(h, .05)
-  const near = (t, fits) => fits(t) || neighbours(t.hex).some((h) => game.tiles[h] && fits(game.tiles[h]))
-  if (settling && game.settle?.state !== game.state) {
-    game.settle = { state: game.state, colour: game.tiles.map((tile) => !tile || water.includes(tile.terrain) ? '' : barsCity(tile.hex) ? '#e0503f' : near(tile, (t) => t.river >= 0 || t.terrain === 2) ? '#4fbf5a' : near(tile, (t) => t.terrain < 3) ? '#4cc3c9' : '#e8dfc8') }
-  }
   for (const tile of game.tiles) {
     if (!tile) continue
     const [x, y, depth] = project(tile.hex)
     if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
     const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
     for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
-    if (settling && !water.includes(tile.terrain)) {
-      const colour = game.settle.colour[tile.hex]
+    const tint = view?.colour[tile.hex]
+    if (tint) {
+      const inset = view.outline ? .92 : 1
       pen.beginPath()
       for (let k = 0; k < 6; k++) {
         const [ax, ay] = sides[k], [bx, by] = sides[(k + 1) % 6]
-        pen.lineTo(x + ((x + ax + bx) / 3 - x) * .92, y + ((y + ay + by) / 3 - y) * .92)
+        pen.lineTo(x + ((x + ax + bx) / 3 - x) * inset, y + ((y + ay + by) / 3 - y) * inset)
       }
       pen.closePath()
-      pen.fillStyle = colour + '59'
-      pen.strokeStyle = colour
-      pen.lineWidth = 2
+      pen.fillStyle = tint + (view.outline ? '59' : '66')
       pen.fill()
-      pen.stroke()
+      if (view.outline) {
+        pen.strokeStyle = tint
+        pen.lineWidth = 2
+        pen.stroke()
+      }
     }
     if (!counting) continue
     const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .2))

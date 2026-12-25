@@ -129,7 +129,8 @@
             [href="#i-ranged"],
             [href="#i-spear"],
             [href="#i-mounted"],
-            [href="#i-siege"]
+            [href="#i-siege"],
+            [href="#i-air"]
           )
         ) {
         width: 96px;
@@ -162,7 +163,8 @@
             [href="#i-ranged"],
             [href="#i-spear"],
             [href="#i-mounted"],
-            [href="#i-siege"]
+            [href="#i-siege"],
+            [href="#i-air"]
           )
         )
         > .icon {

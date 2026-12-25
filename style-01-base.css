@@ -288,6 +288,9 @@
       .banner.low .meter > i {
         background: #ff5341;
       }
+      .banner .meter.walls > i {
+        background: #c3ccd8;
+      }
       .banner > span {
         display: flex;
         align-items: center;

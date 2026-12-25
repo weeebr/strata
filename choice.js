@@ -1,6 +1,7 @@
 import { say } from './link.js'
 import { $, fill, game, inTurns, paint } from './page.js'
-import { choose, route, turnsAlong } from './play.js'
+import { choose, route } from './play.js'
+import { swapMate, turnsAlong } from './way.js'
 
 let eat = false
 
@@ -15,7 +16,7 @@ export const closeChoice = () => {
 export const askAt = (unit, hex, words, other, why = '') => {
   const card = $('choice'), path = words ? route(unit.hex, words[2]) : []
   const turns = words && (words[0] === 'go' || !unit.moves) ? turnsAlong(unit, path) : 0
-  const walk = why ? 'Move next to it' : { city: 'Move in', unit: 'Move here', tile: 'Go there' }[other.kind]
+  const walk = swapMate(unit, hex) ? 'Swap places' : why ? 'Move next to it' : { city: 'Move in', unit: 'Move here', tile: 'Go there' }[other.kind]
   const look = { city: 'Open city', unit: `Select ${game.rules.units[other.type]?.name}`, tile: 'Tile info' }[other.kind]
   paint(card, fill('choice', { why, walk: turns ? `${walk}, ${inTurns(turns)}` : walk, off: words ? '' : ' hidden', other: look }))
   card.hidden = false

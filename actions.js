@@ -1,8 +1,8 @@
 import { backPedia, followPedia, openPedia, pickKind, pickPedia } from './pedia.js'
-import { float, draw, drawSide, place } from './hud.js'
+import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
-import { endMoment, showMoment, soundOn, wake } from './moments.js'
+import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
 import { $, beside, game, inTurns, nationName, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
 import { drawHint, drawNews } from './panels.js'
 import { choose, nextIdle, note } from './play.js'
@@ -10,6 +10,9 @@ import { drawLeader, openLeader } from './leader.js'
 import { openRoll } from './roll.js'
 import { confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
 import { drawDeal } from './deal.js'
+import './find.js'
+import { setLens } from './lens.js'
+import { produce, reorder, toggleQueue } from './queue.js'
 import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch } from './tree.js'
 
 export const actions = {
@@ -79,6 +82,7 @@ export const actions = {
     sound.play('select')
     place()
   },
+  lens: ({ b }) => setLens(b),
   offer: () => choose({ kind: 'offer', id: selectedCity().id }, -1),
   land: () => choose({ kind: 'land', id: selectedCity().id }, -1),
   deal: async ({ b }) => {
@@ -106,6 +110,13 @@ export const actions = {
   answer: ({ b, verb }) => say([verbs.answer, +b, +verb]),
   still: () => nextIdle(),
   order: ({ verb, b }) => {
+    if (verb === 'aim') {
+      const unit = selectedUnit()
+      game.drop = { id: unit.id, verb: b, hexes: unit[b] }
+      Object.assign(unit, { targets: [], reach: [] })
+      drawMarks()
+      return note('Choose a red tile.')
+    }
     if (!['clear', 'harvest', 'plant'].includes(verb)) return say(verb === 'explore' || verb === 'goto' ? ['go', selectedUnit().id, verb === 'goto' ? +b : -1] : [verbs[verb], selectedUnit().id, +(b ?? 0)])
     const { id, hex, chores } = selectedUnit(), [, , food, production] = chores.find(([done]) => done === verbs[verb])
     const run = async () => {
@@ -125,19 +136,12 @@ export const actions = {
     const id = selectedUnit().id
     confirmThen('Disband this unit? It is gone for good.', 'Disband', () => say([verbs.disband, id, 0]))
   },
-  produce: ({ b }) => {
-    const city = selectedCity(), queued = game.queuing === city.id
-    game.queuing = undefined
-    $('side').querySelector('.scroll').scrollTo(0, 0)
-    say(queued ? [verbs.next, city.id, +b === city.next ? -1 : +b] : [verbs.produce, city.id, +b])
-  },
+  produce: ({ b }, button, event) => produce(+b, event),
+  move: ({ b }) => reorder(+b),
   buy: () => say([verbs.buy, selectedCity().id, 0]),
   buyrow: ({ b }) => say([verbs.shop, selectedCity().id, +b]),
   focus: ({ b }) => say([verbs.focus, selectedCity().id, +b]),
-  then: () => {
-    game.queuing = game.queuing === selectedCity().id ? undefined : selectedCity().id
-    draw()
-  },
+  then: () => toggleQueue(),
   route: ({ b }) => say([verbs.route, selectedCity().id, +b]),
   envoy: ({ b }) => say([verbs.envoy, +b, 0]),
   news: ({ b }) => game.world.focus(+b),
@@ -167,11 +171,13 @@ export const actions = {
     $('keys').showModal()
   },
   ages: () => showMoment(game.state, game.state, true),
+  vow: (d, button) => takeVow(button),
   dedicate: async (d) => {
     await say([verbs.dedicate, +d.b, 0])
     if (game.state.nations[0].vowed) showMoment(game.state, game.state, true)
   },
-  gomoment: () => {
+  gomoment: (d, button) => {
+    if (game.moment.picks && !button.classList.contains('vow')) return
     const { hex, open } = game.moment
     endMoment()
     if (hex >= 0) game.world.focus(hex)
@@ -332,6 +338,10 @@ export const actions = {
   },
   war: ({ b }) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b)),
   peace: ({ b }) => say([verbs.peace, +b, 0]),
+  onward: () => {
+    $('end').close()
+    say([verbs.onward, 0, 0])
+  },
   again: ({ b }) => {
     $('end').close()
     const s = game.state

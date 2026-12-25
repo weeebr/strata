@@ -95,7 +95,7 @@ export const drawNations = () => {
     const from = ownCities()[0]?.hex ?? s.start
     const spot = (towns.length ? towns : s.units.filter((u) => u.owner === i)).toSorted((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
     const show = n.alive && spot ? fill('show', { hex: spot.hex }) : ''
-    const deal = i && n.alive && !s.ending && !game.pair ? fill('deal-open', { nation: i, label: n.war ? 'Offer peace' : 'Make a deal' }) : ''
+    const deal = i && n.alive && !s.ending && !game.pair ? fill('deal-open', { nation: i, label: n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal' }) : ''
     const war = !i || !n.alive || s.ending ? '' : !n.war ? fill('war-open', { nation: i, off: n.canWar ? '' : ' disabled', why: n.canWar ? '' : whyNoWar(i) }) : game.pair ? fill('peace-pair', { nation: i, label: n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace', off: n.canPeace ? '' : ' disabled' }) : ''
     return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${i && leaderOf(i) ? `${leaderOf(i).name}. ` : ''}${status}${!n.alive && leaderOf(i) ? `. \u201c${leaderOf(i).lines.defeat}\u201d` : ''}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: war + deal + show })
   }).join('')
@@ -135,7 +135,7 @@ export const standings = () => {
   const ways = [
     ...space < 0 ? [] : [{ key: 'science', name: 'Science', short: `First to learn ${r.techs[space].name}`, you: studied(0), rival: met.length && [sage, ...studied(sage)], alert: !!flying, take: `Be the first to learn ${r.techs[space].name}.`, stop: 'Take their capital while they study it, or finish first.' }],
     { key: 'conquest', name: 'Domination', short: 'Hold every capital', you: capitalText(0), rival: met.length && [capitalLead, ...capitalText(capitalLead)], alert: met.some((i) => held(i) > 1 && held(i) === count - 1), take: 'Hold the capital of every nation at the same time.', stop: 'Keep your capital: walls and a soldier inside.' },
-    { key: 'score', name: 'Points', short: `Most when turn ${s.turns} ends, ${Math.max(0, s.turns - s.turn)} turns left`, you: [met.length ? `${s.nations[0].score}, ${gap < 0 ? -gap + ' behind' : gap ? 'ahead by ' + gap : 'level'}` : `${s.nations[0].score}`, -1], rival: met.length && [scoreLead, `${s.nations[scoreLead].score}`, -1], take: `Have the most points when turn ${s.turns} ends.`, stop: 'Grow, research, raise culture and do great deeds.', moonLine },
+    { key: 'score', name: 'Points', short: s.beyond ? 'The game is decided, you play on' : `Most when turn ${s.turns} ends, ${Math.max(0, s.turns - s.turn)} turns left`, you: [met.length ? `${s.nations[0].score}, ${gap < 0 ? -gap + ' behind' : gap ? 'ahead by ' + gap : 'level'}` : `${s.nations[0].score}`, -1], rival: met.length && [scoreLead, `${s.nations[scoreLead].score}`, -1], take: `Have the most points when turn ${s.turns} ends.`, stop: 'Grow, research, raise culture and do great deeds.', moonLine },
   ]
   const soon = flying ? `${nationName(flying)} wins in ${inTurns(s.nations[flying].study)}` : met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} needs 1 more capital` : ''
   const mine = s.nations[0].study >= 0 ? `You win in ${inTurns(s.nations[0].study)}` : held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
@@ -193,6 +193,7 @@ export const openEnd = () => {
   const [rival, at] = ranked.filter(([n, i]) => i && n.alive).sort(([a], [b]) => b.score - a.score)[0] ?? []
   const sim = !!game.sim
   $('end').classList.toggle('sim', sim)
+  $('end-onward').hidden = sim || gone || !!s.beyond
   Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space && s.winner === 0 })
   $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} masters ${space.toLowerCase()}` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. You had ${game.rules.techs.length - 1 - s.techs.length} technologies to go. ` : ''
@@ -304,6 +305,7 @@ export const openLog = () => {
 
 export const load = async (path, body) => {
   if (game.busy) return
+  if (path === '/new') localStorage.lens = ''
   stopSim()
   game.busy = true
   game.following = false
@@ -403,7 +405,7 @@ $('home').addEventListener('close', () => {
 export const drawHome = async () => {
   const s = game.state, paired = ['playing', 'lost'].includes(game.pair?.phase)
   const own = paired ? (await request('/runs').catch(() => [])).find((r) => !r.two && !r.current && r.result.startsWith('running')) : null
-  const fresh = paired ? !own : s.turn === 1 && !s.cities.length
+  const fresh = paired ? !own : s.idle
   game.own = own?.run ?? null
   $('home-together').hidden = !paired
   if (paired) $('home-together').textContent = s.ending ? 'See the result' : `Continue with ${otherName()}, turn ${s.turn}`
@@ -461,7 +463,7 @@ export const pulse = () => {
 
 export const drawSim = () => {
   const { view, nations } = game.state.watch
-  paint($('sim-nations'), nations.map(([type, alive], i) => fill(alive ? 'sim-nation' : 'sim-gone', { i, on: i === view, nation: fill('nation', { colour: css(fixedColours[game.rules.nations[type].name]) }), name: game.rules.nations[type].name })).join(''))
+  paint($('sim-nations'), nations.map(([type, alive], i) => fill(alive ? 'sim-nation' : 'sim-gone', { i, on: i === view, nation: fill('nation', { colour: css(game.colours[i] ?? fixedColours[game.rules.nations[type].name]) }), name: game.rules.nations[type].name })).join(''))
   for (const button of $('sim-pace').children) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.simPace ?? 'fast'))
   $('simbar').hidden = false
 }

@@ -113,6 +113,7 @@ export const modelsWorks = {
   }),
   matterhorn: shape((p) => {
     const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
+    for (let k = 0; k < 18; k++) { const a = k * 2.4, d = .48 + .34 * Math.sqrt((k + .5) / 18), w = .32 - d * .18; crag(p, Math.cos(a) * d, Math.sin(a) * d, w, .34 - d * .24 + .1 * jolt(k), k + 4, [0x857a6e, 0x6f665c, 0x968d83], k % 3 ? 0 : 0xeef3f7) }
     const spine = [[0, -.08, 0, .86], [.01, .24, 0, .62], [.02, .55, 0, .43], [.04, .86, -.01, .3], [.08, 1.18, -.01, .2], [.13, 1.44, -.02, .14], [.23, 1.76, -.03, 0]]
     const rows = spine.map(([x, y, z, r], k) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + .25, out = r * ([1, .74, .66][i % 3] + jolt(k * 17 + i) * .16); return [x + Math.cos(a) * out, y + (k && r ? jolt(k * 31 + i) * .09 : 0), z + Math.sin(a) * out] }))
     for (let k = 0; k < 6; k++) for (let i = 0; i < 12; i++) {
@@ -123,14 +124,15 @@ export const modelsWorks = {
   }),
   torres: shape((p) => {
     const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
-    for (const [x, z, w, h, seed] of [[-.4, -.04, .3, .34, 3], [0, -.16, .4, .46, 11], [.42, -.02, .3, .32, 7], [-.16, .1, .24, .2, 19], [.22, .12, .22, .18, 23]]) crag(p, x, z, w, h, seed, [0x8d867c, 0x7d766d, 0x999187])
-    for (const [x, z, h, r, lean, seed] of [[-.34, .02, 1.2, .16, -.03, 1], [.01, -.1, 1.66, .2, .02, 5], [.36, .03, 1.38, .15, .05, 9]]) {
-      const rows = [[.16, 1.35], [.42, 1.02], [h * .62, .9], [h * .82, .8], [h * .93, .62], [h, .18]].map(([y, k], j) => Array.from({ length: 7 }, (_, i) => { const a = i / 7 * Math.PI * 2 + seed, out = r * k * (1 + jolt(seed * 13 + i) * .5 + jolt(j * 29 + i) * .14); return [x + lean * y + Math.cos(a) * out, y + (j > 3 ? jolt(seed * 7 + i) * .12 : 0), z + Math.sin(a) * out] }))
-      for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) {
-        const n = (i + 1) % 7, a = rows[j][i], b = rows[j][n], c = rows[j + 1][n], d = rows[j + 1][i], out = [a[0] + b[0] - 2 * x, .2, a[2] + b[2] - 2 * z]
-        p.paint(j > 2 ? [0x64534a, 0x54463f][i % 2] : [0xd9ae85, 0xc99a74, 0xe2bc95][(i + j) % 3]); p.face3(a, b, c, out); p.face3(a, c, d, out)
+    for (let k = 0; k < 22; k++) { const a = k * 2.4, d = .12 + .62 * Math.sqrt((k + .5) / 22), w = .3 - d * .2; crag(p, Math.cos(a) * d * 1.15, Math.sin(a) * d * .75 - .08, w, (.6 - d * .6) * (.8 + .5 * jolt(k + 3)) + .06, k + 2, [0x827b73, 0x6f6962, 0x948d84], k % 4 ? 0 : 0xeef3f7) }
+    for (const [x, z, h, r, lean, seed] of [[-.27, .0, .8, .17, -.04, 1], [0, -.09, 1.1, .2, .02, 5], [.28, .02, .92, .16, .06, 9], [.45, -.06, .58, .11, .03, 13], [-.45, -.08, .5, .12, -.02, 17]]) {
+      const rows = [[.08, 1.5], [.28, 1.12], [h * .5, .98], [h * .66, .9], [h * .78, .74], [h * .9, .6], [h, .26]].map(([y, k], j) => Array.from({ length: 11 }, (_, i) => { const a = i / 11 * Math.PI * 2 + seed, out = r * k * (1 + jolt(seed * 13 + i) * .55 + jolt(j * 29 + i + seed) * .42 - (i % 3 === 1 ? .28 : 0)); return [x + lean * y + Math.cos(a) * out, y + (j ? jolt(seed * 7 + i * 3 + j) * (j > 4 ? .2 : .11) : 0), z + Math.sin(a) * out * .8] }))
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 11; i++) {
+        const n = (i + 1) % 11, a = rows[j][i], b = rows[j][n], c = rows[j + 1][n], d = rows[j + 1][i], out = [a[0] + b[0] - 2 * x, .2, a[2] + b[2] - 2 * z]
+        const crack = i % 3 === 0 || i % 3 === 1, snow = crack && jolt(seed * 3 + i * 5 + j * 11) > (j < 2 ? -.05 : .28)
+        p.paint(snow ? 0xe9eff4 : crack ? [0x776a61, 0x6a5f58][(i + j) % 2] : [0xb59a83, 0xa58c78, 0xc2a993, 0x9b8676][(i * 2 + j + (jolt(i + j * 7) > 0)) % 4]); p.face3(a, b, c, out); p.face3(a, c, d, out)
       }
-      for (let i = 0; i < 7; i++) { p.paint(0x54463f); p.face3(rows[5][i], rows[5][(i + 1) % 7], [x + lean * h, h + .04, z], [0, 1, 0]) }
+      for (let i = 0; i < 11; i++) { p.paint(jolt(seed + i * 9) > .15 ? 0xe9eff4 : 0x6a5f58); p.face3(rows[6][i], rows[6][(i + 1) % 11], [x + lean * h, h + .02 + jolt(seed * 5) * .08, z], [0, 1, 0]) }
     }
   }),
   halfDome: shape((p) => {
@@ -144,7 +146,7 @@ export const modelsWorks = {
       const cut = (u, v) => [at(0, v)[0] * (1 - u / 3), at(0, v)[1], u && u < 6 ? jolt(u * 5 + v) * .05 : 0]
       p.paint([0xe4e0d7, 0xd6d2c9, 0xcbc6bc, 0xdad5cb][(i * 3 + (j >> 1)) % 4]); p.face3(cut(i, j), cut(i + 1, j), cut(i + 1, j + 1), [0, 0, 1]); p.face3(cut(i, j), cut(i + 1, j + 1), cut(i, j + 1), [0, 0, 1])
     }
-    for (const [x, z, w, h, seed] of [[-.3, .05, .1, .12, 31], [.27, .07, .09, .1, 37], [.04, .1, .08, .07, 41]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
+    for (const [x, z, w, h, seed] of [[-.34, .05, .2, .2, 31], [.3, .07, .18, .16, 37], [.04, .1, .12, .09, 41], [-.46, -.14, .22, .34, 61], [.42, -.18, .2, .3, 67], [-.1, .14, .09, .06, 71]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
   }),
   capitan: shape((p) => {
     const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5

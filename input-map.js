@@ -3,6 +3,7 @@ import { actions } from './actions.js'
 import { draw, drawMarks, inSight, spot } from './hud.js'
 import { catchUp } from './link.js'
 import { passBy, wake } from './moments.js'
+import { lensKeys, nextLens } from './lens.js'
 import { $, game, labels, markTouched, narrow, nationName, selectedCity, selectedUnit, tips } from './page.js'
 import { drawHint, drawHover } from './panels.js'
 import { choose, leave, marked, neighbours, nextIdle, order, plot, press, refuse, select, tap, trace } from './play.js'
@@ -116,8 +117,8 @@ $("map").addEventListener("pointerup", (e) => {
   }
   const key = drag.key && labels.has(drag.key) ? drag.key : null;
   const hex = key ? labels.get(key).hex : game.world.pick(e.clientX, e.clientY);
-  if (!mouse) tap(hex, key);
-  else if (drag.button === 2) order(hex);
+  if (game.drop || drag.button === 2) order(hex);
+  else if (!mouse) tap(hex, key);
   else if (game.nudged === game.sel || !marked(hex)) select(hex, key);
   else {
     game.nudged = game.sel;
@@ -176,8 +177,8 @@ addEventListener(
         e.clientY < box.top ||
         e.clientY > box.bottom);
     shut =
-      !!document.querySelector("#menu:popover-open") &&
-      !e.target.closest("#menu, [popovertarget]");
+      !!document.querySelector('[popover=""]:popover-open') &&
+      !e.target.closest('[popover=""], [popovertarget]');
     if (game.allNews && !e.target.closest("#news, #map")) leave();
     passBy(e.target);
   },
@@ -254,9 +255,9 @@ for (const gesture of ["pointerup", "keydown"])
 addEventListener("popstate", () => {
   if (leaving) return;
   const top = [
-    ...document.querySelectorAll("dialog[open]:not(#home), #menu:popover-open"),
+    ...document.querySelectorAll('dialog[open]:not(#home), [popover=""]:popover-open'),
   ].at(-1);
-  if (top) return top.id === "menu" ? top.hidePopover() : top.close();
+  if (top) return top.popover === "auto" ? top.hidePopover() : top.close();
   if (game.moment || game.allNews || game.armed >= 0 || game.full || game.sel)
     return leave();
   if (!$("home").open) refuse("Go back once more to leave the game.");
@@ -333,7 +334,7 @@ addEventListener("keydown", (e) => {
       culture()?.governments.length && (() => actions.tab({ b: "government" })),
     v: actions.nations,
     l: openLog, p: openRoll,
-    y: actions.yields,
+    y: actions.yields, o: nextLens, ...lensKeys,
     i: () => openPedia(tips.entry()),
     "?": () => $("keys").showModal(),
   }[key];
@@ -343,8 +344,7 @@ addEventListener("keydown", (e) => {
     g: "government",
     v: "nations",
     l: "log", p: "log",
-    y: "lens",
-    i: "pedia",
+    y: "lens", o: "lens", 4: "lens", 5: "lens", 6: "lens", i: "pedia",
     "?": "keys",
   }[key];
   if (
@@ -408,9 +408,9 @@ addEventListener("keydown", (e) => {
   }
   const onControl = e.target.closest("button, input, select");
   if (key === "Enter" || key === " ") {
-    if (onControl) return;
+    if (onControl && !e.shiftKey) return;
     e.preventDefault();
-    if (!e.repeat) press();
+    if (!e.repeat) press(e.shiftKey && key === "Enter");
     return;
   }
   if (e.target.closest("input, select")) return;
