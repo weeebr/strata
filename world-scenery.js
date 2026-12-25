@@ -49,7 +49,6 @@ export const sceneryWorld = (live) => {
     const steam = (dx, dz, up, size) => { for (let j = 0; j < 5; j++) put('plume', X[h] + dx, Z[h] + dz, size - j * .12, 0, { y: heightOf(X[h] + dx, Z[h] + dz) + up + j * .05, phase: j / 5, range: 1 }) }
     if (wet) {
       if (feature === 'Ice') put(`pack${Math.floor(roll(0, 83) * 3)}`, X[h], Z[h], 1, Math.floor(roll(0, 85) * 6) * Math.PI / 3, { y: 0 })
-      if (feature === 'Reef') for (let i = 0; i < 12; i++) { const [x, z] = spot(i, 80, .62); put('coral', x, z, 1.3 + roll(i, 81) * .8, roll(i, 82) * 6, { y: .003 }) }
       if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
       if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
       if (work === 'Offshore Oil Rig') { put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 }); put('derrick', X[h], Z[h], 1.4, heading, { y: .16 }) }

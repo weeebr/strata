@@ -476,3 +476,9 @@
           min-width: 44px;
         }
       }
+@media (min-width: 701px) and (max-width: 900px) {
+  #status #stats > *,
+  #status #open-research {
+    padding-inline: 6px;
+  }
+}

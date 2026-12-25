@@ -15,6 +15,7 @@
 .loud input {
   width: 120px;
   height: 44px;
+  touch-action: none;
   accent-color: var(--brass);
 }
 .loud button.quiet.square {
@@ -24,6 +25,17 @@
   height: 44px;
   min-height: 44px;
   padding: 0;
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  #menu:popover-open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    width: min(460px, calc(100vw - 16px));
+  }
+  #menu:popover-open hr {
+    display: none;
+  }
 }
 #home .loud button.quiet.square[aria-pressed],
 #menu .loud button.quiet.square[aria-pressed] {

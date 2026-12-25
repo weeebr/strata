@@ -1,6 +1,6 @@
 import { drawSide } from './hud.js'
 import { $, game } from './page.js'
-import { choose } from './play.js'
+import { choose, leave } from './play.js'
 
 const sheets = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)')
 const settle = 200
@@ -47,22 +47,22 @@ const stopAt = (sheet, full, down) => {
 
 const shutSheet = (sheet) => glide(sheet, sheet.offsetHeight + 24, () => {
   free(sheet)
-  if (sheet.id === 'war') return sheet.close()
   game.full = false
-  choose(game.back, -1)
+  choose(sheet.id === 'war' ? null : game.back, -1)
+  game.due = 0
+  if (sheet.id === 'war') sheet.close()
 })
 
 let hold = null
 
 const start = (sheet, e) => {
-  if (!sheets.matches || e.touches.length > 1) return
-  hold = null
+  if (e.touches.length > 1) return
   const { clientX, clientY } = e.touches[0]
-  hold = { sheet, x: clientX, y: clientY, from: clientY, target: e.target, dragging: false, trail: [[e.timeStamp, clientY]] }
+  hold = { sheet, x: clientX, y: clientY, from: clientY, target: e.target, atTop: scrollers(e.target, sheet).every((list) => list.scrollTop <= 0), dragging: false, trail: [[e.timeStamp, clientY]] }
 }
 
 const move = (e) => {
-  if (!hold || e.touches.length > 1) return
+  if (!hold || !sheets.matches || e.touches.length > 1) return
   const { sheet } = hold, { clientX, clientY } = e.touches[0]
   if (!hold.dragging) {
     const dx = clientX - hold.x, dy = clientY - hold.y
@@ -93,6 +93,10 @@ const move = (e) => {
 const end = (e) => {
   const held = hold
   hold = null
+  if (!sheets.matches && held?.sheet.id === 'side' && held.atTop && e.changedTouches[0].clientY - held.from > 60) {
+    leave()
+    game.due = 0
+  }
   if (!held?.dragging) return
   if (e.cancelable) e.preventDefault()
   const { sheet, full, trail } = held

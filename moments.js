@@ -5,6 +5,7 @@ import { openLeader } from './leader.js'
 import { capitalsHeld, openNations } from './screens.js'
 import { openResearch, unlocks } from './tree.js'
 import { emergencyMoments } from './emergency.js'
+import { gap } from './play.js'
 import standIns from './pictures.js'
 import { sayings } from './sayings.js'
 import { askAhead } from './ahead.js'
@@ -162,8 +163,10 @@ export const greatMoments = (state, before) => {
   for (const declared of all(7, 'declared war on you')) {
     const rival = actor(declared[3]), name = nationName(rival)
     const ruler = leaderOf(rival)
-    const front = state.cities.find((c) => c.owner === rival)?.hex ?? state.units.find((u) => u.owner === rival)?.hex
-    if (rival > 0) found.push({ id: 13, stage: true, stays: true, go: front >= 0 ? 'Go to the front' : 'Open Nations', face: `url(portrait-${state.nations[rival].type}.webp)`, scene: `bg-nation-${state.nations[rival].type}`, owner: rival, symbol: 'capital', headline: `${name} declares war`, sentence: ruler ? `\u201c${ruler.lines.war}\u201d` : '', numbers: ruler?.name ?? '', time: 6000, hex: front, open: openNations })
+    const held = [...state.cities, ...state.units], mine = held.filter((x) => x.owner === 0)
+    const near = (hex) => Math.min(...mine.map((m) => gap(m.hex, hex)))
+    const front = held.filter((x) => x.owner === rival).sort((a, b) => near(a.hex) - near(b.hex))[0]?.hex
+    if (rival > 0) found.push({ id: 13, stage: true, stays: true, go: front >= 0 ? 'Go to the front' : 'Nations', face: `url(portrait-${state.nations[rival].type}.webp)`, scene: `bg-nation-${state.nations[rival].type}`, owner: rival, symbol: 'capital', headline: `${name} declares war`, sentence: ruler ? `\u201c${ruler.lines.war}\u201d` : '', numbers: ruler?.name ?? '', time: 6000, hex: front, open: openNations })
   }
   const peace = news(8, 'Peace with '), friend = peace ? state.nations.findIndex((n, i) => i && n.type >= 0 && peace[3] === `Peace with ${nationName(i)}`) : 0
   if (friend > 0) found.push({ id: 15, scene: 'm-peace', owner: friend, symbol: 'capital', headline: `Peace with ${nationName(friend)}`, sentence: leaderOf(friend) ? `${leaderOf(friend).name}: “${leaderOf(friend).lines.peace}”` : 'The fighting is over.', numbers: '', time: 6000, open: openNations })

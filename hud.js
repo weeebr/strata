@@ -73,7 +73,7 @@ export const advance = () => {
   const unit = selectedUnit()
   if (unit?.owner === 0 && unit.id === game.worked && unit.moves > 0 && unit.goal < 0 && !unit.asleep && !unit.rest && !unit.exploring && !game.passed.has(`stay${unit.id}:${s.turn}`) && !game.passed.has(`next${unit.id}:${s.turn}`)) return
   const step = nextStep()
-  if (step.label === 'End turn') return
+  if (step.label === 'End turn' || step.sel?.kind === 'deal' || step.sel?.kind === 'pick' && game.warned.has(`pick${step.sel.id}:${s.turn}`)) return
   const settler = step.label === 'Found city' && !step.sel && ownUnits().find((u) => u.found)
   const sel = settler ? { kind: 'unit', id: settler.id, type: settler.type, owner: 0 } : step.sel
   if (!sel) {
@@ -208,7 +208,7 @@ export const drawLabels = () => {
   for (const [order, u] of units.entries()) {
     const kind = game.rules.units[u.type], row = inside.get(u.hex)
     const picked = game.sel?.kind === 'unit' && game.sel.id === u.id
-    label('u' + u.id, u.hex, row ? 1 : .55, `badge${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
+    label('u' + u.id, u.hex, row ? 1 : .55, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
   }
   if (['offer', 'land'].includes(game.sel?.kind)) {
     const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id)

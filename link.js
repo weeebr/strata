@@ -1,4 +1,5 @@
 import { createWorld } from './world.js'
+import { lapsed } from './emergency.js'
 import { draw, drawLabels, float, inSight, place, strike } from './hud.js'
 import { drawFrame } from './minimap.js'
 import { pointers } from './input.js'
@@ -92,6 +93,7 @@ export const receive = (state) => {
   const work = state.cities.filter((c) => c.owner === 0 && c.buy && c.item >= 0).sort((a, b) => b.price - a.price)[0]
   const nagged = game.log.findLast(([, hex]) => hex === -3)?.[0] ?? 0
   if (work && state.gold >= 150 && before?.turn < state.turn && state.turn - Math.max(nagged, game.bought) >= 8) fresh.push([18, -3, 0, `You have ${state.gold} gold, enough to finish the ${itemName(work.item)} in ${work.name}.`])
+  fresh.push(...lapsed(state, before))
   const span = game.rules.tuning.ageTurns, mine = state.nations[0]
   if (span && mine.age !== undefined && before?.run === state.run && Math.floor((state.turn - 1) / span) > Math.floor((before.turn - 1) / span)) fresh.push([17, -1, 0, `A new age: yours is ${['a dark one', 'a normal one', 'golden', 'heroic'][mine.age + 1]}.`])
   for (const u of state.units) {

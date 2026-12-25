@@ -97,10 +97,10 @@ export const drawGovernment = () => {
   $('government-free').textContent = first ? '' : `${c.free ? 'Changes are free this turn.' : `Changes cost ${c.price} gold.`}${c.unrest ? ` Unrest: ${inTurns(c.unrest)}.` : ''}${!c.free && short ? ` ${short}.` : ''}`
   const card = (i, values) => {
     const total = cardYields([i]).flatMap((n, y) => n ? [`+${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
-    return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind === 'economic' ? 'e' : 'm', name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values })
+    return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind[0], name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values })
   }
   const rows = [0, 1, 2].map((row) => {
-    const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], pressed: String(i === game.slot), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], kind: r.cards[draft[i]].kind === 'economic' ? 'e' : 'm', name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
+    const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], pressed: String(i === game.slot), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], kind: r.cards[draft[i]].kind[0], name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
     return holders && fill('bench', { kind: ['m', 'e', 'w'][row], icon: slotSigns[row], holders })
   }).join('')
   const hand = c.cards.filter((i) => !game.cardKind || r.cards[i].kind === game.cardKind).sort((a, b) => r.cards[b].kind.localeCompare(r.cards[a].kind)).map((i) => {

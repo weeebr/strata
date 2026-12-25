@@ -165,6 +165,21 @@
   inset: -12px;
 }
 
+@media (pointer: coarse) {
+  .banner > span::after {
+    inset: -20px 0 0;
+  }
+  .badge.spent > span::after {
+    inset: -12px;
+  }
+  .badge.housed > span::after {
+    inset: -2px auto auto 50%;
+    width: 44px;
+    height: 44px;
+    transform: translateX(-50%);
+  }
+}
+
 @media (max-width: 700px) {
   #side.city .foot {
     margin-inline: var(--s1);

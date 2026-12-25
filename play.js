@@ -284,7 +284,7 @@ export const choose = (sel, hex) => {
   if (sel?.kind !== 'city' || sel.id !== game.manage) game.manage = -1
   if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? `select ${game.rules.units[game.state.units.find((u) => u.id === sel.id)?.type]?.name}` : 'select')
   const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
-  if (left && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
+  if (left && !['pick', 'deal'].includes(left.sel.kind) && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
   clearTimeout(game.glide)
   game.due = !sel && ['offer', 'land', 'spend', 'pick'].includes(game.sel?.kind) ? performance.now() + 250 : 0
   game.full = false

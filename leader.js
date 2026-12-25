@@ -1,4 +1,4 @@
-import { $, fill, game, inTurns, nationName, ownCities, paint, leaderOf, warTerms } from './page.js'
+import { $, fill, game, inTurns, nationName, ownCities, paint, leaderOf, sound, warTerms } from './page.js'
 import { gap } from './play.js'
 import standIns from './pictures.js'
 
@@ -6,6 +6,8 @@ export const openLeader = (nation) => {
   game.leader = nation
   drawLeader()
   $('leader').showModal()
+  sound.bed(`leader ${game.state.nations[nation].type}`)
+  $('leader').addEventListener('close', () => sound.bed(), { once: true })
 }
 
 export const whyNoWar = (i) => {

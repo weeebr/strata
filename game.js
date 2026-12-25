@@ -92,7 +92,7 @@ requestAnimationFrame(() =>
     import("./sound.js").then((module) => {
       const made = module.createSound();
       bindSound(made);
-      if (localStorage.audio !== "off") made.prepare();
+      if (localStorage.audio !== "off") made.warm();
       sound.volume(+(localStorage.volume ?? 0.8));
       if ($("home").open) sound.bed("menu");
     }),

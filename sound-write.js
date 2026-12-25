@@ -1,4 +1,4 @@
-import { orchestra, ostinato, scenes, theme, war } from './sound-score.js'
+import { nations, orchestra, ostinato, scenes, theme, war } from './sound-score.js'
 
 export const beats = (line) => line.split(' ').reduce((sum, word) => sum + +(word.split(':')[1] ?? 1), 0)
 
@@ -41,6 +41,7 @@ export const compose = (kind, { n, count, weights, era, theirs, racing }) => {
   const scene = scenes[kind.slice(4)]
   if (kind.startsWith('bed ') && scene) return { beat: scene.beat, lines: [scene.lines, ...scene.else ?? []][count % (1 + (scene.else?.length ?? 0))] }
   if (kind === 'theme') return theme
+  if (kind.startsWith('bed leader ')) return compose('growth', { n: nations[+kind.slice(11) % nations.length], count: count % 2, weights, era })
   if (kind === 'war') {
     const lines = { ...war.lines, ...[
       {},

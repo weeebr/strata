@@ -489,3 +489,9 @@
         padding-bottom: var(--s2);
         border-bottom: 1px solid #c9a45c33;
       }
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 501px) {
+  #legend {
+    bottom: auto;
+    top: calc(var(--top) + var(--s3));
+  }
+}

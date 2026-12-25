@@ -29,26 +29,17 @@ export const modelsWorks = {
     for (const s of [1, -1]) { p.paint(0x6d7072, 'stone'); p.face3([s * .115, .016, -.09], [s * .115, .016, .09], [s * .2, .1, .09], [-s, 1, 0]); p.face3([s * .115, .016, -.09], [s * .2, .1, .09], [s * .2, .1, -.09], [-s, 1, 0]); p.face3([s * .125, .012, -.09], [s * .125, .012, .09], [s * .21, .096, .09], [s, -1, 0]); p.face3([s * .125, .012, -.09], [s * .21, .096, .09], [s * .21, .096, -.09], [s, -1, 0]) }
     p.paint(0x85806f, 'stone'); p.box(-.04, -.02, -.2, .12, .07, .06); p.paint(0x33363a); p.box(-.04, -.02, -.169, .03, .048, .003); p.paint(0x3a3c40); p.cone(.075, 0, -.19, .004, .003, .15, 4); p.paint(0xffffff, 'owner'); p.box(.093, .12, -.19, .036, .026, .003)
   }),
-  coral: shape((p) => {
-    for (const [x, z, high, colour] of [[-.045, -.02, .03, 0xc4675c], [.035, -.035, .022, 0xc99a4e], [.055, .035, .034, 0xb4668a], [-.02, .045, .02, 0x57907f]]) {
-      p.paint(colour); p.cone(x, -.01, z, .011, .007, high, 5)
-      for (const [dx, dz, up] of [[.017, .005, .6], [-.013, .013, .82], [-.005, -.017, .7]]) { p.cone(x + dx, -.01, z + dz, .007, .004, high * up, 5); p.ball(x + dx, high * up - .009, z + dz, .006, .005, .006, 5, 3) }
-    }
-    p.paint(0x77756a); p.ball(-.07, -.004, .03, .022, .017, .02, 6, 3); p.paint(0xa8795a); p.ball(.012, -.006, .004, .022, .015, .02, 7, 4)
-  }),
   fissure: shape((p) => {
-    const crust = (x, z, r, y, colour, seed) => {
-      const rim = Array.from({ length: 17 }, (_, i) => { const a = i / 17 * Math.PI * 2, far = r * (.68 + .55 * Math.abs(Math.sin(i * 12.9898 + seed * 4.1)) ** .7); return [x + Math.cos(a) * far, z + Math.sin(a) * far * .86] })
-      p.paint(colour); rim.forEach(([ax, az], i) => { const [bx, bz] = rim[(i + 1) % rim.length]; p.face3([x, y, z], [ax, y - .016, az], [bx, y - .016, bz], [0, 1, 0]) })
+    const pool = (x, z, r, y, colour, sides = p.coarse ? 9 : 26) => {
+      const rim = Array.from({ length: sides }, (_, i) => { const t = i / sides * Math.PI * 2, far = r * (1 + .17 * Math.sin(t * 3 + x * 31) + .09 * Math.sin(t * 7 + z * 17) + .05 * Math.sin(i * 12.99)); return [x + Math.cos(t) * far, z + Math.sin(t) * far * .88] })
+      p.paint(colour); rim.forEach(([ax, az], i) => { const [bx, bz] = rim[(i + 1) % sides]; p.face3([x, y, z], [ax, y, az], [bx, y, bz], [0, 1, 0]); p.face3([ax, y, az], [ax, y - .014, az], [bx, y - .014, bz], [ax - x, .3, az - z]); p.face3([ax, y, az], [bx, y - .014, bz], [bx, y, bz], [ax - x, .3, az - z]) })
     }
-    for (const [i, [x, z, r, colour]] of [[0, 0, .2, 0x8f8462], [-.13, .06, .12, 0xb0994f], [.12, -.07, .11, 0xc4bba0], [.14, .09, .08, 0x7d7a58], [-.06, -.11, .085, 0xc4bba0], [.01, .02, .11, 0xa08e6a]].entries()) crust(x, z, r, .012 + i * .0006, colour, i)
-    for (const crack of [[[-.19, .04], [-.14, .002], [-.1, .026], [-.05, -.004], [0, .016], [.04, -.022], [.1, -.008], [.14, -.035], [.18, -.014]], [[-.05, -.004], [-.035, -.05], [-.055, -.085]], [[.04, -.022], [.065, .025], [.055, .07]]]) for (let i = 1; i < crack.length; i++) {
-      const [ax, az] = crack[i - 1], [bx, bz] = crack[i], far = Math.hypot(bx - ax, bz - az), wide = crack.length > 3 ? .002 + .007 * Math.sin((i - .5) / crack.length * Math.PI) : .004 - i * .0012, nx = (az - bz) / far * wide, nz = (bx - ax) / far * wide
-      p.paint(0x54402f); p.face3([ax + nx, .0096, az + nz], [bx + nx, .0096, bz + nz], [bx - nx, .0096, bz - nz], [0, 1, 0]); p.face3([ax + nx, .0096, az + nz], [bx - nx, .0096, bz - nz], [ax - nx, .0096, az - nz], [0, 1, 0])
-      if (crack.length > 3) { p.paint(0xff8a3a, 'glow'); p.face3([ax + nx * .25, .0104, az + nz * .25], [bx + nx * .25, .0104, bz + nz * .25], [bx - nx * .25, .0104, bz - nz * .25], [0, 1, 0]) }
-    }
-    for (const [x, z, r] of [[-.09, -.09, .046], [.09, .09, .036]]) { crust(x, z, r * 1.5, .019, 0xe9e2cc, 7); crust(x, z, r, .0215, 0x4aa9a2, 9); crust(x + r * .1, z, r * .5, .023, 0x2d7f8f, 11) }
-    for (const [x, z, r] of [[-.05, .09, .05], [.03, -.085, .042], [.14, .012, .032]]) { crust(x, z, r, .024, 0xb9ac8a, r * 90); crust(x, z, r * .62, .036, 0xcfc5a6, r * 70); crust(x, z, r * .26, .039, 0x2b231d, r * 50) }
+    for (const [x, z, r, y] of [[0, 0, .25, .004], [-.2, .1, .12, .0035], [.19, .1, .13, .0045], [.1, -.16, .12, .005]]) pool(x, z, r, y, 0xd8cba6)
+    for (const [x, z, size, y] of [[-.07, .03, 1, .009], [.15, .11, .55, .0094]]) for (const [i, [r, colour]] of [[.16, 0xb8622a], [.137, 0xe3a12c], [.11, 0xe9d566], [.09, 0x55c0ad], [.062, 0x1f86ad], [.034, 0x10486e]].entries()) pool(x, z, r * size, y + i * .0009, colour)
+    for (const [r, y, colour] of [[.07, .022, 0xcabd98], [.048, .04, 0xe4d9b8], [.028, .056, 0xf2ead2], [.012, .058, 0x2b231d]]) pool(.11, -.12, r, y, colour)
+    p.paint(0xe8f6f8, 'glow'); p.cone(.11, .056, -.12, .011, .005, .11, 7); p.ball(.11, .17, -.12, .022, .018, .022, 7, 4)
+    for (let i = 0; i < 9; i++) { const a = i * 2.39996, d = .024 + .022 * (i % 3); p.ball(.11 + Math.cos(a) * d, .15 - (i % 3) * .028, -.12 + Math.sin(a) * d, .009, .011, .009, 5, 3) }
+    for (const [x, z, s] of [[-.2, -.1, 1], [-.12, -.17, .7], [.02, .2, .8]]) { p.paint(0x8a7a62, 'stone'); p.ball(x, .006, z, .03 * s, .022 * s, .026 * s, 7, 4) }
   }),
   geothermalPlant: shape((p) => {
     p.paint(0xb9ae93, 'stone'); p.cone(0, -.035, 0, .25, .21, .045, 10)
@@ -150,7 +141,7 @@ export const modelsWorks = {
   cliff: shape((p) => {
     const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, last = 10
     const column = Array.from({ length: last + 1 }, (_, i) => {
-      const joint = i === 0 || i === last, x = (i / last - .5) * 1.06, z = joint ? 0 : (i % 2 ? .045 : -.02) + (at(i, 2) - .5) * .03, h = joint ? .31 : .28 + .07 * at(i, 3)
+      const joint = i === 0 || i === last, x = (i / last - .5) * 1.06, z = joint ? 0 : (i % 2 ? .022 : -.008) + (at(i, 2) - .5) * .02, h = joint ? .31 : .28 + .07 * at(i, 3)
       return { foot: [x, -.06, z + .08], waist: [x, h * .45, z + .055], lip: [x, h, z], turf: [x, .31, z - .09], back: [x, .26, z - .24] }
     })
     const band = (from, to, i, hint) => { const a = column[i], b = column[i + 1]; p.face3(a[from], b[from], b[to], hint); p.face3(a[from], b[to], a[to], hint) }
@@ -164,8 +155,8 @@ export const modelsWorks = {
     p.paint(0xeeeadc); for (let i = 1; i < last; i += 2) { const [x, , z] = column[i].foot; p.ball(x + .02, 0, z + .03, .026, .018, .022, 5, 3) }
   }),
   salt: shape((p) => {
-    for (let i = 0; i < 16; i++) { const x = (i / 15 - .5) * .96, z = .06 * Math.sin(i * 2.4), s = .016 + .022 * Math.abs(Math.sin(i * 7)); p.paint(i % 2 ? 0xffffff : 0xf0ece0, 'stone'); p.cone(x, -.02, z, s * 1.6, s * .5, s * 2.4, 6) }
-    p.paint(0xe9e0c4); for (let i = 0; i < 5; i++) p.cone((i / 4 - .5) * .9, -.03, .02, .15, .12, .038, 9)
+    for (let i = 0; i < 13; i++) { const x = (i / 12 - .5) * .96, z = .05 * Math.sin(i * 2.4), r = .045 + .04 * Math.abs(Math.sin(i * 7)); p.paint(i % 2 ? 0xf4f1e6 : 0xe6dfc8, 'stone'); p.cone(x, -.02, z, r * 1.25, r, .026 + .006 * (i % 3), 7) }
+    p.paint(0xffffff); for (let i = 0; i < 9; i++) p.cone((i / 8 - .5) * .9, 0, .03 * Math.cos(i * 4), .012, 0, .02 + .014 * (i % 3), 4)
   }),
   matterhorn: shape((p) => {
     const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5

@@ -110,6 +110,8 @@
 }
 #deal .mutual {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
   justify-content: center;
   margin-top: var(--s3);
 }

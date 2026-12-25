@@ -143,7 +143,7 @@ export const createSound = () => {
     queue = written(lines, at, beat)
     const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)
     const resting = (kind === 'opening' || kind === 'growth') && turn % 4 === 0 ? 30 + Math.random() * 40 : 0
-    musicAt = tail + (kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? (kind === 'growth' ? 8 : 4) + Math.random() * 14) + resting
+    musicAt = tail + (kind.startsWith('bed leader ') ? 0 : kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? (kind === 'growth' ? 8 : 4) + Math.random() * 14) + resting
   }
 
   const { critters, layer } = createLand({ get ctx() { return ctx }, get land() { return land }, get era() { return era }, weights, running, buffers, note })
@@ -359,6 +359,7 @@ export const createSound = () => {
       return forged?.done
     },
     prepare,
+    warm: () => { if (!ctx && !muted) build() },
     volume: (v, part) => {
       const to = Math.max(0, Math.min(1, v))
       if (part) {
@@ -464,12 +465,12 @@ export const createSound = () => {
       if (big && !held && !quiet && !ending && scenes[painted]) begin(`bed ${painted}`, t + lead + length - .5)
     },
     bed: (name) => {
-      const next = scenes[name] ? name : null
+      const next = scenes[name] || name?.startsWith('leader ') ? name : null
       if (next === held) return
       held = next
       if (!ctx) return
       if (held) begin(`bed ${held}`, ctx.currentTime + .3)
-      else if (piece?.kind === 'bed menu') {
+      else if (piece?.kind === 'bed menu' || piece?.kind.startsWith('bed leader ')) {
         queue = []
         fade(piece, 0, ctx.currentTime, .6)
         musicAt = ctx.currentTime + 1.5

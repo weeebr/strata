@@ -303,24 +303,7 @@ export const modelsTown = {
     p.paint(0xb9b2a2, 'stone'); for (const x of [-.36, .36]) p.box(x, -.04, 0, .045, .1, .075)
   }),
   reef: shape((p) => {
-    const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1
-    const colours = [0xd9735f, 0xc55f86, 0xd99a4e, 0x8a68a8, 0xd8c27c, 0xc8584a]
-    for (let patch = 0; patch < 11; patch++) {
-      const a = patch * 2.39996, d = .68 * Math.sqrt((patch + .3) / 11), px = Math.cos(a) * d, pz = Math.sin(a) * d
-      p.paint([0x8c7a5a, 0x77705a, 0x96725e][patch % 3]); p.ball(px, -.026, pz, .1 + .05 * at(patch, 2), .026, .08 + .05 * at(patch, 3), 9, 3)
-      for (let k = 0; k < 9; k++) {
-        const i = patch * 9 + k, b = k * 2.4 + patch, far = .125 * Math.sqrt(k / 9), x = px + Math.cos(b) * far, z = pz + Math.sin(b) * far, form = Math.floor(at(i, 4) * 3), size = .6 + .8 * at(i, 5)
-        p.paint(colours[(patch + Math.floor(at(i, 1) * 2.4)) % 6])
-        if (form === 0) p.ball(x, -.004, z, .034 * size, .022 * size, .032 * size, 8, 4)
-        else if (form === 1) { p.tube([[x, -.03, z, .012], [x, .03 * size, z, .01]], 5); p.ball(x, .034 * size, z, .03 * size, .009, .026 * size, 7, 3) }
-        else for (let n = 0; n < 3 + Math.floor(at(i, 6) * 4); n++) { const c = n * 2.4 + i, out = (.012 + .03 * at(n, i)) * size, tall = (.05 + .06 * at(i, n + 7)) * size; p.tube([[x, -.02, z, .022 * size], [x + Math.cos(c) * out * .7, tall * .6, z + Math.sin(c) * out * .7, .016 * size], [x + Math.cos(c) * out * 1.2, tall, z + Math.sin(c) * out * 1.2, .007]], 5) }
-      }
-    }
-    const lip = [[.68, -.02], [.75, .032], [.83, .046], [.89, .022], [.95, -.004]]
-    for (let i = 0; i < 40; i++) {
-      const rows = [i, i + 1].map((j) => { const a = .25 + j / 40 * 2.65, wave = .045 * Math.sin(a * 5) + .025 * (at(j, 12) - .5), thin = Math.min(1, j / 6, (40 - j) / 6); return lip.map(([out, up]) => { const far = .81 + wave + (out - .81) * (.3 + .7 * thin); return [Math.cos(a) * far, up > 0 ? up * thin * (.7 + .6 * at(j, 14)) : up, Math.sin(a) * far] }) })
-      for (let n = 0; n < lip.length - 1; n++) { p.paint(n === 3 ? 0xf4fbf8 : [0xc9b184, 0xa98a62, 0x977060][n === 0 ? 0 : 1 + Math.floor(at(i, 15 + n) * 2)]); p.face3(rows[0][n], rows[1][n], rows[1][n + 1], [0, 1, 0]); p.face3(rows[0][n], rows[1][n + 1], rows[0][n + 1], [0, 1, 0]) }
-    }
+    p.paint(0xe6d6a6); for (const [x, z, wide, deep] of [[-.34, .2, .09, .05], [-.27, .24, .05, .035], [.02, .4, .055, .03]]) p.ball(x, -.006, z, wide, .024, deep, 10, 4)
     p.paint(0xeeddaa); p.ball(.3, -.012, -.24, .15, .032, .1, 12, 5); p.ball(.38, -.014, -.18, .09, .026, .08, 10, 4)
     for (const [x, z, lean] of [[.27, -.24, -.035], [.37, -.21, .04]]) { p.paint(0x8a6a48); p.tube([[x, 0, z, .009], [x + lean * .5, .07, z, .007], [x + lean, .13, z, .005]], 5); p.paint(0x3f7a38, 'leaf'); for (let k = 0; k < 6; k++) { const b = k * 1.05; p.tube([[x + lean, .13, z, .007], [x + lean + Math.cos(b) * .04, .145, z + Math.sin(b) * .04, .012], [x + lean + Math.cos(b) * .078, .112, z + Math.sin(b) * .078, .001]], 4) } }
   }),
@@ -341,9 +324,11 @@ export const modelsTown = {
     p.paint(0xf4fbf8); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; if (at(i, 3) > .4) p.ball(-.18 + Math.cos(a) * .66, -.004, -.14 + Math.sin(a) * .66, .026, .006, .018, 5, 3) }
   }),
   crater: shape((p) => {
-    crag(p, -.17, -.08, .17, .2, 6, [0x4d453f, 0x5d524a, 0x6d5f52], 0x3f5a33)
-    p.paint(0x2c2523); p.cone(-.17, .19, -.08, .03, .024, .02, 8)
-    for (let i = 0; i < 16; i++) { const a = i * 2.39996, d = .08 + .075 * Math.abs(Math.sin(i * 5)); const x = -.17 + Math.cos(a) * d, z = -.08 + Math.sin(a) * d, y = .2 * (1 - d / .19); p.paint(i % 2 ? 0x2f6142 : 0x3f7550, 'leaf'); p.cone(x, y - .012, z, .022, 0, .055, 6) }
+    const sides = p.coarse ? 10 : 22, wave = (i) => .88 + .24 * Math.abs(Math.sin(i * 12.9898))
+    const rows = [[.25, -.03], [.21, .012], [.17, .045], [.11, .11], [.062, .175], [.04, .165], [0, .13]].map(([out, up], level) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2, far = out * (level < 4 ? wave(i + level * 7) : 1); return [-.17 + Math.cos(a) * far, up, -.08 + Math.sin(a) * far] }))
+    for (let level = 1; level < rows.length; level++) for (let i = 0; i < sides; i++) { const a = rows[level - 1][i], b = rows[level - 1][(i + 1) % sides], c = rows[level][(i + 1) % sides], d = rows[level][i], out = [(a[0] + b[0]) / 2 + .17, .2, (a[2] + b[2]) / 2 + .08]; p.paint([0x6f6a5c, 0x38503a, 0x2f4a34, i % 3 ? 0x35512f : 0x6a4a3a, 0xa4553a, 0x4a2a22][level - 1]); p.face3(a, b, c, out); p.face3(a, c, d, out) }
+    for (let i = 0; i < 46; i++) { const a = i * 2.39996, d = .075 + .13 * Math.abs(Math.sin(i * 5.3)), y = d > .17 ? .012 : d > .11 ? .045 + (.17 - d) * 1.08 : .11 + (.11 - d) * 1.3; p.paint(i % 2 ? 0x244a34 : 0x32603f, 'leaf'); p.cone(-.17 + Math.cos(a) * d, y - .012, -.08 + Math.sin(a) * d, .017, 0, .05, 5) }
+    for (const [x, z, r] of [[.06, .02, .045], [.1, .06, .028], [-.3, .09, .035]]) { p.paint(0x3f3a35); p.ball(x, -.008, z, r, r * .45, r * .8, 7, 4) }
   }),
   pantanal: shape((p) => {
     for (const [x, z, r] of [[-.3, -.2, .34], [.28, .06, .4], [-.18, .42, .26], [.34, -.46, .2]]) for (let k = 0; k < 22; k++) { const a = k * 2.4 + x, d = r * (.4 + .7 * Math.abs(Math.sin(k * 3 + z))); p.paint(k % 2 ? 0x7f9a45 : 0x9aad55); const gx = x + Math.cos(a) * d, gz = z + Math.sin(a) * d, tall = .07 + .05 * Math.abs(Math.sin(k * 5)); for (let j = 0; j < 4; j++) { const b = j * 1.7 + k; p.tube([[gx, -.02, gz, .005], [gx + Math.cos(b) * .018, tall * .7, gz + Math.sin(b) * .018, .003], [gx + Math.cos(b) * .042, tall * (.8 + .2 * Math.sin(b * 3)), gz + Math.sin(b) * .042, .0006]], 3) } }

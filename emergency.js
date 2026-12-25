@@ -1,4 +1,6 @@
+import { spot } from './minimap.js'
 import { fill, game, nationName } from './page.js'
+import { gap } from './play.js'
 import standIns from './pictures.js'
 
 const joiners = (e) => e.members.map(([n, why]) => {
@@ -25,5 +27,19 @@ export const askedHead = (pick, title) => {
 
 export const askedText = (pick) => {
   const e = pick.kind === 'emergency' && game.state.emergencies?.find((o) => !o.open && !o.member)
-  return e ? `${pick.text.replace('a city from', `${e.name} from`).replace('from An unknown nation', 'from a nation you have not met')} Joining: ${joiners(e)}.` : pick.text
+  return e ? `${pick.text.replace('a city from', `${e.name} from`)} ${whereIs(pick.hex)}Joining: ${joiners(e)}.` : pick.text
+}
+
+export const lapsed = (state, before) => {
+  const pick = state.turn > before?.turn && state.run === before.run && !state.picks?.some((p) => p.kind === 'emergency') && before.picks?.find((p) => p.kind === 'emergency')
+  const name = pick && (before.emergencies?.find((o) => !o.open && !o.member)?.name ?? 'the taken town')
+  return pick ? [[16, pick.hex, 0, `You did not answer the emergency, so you stay out of the war for ${name}.`]] : []
+}
+
+const whereIs = (hex) => {
+  const home = game.state.cities.find((c) => c.owner === 0 && c.capital) ?? game.state.cities.find((c) => c.owner === 0)
+  if (!home) return ''
+  const [x, y] = spot(hex), [a, b] = spot(home.hex), tiles = Math.round(gap(hex, home.hex) / 1.73)
+  const way = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][Math.round(Math.atan2(y - b, x - a) / (Math.PI / 4) + 8) % 8]
+  return `The town lies about ${tiles} tiles ${way} of ${home.name}. `
 }

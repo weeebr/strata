@@ -82,12 +82,11 @@ export const tileName = (t) => {
 
 export const pending = () => [
   ...game.state.table?.offer ? [{ key: `deal${game.state.table.nation}:${game.state.turn}`, label: `Answer ${nationName(game.state.table.nation)}`, sel: { kind: 'deal' }, open: () => {
-    game.passed.add(`deal${game.state.table.nation}:${game.state.turn}`)
     $('deal').showModal()
     drawDeal()
   } }] : [],
   ...ownCities().filter((c) => c.offer?.length).map((c) => ({ key: `offer${c.id}:${c.offer}`, label: 'Choose a tile', sel: { kind: 'offer', id: c.id }, hex: c.hex })),
-  ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', emergency: 'Answer the emergency', border: 'Answer about settling', troops: 'Answer about your army', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: game.tiles[p.hex] ? p.hex : undefined, of: p.kind }, hex: game.tiles[p.hex] ? p.hex : undefined })),
+  ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', emergency: 'Answer the emergency', border: 'Answer about settling', troops: 'Answer about your army', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: game.tiles[p.hex] ? p.hex : undefined, of: p.kind }, hex: game.tiles[p.hex] || p.kind === 'emergency' ? p.hex : undefined })),
 ].filter((p) => !game.passed.has(p.key))
 
 export const waitingAsk = () => pending().find((p) => ['nation', 'town'].includes(p.sel.of) || p.sel.kind === 'deal')

@@ -5,7 +5,7 @@ import { catchUp, say } from './link.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
 import { $, beside, game, inTurns, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
-import { choose, nextIdle, note } from './play.js'
+import { choose, nextIdle, note, select } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { openRoll } from './roll.js'
 import { confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
@@ -231,10 +231,11 @@ export const actions = {
   },
   gomoment: (d, button) => {
     if (game.moment.picks && !button.classList.contains('vow')) return
-    const { hex, open } = game.moment
+    const { hex, open, id } = game.moment
     endMoment()
-    if (game.tiles[hex]) game.world.focus(hex)
-    else open?.()
+    if (!game.tiles[hex]) return open?.()
+    game.world.focus(hex)
+    if (id === 13) select(hex)
   },
   moments: () => {
     localStorage.moments = { full: 'short', short: 'off', off: 'full' }[localStorage.moments ?? 'full']
