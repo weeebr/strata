@@ -27,3 +27,5 @@ const watch = new MutationObserver(mark)
 for (const el of [...document.querySelectorAll('dialog'), $('still'), $('main'), $('news'), $('link'), $('moment')]) watch.observe(el, { attributes: true, attributeFilter: ['open', 'hidden', 'disabled', 'class'] })
 for (const id of ['menu', 'hint', 'lenses', 'find']) $(id).addEventListener('beforetoggle', (e) => document.body.classList.toggle(`${id}-open`, e.newState === 'open'))
 mark()
+
+new ResizeObserver(() => $('legend').style.setProperty('--under-news', `${Math.round($('news').getBoundingClientRect().bottom) + 6}px`)).observe($('news'))

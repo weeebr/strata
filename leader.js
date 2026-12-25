@@ -33,7 +33,7 @@ export const drawLeader = () => {
   const ruler = leaderOf(i), wants = game.rules.nations[n.type]?.agenda, felt = (text) => n.reasons?.some(([reason]) => reason === text)
   const sour = tone === 'bad' || n.holds > 0 || denounced
   const opinion = felt(wants?.bad) ? tone === 'good' ? '' : 'disliked' : !sour && felt(wants?.good) ? 'liked' : ''
-  const theirs = game.log.findLast(([, , text]) => text.includes('declared war') && text.includes(name))?.[2].startsWith(name)
+  const theirs = game.log.findLast(([, , text]) => text.includes('declared war') && text.includes(name))?.[2].replace(/^The /, '').startsWith(name)
   const line = ruler && ruler.lines[!n.alive ? 'defeat' : n.war ? theirs ? 'war' : 'attacked' : opinion]
   const facts = [
     n.war && (n.offered ? 'They offer you peace.' : n.asked ? 'You have offered peace and wait for their answer.' : 'You are at war.'),

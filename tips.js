@@ -1,4 +1,4 @@
-import { atWar, minorOf } from './page.js'
+import { atWar, minorOf, water } from './page.js'
 import { openPedia } from './pedia.js'
 import { ruleNames, rulePages } from './pedia-rules.js'
 import { sourceLines } from './why.js'
@@ -79,7 +79,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     ...rules.improvements.filter((i) => i.better === name && (!i.nation || i.nation === mine())).map((i) => `better ${i.name} (${plus(i.extra)})`),
   ]
 
-  const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvement && (t.resource >= 0 ? rules.resources[t.resource].improvement === i.name
+  const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvement && (t.resource >= 0 ? (water.includes(t.terrain) && rules.resources[t.resource].sea || rules.resources[t.resource].improvement) === i.name
     : i.name === 'Farm' ? !t.hills && (!t.feature || t.feature === 5) && (t.terrain === 3 || t.terrain === 4 || t.terrain === 5 && t.river >= 0)
       : i.nation ? i.nation === mine() && !t.feature && (i.border || !t.hills)
       : i.name === 'Mine' ? t.hills && !t.feature : i.name === 'Lumber Mill' && t.feature === 1))
@@ -381,7 +381,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   const read = (el) => {
     const d = el.dataset
-    const topic = d.rule ?? (d.verb === 'pave' && fine() && 'Roads and railroads')
+    const topic = d.rule ?? (d.verb === 'pave' && !d.why && fine() && 'Roads and railroads')
     if (topic) return ['rule', ruleNames.indexOf(topic)]
     if (d.key && d.key[0] !== 's') {
       const id = +d.key.slice(1), c = d.key[0] === 'c' && state().cities.find((x) => x.id === id), them = c || state().units.find((x) => x.id === id)
@@ -398,7 +398,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     if (d.act === 'study') return ['tech', +d.b]
     if (d.act === 'produce') return ['item', +d.b]
     if (el.id === 'open-research') return state().research < 0 ? null : ['tech', state().research]
-    if (el.matches('label')) return ['nation', +el.querySelector('input').value]
+    if (el.matches('label')) return el.querySelector('input').value < 0 ? null : ['nation', +el.querySelector('input').value]
     if (el.matches('article')) return ['rival', state().nations.map((n, i) => n.type < 0 ? -1 : i).filter((i) => i >= 0)[[...el.parentElement.children].indexOf(el)]]
     return ['stat', { y2: 'gold', y3: 'science', y4: 'culture' }[el.classList[1]] ?? 'turn']
   }

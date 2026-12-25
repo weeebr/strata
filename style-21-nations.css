@@ -7,7 +7,7 @@
 #nations-body .talk { align-self: center; z-index: 1; margin: -30px 0 0; padding: 0 var(--s3); border: 1px solid #c9a45c; border-radius: 999px; background: #1c130cf2; color: #f4d791; font: 400 14px/24px var(--serif); }
 #nations-body button.name:is(:hover, :focus-visible) .dot { box-shadow: 0 0 0 2px #f4d791, 0 0 18px #f4d79180; }
 #nations-body button.name:is(:hover, :focus-visible) .talk { background: #f4d791; color: #1c130c; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) {
   #nations-body article[data-nation] > .name { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: start; justify-items: start; flex: 1 1 100%; }
   #nations-body article[data-nation] > .name > .dot { grid-column: 1; grid-row: 1 / span 4; }
   #nations-body article[data-nation] > .name > :not(.dot) { grid-column: 2; }

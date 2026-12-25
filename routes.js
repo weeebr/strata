@@ -1,4 +1,4 @@
-import { fill, game, icon, townName, yieldNames } from './page.js'
+import { fill, game, icon, inTurns, townName, yieldNames } from './page.js'
 
 export const routeGain = (got) => got.map((value, i) => value ? `${value > 0 ? '+' : ''}${value} ${yieldNames[i]}` : '').filter(Boolean).join(', ')
 
@@ -10,3 +10,11 @@ export const routeOffers = (cities) => {
 }
 
 export const routeSort = () => fill('route-sort', { buttons: ['All', ...yieldNames].map((name, i) => fill('route-by', { b: i - 1, chosen: String(i - 1 === (game.routeSort ?? -1)), name, face: i ? icon(name) : name })).join('') })
+
+export const routePanel = (c) => {
+  const picking = game.sending === `${c.id}:${game.state.turn}`, lasts = () => inTurns(game.rules.tuning.routeTurns)
+  return {
+    sends: game.state.freeRoutes && c.targets?.length ? fill('sends', { open: String(picking), text: `Send a trade route (${game.state.freeRoutes} free)`, rows: picking ? routeSort() + routeOffers([c]).map((o) => fill('route', { target: o.to, name: o.again ? `Repeat: ${o.name}` : o.name, note: `${routeGain(o.got)} a turn · ${lasts()}` })).join('') : '' }) : '',
+    running: (c.routes ?? []).map(([id, turns, ...got]) => fill('small', { text: `Trades with ${townName(id)}: ${got.some(Boolean) ? `${routeGain(got)} a turn` : 'cut off, brings nothing'}, ${inTurns(turns)} left.` })).join(''),
+  }
+}

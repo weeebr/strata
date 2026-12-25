@@ -169,7 +169,7 @@
           text-align: center;
         }
         body.news-up:not(#_) #legend {
-          top: 132px;
+          top: var(--under-news, 132px);
           left: 8px;
         }
         body.news-wide:not(#_) #legend {

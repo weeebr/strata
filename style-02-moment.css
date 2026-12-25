@@ -391,7 +391,7 @@
         margin: 0;
       }
       #news {
-        max-height: min(320px, 100%);
+        max-height: min(320px, calc(100dvh - var(--top) - 24px));
         overflow: auto;
         margin: 0;
         padding: var(--s1);
@@ -468,3 +468,10 @@
       .scroll p {
         margin: 0;
       }
+
+@media (max-width: 700px), (max-height: 500px) {
+  #news.open .more { position: sticky; bottom: calc(-1 * var(--s1)); background: #19130e; }
+}
+@media (max-height: 500px) {
+  #news#news { max-height: calc(100dvh - var(--top) - 112px); }
+}

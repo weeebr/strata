@@ -1,5 +1,5 @@
 import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName } from './page.js'
-import { routeGain, routeOffers, routeSort } from './routes.js'
+import { routePanel } from './routes.js'
 import { drawDeal } from './deal.js'
 import { askedHead, askedText } from './emergency.js'
 import { queueList } from './queue.js'
@@ -112,6 +112,7 @@ export const unitPanel = (u) => {
     orders.push(fill('order-on', { verb: 'goto', sign: 'goto', b: site, label: `Go to a tile to build, ${turns ? inTurns(turns) : 'this turn'}` }))
   }
   for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair (no charge)' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
+  for (const [i, why] of u.wants ?? []) orders.push(fill('order-lack', { verb: i < 0 ? 'pave' : 'improve', sign: i < 0 ? 'improve-railroad' : `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, label: i < 0 ? 'Lay a railroad' : `Build ${game.rules.improvements[i].name.toLowerCase()}`, why }))
   for (const [hex, kind] of u.pave ?? []) {
     const { X, Z } = game.world, side = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'][(Math.round(Math.atan2(Z[hex] - Z[u.hex], X[hex] - X[u.hex]) / Math.PI * 3) + 6) % 6]
     orders.push(fill(kind === 3 ? 'order-dig' : 'order-on', { verb: 'pave', turn: Math.round(Math.atan2(Z[hex] - Z[u.hex], X[hex] - X[u.hex]) * 180 / Math.PI), sign: `improve-${['', 'road', 'railroad', 'tunnel'][kind]}`, b: hex, label: ['', 'Build a road', 'Lay a railroad (no job spent)', `Dig a tunnel into the mountain to the ${side}`][kind] }))
@@ -166,7 +167,7 @@ export const buildSites = () => {
     const ground = r.terrains[t.terrain].name
     const flat = !t.hills && (!t.feature || t.feature === 5) && (['Grassland', 'Plains'].includes(ground) || ground === 'Desert' && t.river >= 0)
     const wet = water.includes(t.terrain)
-    const wanted = t.resource >= 0 ? r.resources[t.resource].improvement : wet ? '' : t.hills && !t.feature ? 'Mine' : r.features[t.feature]?.name === 'Forest' ? 'Lumber Mill' : flat && 'Farm'
+    const wanted = t.resource >= 0 ? wet && r.resources[t.resource].sea || r.resources[t.resource].improvement : wet ? '' : t.hills && !t.feature ? 'Mine' : r.features[t.feature]?.name === 'Forest' ? 'Lumber Mill' : flat && 'Farm'
     const which = r.improvements.findIndex((i) => i.name === wanted)
     if (which < 0 || t.improvement === which) return []
     const tech = r.techs.findIndex((x) => x.name === r.improvements[which].tech)
@@ -287,11 +288,10 @@ export const cityPanel = (c) => {
   const list = groups.map(([title, fits]) => {
     const rows = c.options.filter(([i]) => fits(i)).map(([i, cost, have]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, prod))))
     if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
+    rows.push(...(c.wants ?? []).filter(([i]) => fits(i)).map(([i, why]) => row(i, why, true)))
     return rows.length ? fill('group', { title, rows: rows.join('') }) : ''
   }).join('')
-  const picking = game.sending === `${c.id}:${game.state.turn}`
-  const sends = game.state.freeRoutes && c.targets?.length ? fill('sends', { open: String(picking), text: `Send a trade route (${game.state.freeRoutes} free)`, rows: picking ? routeSort() + routeOffers([c]).map((o) => fill('route', { target: o.to, name: o.again ? `Repeat: ${o.name}` : o.name, note: `${routeGain(o.got)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') : '' }) : ''
-  const running = (c.routes ?? []).map(([id, turns, ...got]) => fill('small', { text: `Trades with ${townName(id)}: ${routeGain(got) || 'cut off, brings nothing'}, ${inTurns(turns)} left.` })).join('')
+  const trade = routePanel(c)
   const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') + fill('citizens', { chosen: String(game.manage === c.id) }) })
   const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? sourceTable(c) : '')
   const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
@@ -299,8 +299,8 @@ export const cityPanel = (c) => {
   const about = `${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
   const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => game.rules.buildings[b].name).join(', ')}` }) : ''
   const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '', ownCities().length > 1 ? fill('city-steps') : '', game.state.ending ? c.name : fill(game.renaming === `c${c.id}` ? 'rename-field' : 'rename-name', { key: `c${c.id}`, name: c.name }))
-  if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: sends + list + running, built, focus })
-  return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: sends + list + running, about, built, focus })
+  if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: trade.sends + list + trade.running, built, focus })
+  return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: trade.sends + list + trade.running, about, built, focus })
 }
 
 export const naturalAt = (hex) => {

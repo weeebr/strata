@@ -1,4 +1,4 @@
-import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, townName, turnsFor, yieldNames } from './page.js'
+import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, townName, turnsFor, water, yieldNames } from './page.js'
 import { routeGain, routeOffers, routeSort } from './routes.js'
 import { spendRows } from './panels.js'
 import { dotOf } from './screens.js'
@@ -62,12 +62,12 @@ const gold = () => {
 
 const routes = () => {
   const list = ownCities()
-  const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${townName(to)}`, `${routeGain(got) || 'cut off, brings nothing'}. ${inTurns(turns)} left`, got[2]]))
+  const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${townName(to)}`, `${got.some(Boolean) ? `${routeGain(got)} a turn` : 'cut off, brings nothing'}. ${inTurns(turns)} left`, got[2]]))
   const guests = list.map((c) => [c.name, 'traders from abroad', c.from[2][3] - c.routes.reduce((all, r) => all + r[4], 0)]).filter(([, , n]) => n)
   const rows = [...own, ...guests].map(([label, note, amount]) => fill('empire-line', { art: '--pic:url(m-caravan.webp)', label, note, amount: signed(amount) })).join('')
   const free = game.state.freeRoutes
   const offers = free ? routeOffers(list) : []
-  const open = offers.length ? routeSort() + offers.map((o) => fill('empire-send', { city: o.city.id, target: o.to, label: `${o.again ? 'Repeat: ' : ''}${o.city.name} \u2192 ${o.name}`, note: `${routeGain(o.got)}, for ${inTurns(game.rules.tuning.routeTurns)}` })).join('') : ''
+  const open = offers.length ? routeSort() + offers.map((o) => fill('empire-send', { city: o.city.id, target: o.to, label: `${o.again ? 'Repeat: ' : ''}${o.city.name} \u2192 ${o.name}`, note: `${routeGain(o.got)} a turn · ${inTurns(game.rules.tuning.routeTurns)}` })).join('') : ''
   return fill('empire-routes', { note: free ? `${free} free` : '', rows: (rows || fill('empire-none', { text: 'No trade routes yet.' })) + (open && fill('empire-open', { rows: open })) })
 }
 
@@ -83,19 +83,20 @@ const relations = () => {
 
 const resources = () => {
   const s = game.state, have = new Set(s.books.have)
-  const owned = new Map()
+  const owned = new Map(), unmet = new Map()
   for (const t of game.tiles) if (t?.owner === 0 && t.resource >= 0) {
     const [all, worked] = owned.get(t.resource) ?? [0, 0]
-    const needed = game.rules.resources[t.resource].improvement
+    const { sea, improvement } = game.rules.resources[t.resource], needed = water.includes(t.terrain) && sea || improvement
     const used = !needed || (t.improvement >= 0 && game.rules.improvements[t.improvement].name === needed) || s.cities.some((c) => c.hex === t.hex)
     owned.set(t.resource, [all + 1, worked + used])
+    if (!used) unmet.set(t.resource, needed)
   }
   const traded = (s.pacts ?? []).filter((p) => p[2] === 2)
   const tile = (r) => {
     const res = game.rules.resources[r], [all, worked] = owned.get(r) ?? [0, 0]
     const deals = traded.filter((p) => p[3] === r).map((p) => `${p[0] ? 'From' : 'To'} ${nationName(p[1])}, ${inTurns(p[5])}`)
     const need = game.rules.units.filter((u) => u.resource === res.name).map((u) => u.name)
-    const status = [all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : '', !have.has(r) && all ? `Needs ${res.improvement.endsWith('s') ? '' : 'a '}${res.improvement}` : '', ...deals].filter(Boolean).join('. ')
+    const status = [all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : '', !have.has(r) && all ? `Needs ${(unmet.get(r) ?? res.improvement).endsWith('s') ? '' : 'a '}${unmet.get(r) ?? res.improvement}` : '', ...deals].filter(Boolean).join('. ')
     const spare = res.kind !== 'bonus' && worked > 1 ? `${worked - 1} to spare for a deal` : ''
     return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status: [status, spare].filter(Boolean).join('. '), use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
   }

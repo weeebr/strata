@@ -253,10 +253,11 @@ export const actWorld = (live) => {
         continue
       }
       if (act.k === 'wonder') {
-        for (let i = 0; i < 12; i++) { const a = i * 2.4; puff('clash', X[act.hex] + Math.cos(a) * .3, Z[act.hex] + Math.sin(a) * .3, 1.3, when + i * .08, .5, .15 + i * .035) }
-        ring(act.hex, when)
-        for (let i = 0; i < 2; i++) puff('shine', X[act.hex], Z[act.hex], 2.6 - i * .6, when + i * .35, 1, .08)
-        tail = Math.max(tail, when - t + 1.5)
+        const raised = when + .9
+        ring(act.hex, raised)
+        for (let i = 0; i < 24; i++) { const a = i * 2.4; puff('clash', X[act.hex] + Math.cos(a) * (.2 + (i % 4) * .08), Z[act.hex] + Math.sin(a) * (.2 + (i % 4) * .08), 1.5, raised + i * .09, .7, .12 + (i % 8) * .06) }
+        for (let i = 0; i < 4; i++) puff('shine', X[act.hex], Z[act.hex], 3 - (i % 2) * .7, raised + i * .55, 1.1, .08)
+        tail = Math.max(tail, raised - t + 3.2)
         continue
       }
       if (act.k === 'taken') {

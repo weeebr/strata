@@ -1,5 +1,28 @@
 import { agree, $, fill, fine, game, icon, nationName, paint, leaderOf } from './page.js'
 
+export const dealWords = () => {
+  const { nation, terms, sides } = game.state.table, name = nationName(nation)
+  const list = (words) => words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
+  const given = [0, 1].map((side) => terms.filter((t) => t[0] === side && (t[1] < 4 || t[1] === 6)).map(([, kind, what, amount]) => ({
+    0: () => `${amount} gold`,
+    1: () => `${amount} gold a turn`,
+    2: () => game.rules.resources[what].name,
+    3: () => 'open borders',
+    6: () => sides[side].towns.find(([k]) => k === what)[1],
+  })[kind]()))
+  const both = terms.filter((t) => [4, 5, 7, 8].includes(t[1])).map(([, kind, what]) => ({
+    4: () => 'become friends',
+    5: () => 'make peace',
+    7: () => `both declare war on ${nationName(what)}`,
+    8: () => `form ${['a Research', 'a Cultural', 'an Economic', 'a Military'][what]} Alliance`,
+  })[kind]())
+  const open = given.every((words) => words.length === 1 && words[0] === 'open borders')
+  return [
+    open ? 'You open your borders to each other.' : [given[0].length && `you give ${list(given[0])}`, given[1].length && `${name} ${agree(name, 'gives', 'give')} ${list(given[1])}`].filter(Boolean).join(', and '),
+    both.length && `You ${list(both)}.`,
+  ].filter(Boolean).map((line) => line.replace(/^./, (x) => x.toUpperCase()).replace(/\.?$/, '.')).join(' ')
+}
+
 export const drawDeal = () => {
   const table = game.state.table
   if (!table) return $('deal').close()
@@ -30,7 +53,7 @@ export const drawDeal = () => {
     return fill('deal-side', { head: side ? `${name} ${agree(name, 'gives', 'give')}` : 'You give', put: put.join('') || fill('deal-nothing'), have: have.join('') || fill('deal-bare') })
   }
   const mutual = [...(table.war ? [[5, 0]] : table.friends ? [] : [[4, 0]]), ...sides[0].wars.map(([target, why]) => [7, target, why]), ...sides[0].allies.map((ally) => [8, ally])].map(([kind, what, why]) => row(0, kind, what, terms.some((t) => t[1] === kind && t[2] === what) ? 0 : 1, 0, terms.some((t) => t[1] === kind && t[2] === what), why)).join('')
-  const line = table.offer && !table.war && terms.every((t) => !t[0] && !t[1]) ? 'Pay us this gold. We will remember it if you refuse.' : table.offer ? { 8: 'Our friendship is proven. Let us stand as allies.', 5: 'Enough blood has been spilled. We ask for peace.', 4: 'Our peoples have grown close. Let us be friends.', 3: 'Open your borders to us, and ours are open to you.' }[Math.max(...terms.map((t) => t[1]))] ?? 'We have goods to trade. Look at what we lay before you.' : reply === 1 ? `Agreed. We have a deal${game.agreed?.length ? `: ${game.agreed.join(', ')}` : ''}.` : !terms.length ? table.war ? 'You come to talk while our armies fight. What do you offer?' : 'What do you propose?' : why ? `${why}.` : reply === 2 ? 'That is not enough for us.' : reply === 3 ? 'With that, we would agree.' : reply === 4 ? 'Nothing you have would make that work.' : 'We are listening.'
+  const line = table.offer && !table.war && terms.every((t) => !t[0] && !t[1]) ? 'Pay us this gold. We will remember it if you refuse.' : table.offer ? { 8: 'Our friendship is proven. Let us stand as allies.', 5: 'Enough blood has been spilled. We ask for peace.', 4: 'Our peoples have grown close. Let us be friends.', 3: 'Open your borders to us, and ours are open to you.' }[Math.max(...terms.map((t) => t[1]))] ?? 'We have goods to trade. Look at what we lay before you.' : reply === 1 ? `Agreed. ${game.agreed || 'We have a deal.'}` : !terms.length ? table.war ? 'You come to talk while our armies fight. What do you offer?' : 'What do you propose?' : why ? `${why}.` : reply === 2 ? 'That is not enough for us.' : reply === 3 ? 'With that, we would agree.' : reply === 4 ? 'Nothing you have would make that work.' : 'We are listening.'
   paint($('deal-body'), fill('deal', { type, name, mood: `${leaderOf(nation) ? `${leaderOf(nation).name} \u00b7 ` : ''}` + (table.war ? 'At war' : table.friends ? 'Your friend' : 'At peace'), line, mine: column(0), theirs: column(1), mutual, footer: reply === 1 && !terms.length ? fill('deal-done') : table.offer ? fill('deal-theirs') : fill('deal-own', { asked: terms.length && !why && gap > 0 ? '' : 'disabled', ready: terms.length && !why ? '' : 'disabled' }) }))
   $('deal').style.setProperty('--painting', `url(bg-nation-${type}.webp)`)
   $('deal').style.setProperty('--painting-t', `var(--t-bg-nation-${type}, none)`)

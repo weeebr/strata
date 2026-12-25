@@ -99,6 +99,6 @@ export const keep = (run, lines) => {
     for (const key of others) localStorage.removeItem(key)
   }
 }
-export const actor = (text) => ownCities().some((c) => text.startsWith(c.name + ' completed')) ? 0 : text.startsWith('An unknown nation') ? -1 : Math.max(0, game.state.nations.findIndex((n, i) => i && n.type >= 0 && text.startsWith(nationName(i))))
+export const actor = (text) => ownCities().some((c) => text.startsWith(c.name + ' completed')) ? 0 : text.startsWith('An unknown nation') ? -1 : Math.max(0, game.state.nations.findIndex((n, i) => i && n.type >= 0 && text.replace(/^The /, '').startsWith(nationName(i))))
 export const bad = ([kind, , , text]) => [5, 11, 13, 16].includes(kind) || kind === 6 && text.includes('your city') || kind === 7 && /you\b|on your land|intercepted your|troops near/.test(text) || kind === 12 && text.startsWith('You')
 

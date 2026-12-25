@@ -239,7 +239,7 @@
           0 6px 14px #000a,
           inset 0 0 18px #000b;
       }
-      #nations-body article[data-nation] .name b {
+      #nations-body article[data-nation] .name > b {
         align-self: stretch;
         padding-bottom: 2px;
         border-bottom: 1px solid #c9a45c80;

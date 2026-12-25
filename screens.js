@@ -176,7 +176,7 @@ export const openNations = () => {
 }
 
 export const openNew = (mine = game.state.nations[0].type) => {
-  $('pick-nation').innerHTML = game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
+  $('pick-nation').innerHTML = fill('pick-nation', { i: -1, name: 'Random', ruler: 'Any nation', text: 'You are dealt one of the nations when the game starts.' }) + game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
   $('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === game.state.world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
   for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
   $('pick-seed').value = ''
@@ -218,7 +218,7 @@ export const openEnd = () => {
   if (s.history) $('end-chart').innerHTML = chart($('end-chart').clientWidth)
   if (sim) $('end-line').textContent = `Turn ${s.turn}. The next simulation starts by itself.`
   $('end-how').hidden = sim || !gone
-  $('end-how').textContent = `You played for ${s.turn} turns; your last city fell to ${s.winner < 0 ? 'raiders' : nationName(s.winner)}.`
+  $('end-how').textContent = `You played for ${s.turn} turns; your last city fell to ${s.winner < 0 ? 'raiders' : `${game.rules.nations[s.nations[s.winner].type]?.many ? 'the ' : ''}${nationName(s.winner)}`}.`
   advise()
 }
 

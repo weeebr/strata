@@ -152,7 +152,7 @@
             color-mix(in srgb, var(--nation) 62%, #000)
           );
       }
-      #nations-body article .name b {
+      #nations-body article .name > b {
         font: 400 24px/1.2 var(--serif);
       }
       #nations-body button.way {

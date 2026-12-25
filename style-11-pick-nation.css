@@ -234,6 +234,10 @@
         border-bottom: 1px solid var(--edge);
         font: 400 60px/1.05 var(--serif);
       }
+      #pick-nation > label:has(input[value="-1"]) {
+        --nation: #6b5122;
+        --letter: "?";
+      }
       #pick-nation > label:has(input[value="0"]) {
         --nation: #b5322c;
         --letter: "R";

@@ -10,7 +10,7 @@ import { choose, nextIdle, note, refuse, select } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
 import { chart, confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
-import { drawDeal } from './deal.js'
+import { dealWords, drawDeal } from './deal.js'
 import './find.js'
 import { setLens } from './lens.js'
 import { produce, reorder, toggleQueue } from './queue.js'
@@ -119,7 +119,7 @@ export const actions = {
   term: ({ b, n }) => say([verbs.term, +b, +n]),
   dealask: () => say([verbs.deal, 0, 1]),
   dealdo: () => {
-    game.agreed = [...$('deal-body').querySelectorAll('.mutual [aria-pressed=true] b, .table .k-row.amount b, .table [aria-pressed=true] b')].map((b) => b.textContent)
+    game.agreed = dealWords()
     say([verbs.deal, 0, 0])
   },
   dealno: async () => {

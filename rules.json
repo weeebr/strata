@@ -83,7 +83,7 @@
   "governments": [
     {"name": "Chiefdom", "civic": "Code of Laws", "tier": 0, "military": 1, "economic": 1, "wildcard": 0, "text": "No special strength.", "effects": []},
     {"name": "Autocracy", "civic": "Political Philosophy", "tier": 1, "military": 2, "economic": 1, "wildcard": 1, "text": "+1 of everything in your capital.", "effects": [{"does": "yield", "capital": 1, "yield": [1, 1, 1, 1, 1]}]},
-    {"name": "Oligarchy", "civic": "Political Philosophy", "tier": 1, "military": 1, "economic": 1, "wildcard": 2, "text": "Melee soldiers +4 strength.", "effects": [{"does": "strength", "classes": ["melee"], "amount": 4}], "pick": "war"},
+    {"name": "Oligarchy", "civic": "Political Philosophy", "tier": 1, "military": 1, "economic": 1, "wildcard": 2, "text": "Melee and anti-cavalry soldiers +4 strength.", "effects": [{"does": "strength", "classes": ["melee", "spear"], "amount": 4}], "pick": "war"},
     {"name": "Classical Republic", "civic": "Political Philosophy", "tier": 1, "military": 0, "economic": 2, "wildcard": 2, "text": "Every city has room for 1 more citizen.", "effects": [{"does": "housing", "amount": 1}], "pick": "peace"},
     {"name": "Monarchy", "civic": "Divine Right", "tier": 2, "military": 3, "economic": 1, "wildcard": 2, "text": "Cities with Walls have room for 2 more.", "effects": [{"does": "housing", "with": "Walls", "amount": 2}], "pick": "war"},
     {"name": "Merchant Republic", "civic": "Exploration", "tier": 2, "military": 1, "economic": 2, "wildcard": 3, "text": "+15% gold in every city.", "effects": [{"does": "percent", "yield": [0, 0, 15, 0, 0]}], "pick": "peace"},
@@ -181,7 +181,15 @@
     {"name": "Collectivism", "kind": "wildcard", "dark": [6, 8], "text": "Dark age. Worked farms give 1 more food. Every city has room for 2 more.", "effects": [{"does": "farms", "yield": [1, 0, 0, 0, 0]}, {"does": "housing", "amount": 2}]},
     {"name": "Rogue State", "kind": "wildcard", "dark": [7, 8], "text": "Dark age. The Manhattan Project, Operation Ivy, the Nuclear Device and the Thermonuclear Device are built 50% faster. Your government earns no influence.", "effects": [{"does": "build", "names": ["Manhattan Project", "Operation Ivy", "Nuclear Device", "Thermonuclear Device"], "amount": 50}, {"does": "mute"}]},
     {"name": "Automated Workforce", "kind": "wildcard", "dark": [8, 9], "text": "Dark age. City projects run 20% faster. 1 luxury fewer.", "effects": [{"does": "build", "projects": 1, "amount": 20}, {"does": "luxuries", "amount": -1}]},
-    {"name": "Cyber Warfare", "kind": "wildcard", "dark": [8, 9], "text": "Dark age. +10 strength against units of the Information era and later. Grievances against you do not fade.", "effects": [{"does": "strength", "classes": ["melee", "spear", "mounted", "scout", "ranged", "siege"], "when": "modernFoe", "amount": 10}, {"does": "grudge"}]}
+    {"name": "Cyber Warfare", "kind": "wildcard", "dark": [8, 9], "text": "Dark age. +10 strength against units of the Information era and later. Grievances against you do not fade.", "effects": [{"does": "strength", "classes": ["melee", "spear", "mounted", "scout", "ranged", "siege"], "when": "modernFoe", "amount": 10}, {"does": "grudge"}]},
+    {"name": "Autocratic Legacy", "kind": "wildcard", "legacy": "Autocracy", "text": "+1 of everything in your capital.", "effects": [{"does": "yield", "capital": 1, "yield": [1, 1, 1, 1, 1]}]},
+    {"name": "Oligarchic Legacy", "kind": "wildcard", "legacy": "Oligarchy", "text": "Melee and spear soldiers +4 strength.", "effects": [{"does": "strength", "classes": ["melee", "spear"], "amount": 4}]},
+    {"name": "Republican Legacy", "kind": "wildcard", "legacy": "Classical Republic", "text": "Every city has room for 1 more citizen.", "effects": [{"does": "housing", "amount": 1}]},
+    {"name": "Monarchic Legacy", "kind": "wildcard", "legacy": "Monarchy", "text": "Each level of walls gives its city room for 1 more citizen.", "effects": [{"does": "housing", "with": "Walls", "amount": 1}, {"does": "housing", "with": "Medieval Walls", "amount": 1}, {"does": "housing", "with": "Renaissance Walls", "amount": 1}]},
+    {"name": "Mercantile Legacy", "kind": "wildcard", "legacy": "Merchant Republic", "text": "+10% gold in every city.", "effects": [{"does": "percent", "yield": [0, 0, 10, 0, 0]}]},
+    {"name": "Democratic Legacy", "kind": "wildcard", "legacy": "Democracy", "text": "Trade routes to a friend or a city-state you lead: +4 food and +4 production.", "effects": [{"does": "route", "to": "friend", "yield": [4, 4, 0, 0, 0]}]},
+    {"name": "Communist Legacy", "kind": "wildcard", "legacy": "Communism", "text": "Every city gains 0.6 production for each citizen.", "effects": [{"does": "perCitizen", "yield": [0, 6, 0, 0, 0]}]},
+    {"name": "Fascist Legacy", "kind": "wildcard", "legacy": "Fascism", "text": "All units +5 strength. War tires your people 15% less.", "effects": [{"does": "strength", "classes": ["civil", "scout", "melee", "spear", "mounted", "ranged", "siege"], "amount": 5}, {"does": "weary", "amount": 15}]}
   ],
   "ambitions": [
     {"name": "Pathfinders", "text": "3 villages", "count": "villages", "amount": 3},

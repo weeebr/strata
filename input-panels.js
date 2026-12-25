@@ -147,7 +147,10 @@ $("new-form").addEventListener("submit", (e) => {
   const start = () =>
     load("/new", {
       seed: +form.get("seed") || 0,
-      nation: +form.get("nation"),
+      nation:
+        +form.get("nation") < 0
+          ? Math.floor(Math.random() * game.rules.nations.length)
+          : +form.get("nation"),
       world: +form.get("world"),
       level: +form.get("level"),
       rivals: +form.get("rivals"),

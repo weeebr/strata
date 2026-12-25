@@ -324,6 +324,14 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .gov[data-name="Corporate Libertarianism"] { --art: url(bg-government.webp); }
 .gov[data-name="Digital Democracy"] { --art: url(bg-government.webp); }
 .gov[data-name="Synthetic Technocracy"] { --art: url(bg-government.webp); }
+.card[data-name="Autocratic Legacy"] { --pic: url(gov-autocracy.webp); }
+.card[data-name="Oligarchic Legacy"] { --pic: url(gov-oligarchy.webp); }
+.card[data-name="Republican Legacy"] { --pic: url(gov-classical-republic.webp); }
+.card[data-name="Monarchic Legacy"] { --pic: url(t-castles.webp); }
+.card[data-name="Mercantile Legacy"] { --pic: url(m-caravan.webp); }
+.card[data-name="Democratic Legacy"] { --pic: url(c-political-philosophy.webp); }
+.card[data-name="Communist Legacy"] { --pic: url(b-factory.webp); }
+.card[data-name="Fascist Legacy"] { --pic: url(m-siege.webp); }
 .card[data-name="Discipline"] { --pic: url(card-discipline.webp); }
 .card[data-name="Survey"] { --pic: url(card-survey.webp); }
 .card[data-name="Urban Planning"] { --pic: url(card-urban-planning.webp); }
