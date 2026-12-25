@@ -206,27 +206,27 @@
         background-position: 50% 24%;
       }
       #nations {
-        --painting: url(bg-era-1.webp);
+        --painting: url(bg-era-1.webp); --painting-t: var(--t-bg-era-1, none);
       }
       #saves {
-        --painting: url(bg-era-2.webp);
+        --painting: url(bg-era-2.webp); --painting-t: var(--t-bg-era-2, none);
       }
       @media (min-width: 701px) {
         #nations-body .roads > button.way[data-b="science"] {
-          --road: url(bg-era-5.webp);
+          --road: url(bg-era-5.webp); --road-t: var(--t-bg-era-5, none);
         }
         #nations-body .roads > button.way[data-b="conquest"] {
-          --road: url(m-war.webp);
+          --road: url(m-war.webp); --road-t: var(--t-m-war, none);
         }
         #nations-body .roads > button.way[data-b="score"] {
-          --road: url(bg-end-won.webp);
+          --road: url(bg-end-won.webp); --road-t: var(--t-bg-end-won, none);
         }
       }
       #nations[open],
       #saves[open] {
         background:
           linear-gradient(#120d09e6, #120d0999 45%, #120d09b3),
-          var(--painting) center / cover,
+          var(--painting) center / cover, var(--painting-t, none) center / cover,
           #19130e;
       }
 
@@ -234,24 +234,24 @@
         content: "";
         position: absolute;
         inset: 0;
-        background: url(bg-menu.webp) 70% center / cover;
+        background: url(bg-menu.webp) 70% center / cover, var(--t-bg-menu, none) 70% center / cover;
       }
       #splash div {
         position: relative;
       }
       #log {
-        --painting: url(bg-era-3.webp);
+        --painting: url(bg-era-3.webp); --painting-t: var(--t-bg-era-3, none);
       }
       #log[open] {
         background:
           linear-gradient(#120d09e6, #120d09b3 45%, #120d09cc),
-          var(--painting) center / cover,
+          var(--painting) center / cover, var(--painting-t, none) center / cover,
           #19130e;
       }
       #keys[open] {
         background:
           linear-gradient(#120d09e6, #120d09c7),
-          url(bg-era-4.webp) center / cover,
+          url(bg-era-4.webp) center / cover, var(--t-bg-era-4, none) center / cover,
           #19130e;
       }
       @media (pointer: coarse) and (max-width: 700px),

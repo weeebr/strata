@@ -20,6 +20,7 @@
     <link rel="icon" type="image/png" href="icon.png" />
     <link rel="apple-touch-icon" href="icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="./stubs.css" />
     <link rel="stylesheet" href="./style-01-base.css" />
     <link rel="stylesheet" href="./style-02-moment.css" />
     <link rel="stylesheet" href="./style-03-side.css" />
@@ -49,6 +50,7 @@
     <link rel="stylesheet" href="./style-phone.css" />
     <link rel="stylesheet" href="./style-21-screens.css" />
     <link rel="stylesheet" href="./leader.css" />
+    <link rel="stylesheet" href="./empire.css" />
     <link rel="stylesheet" href="./pictures.css" />
     <link rel="stylesheet" href="./pictures-2.css" />
     <link rel="stylesheet" href="./style-22-scroll.css" />
@@ -67,6 +69,7 @@
     <link rel="modulepreload" href="./actions.js" />
     <link rel="modulepreload" href="./hud.js" />
     <link rel="modulepreload" href="./leader.js" />
+    <link rel="modulepreload" href="./empire.js" />
     <link rel="modulepreload" href="./input.js" />
     <link rel="modulepreload" href="./input-panels.js" />
     <link rel="modulepreload" href="./input-map.js" />
@@ -332,6 +335,20 @@
         <svg class="icon"><use href="#i-close" /></svg>
       </button>
       <div id="leader-body"></div>
+    </dialog>
+    <dialog id="empire" closedby="any">
+      <header>
+        <h2>Empire</h2>
+        <div class="k-tabs" id="empire-tabs" role="group" aria-label="Report">
+          <button data-act="empiretab" data-b="cities">Cities</button>
+          <button data-act="empiretab" data-b="gold">Gold</button>
+          <button data-act="empiretab" data-b="resources">Resources</button>
+        </div>
+        <button class="quiet square" data-act="dismiss" aria-label="Close">
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </header>
+      <div id="empire-body"></div>
     </dialog>
     <dialog id="nations">
       <header>

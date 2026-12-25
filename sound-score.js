@@ -339,7 +339,7 @@ export const units = {
   Warrior: [], Swordsman: [], Spearman: [], Pikeman: [], Hoplite: [], Legionary: [], Berserker: [],
   Archer: [, 'bow'], Crossbowman: [, 'bow'], 'Repeating Crossbow': [, 'bow'],
   Slinger: [, 'bow'], 'Heavy Chariot': ['horse'],
-  Horseman: ['horse'], Knight: ['horse'], Cavalry: ['horse'], 'War Chariot': ['horse'], 'Horse Archer': ['horse', 'bow'],
+  Horseman: ['horse'], Knight: ['horse'], Cavalry: ['horse'], 'War Chariot': ['horse', 'bow'], 'Horse Archer': ['horse', 'bow'],
   Musketman: [, 'gun'], Rifleman: [, 'gun'], 'Pike and Shot': [, 'gun'], 'Man-at-Arms': [], Skirmisher: [, 'bow'], Courser: ['horse'],
   'Garde Impériale': [, 'gun'], Janissary: [, 'gun'], 'Pítati Archer': [, 'bow'], Llanero: ['horse'], 'War-Cart': ['horse'], 'Eagle Warrior': [, 'blade'], Immortal: [, 'bow'], Samurai: [, 'blade'],
   Cossack: ['horse'], 'Winged Hussar': ['horse'], Huszar: ['horse'], 'Malon Raider': ['horse'], 'Saka Horse Archer': ['horse', 'bow'], Mandekalu: ['horse'], 'Rough Rider': ['horse'], Mountie: ['horse'], 'Warak\'aq': [, 'bow'], Mamluk: ['horse'], Varu: ['horse'], Impi: [], Redcoat: [, 'gun'], Hwacha: ['wheels', 'cannon'],

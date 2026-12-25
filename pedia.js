@@ -1,4 +1,5 @@
 import { rulePages } from './pedia-rules.js'
+import { sayings } from './sayings.js'
 import standIns from './pictures.js'
 import { $, eras, fill, game, narrow, paint, yieldNames } from './page.js'
 import { perks, role } from './tips.js'
@@ -55,12 +56,12 @@ export const drawPedia = () => {
     return found.length ? fill('pedia-links', { label, links: found.join('') }) : ''
   }).join('')
   $('pedia-page').dataset.shown = shown?.id ?? ''
-  paint($('pedia-page'), shown ? fill('pedia-entry', { back: trail.length ? fill('pedia-follow-back') : '', art: shown.art, name: shown.name, note: shown.note, text: shown.text, facts, links }) : '')
+  paint($('pedia-page'), shown ? fill('pedia-entry', { back: trail.length ? fill('pedia-follow-back') : '', art: shown.art, name: shown.name, note: shown.note, saying: sayings[shown.name] ? fill('pedia-saying', { line: sayings[shown.name] }) : '', text: shown.text, facts, links }) : '')
 }
 
 const entries = () => {
   const r = game.rules
-  const art = (file) => `url(${standIns[file] ?? file}.webp)`
+  const art = (file) => `url(${standIns[file] ?? file}.webp);--pic-t:var(--t-${standIns[file] ?? file}, none)`
   const slug = (prefix, name) => art(`${prefix}-${name.toLowerCase().replace(/ /g, '-')}`)
   const gain = (values) => values?.flatMap((n, y) => n ? [`${n > 0 ? '+' : ''}${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
   const named = (list, test) => list.filter(test).map((x) => x.name)
@@ -70,14 +71,14 @@ const entries = () => {
   return [
     ...r.units.map((u, i) => entry('Units', u, i, {
       art: slug('unit', u.name), text: [role(u, r.tuning.spearEdge ?? 8), u.text].filter(Boolean).join(' '), note: [word(u.class), u.nation].filter(Boolean).join(' \u00b7 '),
-      facts: [['Cost', `${u.cost} production`], ['Strength', u.strength], ['Ranged strength', u.ranged], ['Range', u.range], ['Moves', u.move], ['Upkeep', u.upkeep && `${u.upkeep} gold`], ['Only for', u.nation], ['In battle', [u.shield && `+${u.shield} defending against shooting`, u.assault && `+${u.assault} storming a city`, u.steady && 'fights at full strength when wounded', u.dread && `enemies beside it lose ${u.dread} strength`, u.still && 'cannot move and shoot in one turn', u.heals && 'heals every turn', u.slaver && 'may take builders from the beaten', u.rested && `+${u.rested} attacking for each move not yet used`, u.comrade && `+${u.comrade} for every friend you have`].filter(Boolean).join('; ')]],
-      links: [['How it works', u.name === 'Military Engineer' ? ['Roads and railroads'] : u.class === 'air' ? ['Aircraft'] : u.class === 'civil' ? [] : ['Battle', 'Healing and levels']], ['Needs', [u.tech, u.civic, u.resource]], ['Replaces', [u.replaces]], ['Upgrades to', [u.upgrade]], ['Upgraded from', named(r.units, (x) => x.upgrade === u.name)]],
+      facts: [['Cost', `${u.cost} production`], ['Strength', u.strength], ['Ranged strength', u.ranged], ['Range', u.range], ['Moves', u.move], ['Upkeep', u.upkeep && `${u.upkeep} gold`], ['Only for', u.nation], ['In battle', [u.shield && `+${u.shield} defending against shooting`, u.assault && `+${u.assault} storming a city`, u.steady && 'fights at full strength when wounded', u.openMove && `moves ${u.openMove} further from flat open ground`, u.dread && `enemies beside it lose ${u.dread} strength`, u.still && 'cannot move and shoot in one turn', u.heals && 'heals every turn', u.slaver && 'may take builders from the beaten', u.rested && `+${u.rested} attacking for each move not yet used`, u.comrade && `+${u.comrade} for every friend you have`].filter(Boolean).join('; ')]],
+      links: [['How it works', u.name === 'Military Engineer' ? ['Roads and railroads'] : u.class === 'air' ? ['Aircraft'] : u.class === 'civil' ? u.name === 'Builder' ? ['Builders', 'Escort formation'] : ['Escort formation'] : u.name === 'Battering Ram' || u.name === 'Siege Tower' ? ['Walls and sieges'] : ['Battle', 'Healing and levels']], ['Needs', [u.tech, u.civic, u.resource]], ['Replaces', [u.replaces]], ['Upgrades to', [u.upgrade]], ['Upgraded from', named(r.units, (x) => x.upgrade === u.name)]],
     })),
     ...r.buildings.map((b, i) => entry(b.wonder ? 'Wonders' : 'Buildings', b, i, {
       art: slug('b', b.name), note: b.convert ? 'City project' : b.wonder ? 'Wonder, one in the world' : 'Building',
       text: [b.text, perks(b, r.tuning), b.repairs && 'The city\'s production mends its walls until they are whole.', b.calms && `War weariness falls by ${b.calms} more each turn.`, b.convert && !b.repairs && 'It never finishes: the city works on it until you choose something else.'].filter(Boolean).map((t) => word(/[.!?]$/.test(t) ? t : `${t}.`)).join(' '),
       facts: [['Cost', !b.convert && `${b.cost} production`], ['Per citizen', gain([0, 0, 0, b.peopleScience, b.peopleCulture])], ['Growth', b.noRoom && 'Goes on without room'], ['Card slot', b.slot && `+${b.slot} wildcard`], ['Soldiers', b.promote && 'All you have rise one level'], ['Citizens', b.people && `+${b.people} in every city`], ['Room everywhere', b.allHousing && `+${b.allHousing} in every city`], ['Free civics', b.freeCivics], ['Inspirations', b.boostCivics && `for ${b.boostCivics} civics`], ['Worked tiles', b.tiles && `${gain(b.tileYield)} from each ${b.tiles.replace('|', ' or ').toLowerCase()} tile ${b.empire ? 'in every city' : 'of this city'}`], ['All your cities', gain(b.empirePercent) && `${gain(b.empirePercent)} percent`], ['Far cities', b.far && `${gain(b.farPercent)} percent more than ${b.far} tiles from here`], ['Routes from here', b.routeBonus && `+${b.routeBonus} gold for each bonus resource here, per route`], ['Routes to others', b.routeLuxury && `+${b.routeLuxury} gold for each luxury at the far end`], ['Routes arriving', b.routeIn && `+${b.routeIn} science each`], ['Trade routes', b.routes && `+${b.routes}`], ['Envoys', b.envoys && `+${b.envoys}`], ['Builds on', b.site && `a city by ${b.site === 'coast' ? 'the sea' : `a ${b.site}`}`], ['Upkeep', b.upkeep && `${b.upkeep} gold`], ['Wins the game', b.victory && 'Yes'], ['Only for', b.nation]],
-      links: [['Needs', [b.tech, b.civic, b.after]], ['Then', named(r.buildings, (x) => x.after === b.name)]],
+      links: [['How it works', b.device || b.once ? ['Atomic and nuclear weapons'] : []], ['Needs', [b.tech, b.civic, b.after]], ['Then', named(r.buildings, (x) => x.after === b.name)]],
     })),
     ...r.techs.map((t, i) => entry('Technologies', t, i, {
       art: slug('t', t.name), note: `${eraOf(t.era)} technology`,
@@ -110,8 +111,8 @@ const entries = () => {
       links: [['How it works', x.sea ? ['Oil at sea'] : []], ['Improved by', [x.improvement, x.sea]], ['Shown by', [x.revealedBy]], ['Needed for', named(r.units, (u) => u.resource === x.name)]],
     })),
     ...[...r.improvements, ...r.features, ...r.terrains, ...r.naturalWonders].map((x, i) => entry('Land', x, i, {
-      note: r.improvements.includes(x) ? 'Built by a builder' : r.features.includes(x) ? 'Feature of the land' : r.terrains.includes(x) ? 'Land' : 'Natural wonder',
-      facts: [['Gives', gain(x.yield ?? x.own) || !r.naturalWonders.includes(x) && 'nothing'], ['Gives beside it', gain(x.beside)], ['Tiles beside it', x.double && 'give twice as much'], ['Size', x.tiles && `${x.tiles} tiles`], [r.improvements.includes(x) ? 'Built on' : 'Found on', x.on?.join(', ')], ['Only', x.flat && 'flat land' || x.hilly && 'hills'], ['Only for', x.nation], ['A soldier on it', x.guard && `+${x.guard} strength`], ['Beside a wonder city', x.wonderCulture && `+${x.wonderCulture} culture`], ['Only on', x.border && 'the edge of your land'], ['Once improved', gain(x.extra)], ['Cleared', gain(r.clearing.find((c) => c.feature === x.name)?.yield)]],
+      note: r.improvements.includes(x) ? x.engineer ? 'Built by a Military Engineer' : 'Built by a builder' : r.features.includes(x) ? 'Feature of the land' : r.terrains.includes(x) ? 'Land' : 'Natural wonder',
+      facts: [['Gives', gain(x.yield ?? x.own) || !r.naturalWonders.includes(x) && 'nothing'], ['Gives beside it', gain(x.beside)], ['Tiles beside it', x.double && 'give twice as much'], ['Size', x.tiles && `${x.tiles} tiles`], [r.improvements.includes(x) ? 'Built on' : 'Found on', x.on?.join(', ')], ['Only', x.flat && 'flat land' || x.hilly && 'hills'], ['Only for', x.nation], ['From Castles, beside another', x.later && gain(x.later)], ['A soldier on it', x.guard && `+${x.guard} strength`], ['Beside a wonder city', x.wonderCulture && `+${x.wonderCulture} culture`], ['Only on', x.border && 'the edge of your land'], ['Once improved', gain(x.extra)], ['Cleared', gain(r.clearing.find((c) => c.feature === x.name)?.yield)]],
       links: [['Needs', [x.tech, x.civic]], ['Better with', [x.better]]],
     })),
     ...r.cityStates.names.map((c, i) => {

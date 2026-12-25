@@ -1,5 +1,6 @@
 import { hammer } from './works.js'
-import { squads } from './models.js'
+import { models, squads } from './models.js'
+import { townStyles } from './works.js'
 import { slotFloats, many, lake, snow, clamp, pack, white } from './world-tables.js'
 
 export const actWorld = (live) => {
@@ -11,10 +12,10 @@ export const actWorld = (live) => {
   const lift = (x, z) => Math.max(.01, heightOf(x, z))
   const figures = (u, health = u.health) => {
     const squad = tiles[u.hex]?.terrain <= lake ? [['galley', 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
-    const out = [], town = live.cityAt.has(u.hex) ? .5 : 1
+    const out = [], town = live.cityAt.has(u.hex) ? .5 : 1, look = townStyles[live.kin?.[u.owner]]
     const rank = (kind, dx, dz, size, at) => {
       const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0
-      out.push({ kind, at, dx: (dx + jx) * 1.35 * town, dz: (dz + jz) * 1.35 * town, skew: own * .7, size: size * scale * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
+      out.push({ kind: models[`${kind}~${look}`] ? `${kind}~${look}` : kind, at, dx: (dx + jx) * 1.35 * town, dz: (dz + jz) * 1.35 * town, skew: own * .7, size: size * scale * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
     }
     squad.forEach(([kind, dx, dz, size], i) => { rank(kind, dx, dz, size * 1.35, i); rank('shade', dx, dz, size * 1.3 * (mounts.has(kind) ? 1.5 : .65), i) })
     if (armed(u.type)) rank('banner', -.17, .16, 1.2, 0)

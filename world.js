@@ -90,10 +90,10 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     let flowed = false, unveiled = false
     const worked = []
     climates.length = 0
-    const scorched = new Set([...(state.burnt ?? []), ...(state.fallout ?? [])]), relit = [...scorched, ...live.razed].filter((h) => scorched.has(h) !== live.razed.has(h) && tiles[h])
+    const scorched = new Set(state.burnt), toxic = new Set(state.fallout?.map(([h]) => h)), relit = [...scorched, ...live.razed, ...toxic, ...live.tainted].filter((h) => (scorched.has(h) !== live.razed.has(h) || toxic.has(h) !== live.tainted.has(h)) && tiles[h])
     live.razed = scorched
-    const struck = (state.fallout ?? []).filter((h) => !live.tainted.has(h) && tiles[h])
-    live.tainted = new Set(state.fallout)
+    const struck = [...toxic].filter((h) => !live.tainted.has(h) && tiles[h])
+    live.tainted = toxic
     if (state.nations) live.kin = state.nations.map((n) => rules.nations[n.type]?.name)
     live.cityAt = new Map(state.cities.map((c) => [c.hex, c]))
     if (state.wonders) natural = new Map(state.wonders)

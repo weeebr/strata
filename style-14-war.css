@@ -229,7 +229,7 @@
         box-shadow: none;
         background:
           linear-gradient(90deg, #140d08b3, #140d08e6),
-          var(--painting) center / cover,
+          var(--painting) center / cover, var(--painting-t, none) center / cover,
           #1d150f;
       }
       #war[data-kind="nation"][open] {
@@ -402,8 +402,8 @@
       #war .scene {
         height: 200px;
         background:
-          url(m-war.webp) center / cover,
-          url(bg-end-lost.webp) center 55% / cover;
+          url(m-war.webp) center / cover, var(--t-m-war, none) center / cover,
+          url(bg-end-lost.webp) center 55% / cover, var(--t-bg-end-lost, none) center 55% / cover;
         mask-image: linear-gradient(#000 70%, #0000);
       }
       #war .face {
@@ -416,7 +416,7 @@
         box-shadow:
           0 0 0 1.5px #c9a45c,
           0 6px 18px #000a;
-        background: url(portrait-1.webp) 50% 12% / cover;
+        background: url(portrait-1.webp) 50% 12% / cover, var(--t-portrait-1, none) 50% 12% / cover;
       }
       #war h2 {
         margin: 8px 24px 0;

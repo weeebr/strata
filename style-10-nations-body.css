@@ -11,7 +11,7 @@
         color: var(--text);
         background:
           linear-gradient(90deg, #120d09f5 0, #120d09e0 26%, #120d0900 52%),
-          var(--painting, none) 70% center / cover,
+          var(--painting, none) 70% center / cover, var(--painting-t, none) 70% center / cover,
           #19130e;
         backdrop-filter: none;
       }
@@ -200,7 +200,7 @@
             #120d0900 62%,
             #120d09e6 90%
           ),
-          var(--painting, none) 60% center / cover,
+          var(--painting, none) 60% center / cover, var(--painting-t, none) 60% center / cover,
           #19130e;
       }
       #new::backdrop {
@@ -321,31 +321,31 @@
         background: radial-gradient(circle at 40% 40%, #8fa861, #5d87a8 70%);
       }
       #new .choice .land[data-world="0"] {
-        background: url(w-0.webp) center / cover;
+        background: url(w-0.webp) center / cover, var(--t-w-0, none) center / cover;
       }
       #new .choice .land[data-world="1"] {
-        background: url(w-1.webp) center / cover;
+        background: url(w-1.webp) center / cover, var(--t-w-1, none) center / cover;
       }
       #new .choice .land[data-world="2"] {
-        background: url(w-2.webp) center / cover;
+        background: url(w-2.webp) center / cover, var(--t-w-2, none) center / cover;
       }
       #new .choice .land[data-world="3"] {
-        background: url(w-3.webp) center / cover;
+        background: url(w-3.webp) center / cover, var(--t-w-3, none) center / cover;
       }
       #new .choice .land[data-world="4"] {
-        background: url(w-4.webp) center / cover;
+        background: url(w-4.webp) center / cover, var(--t-w-4, none) center / cover;
       }
       #new .choice .land[data-world="5"] {
-        background: url(w-5.webp) center / cover;
+        background: url(w-5.webp) center / cover, var(--t-w-5, none) center / cover;
       }
       #new .choice .land[data-world="6"] {
-        background: url(w-6.webp) center / cover;
+        background: url(w-6.webp) center / cover, var(--t-w-6, none) center / cover;
       }
       #new .choice .land[data-world="7"] {
-        background: url(w-7.webp) center / cover;
+        background: url(w-7.webp) center / cover, var(--t-w-7, none) center / cover;
       }
       #new .choice .land[data-world="8"] {
-        background: url(w-8.webp) center / cover;
+        background: url(w-8.webp) center / cover, var(--t-w-8, none) center / cover;
       }
       #new .more summary {
         min-height: var(--tap);
@@ -373,7 +373,7 @@
               #120d09b3 52%,
               #120d0900 64%
             ),
-            var(--painting, none) 78% 0 / auto 64% no-repeat,
+            var(--painting, none) 78% 0 / auto 64% no-repeat, var(--painting-t, none) 78% 0 / auto 64% no-repeat,
             #120d09;
         }
         #home > div {

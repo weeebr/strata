@@ -232,7 +232,7 @@ export const say = async (words, carried) => {
     if (verb === verbs.buytile && !moved) game.sel = { kind: 'city', id: a }
     game.at = unit?.hex ?? state.cities.find((c) => c.id === a)?.hex ?? game.at
     game.worked = [verbs.move, verbs.attack, verbs.improve, verbs.upgrade, 'go'].includes(verb) ? a : -1
-    if (!moved && ![verbs.focus, verbs.queue, verbs.reorder, verbs.buy, verbs.shop, verbs.buytile, verbs.citizen, verbs.swap].includes(verb)) game.due = performance.now() + 250
+    if (!moved && ![verbs.focus, verbs.queue, verbs.reorder, verbs.buy, verbs.shop, verbs.buytile, verbs.citizen, verbs.swap].includes(verb)) game.due = performance.now() + ([verbs.nuke, verbs.fusion].includes(verb) ? 3500 : 250)
   } catch (error) {
     game.error = error.message
     game.queued.clear()

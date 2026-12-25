@@ -125,6 +125,11 @@ export const modelsTown = {
     for (const [x, z, cloth] of [[-.1, 0, 0x8a3a2a], [-.055, .022, 0x6a6a48], [.06, -.018, 0x4a5a70], [.1, .012, 0x9a7a4a]]) { p.paint(cloth); p.cone(x, .04, z, .014, .009, .036, 6); p.paint(0xb98262); p.ball(x, .089, z, .009, .011, .009, 6, 4) }
     p.paint(timber); pole(p, [-.135, .075, .04], [-.17, -.01, .06], .004, 0x6b4a2f)
   }),
+  fallout: shape((p) => {
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, r = .08 + .44 * ((i * 7) % 13) / 13; p.paint(i % 3 ? 0x9bff3a : 0xf2e93a, 'glow'); p.box(Math.cos(a) * r, .004, Math.sin(a) * r, .04 + (i % 4) * .012, .01, .034 + (i % 3) * .01) }
+    for (const [x, z, high] of [[.2, .12, .2], [-.24, .06, .15], [.02, -.26, .17], [-.1, .28, .12]]) { p.paint(0x2b2a22); p.cone(x, 0, z, .018, .005, high, 5); p.box(x + .025, high * .6, z, .06, .008, .008) }
+    for (let i = 0; i < 7; i++) { const a = i * 3.7, r = .1 + (i % 4) * .09; p.paint(0xc8ff7a, 'glow'); p.ball(Math.cos(a) * r, .09 + (i % 3) * .06, Math.sin(a) * r, .012, .012, .012, 5, 3) }
+  }),
   scorch: shape((p) => {
     for (let i = 0; i < 30; i++) { const a = i * 2.4, r = .06 + .36 * ((i * 7) % 11) / 11; p.paint(i % 3 ? 0x2c231c : 0x7a6647); p.box(Math.cos(a) * r, 0, Math.sin(a) * r, .011, .022 + (i % 5) * .012, .011) }
     p.paint(0x33271e); for (const [x, z, turn] of [[.1, .1, .6], [-.14, -.06, 2.2], [.05, -.18, 1.3], [-.06, .24, -.4]]) p.at(x, .014, z, turn, 1, () => p.box(0, 0, 0, .18, .016, .02))

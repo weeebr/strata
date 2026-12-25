@@ -113,7 +113,7 @@ addEventListener("click", (e) => {
   }
   const act = button.dataset.act;
   // A refresh or a completed order can invalidate the panel before the click.
-  if (["order", "disband"].includes(act) && !selectedUnit()) return drawSide();
+  if (["order", "disband"].includes(act) && !selectedUnit() && game.sel?.kind !== "tile") return drawSide();
   if (
     [
       "offer",

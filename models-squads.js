@@ -3,6 +3,7 @@ import { modelsWild } from './models-wild.js'
 import { modelsWorks } from './models-works.js'
 import { modelsTown } from './models-town.js'
 import { modelsStyles } from './models-styles.js'
+import { dresses } from './figures-dress.js'
 
 export const models = { ...modelsWild, ...modelsTown, ...modelsWorks, ...modelsStyles }
 
@@ -43,4 +44,8 @@ for (const [name, plan] of Object.entries(squads)) {
   squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other : figure, count === 2 ? (i ? -.07 : .07) : i < 2 ? deep / 2 : -deep, count === 2 ? (i ? gap : -gap) * .6 : i < 2 ? (i ? gap : -gap) / 2 : 0, mounted ? 1.25 : 1.65])
 }
 for (const plan of Object.values(squads)) for (const [figure] of plan) if (!models[figure].sculpted) models[figure].far = null
+for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', 'mason', 'pilgrim', 'crew'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
+  const { draw } = models[figure]
+  for (const [look, dress] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = dress; draw(m) })
+}
 for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'dust', 'billow', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].far = null

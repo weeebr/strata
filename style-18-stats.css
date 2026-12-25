@@ -365,7 +365,7 @@
           border: 3px solid #0000;
           background:
             linear-gradient(#0008, #0008) padding-box,
-            var(--art, none) center / cover padding-box,
+            var(--art, none) center / cover padding-box, var(--art-t, none) center / cover padding-box,
             conic-gradient(
                 var(--brass) calc(var(--done, 0) * 1turn),
                 #f4eddf33 0

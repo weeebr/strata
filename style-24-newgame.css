@@ -45,7 +45,7 @@ fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="1
     height: var(--face);
     aspect-ratio: auto;
     border-radius: var(--r2);
-    background: var(--art) center 12% / cover;
+    background: var(--art) center 12% / cover, var(--art-t, none) center 12% / cover;
     box-shadow: inset 0 0 0 1px #c9a45c59;
     mask-image: linear-gradient(#000 calc(100% - 80px), #0000);
   }
@@ -77,5 +77,10 @@ fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="1
     display: inline;
     margin-right: 6px;
     font-size: 15px;
+  }
+}
+@media (min-width: 960px) and (min-height: 900px) {
+  #new #pick-nation {
+    max-height: calc(100dvh - 540px);
   }
 }

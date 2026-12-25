@@ -136,11 +136,12 @@ export const man = (m, { feet = [[.19, .15], [-.17, -.14]], hips = [-.015, .93, 
     hips = [hips[0] + .025, hips[1] - .012, hips[2]]
     face = { ...face, turn: -.28 }
   }
+  const dress = m.dress, flesh = dress?.skin ?? skin
   const shoulders = [1, -1].map((s) => add(chest, [s * .175, .12, 0]))
   const legs = feet.map(([x, z], i) => { const root = add(hips, [(i ? -1 : 1) * .092, -.03, 0]), ankle = [x, .09, z]; return [i ? 'left' : 'right', [root, joint(root, ankle, .435, .43, [(i ? -1 : 1) * .15, 0, 1]), ankle, add(ankle, [0, -.05, .12])].map((p) => m.point(p))] })
   const arms = hands.map((hand, i) => [moves[i], [shoulders[i], joint(shoulders[i], hand, .31, .275, elbows[i]), hand].map((p) => m.point(p))])
   let body
-  m.wrist('still', [...legs, ...arms], () => { body = figure(m, { feet, hips, chest, hands, elbows, skin, stout: 1.36, face: { turn: .08, hair: 0x5a3a20, ...face, skin }, ...look }) })
+  m.wrist('still', [...legs, ...arms], () => { body = figure(m, { feet, hips, chest, hands, elbows, skin: flesh, stout: 1.36, face: { turn: .08, ...face, hair: dress?.hair ?? face?.hair ?? 0x5a3a20, skin: flesh }, ...look, ...dress && { tunic: dress.tunic, trim: dress.trim } }) })
   return { ...body, hips }
 }
 export const sash = (m, [x, y, z]) => {

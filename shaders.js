@@ -283,7 +283,7 @@ vec3 animate(out vec3 n) {
   }
   else if (mode == 13) {
     float k = since < 0. ? 0. : since < .05 ? since / .05 : max(0., 1. - (since - .2) / .16);
-    k = min(k, 1.); place = mix(place, i_from.xyz, k); tip = -.5 * k; flash = step(0., since) * max(0., 1. - since / .12) * .9;
+    k = min(k, 1.); place = mix(place, i_from.xyz, k); tip = -.5 * k; flash = step(0., since) * max(0., 1. - since / .12) * .5;
   }
   else if (mode == 14) {
     float waits = mod(floor(r / 2.), 2.), k = max(since - ph * .06, 0.);
@@ -309,7 +309,7 @@ vec3 animate(out vec3 n) {
       }
     }
     place.xz -= vec2(cos(turn), -sin(turn)) * .09 * min(k * 7., 1.) * (1. - waits * .5);
-    place.y -= max(k - .68, 0.) * .4; if (k > .84) shown = 0.; flash = step(0., since) * max(0., 1. - since / .12) * .9; dull = .7 * clamp(k * 5. - .8, 0., 1.);
+    place.y -= max(k - .68, 0.) * .4; if (k > .84) shown = 0.; flash = step(0., since) * max(0., 1. - since / .12) * .5; dull = .7 * clamp(k * 5. - .8, 0., 1.);
   }
   else if (mode == 15) {
     float k = since < 0. ? 0. : since < .1 ? -since / .1 : since < .14 ? -1. + (since - .1) / .02 : max(0., 1. - (since - .14) / .12);

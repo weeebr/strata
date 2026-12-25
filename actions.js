@@ -3,7 +3,7 @@ import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
-import { $, beside, game, inTurns, narrow, nationName, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
+import { $, beside, game, inTurns, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
@@ -13,6 +13,7 @@ import { drawDeal } from './deal.js'
 import './find.js'
 import { setLens } from './lens.js'
 import { produce, reorder, toggleQueue } from './queue.js'
+import { drawEmpire, openEmpire } from './empire.js'
 import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch } from './tree.js'
 import { reward } from './reward.js'
 
@@ -82,10 +83,11 @@ export const actions = {
     localStorage.yields = localStorage.yields === 'on' ? 'off' : 'on'
     sound.play('select')
     place()
+    if ($('lenses').matches(':popover-open')) $('lenses').hidePopover()
   },
   lens: ({ b }) => {
     setLens(b)
-    if (narrow.matches) for (const id of ['lenses', 'menu']) if ($(id).matches(':popover-open')) $(id).hidePopover()
+    for (const id of ['lenses', 'menu']) if ($(id).matches(':popover-open')) $(id).hidePopover()
   },
   search: () => {
     $('lenses').hidePopover()
@@ -110,6 +112,15 @@ export const actions = {
   dealno: async () => {
     await say([verbs.deal, 0, 2])
     $('deal').close()
+  },
+  why: () => {
+    game.why = !game.why
+    draw()
+  },
+  citystep: ({ b }) => {
+    const list = ownCities()
+    const city = list[(list.findIndex((c) => c.id === selectedCity().id) + +b + list.length) % list.length]
+    choose({ kind: 'city', id: city.id, owner: 0 }, city.hex)
   },
   citizens: () => {
     game.swapped = ''
@@ -141,11 +152,25 @@ export const actions = {
     if (verb !== 'harvest') return run()
     confirmThen(`The ${b} is gone for good.`, `Harvest ${b}`, run)
   },
+  empire: () => {
+    game.empire = 'gold'
+    openEmpire()
+  },
+  empiretab: ({ b }) => {
+    game.empire = b
+    drawEmpire()
+    $('empire-body').scrollTo(0, 0)
+  },
+  empirecity: ({ b }) => {
+    $('empire').close()
+    const city = game.state.cities.find((c) => c.id === +b)
+    choose({ kind: 'city', id: city.id, owner: 0 }, city.hex)
+  },
   spend: () => {
     $('log').close()
     choose({ kind: 'spend' }, -1)
   },
-  spendland: ({ b }) => choose({ kind: 'land', id: +b }, game.state.cities.find((c) => c.id === +b).hex),
+  spendland: ({ b }) => $('empire').close() ?? choose({ kind: 'land', id: +b }, game.state.cities.find((c) => c.id === +b).hex),
   finish: ({ b }) => say([verbs.buy, +b, 0]),
   disband: () => {
     const id = selectedUnit().id
@@ -199,13 +224,13 @@ export const actions = {
   dedicate: async (d, button) => {
     reward(button)
     await say([verbs.dedicate, +d.b, 0])
-    if (game.state.nations[0].vowed) showMoment(game.state, game.state, true)
+    if (game.state.nations[0].vowed) endMoment()
   },
   gomoment: (d, button) => {
     if (game.moment.picks && !button.classList.contains('vow')) return
     const { hex, open } = game.moment
     endMoment()
-    if (hex >= 0) game.world.focus(hex)
+    if (game.tiles[hex]) game.world.focus(hex)
     else open?.()
   },
   moments: () => {

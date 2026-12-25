@@ -195,7 +195,7 @@
         height: 220px;
         margin-bottom: var(--s3);
         border-radius: 8px;
-        background: var(--pic) center / contain no-repeat;
+        background: var(--pic) center / contain no-repeat, var(--pic-t, none) center / contain no-repeat;
       }
       .pedia-art[style="--pic:"] {
         display: none;
@@ -301,65 +301,65 @@
         --nation: #4aa3a0;
         --letter: "R";
         --name: "Russia";
-        --art: url(portrait-14.webp);
+        --art: url(portrait-14.webp); --art-t: var(--t-portrait-14, none);
       }
       [data-nation="Russia"] {
-        --art: url(portrait-14.webp);
+        --art: url(portrait-14.webp); --art-t: var(--t-portrait-14, none);
         --banner: #4aa3a0;
       }
       #new:has(#pick-nation input[value="14"]:checked) {
-        --painting: url(bg-nation-14.webp);
+        --painting: url(bg-nation-14.webp); --painting-t: var(--t-bg-nation-14, none);
       }
       #nations-body article .dot[data-nation="14"] {
-        --art: url(portrait-14.webp);
+        --art: url(portrait-14.webp); --art-t: var(--t-portrait-14, none);
       }
       #pick-nation > label:has(input[value="15"]) {
         --nation: #a5562a;
         --letter: "Z";
         --name: "Zulu";
-        --art: url(portrait-15.webp);
+        --art: url(portrait-15.webp); --art-t: var(--t-portrait-15, none);
       }
       [data-nation="Zulu"] {
-        --art: url(portrait-15.webp);
+        --art: url(portrait-15.webp); --art-t: var(--t-portrait-15, none);
         --banner: #a5562a;
       }
       #new:has(#pick-nation input[value="15"]:checked) {
-        --painting: url(bg-nation-15.webp);
+        --painting: url(bg-nation-15.webp); --painting-t: var(--t-bg-nation-15, none);
       }
       #nations-body article .dot[data-nation="15"] {
-        --art: url(portrait-15.webp);
+        --art: url(portrait-15.webp); --art-t: var(--t-portrait-15, none);
       }
       #pick-nation > label:has(input[value="16"]) {
         --nation: #c24d6a;
         --letter: "E";
         --name: "England";
-        --art: url(portrait-16.webp);
+        --art: url(portrait-16.webp); --art-t: var(--t-portrait-16, none);
       }
       [data-nation="England"] {
-        --art: url(portrait-16.webp);
+        --art: url(portrait-16.webp); --art-t: var(--t-portrait-16, none);
         --banner: #c24d6a;
       }
       #new:has(#pick-nation input[value="16"]:checked) {
-        --painting: url(bg-nation-16.webp);
+        --painting: url(bg-nation-16.webp); --painting-t: var(--t-bg-nation-16, none);
       }
       #nations-body article .dot[data-nation="16"] {
-        --art: url(portrait-16.webp);
+        --art: url(portrait-16.webp); --art-t: var(--t-portrait-16, none);
       }
       #pick-nation > label:has(input[value="17"]) {
         --nation: #5f74d6;
         --letter: "K";
         --name: "Korea";
-        --art: url(portrait-17.webp);
+        --art: url(portrait-17.webp); --art-t: var(--t-portrait-17, none);
       }
       [data-nation="Korea"] {
-        --art: url(portrait-17.webp);
+        --art: url(portrait-17.webp); --art-t: var(--t-portrait-17, none);
         --banner: #5f74d6;
       }
       #new:has(#pick-nation input[value="17"]:checked) {
-        --painting: url(bg-nation-17.webp);
+        --painting: url(bg-nation-17.webp); --painting-t: var(--t-bg-nation-17, none);
       }
       #nations-body article .dot[data-nation="17"] {
-        --art: url(portrait-17.webp);
+        --art: url(portrait-17.webp); --art-t: var(--t-portrait-17, none);
       }
       @media (min-width: 701px) and (min-height: 501px) {
         #new form {

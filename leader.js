@@ -50,6 +50,7 @@ export const drawLeader = () => {
     ...n.government >= 0 ? [['Government', game.rules.governments[n.government].name]] : [],
   ].map(([term, value]) => fill('leader-fact', { term, value })).join('')
   $('leader').style.setProperty('--scene', `url(bg-nation-${n.type}.webp)`)
+  $('leader').style.setProperty('--scene-t', `var(--t-bg-nation-${n.type}, none)`)
   paint($('leader-body'), fill('leader', {
     art: `${n.type < 19 ? 'figure' : 'portrait'}-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
     agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${n.wants}. ` : ''}${name} ${n.habit}.` }) : '',

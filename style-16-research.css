@@ -46,7 +46,7 @@
         }
       }
       #home {
-        --painting: url(bg-menu.webp);
+        --painting: url(bg-menu.webp); --painting-t: var(--t-bg-menu, none);
       }
       #home section {
         gap: 2px;
@@ -92,10 +92,10 @@
         }
       }
       #new {
-        --painting: url(bg-new.webp);
+        --painting: url(bg-new.webp); --painting-t: var(--t-bg-new, none);
       }
       #research {
-        --painting: url(bg-era-5.webp);
+        --painting: url(bg-era-5.webp); --painting-t: var(--t-bg-era-5, none);
         --veil: #081022;
         --paper: #101b36;
         --surface: #101b36;
@@ -113,7 +113,7 @@
         --over: #8fb2ea33;
       }
       #research[data-branch="civics"] {
-        --painting: url(bg-era-3.webp);
+        --painting: url(bg-era-3.webp); --painting-t: var(--t-bg-era-3, none);
         --veil: #220a17;
         --paper: #341226;
         --surface: #341226;
@@ -136,7 +136,7 @@
             color-mix(in srgb, var(--veil) 86%, transparent),
             color-mix(in srgb, var(--veil) 76%, transparent)
           ),
-          var(--painting) center / cover,
+          var(--painting) center / cover, var(--painting-t, none) center / cover,
           var(--veil);
       }
       #research:has(#tree) > header {
@@ -220,7 +220,7 @@
       #government {
         background:
           linear-gradient(#220a17a6, #220a17e8),
-          var(--painting) center / cover,
+          var(--painting) center / cover, var(--painting-t, none) center / cover,
           #220a17;
       }
       #tree button.node i.art[data-civic="Code of Laws"] {
@@ -296,16 +296,16 @@
         display: none;
       }
       .gov[data-name="Chiefdom"] {
-        --art: url(gov-chiefdom.webp);
+        --art: url(gov-chiefdom.webp); --art-t: var(--t-gov-chiefdom, none);
       }
       .gov[data-name="Autocracy"] {
-        --art: url(gov-autocracy.webp);
+        --art: url(gov-autocracy.webp); --art-t: var(--t-gov-autocracy, none);
       }
       .gov[data-name="Oligarchy"] {
-        --art: url(gov-oligarchy.webp);
+        --art: url(gov-oligarchy.webp); --art-t: var(--t-gov-oligarchy, none);
       }
       .gov[data-name="Classical Republic"] {
-        --art: url(gov-classical-republic.webp);
+        --art: url(gov-classical-republic.webp); --art-t: var(--t-gov-classical-republic, none);
       }
       .card[data-name="Discipline"] {
         --pic: url(card-discipline.webp);
@@ -359,52 +359,52 @@
         --pic: url(card-natural-philosophy.webp);
       }
       #new:has(#pick-nation input[value="0"]:checked) {
-        --painting: url(bg-nation-0.webp);
+        --painting: url(bg-nation-0.webp); --painting-t: var(--t-bg-nation-0, none);
       }
       #new:has(#pick-nation input[value="1"]:checked) {
-        --painting: url(bg-nation-1.webp);
+        --painting: url(bg-nation-1.webp); --painting-t: var(--t-bg-nation-1, none);
       }
       #new:has(#pick-nation input[value="2"]:checked) {
-        --painting: url(bg-nation-2.webp);
+        --painting: url(bg-nation-2.webp); --painting-t: var(--t-bg-nation-2, none);
       }
       #new:has(#pick-nation input[value="3"]:checked) {
-        --painting: url(bg-nation-3.webp);
+        --painting: url(bg-nation-3.webp); --painting-t: var(--t-bg-nation-3, none);
       }
       #new:has(#pick-nation input[value="4"]:checked) {
-        --painting: url(bg-nation-4.webp);
+        --painting: url(bg-nation-4.webp); --painting-t: var(--t-bg-nation-4, none);
       }
       #new:has(#pick-nation input[value="5"]:checked) {
-        --painting: url(bg-nation-5.webp);
+        --painting: url(bg-nation-5.webp); --painting-t: var(--t-bg-nation-5, none);
       }
       #new:has(#pick-nation input[value="6"]:checked) {
-        --painting: url(bg-nation-6.webp);
+        --painting: url(bg-nation-6.webp); --painting-t: var(--t-bg-nation-6, none);
       }
       #new:has(#pick-nation input[value="7"]:checked) {
-        --painting: url(bg-nation-7.webp);
+        --painting: url(bg-nation-7.webp); --painting-t: var(--t-bg-nation-7, none);
       }
       #new:has(#pick-nation input[value="8"]:checked) {
-        --painting: url(bg-nation-8.webp);
+        --painting: url(bg-nation-8.webp); --painting-t: var(--t-bg-nation-8, none);
       }
       #new:has(#pick-nation input[value="9"]:checked) {
-        --painting: url(bg-nation-9.webp);
+        --painting: url(bg-nation-9.webp); --painting-t: var(--t-bg-nation-9, none);
       }
       #new:has(#pick-nation input[value="10"]:checked) {
-        --painting: url(bg-nation-10.webp);
+        --painting: url(bg-nation-10.webp); --painting-t: var(--t-bg-nation-10, none);
       }
       #new:has(#pick-nation input[value="11"]:checked) {
-        --painting: url(bg-nation-11.webp);
+        --painting: url(bg-nation-11.webp); --painting-t: var(--t-bg-nation-11, none);
       }
       #new:has(#pick-nation input[value="12"]:checked) {
-        --painting: url(bg-nation-12.webp);
+        --painting: url(bg-nation-12.webp); --painting-t: var(--t-bg-nation-12, none);
       }
       #new:has(#pick-nation input[value="13"]:checked) {
-        --painting: url(bg-nation-13.webp);
+        --painting: url(bg-nation-13.webp); --painting-t: var(--t-bg-nation-13, none);
       }
       #government {
-        --painting: url(bg-government.webp);
+        --painting: url(bg-government.webp); --painting-t: var(--t-bg-government, none);
         background:
           linear-gradient(#19130e99, #19130ee0),
-          var(--painting) center / cover,
+          var(--painting) center / cover, var(--painting-t, none) center / cover,
           #19130e;
       }
       @media (min-width: 701px) {

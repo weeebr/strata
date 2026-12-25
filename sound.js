@@ -6,10 +6,10 @@ import { orchestra, nations, scenes } from './sound-score.js'
 import { written, compose } from './sound-write.js'
 
 export const createSound = () => {
-  let ctx = null, out = null, hall = null, music = null, stage = null, land = null, piece = null, worker = null, timer = 0, offline = false
+  let ctx = null, out = null, convolver = null, forged = null, hall = null, music = null, stage = null, land = null, piece = null, worker = null, timer = 0, offline = false
   const parts = { music: 1, moments: 1, land: 1 }
   let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, told = false, quiet = false, warred = false
-  let queue = [], musicAt = 0, bigAt = 0, ending = null, finished = null, live = [], foe = null, racing = 0, held = null, ready = false
+  let queue = [], musicAt = 0, bigAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
   const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
   const buffers = new Map(), own = new Map(), running = {}, recent = {}
   const next = { bird: 0, cricket: 0, hammer: 0 }
@@ -176,55 +176,40 @@ export const createSound = () => {
   const loud = () => out?.gain.setTargetAtTime(level * .62, ctx.currentTime, .06)
 
   const tick = () => {
-    if (ctx.state !== 'running' || !buffers.has('hall') || !orchestra.cellos.zones.every((z) => buffers.has(`cellos:${z}`))) return
+    if (ctx.state !== 'running' || !buffers.has('hall') || lacks('cellos')) return
     layer()
     pump()
   }
 
-  const rest = () => {
-    ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})
+  const lacks = (inst) => {
+    const { zones = [0], from = inst } = orchestra[inst]
+    return zones.some((zone) => !buffers.has(`${from}:${zone}`))
   }
 
-  const build = (context) => {
-    ctx = context ?? new AudioContext({ latencyHint: 'playback', sampleRate: 32000 })
-    offline = !!ctx.startRendering
-    const shaper = ctx.createWaveShaper(), convolver = ctx.createConvolver(), air = ctx.createBiquadFilter()
-    air.type = 'highshelf'
-    air.frequency.value = 4500
-    air.gain.value = 4
-    shaper.curve = new Float32Array(2049).map((_, i) => {
-      const x = i / 1024 - 1, a = Math.abs(x)
-      return Math.sign(x) * (a < .6 ? a : .6 + .36 * Math.tanh((a - .6) / .36))
-    })
-    out = ctx.createGain()
-    out.gain.value = 0
-    out.connect(air).connect(shaper).connect(ctx.destination)
-    hall = ctx.createGain()
-    convolver.normalize = false
-    convolver.channelCount = 1
-    convolver.channelCountMode = 'explicit'
-    const sides = ctx.createChannelMerger(2), far = ctx.createDelay(.05)
-    far.delayTime.value = .013
-    hall.gain.value = 1.3
-    hall.connect(convolver).connect(sides, 0, 0)
-    convolver.connect(far).connect(sides, 0, 1)
-    sides.connect(out)
-    mix = Object.fromEntries(Object.entries(parts).map(([name, gain]) => [name, bus(null, gain)]))
-    music = bus(mix.music, .75)
-    stage = bus(mix.moments, 1)
-    land = bus(mix.land, 1.35)
-    const source = `(${forge})()`, want = { rate: ctx.sampleRate, zones: Object.fromEntries(Object.entries(orchestra).map(([name, spec]) => [name, spec.zones])) }
+  const reverb = () => {
+    const into = convolver, buffer = buffers.get('hall')
+    if (!ctx || !buffer) return
+    if (offline) into.buffer = buffer
+    else requestIdleCallback(() => into.buffer = buffer, { timeout: 2000 })
+  }
+
+  const prepare = (rate = 32000, kept = true) => {
+    if (forged?.rate === rate) return forged.done
+    worker?.terminate()
+    worker = null
+    buffers.clear()
+    const source = `(${forge})()`, want = { rate, zones: Object.fromEntries(Object.entries(orchestra).map(([name, spec]) => [name, spec.zones])) }
     const text = source + JSON.stringify(want), stamp = text.length + ':' + [...text].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) | 0, 0)
-    const mine = ctx
+    const mine = forged = { rate }
     const take = ({ key, rate, data }) => {
-      const buffer = ctx.createBuffer(data.length, data[0].length, rate)
+      const buffer = new AudioBuffer({ numberOfChannels: data.length, length: data[0].length, sampleRate: rate })
       data.forEach((x, i) => buffer.copyToChannel(x, i))
-      if (key === 'hall') offline ? convolver.buffer = buffer : requestIdleCallback(() => convolver.buffer = buffer, { timeout: 2000 })
       buffers.set(key, buffer)
+      if (key === 'hall') reverb()
     }
-    finished = new Promise((done) => {
+    return mine.done = new Promise((done) => {
       const make = (shelf) => {
-        if (ctx !== mine) return
+        if (forged !== mine) return
         const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))
         const keep = (value, key) => {
           try {
@@ -253,7 +238,7 @@ export const createSound = () => {
         }
         worker.postMessage(want)
       }
-      if (offline) return make()
+      if (!kept) return make()
       try {
         const open = indexedDB.open('strata-orchestra')
         open.onupgradeneeded = () => open.result.createObjectStore('orchestra')
@@ -266,7 +251,7 @@ export const createSound = () => {
             const each = store.openCursor()
             each.onerror = () => make()
             each.onsuccess = () => {
-              if (ctx !== mine) return
+              if (forged !== mine) return
               const at = each.result
               if (!at) return done()
               if (at.key !== 'stamp') take(at.value)
@@ -278,10 +263,45 @@ export const createSound = () => {
         make()
       }
     })
+  }
+
+  const rest = () => {
+    ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})
+  }
+
+  const build = (context) => {
+    ctx = context ?? new AudioContext({ latencyHint: 'playback', sampleRate: 32000 })
+    offline = !!ctx.startRendering
+    const shaper = ctx.createWaveShaper(), air = ctx.createBiquadFilter()
+    convolver = ctx.createConvolver()
+    air.type = 'highshelf'
+    air.frequency.value = 4500
+    air.gain.value = 4
+    shaper.curve = new Float32Array(2049).map((_, i) => {
+      const x = i / 1024 - 1, a = Math.abs(x)
+      return Math.sign(x) * (a < .6 ? a : .6 + .36 * Math.tanh((a - .6) / .36))
+    })
+    out = ctx.createGain()
+    out.gain.value = 0
+    out.connect(air).connect(shaper).connect(ctx.destination)
+    hall = ctx.createGain()
+    convolver.normalize = false
+    convolver.channelCount = 1
+    convolver.channelCountMode = 'explicit'
+    const sides = ctx.createChannelMerger(2), far = ctx.createDelay(.05)
+    far.delayTime.value = .013
+    hall.gain.value = 1.3
+    hall.connect(convolver).connect(sides, 0, 0)
+    convolver.connect(far).connect(sides, 0, 1)
+    sides.connect(out)
+    mix = Object.fromEntries(Object.entries(parts).map(([name, gain]) => [name, bus(null, gain)]))
+    music = bus(mix.music, .75)
+    stage = bus(mix.moments, 1)
+    land = bus(mix.land, 1.35)
+    prepare(ctx.sampleRate, !offline)
+    reverb()
     loud()
     if (offline) return
-    const loading = ctx
-    finished.then(() => ready = ctx === loading)
     for (const type of ['visibilitychange', 'pointerup', 'keydown']) document.addEventListener(type, rest, true)
     timer = setInterval(tick, 120)
     rest()
@@ -290,22 +310,18 @@ export const createSound = () => {
   const release = () => {
     if (!ctx) return
     clearInterval(timer)
-    worker?.terminate()
-    worker = null
     const old = ctx
     if (!offline) {
       for (const type of ['visibilitychange', 'pointerup', 'keydown']) document.removeEventListener(type, rest, true)
       out?.gain.setTargetAtTime(0, old.currentTime, .04)
       setTimeout(() => old.close().catch(() => {}), 200)
     }
-    ctx = out = hall = mix = music = stage = land = piece = ending = finished = null
+    ctx = out = hall = convolver = mix = music = stage = land = piece = ending = null
     queue = []
     live = []
-    ready = false
     musicAt = bigAt = duckedUntil = 0
     Object.assign(marks, { fights: [], foughtAt: -9, movedAt: -9, blowAt: -9, landAt: -9 })
     sounding = []
-    buffers.clear()
     for (const k in running) delete running[k]
     for (const k in recent) delete recent[k]
     for (const k in next) next[k] = 0
@@ -338,10 +354,11 @@ export const createSound = () => {
           release()
         }
       }
-      if (offline) return finished.then(pump)
+      if (offline) return forged.done.then(pump)
       if (ctx && ctx.state !== 'running') rest()
-      return finished
+      return forged?.done
     },
+    prepare,
     volume: (v, part) => {
       const to = Math.max(0, Math.min(1, v))
       if (part) {
@@ -369,7 +386,7 @@ export const createSound = () => {
       if (seen.leader >= 0) foe = seen.leader % nations.length
       if (offline && ctx && buffers.size) layer()
     },
-    play: function play(cue, winner, side = 0) {
+    play: function play(cue, winner, side = 0, since = ctx?.currentTime) {
       if (!ctx || !offline && ctx.state !== 'running') return
       const brief = !!cue?.endsWith(' short'), name = brief ? cue.slice(0, -6) : cue
       const now = ctx.currentTime + .03
@@ -387,14 +404,14 @@ export const createSound = () => {
         if (offline) for (const event of queue.splice(0)) note(event, piece)
         return
       }
-      if (!offline && !ready) {
-        const same = ctx, since = ctx.currentTime
-        finished.then(() => ctx === same && ctx.currentTime - since < 6 && play(cue, winner, side))
-        return
-      }
       const closing = ['victory', 'domination', 'defeat', 'space won', 'space lost'].includes(name)
       const entry = cueFor(name, { nation, era, winner, rival })
       if (!entry || name === 'hit' && (marks.blowAt > now - .1 || recent.hit?.some((at) => at > now - 2))) return
+      if (!offline && [entry.lines, ...entry.else ?? []].flatMap(Object.keys).some((line) => lacks(line.split('.')[0]))) {
+        const same = ctx
+        if (ctx.currentTime - since < 6) setTimeout(() => ctx === same && play(cue, winner, side, since), 250)
+        return
+      }
       const { weight, beat, full, lead = 0, from = 0 } = entry
       const lines = entry.else ? [entry.lines, ...entry.else][(rounds[name] = (rounds[name] ?? -1) + 1) % (entry.else.length + 1)] : entry.lines
       const events = written(lines, 0, beat).filter(([at]) => !brief || closing || at >= from * beat - .05 && at < (from + 2) * beat - .05)

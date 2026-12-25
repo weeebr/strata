@@ -6,21 +6,26 @@ import { afloat } from './sea.js'
 import { frontier, gap, goldDots, hostile, neighbours, route } from './play.js'
 import { advice } from './sites.js'
 import { arrival, turnsAlong, wayTo } from './way.js'
+import { poison } from './tips.js'
 
 export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
 
 export const factLine = (facts) => fill('facts', { list: facts.map(([name, value]) => fill('fact', { name, value })).join('') })
 
-export const panelHead = (owner, symbol, title, under) => fill('owner-head', { nation: nationStyle(owner), icon: icon(symbol), title, extra: '', under })
+export const panelHead = (owner, symbol, title, under, extra) => fill('owner-head', { nation: nationStyle(owner), icon: icon(symbol), title, extra, under })
 
 export const spendPanel = () => {
+  const s = game.state, list = spendRows()
+  return fill('ask-panel', { head: fill('head', { title: 'Spend your gold' }), text: list ? `You have ${s.gold} gold.` : 'Choose something for a city to build. Gold can then finish it at once.', rows: list })
+}
+
+export const spendRows = () => {
   const s = game.state
   const rows = ownCities().flatMap((c) => [
     (c.buyable.length || s.tilePrice > s.gold) && { act: 'spendland', b: c.id, price: s.tilePrice, can: s.tilePrice <= s.gold, text: `${c.name}: buy land (${s.tilePrice} gold)` },
     c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn (${c.price} gold)` : `${c.name}: finish ${itemName(c.item)} now (${c.price} gold)` },
   ]).filter(Boolean).sort((a, b) => a.price - b.price)
-  const list = rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, text: r.text, note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) }))
-  return fill('ask-panel', { head: fill('head', { title: 'Spend your gold' }), text: rows.length ? `You have ${s.gold} gold.` : 'Choose something for a city to build. Gold can then finish it at once.', rows: list.join('') })
+  return rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, text: r.text, note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) })).join('')
 }
 
 export const minorAt = (hex) => game.state.cityStates?.find((c) => c.hex === hex)
@@ -135,7 +140,7 @@ export const unitPanel = (u) => {
   }
   if (u.pillage) orders.push(fill('order-on', { verb: 'pillage', sign: 'pillage', b: 0, label: 'Pillage' }))
   if (u.labour) orders.push(fill('order-on', { verb: 'labour', sign: 'labour', b: 0, label: `Work in the city: +${u.labour} production` }))
-  for (const [verb, what, have] of [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]]) if (u[verb]?.length) orders.push(fill('order-on', { verb: 'aim', sign: 'nuke', b: verb, label: `Drop ${what} (${game.state.devices[have]} ready)` }))
+  for (const [verb, what, have] of [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]]) if (u[verb]?.length) orders.push(fill('order-on', { verb: 'aim', sign: verb, b: verb, label: `Drop ${what} (${game.state.devices[have]} ready)` }))
   const aiming = game.drop?.id === u.id
   if (aiming) orders.unshift(fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: 'Cancel the drop' }))
   if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
@@ -266,11 +271,13 @@ export const effect = (item) => {
   if (b.farPercent) parts.push(`${b.farPercent.map((v, i) => v && `+${v}% ${yieldNames[i]}`).filter(Boolean).join(', ')} in cities more than ${b.far} tiles from here`)
   if (b.empirePercent) parts.push(`${b.empirePercent.map((v, i) => v && `+${v}% ${yieldNames[i]}`).filter(Boolean).join(', ')} in every city`)
   if (b.upkeep) parts.push(`costs ${b.upkeep} gold per turn`)
+  if (b.device && game.state.income < b.upkeep) parts.push('more than you earn: your treasury would shrink')
   if (b.text) parts.push(b.text[0].toLowerCase() + b.text.slice(1, -1))
   return parts.join(', ')
 }
 
 export const cityPanel = (c) => {
+  const signed = (v) => v > 0 ? `+${v}` : `${v}`
   const facts = [...(c.owner === 0 ? [] : [['Citizens', c.people]]), ['Defence', c.power]]
   if (c.owner !== 0 || c.health < game.rules.tuning.cityHealth) facts.push(['Health', `${c.health}\u2009/\u2009${game.rules.tuning.cityHealth}`])
   if (c.wallMax) facts.push(['Walls', `${c.wall}\u2009/\u2009${c.wallMax}`])
@@ -282,7 +289,7 @@ export const cityPanel = (c) => {
   const why = c.buy ? `Buy now${c.item < 100 ? ', moves next turn' : ''}` : c.price > game.state.gold ? `Needs ${c.price - game.state.gold} more gold` : c.buyRefusal || 'Not possible this turn'
   const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: c.stock, cost: c.cost, time: c.stock < c.cost ? inTurns(turnsFor(c.cost - c.stock, rate)) : c.people < 2 && game.rules.units[c.item]?.name === 'Settler' ? 'waits for a second citizen' : 'waits for room', meter: meter(c.stock, c.cost),
     launch: launch ? fill('small', { text: `This work cannot be rushed: at least ${launch} turns.` }) : '', buy: wonder || c.stock >= c.cost ? '' : fill(c.buy ? 'buy' : 'buy-off', { price: c.price, why, coin: icon(yieldNames[2]) }) })
-  const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), food: c.food, need: c.need, share: Math.max(0, Math.min(1, c.food / c.need)) })
+  const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), surplus: signed(c.surplus), food: c.food, need: c.need, share: Math.max(0, Math.min(1, c.food / c.need)) })
   const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
   const shop = new Map(c.shop?.map(([i, ...deal]) => [i, deal]))
   const row = (i, note, off) => {
@@ -303,11 +310,12 @@ export const cityPanel = (c) => {
   }
   const routes = (game.state.freeRoutes && c.targets?.length ? fill('group', { title: `Send a trade route (${game.state.freeRoutes} free)`, rows: c.targets.map((id) => fill('route', { target: id, name: town(id).replace(/^a /, 'A '), note: `${carried(id)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') }) : '') + (c.routes ?? []).map(([id, turns]) => fill('small', { text: `Trades with ${town(id)}: ${carried(id)}, ${inTurns(turns)} left.` })).join('')
   const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') + fill('citizens', { chosen: String(game.manage === c.id) }) })
-  const numbers = fill('yields', { list: yields(c.yield, true) })
+  const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? fill('why-open', { rows: yieldNames.map((name, i) => fill('why-row', { name, i, icon: icon(name), ground: c.from[i][0], flat: signed(c.from[i][1]), percent: c.from[i][2] ? `${signed(c.from[i][2])}%` : '', total: c.yield[i] })).join(''), homes: `Room for ${c.housing}: ` + [['water', c.homes[0]], ['farms and camps', c.homes[1]], ['buildings', c.homes[2]], ['cards and other gifts', c.housing - c.homes[0] - c.homes[1] - c.homes[2]]].filter(([, n]) => n).map(([name, n]) => `${name} ${n}`).join(', ') + '.' }) + (project ? fill('small', { text: `${itemName(c.item)} turns part of the production into more: Total includes it.` }) : '') : '')
   const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
-  const about = `${land}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
+  const reach = c.nextTile > 0 ? fill('small', { text: `The border takes new land in ${inTurns(c.nextTile)}.` }) : ''
+  const about = `${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
   const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => game.rules.buildings[b].name).join(', ')}` }) : ''
-  const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '')
+  const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '', ownCities().length > 1 ? fill('city-steps') : '')
   if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: routes + list, built, focus })
   return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: routes + list, about, built, focus })
 }
@@ -315,7 +323,7 @@ export const cityPanel = (c) => {
 export const tileText = (t) => {
   const r = game.rules
   const site = t.site ? t.site === 1 ? ', Village' : ', Raider camp' : ''
-  return fill('tile', { name: tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${game.state.fallout?.includes(t.hex) ? '. Radioactive fallout: nothing grows here and units lose half their health each turn' : ''}` })
+  return fill('tile', { name: tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
 }
 
 export const levelsUp = (u, hex) => {

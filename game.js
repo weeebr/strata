@@ -74,7 +74,9 @@ begin(state);
 requestAnimationFrame(() =>
   setTimeout(() =>
     import("./sound.js").then((module) => {
-      bindSound(module.createSound());
+      const made = module.createSound();
+      bindSound(made);
+      if (localStorage.audio !== "off") made.prepare();
       sound.volume(+$("volume").value);
       if ($("home").open) sound.bed("menu");
     }),

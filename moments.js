@@ -6,6 +6,7 @@ import { capitalsHeld, openNations } from './screens.js'
 import { openResearch, unlocks } from './tree.js'
 import { emergencyMoments } from './emergency.js'
 import standIns from './pictures.js'
+import { sayings } from './sayings.js'
 
 export const showMoment = (state, before, asked) => {
   if (game.sim || before?.run !== state.run || state.ending) return clearMoments()
@@ -79,8 +80,8 @@ const present = (moment) => {
   if (!moment) return
   const mode = localStorage.moments ?? 'full'
   const seen = JSON.parse(localStorage.momentsSeen ?? '{}')
-  const short = !moment.picks && (mode === 'short' || !moment.stage && seen[moment.id] >= 3)
-  const stage = !!(moment.picks || moment.id === 16 || moment.stage && !short && game.staged !== game.state.turn)
+  const short = !moment.picks && moment.id !== 16 && (mode === 'short' || !moment.stage && seen[moment.id] >= 3)
+  const stage = !!(moment.picks || moment.id === 16 || moment.stage && !short && (moment.stays || game.staged !== game.state.turn))
   if (stage) game.staged = game.state.turn
   localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
   const words = `${moment.headline} ${moment.sentence} ${moment.numbers}`.split(/\s+/).length
@@ -91,11 +92,12 @@ const present = (moment) => {
   el.classList.toggle('short', short)
   el.classList.toggle('stage', stage)
   el.classList.toggle('large', !!moment.large)
-  el.classList.toggle('big', !short && !stage && moment.time >= 8000)
+  el.classList.toggle('big', !short && !stage && moment.time >= 8000 && !!moment.scene)
   el.classList.toggle('painted', !!moment.scene && !short)
-  if (moment.scene && !short) el.querySelector('.scene').src = `${moment.scene}.webp`
+  if (moment.scene && !short) Object.assign(el.querySelector('.scene'), { src: `${moment.scene}.webp` }).style.background = `var(--t-${moment.scene}, none) center / cover`
   el.style.setProperty('--nation', css(game.colours[moment.owner]))
   el.style.setProperty('--face', moment.face ?? 'none')
+  el.style.setProperty('--face-t', moment.face ? `var(--t-${moment.face.slice(4, -6)}, none)` : 'none')
   el.querySelector('.picture use').setAttribute('href', '#i-' + moment.symbol)
   for (const part of ['headline', 'sentence', 'numbers']) el.querySelector('.' + part).textContent = moment[part]
   if (moment.picks) el.querySelector('.picks').innerHTML = moment.picks
@@ -176,7 +178,7 @@ export const greatMoments = (state, before) => {
     const town = before.cities.find((c) => c.owner === 0 && c.item === 100 + value)
     if (victory) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
       : { id: 12, scene: 'm-space', owner: Math.max(0, owner), symbol: 'science', headline: `${who} stands on the Moon`, sentence: 'The whole world looked up, to them.', numbers: `+${points} points for ${owner > 0 ? who : 'them'} \u00b7 ${left}`, time: 6000 })
-    else found.push(owner === 0 ? { id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `${who} has raised it for all time.`, numbers: [gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 }
+    else found.push(owner === 0 ? { id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 }
       : { id: 6, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: town ? `${town.name} keeps the ${town.stock} production for other work.` : '', time: 6000 })
   }
   const lost = state.news.find(([k]) => k === 5)

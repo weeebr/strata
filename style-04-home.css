@@ -220,6 +220,14 @@
       #keys dd {
         margin: 0;
       }
+      @media (min-width: 900px) {
+        #keys {
+          width: 860px;
+        }
+        #keys dl {
+          grid-template-columns: repeat(2, auto 1fr);
+        }
+      }
       #keys-menu {
         display: none;
       }

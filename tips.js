@@ -35,6 +35,11 @@ export const role = (u, spearEdge) => ({
   air: 'Flies from your city: strikes within its range or moves to another city with room. Only anti-air answers.',
 })[u.class]
 
+export const poison = (state, hex) => {
+  const left = state.fallout?.find(([h]) => h === hex)?.[1]
+  return left ? `Radioactive fallout for ${left} more ${left === 1 ? 'turn' : 'turns'}: nothing grows or is built here, a unit ending its turn here loses 50 health. A Builder can clean it up` : ''
+}
+
 export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick, way, fine, word, levelsUp }) => {
   const line = (text) => fill('tip-line', { text })
   const bad = (text) => fill('tip-bad', { text })
@@ -78,11 +83,12 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const town = state().cities.find((c) => c.owner === 0 && c.worked?.includes(hex))
     const name = [rules.terrains[t.terrain].name + (t.hills ? ' hills' : ''), t.feature && rules.features[t.feature].name, t.river >= 0 && 'river'].filter(Boolean).join(', ')
     const whose = t.owner < 0 ? 'Unclaimed' : t.owner ? nationName(t.owner) + ' land' : town ? `Worked by ${town.name}` : 'Your land, not worked'
-    const rough = t.hills || t.feature >= 1 && t.feature <= 3
+    const rough = t.hills || t.feature >= 1 && t.feature <= 3 || t.feature === 6
     const land = t.terrain > 2 && t.terrain < 8
     const can = land && !cityAt(hex) ? improvable(t) : []
     const site = t.site === 1 ? '. Village: walk in for a gift' : t.site ? `. Raider camp: clear it for ${rules.tuning.campGold} gold` : ''
     const lines = [line(yields(t.yields) || 'Yields nothing'), line(`${whose}${t.visible ? '' : ', out of sight'}${site}`)]
+    if (poison(state(), hex)) lines.push(line(poison(state(), hex)))
     const go = way(hex)
     if (go) lines.push(line(go))
     if (t.resource >= 0) lines.push(resource(t))
@@ -158,6 +164,8 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       const off = (s.civics?.slots ?? []).flatMap(([, card]) => rules.cards[card]?.effects ?? []).reduce((sum, e) => sum + (e.does === 'freeUnits' ? e.amount : 0), 0)
       const cost = s.units.filter((u) => u.owner === 0).reduce((sum, u) => sum + Math.max(0, (rules.units[u.type].upkeep ?? 0) - off), 0)
       lines.push(fill(cost ? 'tip-bad-line' : 'tip-line', { text: `${cost ? '−' + cost : 'No'} unit pay (${units} unit${units === 1 ? '' : 's'})` }))
+      const bombs = (s.devices ?? []).reduce((sum, n, k) => sum + n * rules.buildings.find((b) => b.device === k + 1).upkeep, 0)
+      if (bombs) lines.push(bad(`−${bombs} for your nuclear devices (${s.devices[0] + s.devices[1]} held)`))
       return { title: `Gold ${s.gold}, ${signed(s.income)} a turn`, lines, more: ['Each city shows its gold after paying for buildings. Gold buys production and upgrades.'] }
     }
     if (kind === 'culture') return { title: `Culture +${s.culture} a turn`, lines, more: [`Grows city borders. ${rules.tuning.culturePerPoint} culture = 1 point.`] }
@@ -170,11 +178,11 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const s = state(), x = rules.techs[t]
     if (!x) return null
     const study = s.studies.find(([i]) => i === t), missing = x.needs.filter((n) => !known(n))
-    const when = s.techs.includes(t) ? 'Known' : study ? `${study[2] ? `${study[2]} of ${x.cost}` : x.cost} science, ${soon(turns(x.cost - study[2] - s.stored, s.science))}` : `${x.cost} science, first ${missing.join(' and ')}`
+    const when = s.techs.includes(t) && !study ? 'Known' : study ? `${study[2] ? `${study[2]} of ${x.cost}` : x.cost} science, ${soon(turns(x.cost - study[2] - s.stored, s.science))}` : `${x.cost} science, first ${missing.join(' and ')}`
     if (x.victory) {
       const own = s.nations[0], togo = rules.techs.length - 1 - s.techs.length
       const home = rules.nations[own.type].cities[0]
-      const where = own.study >= 0 ? `Arrives in ${soon(own.study)}. Hold ${home}.` : study ? `${x.turns} turns or more. Everyone is told; peace treaties end.` : `Needs every other technology. ${togo} to go.`
+      const where = own.study > s.turns - s.turn ? `${soon(own.study)} of work left: too late, turn ${s.turns} ends the game.` : own.study >= 0 ? `Arrives in ${soon(own.study)}. Hold ${home}.` : study ? `${x.turns} turns or more. Everyone is told; peace treaties end.` : `Needs every other technology. ${togo} to go.`
       return { title: x.name, lines: [line('The first nation to learn it wins the game.'), ...s.techs.includes(t) ? [] : [line(where)]], more: [`${x.cost} science`] }
     }
     const gives = unlocks(x.name), after = rules.techs.filter((n) => n.needs.includes(x.name)).map((n) => n.name)
@@ -233,6 +241,16 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     return { title: 'Next step', lines: [waiting ? line(waiting > 1 ? `${waiting} things still want an order` : 'One thing still wants an order') : '', ...gold()], more: [] }
   }
 
+  const source = (k) => {
+    const c = state().cities.find((x) => x.id === sel()?.id)
+    if (!c?.from) return null
+    const [ground, flat, percent] = c.from[k], name = ['Food', 'Production', 'Gold', 'Science', 'Culture'][k]
+    const built = c.built.map((b) => rules.buildings[b]).filter((b) => b.yield?.[k] || k === 2 && b.upkeep).map((b) => [b.name, (b.yield?.[k] ?? 0) - (k === 2 ? b.upkeep ?? 0 : 0)])
+    const rest = flat - built.reduce((all, [, n]) => all + n, 0)
+    const parts = [['Worked land', ground], ...built, ['City, cards and trade', rest]].filter(([, n]) => n).map(([what, n]) => line(`${what}: ${n > 0 && what !== 'Worked land' ? '+' : ''}${n}`))
+    return { title: `${name} ${c.yield[k]} a turn`, lines: [...parts, ...percent ? [line(`Bonus on all of it: ${percent > 0 ? '+' : ''}${percent}%`)] : []], more: [] }
+  }
+
   const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
   const order = (verb) => chores[verb] ? { title: chores[verb][0], lines: [line(chores[verb][1])], more: [] } : ({ title: { found: 'Found city', fortify: 'Fortify', skip: 'Skip turn', sleep: 'Sleep, heal or wake', explore: 'Explore', upgrade: 'Upgrade' }[verb], lines: [line(`Key: ${{ found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'R', upgrade: 'U' }[verb]}`)], more: [] })
 
@@ -252,7 +270,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   const label = (el) => ({ title: el.querySelector('span').innerHTML, lines: el.dataset.why ? [bad(el.dataset.why)] : [], more: [] })
   const rule = (i) => ({ title: ruleNames[i], lines: [line(rulePages(rules.tuning)[i].text)], more: [] })
-  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label, term, rule }
+  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label, term, rule, source }
 
   const area = (hex) => {
     const [x, y] = place(hex, .2), next = place(hex + 1, .2)
@@ -341,7 +359,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     return of[kind]?.()
   }
 
-  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term], [data-rule]'
+  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term], [data-rule], #side.city .yields .yield'
 
   const read = (el) => {
     const d = el.dataset
@@ -354,6 +372,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       return [c ? 'city' : 'unit', id]
     }
     if (el.id === 'sound') return ['speaker', 0]
+    if (el.matches('#side .yields .yield')) return ['source', [...el.parentElement.children].indexOf(el)]
     if (d.act === 'term') return ['term', +d.b]
     if (el.id === 'main') return el.querySelector('small') ? ['next', 0] : fine() ? ['main', 0] : null
     if (el.matches('.orders button')) return !fine() ? ['label', el] : ['found', 'fortify', 'skip', 'sleep', 'explore', 'upgrade', 'clear', 'harvest', 'plant', 'link', 'halt'].includes(d.verb) ? ['order', d.verb] : null

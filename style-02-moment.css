@@ -320,7 +320,7 @@
         width: 96px;
         height: 96px;
         border: 3px solid var(--nation);
-        background: var(--face) 50% 12% / cover;
+        background: var(--face) 50% 12% / cover, var(--face-t, none) 50% 12% / cover;
       }
       #moment[data-id="3"] .picture .icon,
       #moment[data-id="13"]:not(.stage) .picture .icon {
@@ -332,19 +332,19 @@
         height: 64px;
       }
       #side[data-scene="village"] {
-        --scene: url(m-village.webp);
+        --scene: url(m-village.webp); --scene-t: var(--t-m-village, none);
       }
       #side[data-scene="camp"] {
-        --scene: url(m-camp.webp);
+        --scene: url(m-camp.webp); --scene-t: var(--t-m-camp, none);
       }
       #side[data-scene="gift"] {
-        --scene: url(m-gift.webp);
+        --scene: url(m-gift.webp); --scene-t: var(--t-m-gift, none);
       }
       #side[data-scene="caravan"] {
-        --scene: url(m-caravan.webp);
+        --scene: url(m-caravan.webp); --scene-t: var(--t-m-caravan, none);
       }
       #side[data-scene="siege"] {
-        --scene: url(m-siege.webp);
+        --scene: url(m-siege.webp); --scene-t: var(--t-m-siege, none);
       }
       #side[data-scene]:not([data-scene=""]) .body::before,
       #side h3:has(+ [data-act="route"])::after {
@@ -355,14 +355,14 @@
         aspect-ratio: 8 / 3;
         margin-block: var(--s2);
         border-radius: var(--r1);
-        background: var(--scene) center / cover;
+        background: var(--scene) center / cover, var(--scene-t, none) center / cover;
       }
       #side[data-scene="siege"] .body::before,
       #side h3:has(+ [data-act="route"])::after {
         aspect-ratio: 4 / 1;
       }
       #side h3:has(+ [data-act="route"])::after {
-        background-image: url(m-caravan.webp);
+        background-image: url(m-caravan.webp), var(--t-m-caravan, none);
       }
       #side[data-scene="siege"] h3:has(+ [data-act="route"])::after {
         display: none;

@@ -7,8 +7,10 @@ export const advice = (unit) => {
   if (held?.state === game.state && held.id === unit.id && held.hex === unit.hex) return held.sites
   const before = new Set(held?.sites.map((s) => s.hex))
   const picked = []
-  for (const found of rounds(unit.hex, 5).flatMap((ring, away) => ring.flatMap((hex) => judge(hex, away, before.has(hex)))).sort((a, b) => b.score - a.score)) {
-    if (picked.length === 4 || picked.length && found.score < picked[0].score * .55) break
+  const all = rounds(unit.hex, 5).flatMap((ring, away) => ring.flatMap((hex) => judge(hex, away, before.has(hex)))).sort((a, b) => b.score - a.score)
+  const wet = all.filter((s) => s.wet)
+  for (const found of wet.length ? wet : all) {
+    if (picked.length === 3 || picked.length && found.score < picked[0].score * .7) break
     if (picked.every((s) => gap(s.hex, found.hex) > 2)) picked.push(found)
   }
   const sites = picked.map((s, i) => ({ hex: s.hex, best: !i, words: `${i ? 'Recommended' : 'Best place'}: ${s.words}` }))
@@ -32,7 +34,7 @@ const judge = (hex, away, kept) => {
   if (!tile || water.includes(tile.terrain) || tile.terrain === 8 || tile.site > 1 || barsCity(hex) || game.state.cityStates?.some((c) => gap(c.hex, hex) < 1.75 * (game.rules.tuning.cityDistance - .7))) return []
   const [, ring = [], outer = []] = rounds(hex, 2)
   const near = [hex, ...ring].map((h) => game.tiles[h]), wide = outer.map((h) => game.tiles[h])
-  const fresh = tile.river >= 0 || near.some((t) => t.terrain === 2 || t.feature === 4)
+  const fresh = near.some((t) => t.river >= 0 || t.terrain === 2)
   const coast = near.some((t) => t.terrain === 1)
   const sum = (list, k) => list.reduce((all, t) => all + t.yields[k], 0)
   const worth = (list) => sum(list, 0) * 2 + sum(list, 1) * 1.5 + sum(list, 2) / 2
@@ -46,5 +48,5 @@ const judge = (hex, away, kept) => {
     sum(near, 0) >= 13 && 'plenty of food',
     sum(near, 1) >= 7 && 'good production',
   ].filter(Boolean).join(', ')
-  return [{ hex, words, score: (fresh ? 14 : coast ? 8 : 0) + worth(near) + worth(wide) * .35 + luxuries.length * 4 + strategic.length * 2 + (tile.hills ? 1.5 : 0) - away * 1.2 + (kept ? away ? 3 : 8 : 0) }]
+  return [{ hex, words, wet: fresh || coast, score: (fresh ? 14 : coast ? 8 : 0) + worth(near) + worth(wide) * .35 + luxuries.length * 4 + strategic.length * 2 + (tile.hills ? 1.5 : 0) - away * 1.2 + (kept ? away ? 3 : 8 : 0) }]
 }

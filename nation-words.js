@@ -1,6 +1,6 @@
 export const words = {
   Rome: [['The Mile Stones', 'New cities start with a Monument, routes home pay, Legionaries work land.'], ['Legionary', 'A stronger Swordsman.'], ['Bath', 'An Aqueduct at half price with 2 more room.']],
-  Egypt: [['Black Soil', 'Wonders cost 15% less, traders from abroad pay you 2 gold.'], ['War Chariot', 'A cheap early chariot that needs no horses.'], ['Sphinx', 'Builders raise it for culture, more beside a wonder.']],
+  Egypt: [['Black Soil', 'Wonders cost 15% less, traders from abroad pay you 2 gold.'], ['War Chariot', 'An early chariot that shoots, needs no horses and runs far on open land.'], ['Sphinx', 'Builders raise it for culture, more beside a wonder.']],
   Mongolia: [['Born in the Saddle', 'Riders are stronger, learn faster and may take over a beaten rider.'], ['Horse Archer', 'A rider who shoots, earlier and cheaper than the knight\'s charge.'], ['Ordu', 'A Stable whose riders move 1 further.']],
   Greece: [['City of Debate', 'One more free card slot; culture for every city-state you lead.'], ['Hoplite', 'A stronger Spearman.'], ['Acropolis', 'A Monument at half price with culture from the hills.']],
   Norway: [['Open Sea Roads', 'Your units cross water from the first turn.'], ['Berserker', 'A faster, stronger Swordsman.'], ['Stave Church', 'A Temple that draws work from forests.']],

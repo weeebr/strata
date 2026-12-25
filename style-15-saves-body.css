@@ -103,59 +103,59 @@
         }
       }
       [data-nation="Rome"] {
-        --art: url(portrait-0.webp);
+        --art: url(portrait-0.webp); --art-t: var(--t-portrait-0, none);
         --banner: #b5322c;
       }
       [data-nation="Egypt"] {
-        --art: url(portrait-1.webp);
+        --art: url(portrait-1.webp); --art-t: var(--t-portrait-1, none);
         --banner: #c8951c;
       }
       [data-nation="Mongolia"] {
-        --art: url(portrait-2.webp);
+        --art: url(portrait-2.webp); --art-t: var(--t-portrait-2, none);
         --banner: #7a4ea3;
       }
       [data-nation="Greece"] {
-        --art: url(portrait-3.webp);
+        --art: url(portrait-3.webp); --art-t: var(--t-portrait-3, none);
         --banner: #3f8fd2;
       }
       [data-nation="Norway"] {
-        --art: url(portrait-4.webp);
+        --art: url(portrait-4.webp); --art-t: var(--t-portrait-4, none);
         --banner: #24796b;
       }
       [data-nation="China"] {
-        --art: url(portrait-5.webp);
+        --art: url(portrait-5.webp); --art-t: var(--t-portrait-5, none);
         --banner: #e8702a;
       }
       [data-nation="France"] {
-        --art: url(portrait-6.webp);
+        --art: url(portrait-6.webp); --art-t: var(--t-portrait-6, none);
         --banner: #3a4a9f;
       }
       [data-nation="Ottomans"] {
-        --art: url(portrait-7.webp);
+        --art: url(portrait-7.webp); --art-t: var(--t-portrait-7, none);
         --banner: #8c1f4a;
       }
       [data-nation="Nubia"] {
-        --art: url(portrait-8.webp);
+        --art: url(portrait-8.webp); --art-t: var(--t-portrait-8, none);
         --banner: #6b4a2b;
       }
       [data-nation="Gran Colombia"] {
-        --art: url(portrait-9.webp);
+        --art: url(portrait-9.webp); --art-t: var(--t-portrait-9, none);
         --banner: #c9b23a;
       }
       [data-nation="Sumeria"] {
-        --art: url(portrait-10.webp);
+        --art: url(portrait-10.webp); --art-t: var(--t-portrait-10, none);
         --banner: #8a8f3a;
       }
       [data-nation="Aztec"] {
-        --art: url(portrait-11.webp);
+        --art: url(portrait-11.webp); --art-t: var(--t-portrait-11, none);
         --banner: #2f9e5b;
       }
       [data-nation="Persia"] {
-        --art: url(portrait-12.webp);
+        --art: url(portrait-12.webp); --art-t: var(--t-portrait-12, none);
         --banner: #b8468c;
       }
       [data-nation="Japan"] {
-        --art: url(portrait-13.webp);
+        --art: url(portrait-13.webp); --art-t: var(--t-portrait-13, none);
         --banner: #d9d3c2;
       }
       #saves-body {
@@ -188,6 +188,7 @@
         height: 132px;
         margin: 0 calc(-1 * var(--s3));
         background: var(--art, linear-gradient(#4a3927, #241a12)) 50% 12% /
+          cover, var(--art-t, none) 50% 12% /
           cover;
         box-shadow:
           inset 0 -4px 0 var(--banner, #c9a45c),
@@ -240,7 +241,7 @@
         gap: 0 var(--s3);
       }
       #nations-body article[data-nation] .dot {
-        background: var(--art) 50% 8% / cover;
+        background: var(--art) 50% 8% / cover, var(--art-t, none) 50% 8% / cover;
         box-shadow: none;
         border-bottom: 4px solid var(--nation);
         clip-path: none;
@@ -274,7 +275,7 @@
           height: min(170px, 24dvh);
           margin: 0 calc(-1 * var(--s4));
           background:
-            var(--road) center / cover,
+            var(--road) center / cover, var(--road-t, none) center / cover,
             linear-gradient(#4a3927, #241a12);
           box-shadow:
             inset 0 -3px 0 #c9a45c,

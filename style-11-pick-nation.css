@@ -186,7 +186,7 @@
         inset: 0 0 0 auto;
         aspect-ratio: 3 / 4;
         border-radius: 0 var(--r2) var(--r2) 0;
-        background: var(--art) center top / cover;
+        background: var(--art) center top / cover, var(--art-t, none) center top / cover;
         box-shadow: inset 0 -5px 0 var(--nation);
         mask-image: linear-gradient(90deg, #0000, #000 96px);
         pointer-events: none;
@@ -238,85 +238,85 @@
         --nation: #b5322c;
         --letter: "R";
         --name: "Rome";
-        --art: url(portrait-0.webp);
+        --art: url(portrait-0.webp); --art-t: var(--t-portrait-0, none);
       }
       #pick-nation > label:has(input[value="1"]) {
         --nation: #c8951c;
         --letter: "E";
         --name: "Egypt";
-        --art: url(portrait-1.webp);
+        --art: url(portrait-1.webp); --art-t: var(--t-portrait-1, none);
       }
       #pick-nation > label:has(input[value="2"]) {
         --nation: #7a4ea3;
         --letter: "M";
         --name: "Mongolia";
-        --art: url(portrait-2.webp);
+        --art: url(portrait-2.webp); --art-t: var(--t-portrait-2, none);
       }
       #pick-nation > label:has(input[value="3"]) {
         --nation: #3f8fd2;
         --letter: "G";
         --name: "Greece";
-        --art: url(portrait-3.webp);
+        --art: url(portrait-3.webp); --art-t: var(--t-portrait-3, none);
       }
       #pick-nation > label:has(input[value="4"]) {
         --nation: #24796b;
         --letter: "N";
         --name: "Norway";
-        --art: url(portrait-4.webp);
+        --art: url(portrait-4.webp); --art-t: var(--t-portrait-4, none);
       }
       #pick-nation > label:has(input[value="5"]) {
         --nation: #e8702a;
         --letter: "C";
         --name: "China";
-        --art: url(portrait-5.webp);
+        --art: url(portrait-5.webp); --art-t: var(--t-portrait-5, none);
       }
       #pick-nation > label:has(input[value="6"]) {
         --nation: #3a4a9f;
         --letter: "F";
         --name: "France";
-        --art: url(portrait-6.webp);
+        --art: url(portrait-6.webp); --art-t: var(--t-portrait-6, none);
       }
       #pick-nation > label:has(input[value="7"]) {
         --nation: #8c1f4a;
         --letter: "O";
         --name: "Ottomans";
-        --art: url(portrait-7.webp);
+        --art: url(portrait-7.webp); --art-t: var(--t-portrait-7, none);
       }
       #pick-nation > label:has(input[value="8"]) {
         --nation: #6b4a2b;
         --letter: "N";
         --name: "Nubia";
-        --art: url(portrait-8.webp);
+        --art: url(portrait-8.webp); --art-t: var(--t-portrait-8, none);
       }
       #pick-nation > label:has(input[value="9"]) {
         --nation: #c9b23a;
         --letter: "G";
         --name: "Gran Colombia";
-        --art: url(portrait-9.webp);
+        --art: url(portrait-9.webp); --art-t: var(--t-portrait-9, none);
       }
       #pick-nation > label:has(input[value="10"]) {
         --nation: #8a8f3a;
         --letter: "S";
         --name: "Sumeria";
-        --art: url(portrait-10.webp);
+        --art: url(portrait-10.webp); --art-t: var(--t-portrait-10, none);
       }
       #pick-nation > label:has(input[value="11"]) {
         --nation: #2f9e5b;
         --letter: "A";
         --name: "Aztec";
-        --art: url(portrait-11.webp);
+        --art: url(portrait-11.webp); --art-t: var(--t-portrait-11, none);
       }
       #pick-nation > label:has(input[value="12"]) {
         --nation: #b8468c;
         --letter: "P";
         --name: "Persia";
-        --art: url(portrait-12.webp);
+        --art: url(portrait-12.webp); --art-t: var(--t-portrait-12, none);
       }
       #pick-nation > label:has(input[value="13"]) {
         --nation: #d9d3c2;
         --letter: "J";
         --name: "Japan";
-        --art: url(portrait-13.webp);
+        --art: url(portrait-13.webp); --art-t: var(--t-portrait-13, none);
       }
       #new #pick-world {
         display: grid;

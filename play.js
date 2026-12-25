@@ -185,7 +185,7 @@ export const neighbours = (hex) => game.world.adjacent[hex] ?? []
 export const stepCost = (hex, from = -1) => {
   const t = game.tiles[hex]
   if (from >= 0 && afloat(from) !== afloat(hex)) return 99
-  return from >= 0 && game.state.rails?.includes(hex) && game.state.rails.includes(from) ? .25 : t && !afloat(hex) && !game.state.roads?.includes(hex) && (t.hills || t.feature > 0 && t.feature < 4) ? 2 : 1
+  return from >= 0 && game.state.rails?.includes(hex) && game.state.rails.includes(from) ? .25 : t && !afloat(hex) && !game.state.roads?.includes(hex) && (t.hills || t.feature > 0 && t.feature < 4) || t?.feature === 6 ? 2 : 1
 }
 
 export const foeAt = (hex) => {
@@ -315,6 +315,7 @@ export const select = (hex, key) => {
     ...game.state.units.filter((u) => u.hex === hex).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: u.owner })),
     ...game.state.cities.filter((c) => c.hex === hex).map((c) => ({ kind: 'city', id: c.id, owner: c.owner })),
   ].sort((a, b) => !!a.owner - !!b.owner)
+  if (game.tiles[hex]?.owner === 0 && game.rules.improvements[game.tiles[hex].improvement]?.name === 'Missile Silo') here.push({ kind: 'tile', hex })
   const at = here.findIndex((s) => s.kind === game.sel?.kind && s.id === game.sel.id)
   const hit = key && here.findIndex((s) => s.kind[0] === key[0] && s.id === +key.slice(1))
   const next = key ? hit !== at && here[hit] : here[at + 1]

@@ -246,6 +246,94 @@ const marae = (tier) => lot((p) => {
   for (const x of [-.145, .145]) flag(p, x, -.02, .07, .16)
 })
 
-const families = { nile: [sand, pylon], sand: [sand, palace], marble: [marble, temple], east: [east, pagoda], lotus: [lotus, prasat], sun: [sun, stepped], earth: [earth, kraal], sahel: [sahel, mosque], steppe: [steppe, horde], plains: [plains, camp], north: [north, stave], rus: [north, onion], isle: [isle, marae] }
+const front = (p, y, z, w, rise, d, colour, x = 0) => { p.paint(colour, 'roof'); p.at(x, y, z, Math.PI / 2, 1, () => p.gable(0, 0, 0, d, rise, w)) }
+const tudor = (tier, v) => lot((p) => {
+  const wall = [0xd8c9a6, 0xefe7d2, 0xf3ecda][tier], roof = [0x8a7444, 0x7d4a36, 0x5a5560][tier], eave = .075 + tier * .012
+  foot(p, .12, .1)
+  slab(p, 0, 0, .11, eave, .09, wall, timber)
+  if (tier) slab(p, 0, .004, .122, .014, .1, timber, timber)
+  p.paint(timber); for (const x of [-.05, -.018, .018, .05]) p.box(x, 0, .046, .006, eave, .004)
+  if (v) front(p, eave, 0, .12, .085, .11, roof)
+  else { p.paint(roof, 'roof'); p.gable(0, eave, 0, .13, .08, .11) }
+  p.paint(0x8a4a3a, 'stone'); p.box(.036, eave, -.02, .018, .095, .018)
+  door(p, .05); windows(p, [[-.032, .032, .047, 0, 1], [.057, .032, 0, 1, 0], [-.057, .032, 0, -1, 0]], .018, .026, 0x3f2a1a)
+  p.paint(own, 'owner'); p.box(-.032, .058, .05, .024, .012, .004)
+})
+const manor = (tier) => lot((p) => {
+  const wall = [0xd8c9a6, 0xefe7d2, 0xa8503c][tier], roof = [0x8a7444, 0x6a4034, 0x55505e][tier]
+  p.raise(1.2); foot(p, .28, .22)
+  slab(p, 0, -.03, .24, .11, .1, wall, timber); p.paint(roof, 'roof'); p.gable(0, .11, -.03, .25, .09, .12)
+  for (const x of [-.11, .11]) { slab(p, x, .02, .075, .125 + tier * .012, .14, wall, timber); front(p, .125 + tier * .012, .02, .085, .08, .15, roof, x) }
+  p.paint(0x8a4a3a, 'stone'); for (const x of [-.05, .05]) p.box(x, .15, -.05, .022, .1 + tier * .02, .022)
+  door(p, .021, .066, .04, 0); windows(p, [[-.11, .05, .091, 0, 1], [.11, .05, .091, 0, 1], [-.045, .055, .021, 0, 1], [.045, .055, .021, 0, 1]], .024, .038, 0x3f2a1a)
+  flag(p, 0, .19, -.03, .11)
+})
+
+const chateau = (tier, v) => lot((p) => {
+  const wall = [0xcfc0a0, 0xe6dcc2, 0xf0e8d4][tier], roof = [0x74684c, 0x4f5f78, 0x46597a][tier], eave = .07 + tier * .016
+  foot(p, .12, .1)
+  slab(p, 0, 0, .11, eave, .09, wall, 0xb0a080); hip(p, eave, .122, .102, .085, roof)
+  p.paint(wall, 'stone'); p.box(v ? -.025 : .025, eave + .012, .036, .03, .034, .026); front(p, eave + .046, .036, .038, .024, .032, roof, v ? -.025 : .025)
+  if (v) { p.paint(wall, 'stone'); p.cone(.058, -.02, .042, .026, .026, eave + .035, 9); p.paint(roof, 'roof'); p.cone(.058, eave + .015, .042, .033, 0, .07, 9) }
+  door(p, .046, .048, .028, -.012); windows(p, [[-.036, .032 + tier * .006, .047, 0, 1], [.03, .032 + tier * .006, .047, 0, 1], [-.057, .032, 0, -1, 0]], .016, .032, 0x6f8fae)
+  p.paint(own, 'owner'); p.box(v ? -.025 : .025, eave - .004, .048, .024, .012, .004)
+})
+const castle = (tier) => lot((p) => {
+  const wall = [0xc4b596, 0xe2d8be, 0xeee6d2][tier], roof = [0x6a6048, 0x4f5f78, 0x3f5578][tier]
+  p.raise(1.2); foot(p, .28, .22)
+  slab(p, 0, -.02, .22, .12 + tier * .015, .11, wall, 0xb0a080); hip(p, .12 + tier * .015, .232, .122, .11, roof)
+  for (const x of [-.13, .13]) { p.paint(wall, 'stone'); p.cone(x, -.02, .035, .042, .04, .19 + tier * .025, 11); p.paint(roof, 'roof'); p.cone(x, .17 + tier * .025, .035, .054, 0, .12, 11); flag(p, x, .28 + tier * .025, .035, .06) }
+  p.paint(wall, 'stone'); p.box(0, 0, .04, .06, .15 + tier * .02, .04); front(p, .15 + tier * .02, .04, .07, .06, .05, roof)
+  door(p, .061, .066, .032, 0); windows(p, [[-.07, .055, .036, 0, 1], [.07, .055, .036, 0, 1], [0, .11, .061, 0, 1]], .02, .042, 0x6f8fae)
+})
+
+const stepGable = (p, x, z, w, y, wall, cap) => { for (let k = 0; k < 4; k++) { const wide = w * (1 - k * .24); p.paint(wall, 'stone'); p.box(x, y + k * .022, z, wide, .022, .012); p.paint(cap, 'stone'); p.box(x, y + k * .022 + .022, z, wide, .005, .016) } }
+const burgher = (tier, v) => lot((p) => {
+  const wall = [0x9a7452, v ? 0xa4503a : 0x8a4434, v ? 0xc4874a : 0x9c4438][tier], roof = [0x80703f, 0x55505a, 0x4a4a56][tier], cap = 0xe9e0cc, eave = .09 + tier * .018 + (v ? .02 : 0)
+  foot(p, .095, .11)
+  p.paint(wall, 'stone'); p.box(0, -.02, 0, .085, eave + .02, .1)
+  front(p, eave, 0, .082, .07, .1, roof)
+  stepGable(p, 0, .05, .092, eave, wall, cap)
+  door(p, .05, .046, .024, -.018); windows(p, [[.02, .028, .052, 0, 1], [-.02, .072, .052, 0, 1], [.02, .072, .052, 0, 1], [0, eave + .022, .058, 0, 1]], .018, .026, cap)
+  p.paint(own, 'owner'); p.box(-.018, .05, .053, .03, .009, .004)
+})
+const belfry = (tier) => lot((p) => {
+  const wall = [0x9a7452, 0x9c4a36, 0x8f4032][tier], roof = [0x80703f, 0x4f5a62, 0x3f6a60][tier], cap = 0xe9e0cc, high = .26 + tier * .05
+  p.raise(1.15); foot(p, .28, .22)
+  slab(p, 0, -.01, .25, .11, .12, wall, cap); p.paint(roof, 'roof'); p.gable(0, .11, -.01, .24, .085, .135)
+  for (const x of [-.12, .12]) stepGable(p, x, .052, .07, .11, wall, cap)
+  p.paint(wall, 'stone'); p.box(0, -.02, .03, .07, high, .07)
+  p.paint(cap, 'stone'); p.box(0, high - .02, .03, .082, .014, .082)
+  p.paint(roof, 'roof'); p.cone(0, high - .006, .03, .048, .02, .06, 8); p.cone(0, high + .054, .03, .024, 0, .08, 8)
+  p.paint(cap); p.box(0, high - .08, .067, .034, .034, .004); p.paint(dark); p.box(0, high - .076, .07, .004, .022, .002)
+  door(p, .066, .062, .034, 0); windows(p, [[-.08, .045, .051, 0, 1], [.08, .045, .051, 0, 1], [-.045, .045, .051, 0, 1], [.045, .045, .051, 0, 1]], .018, .036, cap)
+  flag(p, .11, .18, -.01, .09)
+})
+
+const colonial = (tier, v) => lot((p) => {
+  const wall = [0xa98a62, v ? 0xd9c08a : 0xeae4d4, v ? 0x9fb8bc : 0xf2eee2][tier], roof = [0x8a7848, 0x8a4236, 0x586068][tier], eave = .068 + tier * .014
+  foot(p, .125, .12)
+  slab(p, 0, -.014, .112, eave, .084, wall, 0xf4f0e4)
+  if (v) front(p, eave, -.014, .12, .05, .1, roof)
+  else { p.paint(roof, 'roof'); p.gable(0, eave, -.014, .128, .055, .104) }
+  p.paint(0x9a7a54); p.box(0, 0, .048, .12, .008, .042)
+  p.paint(0xf4f0e4); for (const x of [-.054, -.018, .018, .054]) p.box(x, 0, .064, .006, .056, .006)
+  p.paint(roof, 'roof'); p.box(0, .056, .048, .128, .008, .046)
+  door(p, .03, .044, .022, 0); windows(p, [[-.036, .024, .029, 0, 1], [.036, .024, .029, 0, 1], [.058, .032, -.014, 1, 0]], .018, .026, 0x3f6a58)
+  p.paint(own, 'owner'); p.box(.018, .034, .069, .028, .018, .004)
+})
+const capitolHall = (tier) => lot((p) => {
+  const wall = [0xb89a70, 0xeae4d4, 0xf4f1e8][tier], roof = [0x8a7848, 0x8a4236, 0x58707a][tier], white = 0xf6f3ea
+  p.raise(1.2); foot(p, .29, .23)
+  p.paint(0xc8c0ac, 'stone'); p.box(0, -.02, .02, .22, .036, .17)
+  slab(p, 0, -.03, .24, .12 + tier * .012, .11, wall, white); hip(p, .12 + tier * .012, .25, .12, .05, roof)
+  p.paint(white); for (let k = 0; k < 4; k++) p.cone(-.06 + k * .04, .016, .066, .009, .008, .11, 8)
+  p.paint(white, 'stone'); p.box(0, .126, .046, .16, .016, .06); front(p, .142, .046, .17, .045, .062, roof)
+  p.paint(white, 'stone'); p.cone(0, .15, -.03, .045, .042, .07 + tier * .012, 10); dome(p, 0, .22 + tier * .012, -.03, .046, roof)
+  door(p, .026, .078, .036, 0); windows(p, [[-.095, .05, .026, 0, 1], [.095, .05, .026, 0, 1]], .024, .042, 0x3f6a58)
+  flag(p, .105, .13, -.03, .11)
+})
+
+const families = { tudor: [tudor, manor], chateau: [chateau, castle], burgher: [burgher, belfry], colonial: [colonial, capitolHall], nile: [sand, pylon], sand: [sand, palace], marble: [marble, temple], east: [east, pagoda], lotus: [lotus, prasat], sun: [sun, stepped], earth: [earth, kraal], sahel: [sahel, mosque], steppe: [steppe, horde], plains: [plains, camp], north: [north, stave], rus: [north, onion], isle: [isle, marae] }
 
 export const modelsStyles = Object.fromEntries(Object.entries(families).flatMap(([name, [home, seat]]) => [0, 1, 2].flatMap((tier) => [[`${name}${tier}a`, home(tier, 0)], [`${name}${tier}b`, home(tier, 1)], [`${name}Seat${tier}`, seat(tier)]])))

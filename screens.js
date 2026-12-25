@@ -130,7 +130,8 @@ export const standings = () => {
   const landing = site ? Math.max(1, turnsFor(site.cost - site.stock, site.rate ?? site.yield[1])) : 0
   const space = r.techs.findIndex((t) => t.victory), total = r.techs.length - 1
   const flying = met.filter((i) => s.nations[i].study >= 0).sort((a, b) => s.nations[a].study - s.nations[b].study)[0]
-  const studied = (i) => s.beyond ? ['Decided', -1] : s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
+  const tooLate = s.nations[0].study > s.turns - s.turn
+  const studied = (i) => s.beyond ? ['Decided', -1] : !i && tooLate ? [`Too late: turn ${s.turns} ends the game`, 1] : s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
   const lead = (value) => met.toSorted((a, b) => value(b) - value(a) || s.nations[b].score - s.nations[a].score)[0]
   const sage = flying ?? lead((i) => s.nations[i].techs)
   const landed = s.cities.find((c) => c.built.includes(r.buildings.indexOf(wonder)))
@@ -144,7 +145,7 @@ export const standings = () => {
     { key: 'score', name: 'Points', short: s.beyond ? 'The game is decided, you play on' : `Most when turn ${s.turns} ends, ${Math.max(0, s.turns - s.turn)} turns left`, you: [met.length ? `${s.nations[0].score}, ${gap < 0 ? -gap + ' behind' : gap ? 'ahead by ' + gap : 'level'}` : `${s.nations[0].score}`, -1], rival: met.length && [scoreLead, `${s.nations[scoreLead].score}`, -1], take: `Have the most points when turn ${s.turns} ends.`, stop: 'Grow, research, raise culture and do great deeds.', moonLine },
   ]
   const soon = s.beyond ? '' : flying ? `${nationName(flying)} wins in ${inTurns(s.nations[flying].study)}` : met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} needs 1 more capital` : ''
-  const mine = s.beyond ? '' : s.nations[0].study >= 0 ? `You win in ${inTurns(s.nations[0].study)}` : held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
+  const mine = s.beyond ? '' : s.nations[0].study >= 0 && !tooLate ? `You win in ${inTurns(s.nations[0].study)}` : held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
   return { ways, met: met.length, near: soon || mine, mine: !soon && !!mine }
 }
 
@@ -195,7 +196,7 @@ export const openEnd = () => {
   const gone = !s.nations[0].alive
   const space = s.ending === 2 && s.winner >= 0 && game.rules.techs.find((t) => t.victory)?.name
   const how = space ? `${winner} learned ${space} first` : !winner || gone ? '' : s.ending === 1 ? `${winner} ${s.winner ? 'holds' : 'hold'} every capital` : `${winner} ${s.winner ? 'leads' : 'lead'} the world`
-  const ranked = s.nations.map((n, i) => [n, i]).sort(([a, i], [b, k]) => (k === s.winner) - (i === s.winner) || b.alive - a.alive || b.score - a.score)
+  const ranked = s.nations.map((n, i) => [n, i]).sort(([a, i], [b, k]) => !gone && (k === s.winner) - (i === s.winner) || b.alive - a.alive || b.score - a.score)
   const place = ranked.findIndex(([, i]) => !i) + 1
   const [rival, at] = ranked.filter(([n, i]) => i && n.alive).sort(([a], [b]) => b.score - a.score)[0] ?? []
   const sim = !!game.sim

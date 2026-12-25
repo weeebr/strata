@@ -1,3 +1,4 @@
+import { drawEmpire } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yieldNames, yields } from './page.js'
@@ -27,6 +28,7 @@ export const draw = () => {
   if ($('research').open) drawResearch()
   if ($('government').open) drawGovernment()
   if ($('nations').open) drawNations()
+  if ($('empire').open) drawEmpire()
   if ($('leader').open) drawLeader()
   if ($('deal').open) drawDeal()
   drawWaits()
@@ -174,7 +176,7 @@ const siloOrders = (t) => {
   if (game.rules.improvements[t.improvement]?.name !== 'Missile Silo' || t.owner !== 0 || game.state.ending) return ''
   if (game.drop) return fill('small', { text: `${fine.matches ? 'Click' : 'Tap'} an outlined tile to strike it. The red tiles are the blast.` }) + fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: 'Cancel the launch' })
   const silo = game.state.silos?.find(([h]) => h === t.hex)
-  const orders = [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]].filter(([, , i]) => silo?.[i + 1].length).map(([verb, what, i]) => fill('order-on', { verb: 'aim', sign: 'nuke', b: verb, label: `Launch ${what} (${game.state.devices[i]} ready)` }))
+  const orders = [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]].filter(([, , i]) => silo?.[i + 1].length).map(([verb, what, i]) => fill('order-on', { verb: 'aim', sign: verb, b: verb, label: `Launch ${what} (${game.state.devices[i]} ready)` }))
   return orders.join('') || fill('small', { text: game.state.devices.some(Boolean) ? 'No target now: it fires once a turn, at explored land, and only at nations you are at war with.' : 'No nuclear device ready. Cities build them after the Manhattan Project.' })
 }
 
@@ -192,6 +194,7 @@ export const drawSide = () => {
     $('war').dataset.kind = them.kind
     $('war').style.setProperty('--nation', css(game.colours[them.nation]))
     $('war').style.setProperty('--painting', `url(bg-nation-${game.state.nations[them.nation].type}.webp)`)
+    $('war').style.setProperty('--painting-t', `var(--t-bg-nation-${game.state.nations[them.nation].type}, none)`)
     paint($('war'), askPanel())
   }
   if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
@@ -269,7 +272,7 @@ export const label = (key, hex, up, cls, html, at) => {
     $('labels').append(item.el)
     labels.set(key, item)
   }
-  Object.assign(item, { hex, up, dx: 0, order: undefined, under: false, live: true }, at)
+  Object.assign(item, { hex, up, dx: 0, order: undefined, under: false, within: false, live: true }, at)
   item.el.dataset.key = key
   if (item.el.className !== cls) item.el.className = cls
   paint(item.el, html)
@@ -284,11 +287,11 @@ export const drawLabels = () => {
   for (const [order, u] of units.entries()) {
     const kind = game.rules.units[u.type], row = inside.get(u.hex)
     const picked = game.sel?.kind === 'unit' && game.sel.id === u.id
-    label('u' + u.id, u.hex, row ? 1 : .55, `badge${picked ? ' picked' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
+    label('u' + u.id, u.hex, row ? 1 : .55, `badge${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
   }
   if (['offer', 'land'].includes(game.sel?.kind)) {
     const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id)
-    for (const hex of town?.[land ? 'buyable' : 'offer'] ?? []) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: land ? `${game.state.tilePrice} gold` : yields(game.tiles[hex].yields) }))
+    for (const hex of town?.[land ? 'buyable' : 'offer'] ?? []) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: land ? `${game.state.tilePrice} gold` : yields(game.tiles[hex].yields) }), { within: true })
   }
   const managed = game.sel?.kind === 'city' && game.manage === game.sel.id && ownCities().find((c) => c.id === game.sel.id)
   if (managed) for (const tile of game.tiles) {
@@ -345,7 +348,7 @@ export const place = () => {
   const put = (item, x, y) => item.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, ${item.under ? '1px' : '-100%'})`
   for (const item of [...labels.values(), ...floats]) {
     const [x, y, depth] = game.world.place(item.hex, item.up)
-    const shown = depth > 0 && x > -80 && x < width + 80 && y > -40 && y < height + 60
+    const shown = depth > 0 && (item.within || x > -80 && x < width + 80) && y > -40 && y < height + 60
     item.el.style.display = shown ? '' : 'none'
     if (!shown) continue
     if (item.to !== undefined) {
@@ -357,7 +360,8 @@ export const place = () => {
     if (item.live) item.el.style.opacity = game.world.fighting?.(item.hex) ? .2 : ''
     if (item.order !== undefined) free.push([item, x, y])
     else {
-      put(item, x + item.dx, y)
+      const side = item.within && item.el.offsetWidth / 2 + 8
+      put(item, item.within ? Math.min(Math.max(x, side), width - side) : x + item.dx, y)
       if (item.under) occupy(x + item.dx, y + 20)
     }
   }

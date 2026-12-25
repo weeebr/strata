@@ -423,11 +423,11 @@ export const drawResearch = () => {
   const lines = edges.map((e) => fill('edge', { ...e, mood: (known.has(e.from) && known.has(e.to) ? ' done' : path.has(e.to) && (known.has(e.from) || path.has(e.from)) ? ' lit' : '') + (e.off ? ' off' : '') })).join('')
   const cards = game.rules.techs.map((tech, t) => {
     const study = open.get(t), node = nodes[t]
-    const state = known.has(t) ? 'known' : t === s.research ? 'studied' : study ? 'open' : 'later'
+    const state = known.has(t) && !study ? 'known' : t === s.research ? 'studied' : study ? 'open' : 'later'
     const cost = study?.[0] ?? tech.cost
     const time = s.science && turnsToLearn(t, cost, study?.[1] ?? 0) ? inTurns(turnsToLearn(t, cost, study?.[1] ?? 0)) : `${cost} science`
     return fill('node', {
-      tech: t, state, name: tech.name, opens: marks(tech.name), turns: known.has(t) ? 'Known' : time, deed: deedOf(t),
+      tech: t, state, name: tech.name, opens: marks(tech.name), turns: state === 'known' ? 'Known' : time, deed: deedOf(t),
       mood: (t === goal && state !== 'known' ? ' goal' : path.has(t) && state !== 'studied' ? ' path' : '') + (t === final ? ' final' : ''),
       needs: node.left ? fill('node-needs', { text: node.left }) : '',
       x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,

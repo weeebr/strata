@@ -55,7 +55,7 @@ export const createField = (kit) => {
     const steps = []
     for (let at = 0; at < long - .02; at += pace * (.85 + Math.random() * .3)) {
       const tile = tiles[Math.floor(at / long * tiles.length)]
-      const ground = typeof tile === 'string' ? tile : tile.terrain < 3 || tile.feature >= 3 ? 'water' : tile.hills || tile.terrain === 8 ? 'stone' : tile.terrain >= 5 ? 'sand' : 'grass'
+      const ground = typeof tile === 'string' ? tile : tile.terrain < 3 || tile.feature >= 3 && tile.feature !== 7 ? 'water' : tile.hills || tile.terrain === 8 ? 'stone' : tile.terrain >= 5 ? 'sand' : 'grass'
       const step = shot(`step:${gait !== 'rotor' && (ground === 'water' || gait === 'foot') ? ground : gait === 'horse' ? 'hoof' : gait}`, gain, side)
       if (!step) continue
       step.start(now + wait + at)

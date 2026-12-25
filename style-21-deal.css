@@ -9,7 +9,7 @@
   border: 2px solid #c9a45c;
   border-radius: 14px;
   color: var(--text);
-  background: linear-gradient(#19130ed6, #19130ef2 55%), var(--painting, linear-gradient(#0000, #0000)) center top / cover, #19130e;
+  background: linear-gradient(#19130ed6, #19130ef2 55%), var(--painting, linear-gradient(#0000, #0000)) center top / cover, var(--painting-t, none) center top / cover, #19130e;
   overflow: auto;
 }
 #deal[open] {
@@ -114,11 +114,18 @@
   margin-top: var(--s3);
 }
 #deal footer {
+  position: sticky;
+  bottom: calc(-1 * var(--s4));
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--s3);
-  margin-top: var(--s4);
+  margin: var(--s4) calc(-1 * var(--s4)) calc(-1 * var(--s4));
+  padding: var(--s3) var(--s4) var(--s4);
+  background: linear-gradient(#19130e00, #19130e 35%);
+}
+#deal footer:empty {
+  display: none;
 }
 #deal .k-seal.ask:not(:disabled) {
   background: radial-gradient(circle at 50% 0, #4a3826, #2a1d14);

@@ -216,13 +216,13 @@
         #log[open] {
           background:
             linear-gradient(#120d09f2 0%, #120d09a6 45%, #120d0900 75%),
-            var(--painting) 70% bottom / auto 100% no-repeat,
+            var(--painting) 70% bottom / auto 100% no-repeat, var(--painting-t, none) 70% bottom / auto 100% no-repeat,
             #19130e;
         }
         #nations[open] {
           background:
             linear-gradient(#120d09f2 0%, #120d09a6 55%, #120d0933),
-            var(--painting) 60% bottom / auto 100% no-repeat,
+            var(--painting) 60% bottom / auto 100% no-repeat, var(--painting-t, none) 60% bottom / auto 100% no-repeat,
             #19130e;
         }
         #nations-body .roads > button.way[data-b="science"] {
@@ -240,7 +240,7 @@
           height: 96px;
           grid-column: 1 / -1;
           margin: 0 calc(-1 * var(--s4));
-          background: var(--road) center / cover;
+          background: var(--road) center / cover, var(--road-t, none) center / cover;
           box-shadow: inset 0 -3px 0 #c9a45c;
           margin: 0;
         }
@@ -252,7 +252,7 @@
         align-items: flex-end;
         background:
           linear-gradient(#140d0833 0%, #140d08f2),
-          url(m-first-city.webp) center 35% / cover;
+          url(m-first-city.webp) center 35% / cover, var(--t-m-first-city, none) center 35% / cover;
         border-bottom: 2px solid #c9a45c;
       }
       #side#side.city .head h2 {

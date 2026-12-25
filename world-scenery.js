@@ -36,8 +36,9 @@ export const sceneryWorld = (live) => {
       for (const [turn, reach, size] of [[-.75, .66, 1.7], [0, .74, 2.1], [.75, .66, 1.7]]) { const x = X[h] + Math.cos(away + turn) * reach, z = Z[h] + Math.sin(away + turn) * reach; if (stream(h, x, z) > .12) put('warTent', x, z, size, -(away + turn)) }
       put('fire', X[h] + Math.cos(away + .4) * .42, Z[h] + Math.sin(away + .4) * .42, 1.6)
     }
-    const resource = t.resource >= 0 ? rules.resources[t.resource].name : '', work = t.improvement >= 0 && !live.razed.has(h) ? rules.improvements[t.improvement].name : ''
-    if (live.razed.has(h) && !live.cityAt.has(h)) {
+    const resource = t.resource >= 0 ? rules.resources[t.resource].name : '', work = t.improvement >= 0 && !live.razed.has(h) && !live.tainted.has(h) ? rules.improvements[t.improvement].name : ''
+    if (live.tainted.has(h)) put('fallout', X[h], Z[h], 1.2, roll(0, 71) * 6)
+    else if (live.razed.has(h) && !live.cityAt.has(h)) {
       put('scorch', X[h], Z[h], 1.2, roll(0, 71) * 6)
       for (let k = 0; k < 3; k++) { const [x, z] = spot(k, 72, .45); put(k ? 'ruin' : 'fire', x, z, k ? .9 : 1.6, k * 2); for (let j = 0; !k && j < 5; j++) put('plume', x, z, 3 - j * .25, 0, { y: heightOf(x, z) + .2 + j * .09, phase: j / 5 }) }
     }
@@ -210,6 +211,8 @@ export const sceneryWorld = (live) => {
     if (work === 'Wind Farm') for (const [dx, dz] of [[-.4, .08], [.02, -.34], [.38, .14]]) put('turbine', X[h] + dx, Z[h] + dz, 1, -1.25, { phase: roll(dx > 0 ? 2 : 1, 62) })
     if (work === 'Solar Farm') for (let i = 0; i < 6; i++) put('solarPanel', X[h] + (i % 2 ? .24 : -.24), Z[h] + (Math.floor(i / 2) - 1) * .26, 1.2, 0)
     if (work === 'Fort') put('fort', X[h], Z[h], 1.2, 0, { tint: ink(t.owner) })
+    if (work === 'Airstrip') put('airstrip', X[h], Z[h], 1.5, heading)
+    if (work === 'Missile Silo') put('missileSilo', X[h], Z[h], 1.5, heading, { tint: ink(t.owner) })
     if (['Nubian Pyramid', 'Château', 'Hacienda'].includes(work)) { put({ 'Nubian Pyramid': 'nubianPyramid', 'Château': 'chateau', Hacienda: 'hacienda' }[work], X[h], Z[h], 1.5, 0, { tint: ink(t.owner) }) }
     if (work === 'Sphinx') { put('sphinx', X[h], Z[h], 1.25, -Math.PI / 2 + .35); for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 51, .65); if (Math.hypot(x - X[h], z - Z[h]) > .42) put('rock', x, z, .5, i) } }
     if (work === 'Nubian Pyramid') put('sphinx', X[h], Z[h], 1, 0)

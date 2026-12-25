@@ -15,6 +15,19 @@ const talus = (p, wide, deep, high, back, seed) => {
 }
 
 export const modelsWorks = {
+  airstrip: shape((p) => {
+    p.paint(0x55585c); p.box(0, .004, 0, .52, .008, .13)
+    p.paint(0xf2f2ea); for (let i = 0; i < 6; i++) p.box(-.2 + i * .08, .009, 0, .04, .002, .008)
+    p.paint(0x8a8f94, 'stone'); p.box(.14, .03, -.13, .11, .06, .08); p.paint(0x6c7278); p.box(.14, .065, -.13, .12, .012, .09)
+    p.paint(0xc9c4b4); p.box(-.14, .05, -.12, .035, .1, .035); p.paint(0x3f5a70); p.box(-.14, .112, -.12, .055, .028, .055)
+    p.paint(0xe8862a); p.cone(.24, 0, .11, .004, .004, .07, 4); p.box(.26, .062, .11, .04, .016, .006)
+  }),
+  missileSilo: shape((p) => {
+    p.paint(0x9a968a, 'stone'); p.cone(0, -.02, 0, .2, .18, .045, 14); p.paint(0x2c2e31); p.cone(0, .025, 0, .095, .095, .004, 14)
+    p.paint(0xe9ebec); p.cone(0, .02, 0, .05, .05, .13, 10); p.paint(0xc0392b); p.cone(0, .15, 0, .05, .004, .075, 10)
+    p.paint(0x6c7278); p.box(-.15, .04, 0, .03, .016, .19); p.box(.15, .04, 0, .03, .016, .19)
+    p.paint(0xffffff, 'owner'); p.box(.12, .06, .12, .05, .05, .004); p.paint(0x3a3c40); p.cone(.095, 0, .12, .004, .004, .09, 4)
+  }),
   coral: shape((p) => {
     for (const [x, z, high, colour] of [[-.045, -.02, .03, 0xc4675c], [.035, -.035, .022, 0xc99a4e], [.055, .035, .034, 0xb4668a], [-.02, .045, .02, 0x57907f]]) {
       p.paint(colour); p.cone(x, -.01, z, .011, .007, high, 5)

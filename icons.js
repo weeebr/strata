@@ -85,18 +85,9 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path d="M13 7.2l4 4" />
       </symbol>
       <symbol id="i-scout" viewBox="0 0 24 24">
-        <path
-          fill="currentColor"
-          fill-opacity=".3"
-          d="M2.400 17.200l5.400-3.100 2.4 4.200-5.4 3.100z"
-        />
-        <path d="M7.8 12.600l6-3.500 3 5.200-6 3.500z" />
-        <path
-          fill="currentColor"
-          fill-opacity=".3"
-          d="M13.300 7.400l4.800-2.800 3.9 6.800-4.8 2.800z"
-        />
-        <path d="M15.400 2.600l-.3-1M21.500 6.500l1.300-.6" />
+        <path fill="currentColor" fill-opacity=".3" d="M2.500 16.500l5-2.900 2.9 5-5 2.9z" />
+        <path d="M7.500 13.600l6-3.500 2.9 5-6 3.500" />
+        <path fill="currentColor" fill-opacity=".3" d="M13.5 10.100l4.900-7.100 3.1 5.4-5.1 6.700z" />
       </symbol>
       <symbol id="i-melee" viewBox="0 0 24 24">
         <path
@@ -134,7 +125,7 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path d="M4.500 12L2.500 9.5M4.500 12l-2 2.5" />
       </symbol>
       <symbol id="i-air" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M12 2l1.6 6.2 8.4 4.6v2.4l-8.4-2.4-.6 5.4 3 2.2V22l-4-1.2L8 22v-1.6l3-2.2-.6-5.4L2 15.2v-2.4l8.4-4.6z" />
+        <path fill="currentColor" fill-opacity=".3" d="M12 2.500c1.100 0 1.800 1.200 1.800 2.800v3.900l7.700 4.600v2.400l-7.700-2.400v4.500l2.700 2v1.600L12 20.800l-4.500 1.100v-1.6l2.700-2v-4.500l-7.700 2.400v-2.400l7.7-4.6V5.300c0-1.600.7-2.800 1.800-2.800z" />
       </symbol>
       <symbol id="i-siege" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M3 16h18v2.2H3z" />
@@ -266,6 +257,14 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
           d="M9 13.8l-1.8 7.4M15 13.8l1.8 7.4M12 13.8v7.4M12 10V2.5M12 7C9 7 8 5.5 8 3.5c2.500 0 4 1.3 4 3.500zM12 7c3 0 4-1.500 4-3.500-2.500 0-4 1.3-4 3.5z"
         />
       </symbol>
+      <symbol id="i-o-improve-airstrip" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M8 21.5l2.500-19h3l2.500 19z" />
+        <path d="M8 21.500l2.500-19h3l2.500 19zM12 5.500v2M12 11v2.500M12 17v2.500" />
+      </symbol>
+      <symbol id="i-o-improve-missile-silo" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M9 15V8l3-5.5L15 8v7z" />
+        <path d="M9 15V8l3-5.500L15 8v7M9 11l-3 4h3M15 11l3 4h-3M3 18h18M5 21.500h14" />
+      </symbol>
       <symbol id="i-o-improve-mine" viewBox="0 0 24 24">
         <path
           fill="currentColor"
@@ -351,6 +350,14 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         />
         <path d="M9.500 12l-1 7.500h7l-1-7.500M4 21.500h16M9 16h6" />
       </symbol>
+      <symbol id="i-o-fusion" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          fill-opacity=".3"
+          d="M5 9a7 5.5 0 0114 0c0 2-3 3-7 3s-7-1-7-3z"
+        />
+        <path d="M9.500 12l-1 7.500h7l-1-7.500M4 21.500h16M2.500 13.500c3 2.500 16 2.500 19 0M2 4l2 1.500M22 4l-2 1.500" />
+      </symbol>
       <symbol id="i-o-labour" viewBox="0 0 24 24">
         <path
           fill="currentColor"
@@ -395,7 +402,7 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <circle fill="currentColor" stroke="none" cx="12" cy="12" r="1.1" />
       </symbol>
       <symbol id="i-o-link" viewBox="0 0 24 24">
-        <path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.6-5.6l-1.7 1.6M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.6 5.6l1.7-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.6-5.6l-1.7 1.6M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.6 5.6l1.7-1.6" />
       </symbol>
       <symbol id="i-o-skip" viewBox="0 0 24 24">
         <path

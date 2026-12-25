@@ -74,7 +74,7 @@
         aspect-ratio: 1;
         margin-bottom: var(--s4);
         border-radius: var(--r2);
-        background: var(--face) center / cover;
+        background: var(--face) center / cover, var(--face-t, none) center / cover;
         box-shadow: 0 0 0 3px var(--age), 0 12px 40px #000c;
       }
       #moment.stage[data-id="5"] .picture .icon {
@@ -102,7 +102,7 @@
         height: 96px;
         margin-bottom: var(--s3);
         border-radius: 50%;
-        background: var(--face) center / cover;
+        background: var(--face) center / cover, var(--face-t, none) center / cover;
         box-shadow: 0 0 0 3px var(--nation), 0 8px 24px #000c;
       }
       #moment.stage[data-id="13"] .picture .icon {
@@ -178,6 +178,12 @@
         width: min(496px, 100% - 2 * var(--s3));
         min-height: 48px;
         margin: var(--s3) 0;
+      }
+      #moment .vow:disabled {
+        background: #2b241d;
+        border-color: #5a4d3b;
+        color: #9d9080;
+        box-shadow: none;
       }
       #moment:not(.stage) .vow {
         display: none;
