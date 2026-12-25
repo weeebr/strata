@@ -432,7 +432,14 @@
 
         #side:has(.body.unit) .body > .orders:not(:has(button:nth-of-type(4))) {
           margin-left: -92px;
-          flex-wrap: nowrap;
+          flex-wrap: wrap;
+        }
+        #side:has(.body.unit)
+          .body
+          > .orders:not(:has(button:nth-of-type(4)))
+          button[data-verb="goto"] {
+          width: 100%;
+          justify-content: center;
         }
       }
       #moment[data-id="14"] {

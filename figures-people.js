@@ -159,7 +159,7 @@ export const mamluk = (m) => mounted(m, {
   },
 })
 
-export const warElephant = (m) => {
+export const warElephant = (m, load) => {
   const hide = 0x7d766e, dim = 0x6b655e
   m.pivot = 1.3 * scale
   const limbs = [[.34, .55, 'left'], [-.34, .55, 'right'], [.36, -.62, 'right'], [-.36, -.62, 'left']]
@@ -181,6 +181,7 @@ export const warElephant = (m) => {
   m.paint(palette.wood, 'wood').box([0, 2.08, -.16], .74, .34, .84, .02)
   m.paint(0xffffff, 'owner').box([0, 2.34, -.16], .78, .09, .88, .02)
   for (const x of [-.34, .34]) for (const z of [-.54, .22]) m.paint(palette.gold, 'metal').tube([[x, 2.4, z, .03], [x, 2.6, z, .04]], { sides: 6 })
+  if (load) return load(m)
   m.at([0, 1.08, -.2], {}, () => {
     rider(m, { hands: [[.2, 1.2, .34], [-.33, 1.46, .2]], stout: 1.2, skin: 0x9a6038, tunic: 0xd9c08a, trim: 0x8a3f2a, sleeves: .4, grips: [[0, 1, 0], [0, .8, .6]], face: { hair: 0x17100c, skin: 0x9a6038, beard: .5 } })
     m.wrist('strike', [], () => spear(m, [-.34, .9, -.24], [-.32, 2.5, .9], { head: .34 }))

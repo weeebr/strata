@@ -3,8 +3,8 @@
 #confirm .actions { display: flex; justify-content: center; gap: var(--s3); border: 0; padding: 0; }
 #confirm .actions button { flex: 1; min-height: 44px; border: 1px solid #c9a45c; border-radius: 999px; background: linear-gradient(#3a2a1c, #1c130c); color: #f4eddf; font: 400 17px var(--serif); box-shadow: none; }
 #confirm #confirm-yes { background: linear-gradient(#94313a, #5d1a20); }
-#confirm[data-nation]:not([data-nation=""], [data-nation="Raiders"], [data-nation="Unknown nation"])::before { content: ""; display: block; height: 170px; margin: 0 0 var(--s3); border: 1px solid #c9a45c; border-bottom: 6px solid var(--banner); border-radius: 8px; background: var(--art) center 18% / cover; }
-@media (max-height: 500px) { #confirm[data-nation]::before { display: none; } }
+#confirm[data-nation]:not([data-nation=""], [data-nation="Raiders"], [data-nation="Unknown nation"])::before { content: ""; display: block; width: 180px; height: 240px; margin: 0 auto var(--s3); border: 1px solid #c9a45c; border-bottom: 6px solid var(--banner); border-radius: 8px; background: var(--art) center / cover; }
+@media (max-height: 520px) { #confirm[data-nation]::before { display: none; } }
 .council.first { grid-template-columns: 260px minmax(0, 520px); justify-content: center; }
 .council.first > .wall { align-items: center; text-align: center; gap: var(--s3); }
 .council.first h3 { margin: 0; font: 400 28px/1.2 var(--serif); }
@@ -38,7 +38,7 @@
   #research #tree-tabs, #research #tree-eras { margin-block: 0; padding-block: 3px; min-height: 0; }
   #research #tree-tabs button, #research #tree-eras button { min-height: 30px; padding-block: 2px; }
 }
-@media (min-width: 701px) and (min-height: 501px) and (max-height: 660px) {
+@media (min-width: 701px) and (min-height: 501px) and (max-height: 780px) {
   #new-ways { display: none; }
   #new header { padding-block: 4px; margin-bottom: 0; }
   #new h3, #new legend { margin-block: 2px; }
@@ -49,10 +49,43 @@
   #new #pick-world > label { flex-direction: row; justify-content: center; gap: 4px; min-height: 44px; padding: 2px 4px; font-size: 12px; line-height: 1.15; }
   #new #pick-world > label::before { width: 26px; height: 26px; flex: none; margin: 0; }
 }
-#new #pick-nation { max-height: none; }
 @media (min-width: 960px) and (min-height: 501px) {
-  #new #pick-nation { grid-template-columns: repeat(4, 140px); }
-  #new #pick-nation > label:has(:checked) em { left: 592px; }
+  #new #pick-nation {
+    position: static;
+    grid-template-columns: repeat(4, 140px);
+    max-height: max(200px, calc(100dvh - 320px));
+    overflow-y: auto;
+    padding-block: 3px;
+  }
+  #new #pick-nation::before,
+  #new #pick-nation > label:has(:checked)::before {
+    display: none;
+  }
+  #new #pick-nation > label:has(:checked) em {
+    position: fixed;
+    left: calc(max(16px, 50% - 520px) + 596px);
+    top: 130px;
+    translate: none;
+    width: 300px;
+    max-width: 300px;
+    padding: var(--s3);
+    border-radius: var(--r2);
+    background: #19130ee6;
+    box-shadow: inset 0 0 0 1px var(--edge);
+    font-size: 15px;
+  }
+  #new #pick-nation > label:has(:checked) em::before {
+    font-size: 36px;
+  }
+}
+.meet .leader {
+  border-bottom: 0;
+}
+.meet .leader > i {
+  border-bottom: 6px solid var(--nation);
+}
+#war .meet .answers .k-plate {
+  justify-content: flex-start;
 }
 @media (min-width: 701px) {
   #side#side.city .foot button {
@@ -63,7 +96,7 @@
 @media (min-width: 701px) and (max-height: 640px) {
   #side#side.city .head {
     min-height: 0;
-    padding-block: var(--s2) var(--s1);
+    padding-block: var(--s1);
   }
   #side#side.city .head h2 {
     font-size: 22px;
@@ -79,23 +112,20 @@
   #side#side.city .pop b {
     font-size: 17px;
   }
-  #side#side.city .now:not(:has(> small:only-child)) {
-    min-height: 56px;
-    padding-block: var(--s1);
+  #side#side.city .orders button {
+    min-height: 28px;
+    padding-block: 0;
+  }
+  #side#side.city .now {
+    min-height: 0;
+    padding-block: 2px;
+  }
+  #side#side.city .now[data-b] {
     padding-left: 62px;
   }
   #side#side.city .now[data-b]::before {
     width: 48px;
     height: 48px;
-  }
-  #side#side.city button.row[data-act="produce"]::before {
-    height: 40px;
-  }
-  #side#side.city .option > button.price {
-    min-height: 26px;
-  }
-  #side#side.city .foot button {
-    min-height: 36px;
   }
   #side#side.city .scroll h3 {
     margin: 0;
@@ -104,20 +134,37 @@
   #side#side.city .scroll {
     gap: 3px;
   }
-  #side#side.city .now:has(> small:only-child) {
-    padding-block: 3px;
+  #side#side.city button.row[data-act="produce"]::before {
+    height: 34px;
   }
-  #side#side.city [data-act="buytile"] {
+  #side#side.city .option > button.price {
     min-height: 26px;
+    height: 26px;
     padding-block: 0;
   }
+  #side#side.city .foot button {
+    min-height: 36px;
+  }
 }
-.meet .leader {
-  border-bottom: 0;
-}
-.meet .leader > i {
-  border-bottom: 6px solid var(--nation);
-}
-#war .meet .answers .k-plate {
-  justify-content: flex-start;
+@media (min-width: 701px) and (max-width: 900px) {
+  #end[open] {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  #end > header {
+    padding-inline: var(--s3);
+  }
+  #end > header::before {
+    margin-inline: calc(-1 * var(--s3));
+  }
+  #end-title {
+    font-size: 40px;
+  }
+  #end-body {
+    padding-inline: var(--s2);
+  }
+  #end th,
+  #end td {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
 }

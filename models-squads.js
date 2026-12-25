@@ -1,8 +1,9 @@
 import { figure, sculpted } from './models-shapes.js'
 import { modelsWild } from './models-wild.js'
+import { modelsWorks } from './models-works.js'
 import { modelsTown } from './models-town.js'
 
-export const models = { ...modelsWild, ...modelsTown }
+export const models = { ...modelsWild, ...modelsTown, ...modelsWorks }
 
 export const squads = {
   Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['wagon', -.08, -.08, 1.15]],
@@ -16,8 +17,8 @@ export const squads = {
   'Battering Ram': [['batteringRam', .02, 0, 1.3], ['crew', -.17, .15, 1.45], ['crew', -.17, -.15, 1.45]], 'Siege Tower': [['siegeTower', .02, 0, 1.3], ['crew', -.17, .15, 1.45], ['crew', -.17, -.15, 1.45]],
   'War-Cart': [['warCart', .02, .18, 1.3], ['warCart', -.1, -.2, 1.3]], 'Eagle Warrior': ['eagleWarrior', 3], Immortal: ['immortal', 3], Samurai: ['samurai', 3], Cossack: ['cossack', 2], Impi: ['impi', 3], Redcoat: ['redcoat', 3], Hwacha: [['hwacha', .06, .1, 1.3], ['hwacha', -.14, -.16, 1.3]],
   Pikeman: ['pikeman', 3], Crossbowman: ['crossbowman', 3], 'Repeating Crossbow': ['crossbowman', 3], Musketman: ['musketman', 3], Rifleman: ['rifleman', 3],
-  Fighter: [['fighter', 0, 0, 1.2]], Bomber: [['propBomber', 0, 0, 1.2]],
-  'Saka Horse Archer': ['sakaArcher', 2], Hypaspist: ['hypaspist', 3], 'Ngao Mbeba': ['ngao', 3], Mandekalu: ['mandekalu', 2], Okihtcitaw: ['okihtcitaw', 2], 'Rough Rider': ['roughRider', 2], Mountie: ['mountie', 2], Highlander: ['highlander', 3], Conquistador: ['conquistador', 3], 'Winged Hussar': ['wingedHussar', 2], Huszar: ['huszar', 2], 'Malon Raider': ['malonRaider', 2], Carolean: ['carolean', 3], 'Warak\'aq': ['warakaq', 3], Mamluk: ['mamluk', 2], Varu: [['warElephant', 0, 0, 1.1]],
+  Fighter: [['fighter', 0, 0, 1.2]], Bomber: [['propBomber', 0, 0, 1.2]], Biplane: [['biplane', 0, 0, 1.2]], 'Jet Fighter': [['jetFighter', 0, 0, 1.15]], 'Jet Bomber': [['jetBomber', 0, 0, 1.1]],
+  'Saka Horse Archer': ['sakaArcher', 2], Hypaspist: ['hypaspist', 3], 'Ngao Mbeba': ['ngao', 3], Mandekalu: ['mandekalu', 2], Okihtcitaw: ['okihtcitaw', 2], 'Rough Rider': ['roughRider', 2], Mountie: ['mountie', 2], Highlander: ['highlander', 3], Conquistador: ['conquistador', 3], 'Winged Hussar': ['wingedHussar', 2], Huszar: ['huszar', 2], 'Malon Raider': ['malonRaider', 2], Carolean: ['carolean', 3], Digger: ['digger', 3], Khevsureti: ['khevsureti', 3], Toa: ['toa', 3], Domrey: [['domrey', 0, 0, 1.1]], 'Warak\'aq': ['warakaq', 3], Mamluk: ['mamluk', 2], Varu: [['warElephant', 0, 0, 1.1]],
   Horseman: ['horseman', 2], Knight: ['knight', 2], 'Horse Archer': ['horseArcher', 2], Cavalry: ['cavalry', 2],
   'War Chariot': [['chariot', .02, .18, 1.05], ['chariot', -.1, -.2, 1.05]],
   Catapult: [['catapult', .02, 0, 1.35], ['crew', -.17, .14, 1.45], ['crew', -.17, -.14, 1.45]],

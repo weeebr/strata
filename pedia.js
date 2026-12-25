@@ -71,7 +71,7 @@ const entries = () => {
     })),
     ...r.civics.map((c, i) => entry('Civics', c, i, {
       art: slug('c', c.name), note: `${eraOf(c.era)} civic`,
-      facts: [['Cost', `${c.cost} culture`], ['Inspiration', c.deed], ['Envoys', c.envoys && `+${c.envoys}`], ['Trade routes', c.routes && `+${c.routes}`]],
+      facts: [['Cost', `${c.cost} culture`], ['Inspiration', c.deed?.replace(/^./, (x) => x.toUpperCase())], ['Envoys', c.envoys && `+${c.envoys}`], ['Trade routes', c.routes && `+${c.routes}`]],
       links: [['Needs', c.needs], ['Leads to', named(r.civics, (x) => x.needs.includes(c.name))], ['Unlocks', [r.governments, r.cards, r.buildings, r.improvements, r.units].flatMap((list) => named(list, (x) => x.civic === c.name))]],
     })),
     ...r.governments.map((g, i) => entry('Governments', g, i, {
@@ -86,7 +86,7 @@ const entries = () => {
     ...r.nations.map((n, i) => entry('Nations', n, i, {
       art: art(`portrait-${i}`), note: 'Nation',
       facts: [['Cities', n.cities.slice(0, 4).join(', ')]],
-      links: [['Own units', named(r.units, (x) => x.nation === n.name)], ['Own buildings', named(r.buildings, (x) => x.nation === n.name)], ['Starts knowing', [n.startTech]]],
+      links: [['Own units', named(r.units, (x) => x.nation === n.name)], ['Own buildings', named(r.buildings, (x) => x.nation === n.name)], ['Own tile works', named(r.improvements, (x) => x.nation === n.name)], ['Starts knowing', [n.startTech]]],
     })),
     ...r.resources.map((x, i) => entry('Resources', x, i, {
       art: slug('r', x.name), note: `${word(x.kind)} resource`,

@@ -198,7 +198,7 @@ addEventListener("click", (e) => {
 $("war").addEventListener("close", () => {
   if (
     game.sel?.kind === "pick" &&
-    ["demand", "plea", "nation"].includes(game.state.picks?.[game.sel.id]?.kind)
+    game.state.picks?.[game.sel.id]?.kind === "nation"
   )
     choose(null, -1);
 });
@@ -334,7 +334,7 @@ addEventListener("keydown", (e) => {
     v: actions.nations,
     l: openLog,
     y: actions.yields,
-    e: () => openPedia(tips.entry()),
+    i: () => openPedia(tips.entry()),
     "?": () => $("keys").showModal(),
   }[key];
   const id = {
@@ -344,7 +344,7 @@ addEventListener("keydown", (e) => {
     v: "nations",
     l: "log",
     y: "lens",
-    e: "pedia",
+    i: "pedia",
     "?": "keys",
   }[key];
   if (

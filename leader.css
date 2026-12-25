@@ -139,8 +139,9 @@
 #leader .words > [data-act="place"] {
   align-self: flex-start;
 }
-#nations-body article > .name[data-act="leader"] {
+#nations-body article[data-nation] > .name {
   flex: 1;
+  gap: var(--s1);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -153,7 +154,7 @@
   box-shadow: none;
 }
 @media (max-width: 700px) {
-  #nations-body article > .name[data-act="leader"] {
+  #nations-body article[data-nation] > .name {
     align-items: flex-start;
     text-align: left;
   }

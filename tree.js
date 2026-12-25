@@ -23,7 +23,7 @@ export const deedOf = (t, civic) => {
   const percent = game.rules.tuning.boostPercent + (game.rules.nations[game.state.nations[0].type].boost ?? 0) + (game.state.nations[0].age > 0 && game.state.nations[0].vows >> (civic ? 2 : 1) & 1 ? 10 : 0)
   return fill('node-deed', {
     lit: e[2] ? 'data-lit' : '', title: e[2] ? `${word} earned: ${deed}` : `${word}: ${deed} to get ${percent}% of ${rule.name} at once`,
-    text: e[2] || e[1] < 2 ? deed : `${deed} (${e[0]} of ${e[1]})`,
+    text: (e[2] || e[1] < 2 ? deed : `${deed} (${e[0]} of ${e[1]})`).replace(/^./, (c) => c.toUpperCase()),
   })
 }
 
@@ -32,9 +32,13 @@ export const techRow = (t, note, open) => fill(open ? 'tech' : 'tech-off', { tec
 export const openResearch = (branch = 'techs') => {
   game.branch = branch
   $('tree-find').value = ''
+  $('tree-sheet').style.contentVisibility = 'hidden'
   $('research').showModal()
   drawResearch()
-  actions.studying()
+  requestAnimationFrame(() => setTimeout(() => {
+    $('tree-sheet').style.contentVisibility = ''
+    actions.studying()
+  }))
 }
 
 export const markEra = () => {

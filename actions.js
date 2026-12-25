@@ -87,18 +87,13 @@ export const actions = {
     $('deal').showModal()
     drawDeal()
   },
-  counter: async ({ b }) => {
-    const { nation, terms } = game.state.picks[+b]
-    await say([verbs.answer, +b, terms ? 1 : 0])
-    await say([verbs.table, nation, 0])
-    for (const [side, kind, what, amount] of terms ?? [[0, 5, 0, 1]]) if (game.state.table) await say([verbs.term, side * 1000 + kind * 100 + what, amount])
-    if (!game.state.table) return
-    $('deal').showModal()
-    drawDeal()
-  },
   term: ({ b, n }) => say([verbs.term, +b, +n]),
   dealask: () => say([verbs.deal, 0, 1]),
   dealdo: () => say([verbs.deal, 0, 0]),
+  dealno: async () => {
+    await say([verbs.deal, 0, 2])
+    $('deal').close()
+  },
   citizens: () => {
     game.manage = game.manage === selectedCity().id ? -1 : selectedCity().id
     game.full = false
@@ -142,8 +137,6 @@ export const actions = {
     draw()
   },
   route: ({ b }) => say([verbs.route, selectedCity().id, +b]),
-  friend: ({ b }) => say([verbs.friend, +b, 0]),
-  open: ({ b }) => say([verbs.open, +b, 0]),
   envoy: ({ b }) => say([verbs.envoy, +b, 0]),
   news: ({ b }) => game.world.focus(+b),
   log: () => {
@@ -322,7 +315,6 @@ export const actions = {
   },
   war: ({ b }) => confirmThen(`Declare war on ${nationName(+b)}?`, 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b)),
   peace: ({ b }) => say([verbs.peace, +b, 0]),
-  gift: ({ b }) => confirmThen(`Send ${nationName(+b)} a gift of ${game.state.nations[+b].giftPrice} gold?`, 'Send gift', () => say([verbs.give, +b, 0])),
   again: ({ b }) => {
     $('end').close()
     const s = game.state

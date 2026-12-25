@@ -378,9 +378,9 @@
         }
         #pick-nation > label {
           flex-direction: column;
-          justify-content: center;
+          justify-content: flex-start;
           gap: 3px;
-          padding: 4px 2px;
+          padding: 8px 2px 4px;
         }
         #pick-nation b {
           font-size: 12px;

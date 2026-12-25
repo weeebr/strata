@@ -98,6 +98,11 @@
           display: none;
         }
       }
+      @media (min-width: 861px) {
+        #sound, nav #nations-button {
+          height: 32px;
+        }
+      }
       @media (max-width: 860px) {
         #sound {
           width: var(--tap);

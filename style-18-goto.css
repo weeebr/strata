@@ -1,0 +1,11 @@
+      @media (max-width: 700px) and (pointer: coarse) {
+        #side:has(.body.unit) .body > .orders button[data-verb="goto"]:has(> .icon) {
+          flex: none;
+          width: 44px;
+          min-width: 44px;
+          height: 44px;
+          min-height: 44px;
+          padding: 0;
+          border-radius: 50%;
+        }
+      }

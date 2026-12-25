@@ -35,7 +35,7 @@ export const words = {
   Netherlands: [['Great Rivers', 'Foreign routes bring culture.'], ['Polder', 'Builders win land from the sea.']],
   Khmer: [['Great Reservoirs', 'Aqueducts feed more.'], ['Domrey', 'A war elephant against walls.'], ['Prasat', 'A cheap Temple with more culture.']],
   Indonesia: [['Thousand Islands', 'Rich coasts.'], ['Kampung', 'Builders raise it on the water.']],
-  Maori: [['Ocean Homecoming', 'Starts at sea, woods work harder.'], ['Toa', 'Weakens enemies beside it.'], ['Marae', 'A cheap Amphitheater with production.']],
+  Maori: [['Ocean Homecoming', 'Starts by the sea, knowing Sailing.'], ['Toa', 'Weakens enemies beside it.'], ['Marae', 'A cheap Amphitheater with production.']],
   Phoenicia: [['Purple Sails', 'Coastal cities send out settlers fast.'], ['Cothon', 'A cheap Harbour with production.']],
   Scythia: [['Riders in Pairs', 'Light cavalry and horse archers come in pairs.'], ['Saka Horse Archer', 'A cheap, fast shot.'], ['Kurgan', 'Builders raise it for gold and culture.']],
   Inca: [['Mountain Labour', 'Mountains give production and food.'], ['Warak\'aq', 'A fast, strong skirmisher.'], ['Terrace Farm', 'Builders raise it on hills for food.']],

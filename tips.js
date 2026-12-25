@@ -31,6 +31,7 @@ export const role = (u, spearEdge) => ({
   mounted: 'Fast, slips past enemies, can move on after attacking.',
   ranged: `Shoots ${u.range} tiles, takes no return damage. Weaker against cities; walls halve the damage.`,
   siege: 'City breaker: full damage to walls, weak against units.',
+  air: 'Flies from your city: strikes within its range or moves to another city with room. Only anti-air answers.',
 })[u.class]
 
 export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick, way, fine, word, levelsUp }) => {
@@ -336,7 +337,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   const read = (el) => {
     const d = el.dataset
-    if (d.key) {
+    if (d.key && d.key[0] !== 's') {
       const id = +d.key.slice(1), c = d.key[0] === 'c' && state().cities.find((x) => x.id === id), them = c || state().units.find((x) => x.id === id)
       const me = selected()
       if (me && them?.owner && rules.units[me.type].class !== 'civil') return ['foe', them.hex]

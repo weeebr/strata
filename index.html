@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./style-01-base.css" />
     <link rel="stylesheet" href="./style-02-moment.css" />
     <link rel="stylesheet" href="./style-03-side.css" />
+    <link rel="stylesheet" href="./style-03-minor.css" />
     <link rel="stylesheet" href="./style-04-home.css" />
     <link rel="stylesheet" href="./style-05-news.css" />
     <link rel="stylesheet" href="./style-06-new.css" />
@@ -33,11 +34,13 @@
     <link rel="stylesheet" href="./style-11-pick-nation.css" />
     <link rel="stylesheet" href="./style-12-end.css" />
     <link rel="stylesheet" href="./style-13-legend.css" />
+    <link rel="stylesheet" href="./style-13-wall.css" />
     <link rel="stylesheet" href="./style-14-war.css" />
     <link rel="stylesheet" href="./style-15-saves-body.css" />
     <link rel="stylesheet" href="./style-16-research.css" />
     <link rel="stylesheet" href="./style-17-new-form.css" />
     <link rel="stylesheet" href="./style-18-stats.css" />
+    <link rel="stylesheet" href="./style-18-goto.css" />
     <link rel="stylesheet" href="./style-19-status.css" />
     <link rel="stylesheet" href="./style-20-pedia.css" />
     <link rel="stylesheet" href="./style-nations.css" />
@@ -69,6 +72,8 @@
     <link rel="modulepreload" href="./templates-map.js" />
     <link rel="modulepreload" href="./templates-screens.js" />
     <link rel="modulepreload" href="./deal.js" />
+    <link rel="modulepreload" href="./choice.js" />
+    <link rel="modulepreload" href="./war.js" />
     <link rel="modulepreload" href="./sea.js" />
     <link rel="modulepreload" href="./pictures.js" />
     <link rel="modulepreload" href="./models.js" />
@@ -165,6 +170,7 @@
     </div>
     <aside id="side" class="panel" hidden></aside>
     <div id="hover" class="panel" hidden></div>
+    <div id="choice" class="panel" hidden></div>
     <button id="main" class="act" disabled>Loading...</button>
     <button id="still" class="panel" data-act="still" title="Go to the next one. Key: N" hidden ></button>
     <p id="link" class="panel" role="status" hidden></p>
@@ -355,7 +361,7 @@
         <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt> <dd>Next step, end the turn</dd>
         <dt><kbd>C</kbd></dt> <dd>Civics</dd>
         <dt><kbd>Y</kbd></dt> <dd>Yields on the map</dd>
-        <dt><kbd>E</kbd></dt> <dd>Encyclopedia</dd>
+        <dt><kbd>I</kbd></dt> <dd>Encyclopedia</dd>
         <dt><kbd>G</kbd></dt> <dd>Government</dd>
         <dt><kbd>N</kbd></dt> <dd>Next unit that can still move</dd>
         <dt><kbd>M</kbd> arrows <kbd>Enter</kbd></dt> <dd>Move or attack</dd>

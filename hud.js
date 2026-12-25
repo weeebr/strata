@@ -1,6 +1,6 @@
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, water, yieldNames, yields } from './page.js'
-import { askPanel, barsCity, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, tileText, unitPanel } from './panels.js'
+import { askPanel, barsCity, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, stateStyle, tileText, unitPanel } from './panels.js'
 import { drawMain, gap, goldDots, hostile, leave, neighbours, nextStep, plot, route, trace, turnsAlong } from './play.js'
 import { drawLeader } from './leader.js'
 import { drawNations, hasEnded, standings } from './screens.js'
@@ -140,7 +140,7 @@ export const drawFrame = () => {
 }
 
 export const advance = () => {
-  if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.moment || game.allNews || pointers.size || document.querySelector('dialog[open], #menu:popover-open, input:focus, select:focus')) return
+  if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.moment || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], #menu:popover-open, input:focus, select:focus')) return
   game.due = 0
   const s = game.state
   if (game.sim || s.ending || localStorage.follow === 'off' || hasEnded(0)) return
@@ -173,7 +173,7 @@ export const inSight = (hex) => {
 export const drawSide = () => {
   const unit = selectedUnit(), city = selectedCity()
   const tile = game.sel?.kind === 'tile' && game.tiles[game.sel.hex]
-  const war = game.sel?.kind === 'pick' && ['demand', 'plea', 'nation'].includes(game.state.picks[game.sel.id].kind)
+  const war = game.sel?.kind === 'pick' && game.state.picks[game.sel.id].kind === 'nation'
   if (war) {
     const them = game.state.picks[game.sel.id]
     $('war').dataset.kind = them.kind
@@ -183,7 +183,7 @@ export const drawSide = () => {
   }
   if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
   const managing = city?.owner === 0 && game.manage === city.id
-  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: 'Tap a tile to keep a citizen there. Tap it again to free it. ' + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= Math.min(200, game.state.turns - game.state.turn) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) }) : ''
+  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= Math.min(200, game.state.turns - game.state.turn) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) }) : ''
   document.body.classList.toggle('selected', !!html)
   $('side').hidden = !html
   $('side').classList.toggle('city', city?.owner === 0 && !managing)
@@ -285,6 +285,7 @@ export const drawLabels = () => {
     label('goal', walker.goal, .4, 'goal', fill('goal', { text: turns ? inTurns(turns) : 'this turn' }))
   }
   for (const c of game.state.cities) label('c' + c.id, c.hex, 1, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: nationStyle(c.owner), people: c.people, name: c.name, capital: c.capital ? icon('capital') : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
+  for (const c of game.state.cityStates ?? []) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.mine, name: `${c.name} · ${c.type}`, capital: c.led === 0 ? icon('capital') : '', meter: '' }))
   for (const [key, item] of labels) if (!item.live) {
     item.el.remove()
     labels.delete(key)

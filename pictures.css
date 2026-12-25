@@ -167,130 +167,172 @@ button.row[data-act=study][data-name="Future Technology"]::before { background: 
 button.row[data-act=study][data-name="Spaceflight"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Spaceflight"] { background-image: url(t-spaceflight.webp); }
 button.row[data-act=produce][data-name="Settler"]::before { background: url(unit-settler.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Settler"] > .swatch::before { background: url(unit-settler.webp) center / cover; }
+#side .head[data-unit="Settler"] > .swatch::after { mask-image: url(mask-settler.webp); }
 button.row[data-act=produce][data-name="Builder"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Builder"] > .swatch::before { background: url(unit-builder.webp) center / cover; }
+#side .head[data-unit="Builder"] > .swatch::after { mask-image: url(mask-builder.webp); }
 button.row[data-act=produce][data-name="Scout"]::before { background: url(unit-scout.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Scout"] > .swatch::before { background: url(unit-scout.webp) center / cover; }
+#side .head[data-unit="Scout"] > .swatch::after { mask-image: url(mask-scout.webp); }
 button.row[data-act=produce][data-name="Warrior"]::before { background: url(unit-warrior.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Warrior"] > .swatch::before { background: url(unit-warrior.webp) center / cover; }
+#side .head[data-unit="Warrior"] > .swatch::after { mask-image: url(mask-warrior.webp); }
 button.row[data-act=produce][data-name="Archer"]::before { background: url(unit-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Archer"] > .swatch::before { background: url(unit-archer.webp) center / cover; }
+#side .head[data-unit="Archer"] > .swatch::after { mask-image: url(mask-archer.webp); }
 button.row[data-act=produce][data-name="Spearman"]::before { background: url(unit-spearman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Spearman"] > .swatch::before { background: url(unit-spearman.webp) center / cover; }
+#side .head[data-unit="Spearman"] > .swatch::after { mask-image: url(mask-spearman.webp); }
 button.row[data-act=produce][data-name="Horseman"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Horseman"] > .swatch::before { background: url(unit-horseman.webp) center / cover; }
+#side .head[data-unit="Horseman"] > .swatch::after { mask-image: url(mask-horseman.webp); }
 button.row[data-act=produce][data-name="Swordsman"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Swordsman"] > .swatch::before { background: url(unit-swordsman.webp) center / cover; }
+#side .head[data-unit="Swordsman"] > .swatch::after { mask-image: url(mask-swordsman.webp); }
 button.row[data-act=produce][data-name="Catapult"]::before { background: url(unit-catapult.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Catapult"] > .swatch::before { background: url(unit-catapult.webp) center / cover; }
+#side .head[data-unit="Catapult"] > .swatch::after { mask-image: url(mask-catapult.webp); }
 button.row[data-act=produce][data-name="Pikeman"]::before { background: url(unit-pikeman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Pikeman"] > .swatch::before { background: url(unit-pikeman.webp) center / cover; }
+#side .head[data-unit="Pikeman"] > .swatch::after { mask-image: url(mask-pikeman.webp); }
 button.row[data-act=produce][data-name="Crossbowman"]::before { background: url(unit-crossbowman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Crossbowman"] > .swatch::before { background: url(unit-crossbowman.webp) center / cover; }
+#side .head[data-unit="Crossbowman"] > .swatch::after { mask-image: url(mask-crossbowman.webp); }
 button.row[data-act=produce][data-name="Knight"]::before { background: url(unit-knight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Knight"] > .swatch::before { background: url(unit-knight.webp) center / cover; }
+#side .head[data-unit="Knight"] > .swatch::after { mask-image: url(mask-knight.webp); }
 button.row[data-act=produce][data-name="Musketman"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Bombard"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Bombard"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Bombard"] > .swatch::after { mask-image: url(mask-cannon.webp); }
+#side .head[data-unit="Musketman"] > .swatch::before { background: url(unit-musketman.webp) center / cover; }
+#side .head[data-unit="Musketman"] > .swatch::after { mask-image: url(mask-musketman.webp); }
+button.row[data-act=produce][data-name="Bombard"]::before { background: url(unit-bombard.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Bombard"] > .swatch::before { background: url(unit-bombard.webp) center / cover; }
+#side .head[data-unit="Bombard"] > .swatch::after { mask-image: url(mask-bombard.webp); }
 button.row[data-act=produce][data-name="Cavalry"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Line Infantry"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Line Infantry"] > .swatch::before { background: url(unit-musketman.webp) center / cover; }
-#side .head[data-unit="Line Infantry"] > .swatch::after { mask-image: url(mask-musketman.webp); }
+#side .head[data-unit="Cavalry"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
+#side .head[data-unit="Cavalry"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
+button.row[data-act=produce][data-name="Line Infantry"]::before { background: url(unit-line-infantry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Line Infantry"] > .swatch::before { background: url(unit-line-infantry.webp) center / cover; }
+#side .head[data-unit="Line Infantry"] > .swatch::after { mask-image: url(mask-line-infantry.webp); }
 button.row[data-act=produce][data-name="Tank"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Tank"] > .swatch::before { background: url(unit-tank.webp) center / cover; }
+#side .head[data-unit="Tank"] > .swatch::after { mask-image: url(mask-tank.webp); }
 button.row[data-act=produce][data-name="Legionary"]::before { background: url(unit-legionary.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Legionary"] > .swatch::before { background: url(unit-legionary.webp) center / cover; }
+#side .head[data-unit="Legionary"] > .swatch::after { mask-image: url(mask-legionary.webp); }
 button.row[data-act=produce][data-name="War Chariot"]::before { background: url(unit-war-chariot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="War Chariot"] > .swatch::before { background: url(unit-war-chariot.webp) center / cover; }
+#side .head[data-unit="War Chariot"] > .swatch::after { mask-image: url(mask-war-chariot.webp); }
 button.row[data-act=produce][data-name="Horse Archer"]::before { background: url(unit-horse-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Horse Archer"] > .swatch::before { background: url(unit-horse-archer.webp) center / cover; }
+#side .head[data-unit="Horse Archer"] > .swatch::after { mask-image: url(mask-horse-archer.webp); }
 button.row[data-act=produce][data-name="Hoplite"]::before { background: url(unit-hoplite.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Hoplite"] > .swatch::before { background: url(unit-hoplite.webp) center / cover; }
+#side .head[data-unit="Hoplite"] > .swatch::after { mask-image: url(mask-hoplite.webp); }
 button.row[data-act=produce][data-name="Berserker"]::before { background: url(unit-berserker.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Berserker"] > .swatch::before { background: url(unit-berserker.webp) center / cover; }
+#side .head[data-unit="Berserker"] > .swatch::after { mask-image: url(mask-berserker.webp); }
 button.row[data-act=produce][data-name="Repeating Crossbow"]::before { background: url(unit-repeating-crossbow.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Repeating Crossbow"] > .swatch::before { background: url(unit-repeating-crossbow.webp) center / cover; }
+#side .head[data-unit="Repeating Crossbow"] > .swatch::after { mask-image: url(mask-repeating-crossbow.webp); }
 button.row[data-act=produce][data-name="Man-at-Arms"]::before { background: url(unit-man-at-arms.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .head[data-unit="Man-at-Arms"] > .swatch::before { background: url(unit-man-at-arms.webp) center / cover; }
 #side .head[data-unit="Man-at-Arms"] > .swatch::after { display: none; }
 button.row[data-act=produce][data-name="Skirmisher"]::before { background: url(unit-skirmisher.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .head[data-unit="Skirmisher"] > .swatch::before { background: url(unit-skirmisher.webp) center / cover; }
 #side .head[data-unit="Skirmisher"] > .swatch::after { display: none; }
-.now[data-b="25"]::before { background: url(unit-catapult.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Trebuchet"]::before { background: url(unit-catapult.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Trebuchet"] > .swatch::before { background: url(unit-catapult.webp) center / cover; }
-#side .head[data-unit="Trebuchet"] > .swatch::after { mask-image: url(mask-catapult.webp); }
-.now[data-b="26"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Courser"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Courser"] > .swatch::before { background: url(unit-horseman.webp) center / cover; }
-#side .head[data-unit="Courser"] > .swatch::after { mask-image: url(mask-horseman.webp); }
-.now[data-b="27"]::before { background: url(unit-pikeman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Pike and Shot"]::before { background: url(unit-pikeman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Pike and Shot"] > .swatch::before { background: url(unit-pikeman.webp) center / cover; }
-#side .head[data-unit="Pike and Shot"] > .swatch::after { mask-image: url(mask-pikeman.webp); }
-.now[data-b="28"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Field Cannon"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Field Cannon"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Field Cannon"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="29"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Cuirassier"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Cuirassier"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Cuirassier"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="30"]::before { background: url(unit-scout.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Ranger"]::before { background: url(unit-scout.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Ranger"] > .swatch::before { background: url(unit-scout.webp) center / cover; }
-#side .head[data-unit="Ranger"] > .swatch::after { mask-image: url(mask-scout.webp); }
-.now[data-b="31"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Infantry"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Infantry"] > .swatch::before { background: url(unit-rifleman.webp) center / cover; }
-#side .head[data-unit="Infantry"] > .swatch::after { mask-image: url(mask-rifleman.webp); }
-.now[data-b="32"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Artillery"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Artillery"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Artillery"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="33"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Anti-Tank Crew"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Anti-Tank Crew"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Anti-Tank Crew"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="34"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Machine Gun"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Machine Gun"] > .swatch::before { background: url(unit-rifleman.webp) center / cover; }
-#side .head[data-unit="Machine Gun"] > .swatch::after { mask-image: url(mask-rifleman.webp); }
-.now[data-b="35"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Special Forces"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Special Forces"] > .swatch::before { background: url(unit-rifleman.webp) center / cover; }
-#side .head[data-unit="Special Forces"] > .swatch::after { mask-image: url(mask-rifleman.webp); }
-.now[data-b="36"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Helicopter"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Helicopter"] > .swatch::before { background: url(unit-tank.webp) center / cover; }
-#side .head[data-unit="Helicopter"] > .swatch::after { mask-image: url(mask-tank.webp); }
-.now[data-b="37"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Mechanized Infantry"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Mechanized Infantry"] > .swatch::before { background: url(unit-tank.webp) center / cover; }
-#side .head[data-unit="Mechanized Infantry"] > .swatch::after { mask-image: url(mask-tank.webp); }
-.now[data-b="38"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Rocket Artillery"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Rocket Artillery"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Rocket Artillery"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="39"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Modern Armour"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Modern Armour"] > .swatch::before { background: url(unit-tank.webp) center / cover; }
-#side .head[data-unit="Modern Armour"] > .swatch::after { mask-image: url(mask-tank.webp); }
-.now[data-b="40"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Modern Anti-Tank"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Modern Anti-Tank"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Modern Anti-Tank"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="41"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Giant Death Robot"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Giant Death Robot"] > .swatch::before { background: url(unit-tank.webp) center / cover; }
-#side .head[data-unit="Giant Death Robot"] > .swatch::after { mask-image: url(mask-tank.webp); }
-.now[data-b="42"]::before { background: url(unit-catapult.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Battering Ram"]::before { background: url(unit-catapult.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Battering Ram"] > .swatch::before { background: url(unit-catapult.webp) center / cover; }
-#side .head[data-unit="Battering Ram"] > .swatch::after { mask-image: url(mask-catapult.webp); }
+.now[data-b="25"]::before { background: url(unit-trebuchet.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Trebuchet"]::before { background: url(unit-trebuchet.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Trebuchet"] > .swatch::before { background: url(unit-trebuchet.webp) center / cover; }
+#side .head[data-unit="Trebuchet"] > .swatch::after { mask-image: url(mask-trebuchet.webp); }
+.now[data-b="26"]::before { background: url(unit-courser.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Courser"]::before { background: url(unit-courser.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Courser"] > .swatch::before { background: url(unit-courser.webp) center / cover; }
+#side .head[data-unit="Courser"] > .swatch::after { mask-image: url(mask-courser.webp); }
+.now[data-b="27"]::before { background: url(unit-pike-and-shot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Pike and Shot"]::before { background: url(unit-pike-and-shot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Pike and Shot"] > .swatch::before { background: url(unit-pike-and-shot.webp) center / cover; }
+#side .head[data-unit="Pike and Shot"] > .swatch::after { mask-image: url(mask-pike-and-shot.webp); }
+.now[data-b="28"]::before { background: url(unit-field-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Field Cannon"]::before { background: url(unit-field-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Field Cannon"] > .swatch::before { background: url(unit-field-cannon.webp) center / cover; }
+#side .head[data-unit="Field Cannon"] > .swatch::after { mask-image: url(mask-field-cannon.webp); }
+.now[data-b="29"]::before { background: url(unit-cuirassier.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Cuirassier"]::before { background: url(unit-cuirassier.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Cuirassier"] > .swatch::before { background: url(unit-cuirassier.webp) center / cover; }
+#side .head[data-unit="Cuirassier"] > .swatch::after { mask-image: url(mask-cuirassier.webp); }
+.now[data-b="30"]::before { background: url(unit-ranger.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Ranger"]::before { background: url(unit-ranger.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Ranger"] > .swatch::before { background: url(unit-ranger.webp) center / cover; }
+#side .head[data-unit="Ranger"] > .swatch::after { mask-image: url(mask-ranger.webp); }
+.now[data-b="31"]::before { background: url(unit-infantry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Infantry"]::before { background: url(unit-infantry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Infantry"] > .swatch::before { background: url(unit-infantry.webp) center / cover; }
+#side .head[data-unit="Infantry"] > .swatch::after { mask-image: url(mask-infantry.webp); }
+.now[data-b="32"]::before { background: url(unit-artillery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Artillery"]::before { background: url(unit-artillery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Artillery"] > .swatch::before { background: url(unit-artillery.webp) center / cover; }
+#side .head[data-unit="Artillery"] > .swatch::after { mask-image: url(mask-artillery.webp); }
+.now[data-b="33"]::before { background: url(unit-anti-tank-crew.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Anti-Tank Crew"]::before { background: url(unit-anti-tank-crew.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Anti-Tank Crew"] > .swatch::before { background: url(unit-anti-tank-crew.webp) center / cover; }
+#side .head[data-unit="Anti-Tank Crew"] > .swatch::after { mask-image: url(mask-anti-tank-crew.webp); }
+.now[data-b="34"]::before { background: url(unit-machine-gun.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Machine Gun"]::before { background: url(unit-machine-gun.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Machine Gun"] > .swatch::before { background: url(unit-machine-gun.webp) center / cover; }
+#side .head[data-unit="Machine Gun"] > .swatch::after { mask-image: url(mask-machine-gun.webp); }
+.now[data-b="35"]::before { background: url(unit-special-forces.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Special Forces"]::before { background: url(unit-special-forces.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Special Forces"] > .swatch::before { background: url(unit-special-forces.webp) center / cover; }
+#side .head[data-unit="Special Forces"] > .swatch::after { mask-image: url(mask-special-forces.webp); }
+.now[data-b="36"]::before { background: url(unit-helicopter.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Helicopter"]::before { background: url(unit-helicopter.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Helicopter"] > .swatch::before { background: url(unit-helicopter.webp) center / cover; }
+#side .head[data-unit="Helicopter"] > .swatch::after { mask-image: url(mask-helicopter.webp); }
+.now[data-b="37"]::before { background: url(unit-mechanized-infantry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Mechanized Infantry"]::before { background: url(unit-mechanized-infantry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Mechanized Infantry"] > .swatch::before { background: url(unit-mechanized-infantry.webp) center / cover; }
+#side .head[data-unit="Mechanized Infantry"] > .swatch::after { mask-image: url(mask-mechanized-infantry.webp); }
+.now[data-b="38"]::before { background: url(unit-rocket-artillery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Rocket Artillery"]::before { background: url(unit-rocket-artillery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Rocket Artillery"] > .swatch::before { background: url(unit-rocket-artillery.webp) center / cover; }
+#side .head[data-unit="Rocket Artillery"] > .swatch::after { mask-image: url(mask-rocket-artillery.webp); }
+.now[data-b="39"]::before { background: url(unit-modern-armour.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Modern Armour"]::before { background: url(unit-modern-armour.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Modern Armour"] > .swatch::before { background: url(unit-modern-armour.webp) center / cover; }
+#side .head[data-unit="Modern Armour"] > .swatch::after { mask-image: url(mask-modern-armour.webp); }
+.now[data-b="40"]::before { background: url(unit-modern-anti-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Modern Anti-Tank"]::before { background: url(unit-modern-anti-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Modern Anti-Tank"] > .swatch::before { background: url(unit-modern-anti-tank.webp) center / cover; }
+#side .head[data-unit="Modern Anti-Tank"] > .swatch::after { mask-image: url(mask-modern-anti-tank.webp); }
+.now[data-b="41"]::before { background: url(unit-giant-death-robot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Giant Death Robot"]::before { background: url(unit-giant-death-robot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Giant Death Robot"] > .swatch::before { background: url(unit-giant-death-robot.webp) center / cover; }
+#side .head[data-unit="Giant Death Robot"] > .swatch::after { mask-image: url(mask-giant-death-robot.webp); }
+.now[data-b="42"]::before { background: url(unit-battering-ram.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Battering Ram"]::before { background: url(unit-battering-ram.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Battering Ram"] > .swatch::before { background: url(unit-battering-ram.webp) center / cover; }
+#side .head[data-unit="Battering Ram"] > .swatch::after { mask-image: url(mask-battering-ram.webp); }
 .now[data-b="43"]::before { background: url(unit-siege-tower.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Siege Tower"]::before { background: url(unit-siege-tower.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .head[data-unit="Siege Tower"] > .swatch::before { background: url(unit-siege-tower.webp) center / cover; }
 #side .head[data-unit="Siege Tower"] > .swatch::after { display: none; }
-.now[data-b="44"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Garde Impériale"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Garde Impériale"] > .swatch::before { background: url(unit-rifleman.webp) center / cover; }
-#side .head[data-unit="Garde Impériale"] > .swatch::after { mask-image: url(mask-rifleman.webp); }
-.now[data-b="45"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Janissary"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Janissary"] > .swatch::before { background: url(unit-musketman.webp) center / cover; }
-#side .head[data-unit="Janissary"] > .swatch::after { mask-image: url(mask-musketman.webp); }
-.now[data-b="46"]::before { background: url(unit-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Pítati Archer"]::before { background: url(unit-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Pítati Archer"] > .swatch::before { background: url(unit-archer.webp) center / cover; }
-#side .head[data-unit="Pítati Archer"] > .swatch::after { mask-image: url(mask-archer.webp); }
-.now[data-b="47"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Llanero"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Llanero"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Llanero"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
+.now[data-b="44"]::before { background: url(unit-garde-imperiale.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Garde Impériale"]::before { background: url(unit-garde-imperiale.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Garde Impériale"] > .swatch::before { background: url(unit-garde-imperiale.webp) center / cover; }
+#side .head[data-unit="Garde Impériale"] > .swatch::after { mask-image: url(mask-garde-imperiale.webp); }
+.now[data-b="45"]::before { background: url(unit-janissary.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Janissary"]::before { background: url(unit-janissary.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Janissary"] > .swatch::before { background: url(unit-janissary.webp) center / cover; }
+#side .head[data-unit="Janissary"] > .swatch::after { mask-image: url(mask-janissary.webp); }
+.now[data-b="46"]::before { background: url(unit-pitati-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Pítati Archer"]::before { background: url(unit-pitati-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Pítati Archer"] > .swatch::before { background: url(unit-pitati-archer.webp) center / cover; }
+#side .head[data-unit="Pítati Archer"] > .swatch::after { mask-image: url(mask-pitati-archer.webp); }
+.now[data-b="47"]::before { background: url(unit-llanero.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Llanero"]::before { background: url(unit-llanero.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Llanero"] > .swatch::before { background: url(unit-llanero.webp) center / cover; }
+#side .head[data-unit="Llanero"] > .swatch::after { mask-image: url(mask-llanero.webp); }
 .now[data-b="48"]::before { background: url(unit-slinger.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Slinger"]::before { background: url(unit-slinger.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .head[data-unit="Slinger"] > .swatch::before { background: url(unit-slinger.webp) center / cover; }
@@ -299,202 +341,160 @@ button.row[data-act=produce][data-name="Slinger"]::before { background: url(unit
 button.row[data-act=produce][data-name="Heavy Chariot"]::before { background: url(unit-heavy-chariot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .head[data-unit="Heavy Chariot"] > .swatch::before { background: url(unit-heavy-chariot.webp) center / cover; }
 #side .head[data-unit="Heavy Chariot"] > .swatch::after { display: none; }
-.now[data-b="50"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Military Engineer"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Military Engineer"] > .swatch::before { background: url(unit-builder.webp) center / cover; }
-#side .head[data-unit="Military Engineer"] > .swatch::after { mask-image: url(mask-builder.webp); }
-.now[data-b="51"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Medic"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Medic"] > .swatch::before { background: url(unit-builder.webp) center / cover; }
-#side .head[data-unit="Medic"] > .swatch::after { mask-image: url(mask-builder.webp); }
-.now[data-b="52"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Anti-Air Gun"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Anti-Air Gun"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Anti-Air Gun"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="53"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Mobile SAM"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Mobile SAM"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Mobile SAM"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="54"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Observation Balloon"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Observation Balloon"] > .swatch::before { background: url(unit-builder.webp) center / cover; }
-#side .head[data-unit="Observation Balloon"] > .swatch::after { mask-image: url(mask-builder.webp); }
-.now[data-b="55"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Drone"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Drone"] > .swatch::before { background: url(unit-builder.webp) center / cover; }
-#side .head[data-unit="Drone"] > .swatch::after { mask-image: url(mask-builder.webp); }
-.now[data-b="56"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Supply Convoy"]::before { background: url(unit-builder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Supply Convoy"] > .swatch::before { background: url(unit-builder.webp) center / cover; }
-#side .head[data-unit="Supply Convoy"] > .swatch::after { mask-image: url(mask-builder.webp); }
-.now[data-b="57"]::before { background: url(unit-war-chariot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="War-Cart"]::before { background: url(unit-war-chariot.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="War-Cart"] > .swatch::before { background: url(unit-war-chariot.webp) center / cover; }
-#side .head[data-unit="War-Cart"] > .swatch::after { mask-image: url(mask-war-chariot.webp); }
-.now[data-b="58"]::before { background: url(unit-warrior.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Eagle Warrior"]::before { background: url(unit-warrior.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Eagle Warrior"] > .swatch::before { background: url(unit-warrior.webp) center / cover; }
-#side .head[data-unit="Eagle Warrior"] > .swatch::after { mask-image: url(mask-warrior.webp); }
-.now[data-b="59"]::before { background: url(unit-immortal.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="50"]::before { background: url(unit-military-engineer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Military Engineer"]::before { background: url(unit-military-engineer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Military Engineer"] > .swatch::before { background: url(unit-military-engineer.webp) center / cover; }
+#side .head[data-unit="Military Engineer"] > .swatch::after { mask-image: url(mask-military-engineer.webp); }
+.now[data-b="51"]::before { background: url(unit-medic.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Medic"]::before { background: url(unit-medic.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Medic"] > .swatch::before { background: url(unit-medic.webp) center / cover; }
+#side .head[data-unit="Medic"] > .swatch::after { mask-image: url(mask-medic.webp); }
+.now[data-b="52"]::before { background: url(unit-anti-air-gun.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Anti-Air Gun"]::before { background: url(unit-anti-air-gun.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Anti-Air Gun"] > .swatch::before { background: url(unit-anti-air-gun.webp) center / cover; }
+#side .head[data-unit="Anti-Air Gun"] > .swatch::after { mask-image: url(mask-anti-air-gun.webp); }
+.now[data-b="53"]::before { background: url(unit-mobile-sam.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Mobile SAM"]::before { background: url(unit-mobile-sam.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Mobile SAM"] > .swatch::before { background: url(unit-mobile-sam.webp) center / cover; }
+#side .head[data-unit="Mobile SAM"] > .swatch::after { mask-image: url(mask-mobile-sam.webp); }
+.now[data-b="54"]::before { background: url(unit-observation-balloon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Observation Balloon"]::before { background: url(unit-observation-balloon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Observation Balloon"] > .swatch::before { background: url(unit-observation-balloon.webp) center / cover; }
+#side .head[data-unit="Observation Balloon"] > .swatch::after { mask-image: url(mask-observation-balloon.webp); }
+.now[data-b="55"]::before { background: url(unit-drone.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Drone"]::before { background: url(unit-drone.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Drone"] > .swatch::before { background: url(unit-drone.webp) center / cover; }
+#side .head[data-unit="Drone"] > .swatch::after { mask-image: url(mask-drone.webp); }
+.now[data-b="56"]::before { background: url(unit-biplane.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Biplane"]::before { background: url(unit-biplane.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Biplane"] > .swatch::before { background: url(unit-biplane.webp) center / cover; }
+#side .head[data-unit="Biplane"] > .swatch::after { mask-image: url(mask-biplane.webp); }
+.now[data-b="57"]::before { background: url(unit-fighter.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Fighter"]::before { background: url(unit-fighter.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Fighter"] > .swatch::before { background: url(unit-fighter.webp) center / cover; }
+#side .head[data-unit="Fighter"] > .swatch::after { mask-image: url(mask-fighter.webp); }
+.now[data-b="58"]::before { background: url(unit-bomber.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Bomber"]::before { background: url(unit-bomber.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Bomber"] > .swatch::before { background: url(unit-bomber.webp) center / cover; }
+#side .head[data-unit="Bomber"] > .swatch::after { mask-image: url(mask-bomber.webp); }
+.now[data-b="59"]::before { background: url(unit-jet-fighter.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Jet Fighter"]::before { background: url(unit-jet-fighter.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Jet Fighter"] > .swatch::before { background: url(unit-jet-fighter.webp) center / cover; }
+#side .head[data-unit="Jet Fighter"] > .swatch::after { mask-image: url(mask-jet-fighter.webp); }
+.now[data-b="60"]::before { background: url(unit-jet-bomber.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Jet Bomber"]::before { background: url(unit-jet-bomber.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Jet Bomber"] > .swatch::before { background: url(unit-jet-bomber.webp) center / cover; }
+#side .head[data-unit="Jet Bomber"] > .swatch::after { mask-image: url(mask-jet-bomber.webp); }
+.now[data-b="61"]::before { background: url(unit-supply-convoy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Supply Convoy"]::before { background: url(unit-supply-convoy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Supply Convoy"] > .swatch::before { background: url(unit-supply-convoy.webp) center / cover; }
+#side .head[data-unit="Supply Convoy"] > .swatch::after { mask-image: url(mask-supply-convoy.webp); }
+.now[data-b="62"]::before { background: url(unit-war-cart.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="War-Cart"]::before { background: url(unit-war-cart.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="War-Cart"] > .swatch::before { background: url(unit-war-cart.webp) center / cover; }
+#side .head[data-unit="War-Cart"] > .swatch::after { mask-image: url(mask-war-cart.webp); }
+.now[data-b="63"]::before { background: url(unit-eagle-warrior.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Eagle Warrior"]::before { background: url(unit-eagle-warrior.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Eagle Warrior"] > .swatch::before { background: url(unit-eagle-warrior.webp) center / cover; }
+#side .head[data-unit="Eagle Warrior"] > .swatch::after { mask-image: url(mask-eagle-warrior.webp); }
+.now[data-b="64"]::before { background: url(unit-immortal.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Immortal"]::before { background: url(unit-immortal.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .head[data-unit="Immortal"] > .swatch::before { background: url(unit-immortal.webp) center / cover; }
 #side .head[data-unit="Immortal"] > .swatch::after { display: none; }
-.now[data-b="60"]::before { background: url(unit-samurai.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="65"]::before { background: url(unit-samurai.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Samurai"]::before { background: url(unit-samurai.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #side .head[data-unit="Samurai"] > .swatch::before { background: url(unit-samurai.webp) center / cover; }
 #side .head[data-unit="Samurai"] > .swatch::after { display: none; }
-.now[data-b="61"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Cossack"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Cossack"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Cossack"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="62"]::before { background: url(unit-pikeman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Impi"]::before { background: url(unit-pikeman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Impi"] > .swatch::before { background: url(unit-pikeman.webp) center / cover; }
-#side .head[data-unit="Impi"] > .swatch::after { mask-image: url(mask-pikeman.webp); }
-.now[data-b="63"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Redcoat"]::before { background: url(unit-rifleman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Redcoat"] > .swatch::before { background: url(unit-rifleman.webp) center / cover; }
-#side .head[data-unit="Redcoat"] > .swatch::after { mask-image: url(mask-rifleman.webp); }
-.now[data-b="64"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Hwacha"]::before { background: url(unit-cannon.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Hwacha"] > .swatch::before { background: url(unit-cannon.webp) center / cover; }
-#side .head[data-unit="Hwacha"] > .swatch::after { mask-image: url(mask-cannon.webp); }
-.now[data-b="65"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Saka Horse Archer"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Saka Horse Archer"] > .swatch::before { background: url(unit-horseman.webp) center / cover; }
-#side .head[data-unit="Saka Horse Archer"] > .swatch::after { mask-image: url(mask-horseman.webp); }
-.now[data-b="66"]::before { background: url(unit-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Warak'aq"]::before { background: url(unit-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Warak'aq"] > .swatch::before { background: url(unit-archer.webp) center / cover; }
-#side .head[data-unit="Warak'aq"] > .swatch::after { mask-image: url(mask-archer.webp); }
-.now[data-b="67"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Mamluk"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Mamluk"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Mamluk"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="68"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Varu"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Varu"] > .swatch::before { background: url(unit-horseman.webp) center / cover; }
-#side .head[data-unit="Varu"] > .swatch::after { mask-image: url(mask-horseman.webp); }
-.now[data-b="69"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Hypaspist"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Hypaspist"] > .swatch::before { background: url(unit-swordsman.webp) center / cover; }
-#side .head[data-unit="Hypaspist"] > .swatch::after { mask-image: url(mask-swordsman.webp); }
-.now[data-b="70"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Ngao Mbeba"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Ngao Mbeba"] > .swatch::before { background: url(unit-swordsman.webp) center / cover; }
-#side .head[data-unit="Ngao Mbeba"] > .swatch::after { mask-image: url(mask-swordsman.webp); }
-.now[data-b="71"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Mandekalu"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Mandekalu"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Mandekalu"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="72"]::before { background: url(unit-scout.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Okihtcitaw"]::before { background: url(unit-scout.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Okihtcitaw"] > .swatch::before { background: url(unit-scout.webp) center / cover; }
-#side .head[data-unit="Okihtcitaw"] > .swatch::after { mask-image: url(mask-scout.webp); }
-.now[data-b="73"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Rough Rider"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Rough Rider"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Rough Rider"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="74"]::before { background: url(unit-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Highlander"]::before { background: url(unit-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Highlander"] > .swatch::before { background: url(unit-archer.webp) center / cover; }
-#side .head[data-unit="Highlander"] > .swatch::after { mask-image: url(mask-archer.webp); }
-.now[data-b="75"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Mountie"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Mountie"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Mountie"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="76"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Conquistador"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Conquistador"] > .swatch::before { background: url(unit-musketman.webp) center / cover; }
-#side .head[data-unit="Conquistador"] > .swatch::after { mask-image: url(mask-musketman.webp); }
-.now[data-b="77"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Winged Hussar"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Winged Hussar"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Winged Hussar"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="78"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Carolean"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Carolean"] > .swatch::before { background: url(unit-musketman.webp) center / cover; }
-#side .head[data-unit="Carolean"] > .swatch::after { mask-image: url(mask-musketman.webp); }
-.now[data-b="79"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Huszar"]::before { background: url(unit-cavalry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Huszar"] > .swatch::before { background: url(unit-cavalry.webp) center / cover; }
-#side .head[data-unit="Huszar"] > .swatch::after { mask-image: url(mask-cavalry.webp); }
-.now[data-b="80"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Malon Raider"]::before { background: url(unit-horseman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Malon Raider"] > .swatch::before { background: url(unit-horseman.webp) center / cover; }
-#side .head[data-unit="Malon Raider"] > .swatch::after { mask-image: url(mask-horseman.webp); }
-.now[data-b="81"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Digger"]::before { background: url(unit-musketman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Digger"] > .swatch::before { background: url(unit-musketman.webp) center / cover; }
-#side .head[data-unit="Digger"] > .swatch::after { mask-image: url(mask-musketman.webp); }
-.now[data-b="82"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Khevsureti"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Khevsureti"] > .swatch::before { background: url(unit-swordsman.webp) center / cover; }
-#side .head[data-unit="Khevsureti"] > .swatch::after { mask-image: url(mask-swordsman.webp); }
-.now[data-b="83"]::before { background: url(unit-catapult.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Domrey"]::before { background: url(unit-catapult.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Domrey"] > .swatch::before { background: url(unit-catapult.webp) center / cover; }
-#side .head[data-unit="Domrey"] > .swatch::after { mask-image: url(mask-catapult.webp); }
-.now[data-b="84"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Toa"]::before { background: url(unit-swordsman.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#side .head[data-unit="Toa"] > .swatch::before { background: url(unit-swordsman.webp) center / cover; }
-#side .head[data-unit="Toa"] > .swatch::after { mask-image: url(mask-swordsman.webp); }
-button.row[data-act=produce][data-name="Monument"]::before { background: url(b-monument.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Granary"]::before { background: url(b-granary.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Library"]::before { background: url(b-library.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Barracks"]::before { background: url(b-barracks.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Walls"]::before, button.row[data-act=produce][data-name="Repair Outer Defenses"]::before, .now[data-b="122"]::before { background: url(b-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Water Mill"]::before { background: url(b-water-mill.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Lighthouse"]::before { background: url(b-lighthouse.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Market"]::before { background: url(b-market.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Temple"]::before { background: url(b-temple.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Aqueduct"]::before { background: url(b-aqueduct.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Workshop"]::before { background: url(b-workshop.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="University"]::before { background: url(b-university.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Bank"]::before { background: url(b-bank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Factory"]::before { background: url(b-factory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Public School"]::before { background: url(b-public-school.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Power Plant"]::before { background: url(b-power-plant.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Stonehenge"]::before { background: url(b-stonehenge.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Great Pyramid"]::before { background: url(b-great-pyramid.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Great Library"]::before { background: url(b-great-library.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Hanging Gardens"]::before { background: url(b-hanging-gardens.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Colosseum"]::before { background: url(b-colosseum.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Great Wall"]::before { background: url(b-great-wall.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Oxford University"]::before { background: url(b-oxford-university.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Taj Mahal"]::before { background: url(b-taj-mahal.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Eiffel Tower"]::before { background: url(b-eiffel-tower.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Moon Landing"]::before { background: url(b-moon-landing.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Harbour"]::before { background: url(b-harbour.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="126"]::before { background: url(b-harbour.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Shrine"]::before { background: url(b-shrine.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="127"]::before { background: url(b-shrine.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Stable"]::before { background: url(b-stable.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="128"]::before { background: url(b-stable.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Slipway"]::before { background: url(b-slipway.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="129"]::before { background: url(b-slipway.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Great Lighthouse"]::before { background: url(b-great-lighthouse.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="130"]::before { background: url(b-great-lighthouse.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Colossus"]::before { background: url(b-colossus.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="131"]::before { background: url(b-colossus.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Petra"]::before { background: url(b-petra.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="132"]::before { background: url(b-petra.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Armory"]::before { background: url(b-armory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="133"]::before { background: url(b-armory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Medieval Walls"]::before { background: url(b-medieval-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="134"]::before { background: url(b-medieval-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Renaissance Walls"]::before { background: url(b-renaissance-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="135"]::before { background: url(b-renaissance-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Customs House"]::before { background: url(b-customs-house.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="136"]::before { background: url(b-customs-house.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Shipyard"]::before { background: url(b-shipyard.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="137"]::before { background: url(b-shipyard.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Admiralty"]::before { background: url(b-admiralty.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="138"]::before { background: url(b-admiralty.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Hagia Sophia"]::before { background: url(b-temple.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="139"]::before { background: url(b-temple.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Potala Palace"]::before { background: url(t-castles.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="140"]::before { background: url(t-castles.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Forbidden City"]::before { background: url(t-masonry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="141"]::before { background: url(t-masonry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Stock Exchange"]::before { background: url(b-bank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="66"]::before { background: url(unit-cossack.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Cossack"]::before { background: url(unit-cossack.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Cossack"] > .swatch::before { background: url(unit-cossack.webp) center / cover; }
+#side .head[data-unit="Cossack"] > .swatch::after { mask-image: url(mask-cossack.webp); }
+.now[data-b="67"]::before { background: url(unit-impi.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Impi"]::before { background: url(unit-impi.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Impi"] > .swatch::before { background: url(unit-impi.webp) center / cover; }
+#side .head[data-unit="Impi"] > .swatch::after { mask-image: url(mask-impi.webp); }
+.now[data-b="68"]::before { background: url(unit-redcoat.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Redcoat"]::before { background: url(unit-redcoat.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Redcoat"] > .swatch::before { background: url(unit-redcoat.webp) center / cover; }
+#side .head[data-unit="Redcoat"] > .swatch::after { mask-image: url(mask-redcoat.webp); }
+.now[data-b="69"]::before { background: url(unit-hwacha.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Hwacha"]::before { background: url(unit-hwacha.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Hwacha"] > .swatch::before { background: url(unit-hwacha.webp) center / cover; }
+#side .head[data-unit="Hwacha"] > .swatch::after { mask-image: url(mask-hwacha.webp); }
+.now[data-b="70"]::before { background: url(unit-saka-horse-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Saka Horse Archer"]::before { background: url(unit-saka-horse-archer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Saka Horse Archer"] > .swatch::before { background: url(unit-saka-horse-archer.webp) center / cover; }
+#side .head[data-unit="Saka Horse Archer"] > .swatch::after { mask-image: url(mask-saka-horse-archer.webp); }
+.now[data-b="71"]::before { background: url(unit-warakaq.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Warak'aq"]::before { background: url(unit-warakaq.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Warak'aq"] > .swatch::before { background: url(unit-warakaq.webp) center / cover; }
+#side .head[data-unit="Warak'aq"] > .swatch::after { mask-image: url(mask-warakaq.webp); }
+.now[data-b="72"]::before { background: url(unit-mamluk.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Mamluk"]::before { background: url(unit-mamluk.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Mamluk"] > .swatch::before { background: url(unit-mamluk.webp) center / cover; }
+#side .head[data-unit="Mamluk"] > .swatch::after { mask-image: url(mask-mamluk.webp); }
+.now[data-b="73"]::before { background: url(unit-varu.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Varu"]::before { background: url(unit-varu.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Varu"] > .swatch::before { background: url(unit-varu.webp) center / cover; }
+#side .head[data-unit="Varu"] > .swatch::after { mask-image: url(mask-varu.webp); }
+.now[data-b="74"]::before { background: url(unit-hypaspist.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Hypaspist"]::before { background: url(unit-hypaspist.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Hypaspist"] > .swatch::before { background: url(unit-hypaspist.webp) center / cover; }
+#side .head[data-unit="Hypaspist"] > .swatch::after { mask-image: url(mask-hypaspist.webp); }
+.now[data-b="75"]::before { background: url(unit-ngao-mbeba.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Ngao Mbeba"]::before { background: url(unit-ngao-mbeba.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Ngao Mbeba"] > .swatch::before { background: url(unit-ngao-mbeba.webp) center / cover; }
+#side .head[data-unit="Ngao Mbeba"] > .swatch::after { mask-image: url(mask-ngao-mbeba.webp); }
+.now[data-b="76"]::before { background: url(unit-mandekalu.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Mandekalu"]::before { background: url(unit-mandekalu.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Mandekalu"] > .swatch::before { background: url(unit-mandekalu.webp) center / cover; }
+#side .head[data-unit="Mandekalu"] > .swatch::after { mask-image: url(mask-mandekalu.webp); }
+.now[data-b="77"]::before { background: url(unit-okihtcitaw.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Okihtcitaw"]::before { background: url(unit-okihtcitaw.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Okihtcitaw"] > .swatch::before { background: url(unit-okihtcitaw.webp) center / cover; }
+#side .head[data-unit="Okihtcitaw"] > .swatch::after { mask-image: url(mask-okihtcitaw.webp); }
+.now[data-b="78"]::before { background: url(unit-rough-rider.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Rough Rider"]::before { background: url(unit-rough-rider.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Rough Rider"] > .swatch::before { background: url(unit-rough-rider.webp) center / cover; }
+#side .head[data-unit="Rough Rider"] > .swatch::after { mask-image: url(mask-rough-rider.webp); }
+.now[data-b="79"]::before { background: url(unit-highlander.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Highlander"]::before { background: url(unit-highlander.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Highlander"] > .swatch::before { background: url(unit-highlander.webp) center / cover; }
+#side .head[data-unit="Highlander"] > .swatch::after { mask-image: url(mask-highlander.webp); }
+.now[data-b="80"]::before { background: url(unit-mountie.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Mountie"]::before { background: url(unit-mountie.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Mountie"] > .swatch::before { background: url(unit-mountie.webp) center / cover; }
+#side .head[data-unit="Mountie"] > .swatch::after { mask-image: url(mask-mountie.webp); }
+.now[data-b="81"]::before { background: url(unit-conquistador.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Conquistador"]::before { background: url(unit-conquistador.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Conquistador"] > .swatch::before { background: url(unit-conquistador.webp) center / cover; }
+#side .head[data-unit="Conquistador"] > .swatch::after { mask-image: url(mask-conquistador.webp); }
+.now[data-b="82"]::before { background: url(unit-winged-hussar.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Winged Hussar"]::before { background: url(unit-winged-hussar.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Winged Hussar"] > .swatch::before { background: url(unit-winged-hussar.webp) center / cover; }
+#side .head[data-unit="Winged Hussar"] > .swatch::after { mask-image: url(mask-winged-hussar.webp); }
+.now[data-b="83"]::before { background: url(unit-carolean.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Carolean"]::before { background: url(unit-carolean.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Carolean"] > .swatch::before { background: url(unit-carolean.webp) center / cover; }
+#side .head[data-unit="Carolean"] > .swatch::after { mask-image: url(mask-carolean.webp); }
+.now[data-b="84"]::before { background: url(unit-huszar.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Huszar"]::before { background: url(unit-huszar.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Huszar"] > .swatch::before { background: url(unit-huszar.webp) center / cover; }
+#side .head[data-unit="Huszar"] > .swatch::after { mask-image: url(mask-huszar.webp); }
+.now[data-b="85"]::before { background: url(unit-malon-raider.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Malon Raider"]::before { background: url(unit-malon-raider.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Malon Raider"] > .swatch::before { background: url(unit-malon-raider.webp) center / cover; }
+#side .head[data-unit="Malon Raider"] > .swatch::after { mask-image: url(mask-malon-raider.webp); }
+.now[data-b="86"]::before { background: url(unit-digger.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Digger"]::before { background: url(unit-digger.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Digger"] > .swatch::before { background: url(unit-digger.webp) center / cover; }
+#side .head[data-unit="Digger"] > .swatch::after { mask-image: url(mask-digger.webp); }
+.now[data-b="87"]::before { background: url(unit-khevsureti.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Khevsureti"]::before { background: url(unit-khevsureti.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Khevsureti"] > .swatch::before { background: url(unit-khevsureti.webp) center / cover; }
+#side .head[data-unit="Khevsureti"] > .swatch::after { mask-image: url(mask-khevsureti.webp); }
+.now[data-b="88"]::before { background: url(unit-domrey.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Domrey"]::before { background: url(unit-domrey.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#side .head[data-unit="Domrey"] > .swatch::before { background: url(unit-domrey.webp) center / cover; }
+#side .head[data-unit="Domrey"] > .swatch::after { mask-image: url(mask-domrey.webp); }
+.now[data-b="89"]::before { background: url(unit-toa.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }

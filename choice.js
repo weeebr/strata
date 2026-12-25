@@ -1,0 +1,53 @@
+import { say } from './link.js'
+import { $, fill, game, inTurns, paint } from './page.js'
+import { choose, route, turnsAlong } from './play.js'
+
+let eat = false
+
+export const eaten = () => eat
+
+export const closeChoice = () => {
+  if ($('choice').hidden) return false
+  $('choice').hidden = true
+  return true
+}
+
+export const askAt = (unit, hex, words, other) => {
+  const card = $('choice'), path = route(unit.hex, words[2])
+  const turns = words[0] === 'go' || !unit.moves ? turnsAlong(unit, path) : 0
+  const walk = { city: 'Move in', unit: 'Move here', tile: 'Go there' }[other.kind]
+  const look = { city: 'Open city', unit: `Select ${game.rules.units[other.type]?.name}`, tile: 'Tile info' }[other.kind]
+  paint(card, fill('choice', { walk: turns ? `${walk}, ${inTurns(turns)}` : walk, other: look }))
+  card.hidden = false
+  card.onclick = (e) => {
+    const picked = e.target.closest('button')?.dataset.go
+    if (!picked) return
+    closeChoice()
+    if (picked === 'walk') return say(words)
+    choose(other, -1)
+  }
+  const area = $('map').getBoundingClientRect(), [x, y] = game.world.place(hex)
+  const wide = card.offsetWidth, tall = card.offsetHeight
+  const box = (id) => $(id).checkVisibility() ? $(id).getBoundingClientRect() : null
+  const top = Math.max(...['status', 'feed'].map((id) => box(id)?.bottom ?? 0), 0) + 8
+  const sheet = box('side'), button = box('main')
+  const floor = sheet && sheet.width > innerWidth * .6 ? sheet.top - 8 : innerHeight - 8
+  let left = Math.min(Math.max(8, area.left + x - wide / 2), innerWidth - wide - 8)
+  let above = area.top + y - tall - 28
+  if (above < top) above = area.top + y + 28
+  above = Math.max(top, Math.min(above, floor - tall))
+  for (const taken of [button, sheet]) {
+    if (!taken || left + wide <= taken.left || left >= taken.right || above + tall <= taken.top || above >= taken.bottom) continue
+    if (taken.left - wide - 8 >= 8) left = taken.left - wide - 8
+    else above = taken.top - tall - 8
+  }
+  card.style.left = `${left}px`
+  card.style.top = `${above}px`
+}
+
+addEventListener('pointerdown', (e) => {
+  eat = false
+  if ($('choice').hidden || $('choice').contains(e.target)) return
+  eat = !!e.target.closest('#map')
+  closeChoice()
+}, true)

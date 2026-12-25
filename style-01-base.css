@@ -89,6 +89,7 @@
         #menu,
         #tip,
         #way-card,
+        #choice,
         #simbar
       ) {
         color-scheme: dark;
@@ -118,10 +119,10 @@
         --soft: 0 2px 8px #0006;
         --r2: 10px;
       }
-      :is(#side, #feed, #hover, #link, #menu, #tip, #way-card, #simbar) {
+      :is(#side, #feed, #hover, #link, #menu, #tip, #way-card, #choice, #simbar) {
         color: var(--text);
       }
-      :is(#menu, #tip, #way-card) {
+      :is(#menu, #tip, #way-card, #choice) {
         --paper: #19130ef7;
         --surface: #19130ef7;
       }
@@ -185,6 +186,8 @@
         pointer-events: none;
       }
       #labels > .goal > span {
+        display: flex;
+        align-items: center;
         padding: 2px var(--s2);
         border-radius: var(--r1);
         background: var(--glass);

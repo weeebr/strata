@@ -1,4 +1,5 @@
 import { $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, greetings } from './page.js'
+import { drawDeal } from './deal.js'
 import { afloat } from './sea.js'
 import { arrival, frontier, gap, goldDots, hostile, neighbours, route, turnsAlong, wayTo } from './play.js'
 
@@ -19,6 +20,8 @@ export const spendPanel = () => {
 }
 
 export const minorAt = (hex) => game.state.cityStates?.find((c) => c.hex === hex)
+
+export const stateStyle = (type) => fill('nation', { colour: { Scientific: '#3f8fd2', Cultural: '#8a55b5', Trade: '#b9861f', Industrial: '#d9702a', Militaristic: '#b5322c' }[type] ?? '#8d877a' })
 
 export const minorPanel = (minor) => {
   const envoys = game.state.envoys ?? 0
@@ -47,29 +50,18 @@ export const askPanel = () => {
   const title = pick ? { village: 'Village', camp: 'Raider camp', town: 'Taken town', promise: 'Your promise' }[pick.kind] ?? (named || 'Travellers') : city.name
   const notes = { nation: [`You see their capital. No war from them until turn ${game.state.turn + 30}.`, 'You learn no more for now.'] }[pick?.kind]
   const text = pick ? pick.text : kind === 'offer' ? `${city.name} can take more land. Choose a tile.` : `${game.state.tilePrice} gold each. Choose a tile.`
-  const war = ['demand', 'plea'].includes(pick?.kind)
   const rows = pick ? pick.options.map((o, k) => {
     if (!o.name) return ''
     const why = !o.suggested && o.gold < 0 ? game.rules.techs.some((t, i) => game.state.techs.includes(i) && o.name.startsWith(`Learn ${t.name} (`)) ? 'Already known' : barred(-o.gold, ['nation', 'trade'].includes(pick.kind) ? pick.nation : -1) : ''
-    const note = why || (pick.kind === 'village' ? o.science && study ? `Counts towards ${game.rules.techs[study[0]].name}` : 'Yours at once' : o.note ?? notes?.[k] ?? (war && !k ? 'The war goes on.' : ''))
-    return fill(`${war ? 'war-' : pick.kind === 'nation' ? 'meet-' : ''}answer${why ? '-off' : ''}`, { mood: k ? '' : 'act', pick: pick.id ?? id, option: k, name: o.name, suggested: o.suggested ? fill('suggested') : '', note: note ? fill('answer-note', { text: note }) : '' })
+    const note = why || (pick.kind === 'village' ? o.science && study ? `Counts towards ${game.rules.techs[study[0]].name}` : 'Yours at once' : o.note ?? notes?.[k] ?? '')
+    return fill(`${pick.kind === 'nation' ? 'meet-' : ''}answer${why ? '-off' : ''}`, { mood: k ? '' : 'act', pick: pick.id ?? id, option: k, name: o.name, suggested: o.suggested ? fill('suggested') : '', note: note ? fill('answer-note', { text: note }) : '' })
   })
     : city[kind === 'offer' ? 'offer' : 'buyable'].filter((hex) => game.tiles[hex]).map((hex) => fill('offered-tile', { act: kind === 'offer' ? 'border' : 'buytile', hex, verb: kind === 'offer' ? 'Take' : 'Buy', name: tileName(game.tiles[hex]), yields: yields(game.tiles[hex].yields) }))
-  if (war) rows.push(fill('war-answer', { pick: id, option: 0, name: 'Make a counter-offer', note: fill('answer-note', { text: 'Offer your own peace' }) }).replace('data-act="answer"', 'data-act="counter"'))
-  if (pick?.terms) {
-    const { friendTurns, openTurns } = game.rules.tuning
-    const named = ([, kind, what, amount]) => [`${amount} gold`, `${amount} gold a turn for ${friendTurns} turns`, `${game.rules.resources[what]?.name} for ${friendTurns} turns`, `open borders for ${openTurns} turns`, '', '', 'a town'][kind]
-    const side = (mine) => pick.terms.filter((t) => t[0] === mine && t[1] !== 4).map(named).join(', ')
-    const lines = [side(0) && `You give: ${side(0)}.`, side(1) && `You get: ${side(1)}.`, pick.terms.some((t) => t[1] === 4) && `Both: no war between you for ${friendTurns} turns.`].filter(Boolean).join(' ')
-    const type = game.state.nations[pick.nation].type
-    const counter = fill('meet-answer', { pick: id, option: 0, name: 'Counter-offer', note: fill('answer-note', { text: 'Change it at the table' }) }).replace('data-act="answer"', 'data-act="counter"')
-    return fill('meet-card', { art: `${type < 6 ? 'figure' : 'portrait'}-${type}`, name: nationName(pick.nation), greeting: pick.text, text: lines, rows: rows.join('') + counter })
-  }
   if (pick?.kind === 'nation') {
     const type = game.state.nations[pick.nation].type
     return fill('meet-card', { art: `${type < 6 ? 'figure' : 'portrait'}-${type}`, name: named || 'A distant people', greeting: greetings[named] ?? 'Greetings, stranger.', text, rows: rows.join('') })
   }
-  return war ? fill('war-card', { type: game.state.nations[pick.nation].type, name: named, text, tally: pick.tally ?? '', rows: rows.join('') }) : fill('ask-panel', { head: fill('head', { title }), text, rows: rows.join('') })
+  return fill('ask-panel', { head: fill('head', { title }), text, rows: rows.join('') })
 }
 
 export const tileName = (t) => {
@@ -78,6 +70,11 @@ export const tileName = (t) => {
 }
 
 export const pending = () => [
+  ...game.state.table?.offer ? [{ key: `deal${game.state.table.nation}:${game.state.turn}`, label: `Answer ${nationName(game.state.table.nation)}`, sel: { kind: 'deal' }, open: () => {
+    game.passed.add(`deal${game.state.table.nation}:${game.state.turn}`)
+    $('deal').showModal()
+    drawDeal()
+  } }] : [],
   ...ownCities().filter((c) => c.offer?.length).map((c) => ({ key: `offer${c.id}:${c.offer}`, label: 'Choose a tile', sel: { kind: 'offer', id: c.id }, hex: c.hex })),
   ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: p.hex, of: p.kind }, hex: p.hex })),
 ].filter((p) => !game.passed.has(p.key))
@@ -121,9 +118,10 @@ export const unitPanel = (u) => {
   if (u.pillage) orders.push(fill('order-on', { verb: 'pillage', sign: 'pillage', b: 0, label: 'Pillage' }))
   if (u.labour) orders.push(fill('order-on', { verb: 'labour', sign: 'labour', b: 0, label: `Work on the wonder: +${u.labour} production` }))
   if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
-  if (kind.class !== 'civil' && state !== 'rest' && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
+  if (!['civil', 'air'].includes(kind.class) && state !== 'rest' && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
   if (u.asleep || u.canSleep) orders.push(fill('order-on', { verb: 'sleep', sign: u.asleep ? 'wake' : u.health < 100 ? 'heal' : 'sleep', b: u.asleep ? 1 : 0, label: u.asleep ? 'Wake' : u.health < 100 ? 'Heal' : 'Sleep' }))
-  if (kind.class !== 'civil') orders.push(u.exploring ? fill('order-on', { verb: 'goto', sign: 'stop', b: u.hex, label: 'Stop' }) : fill('order', { verb: 'explore', label: 'Explore' }))
+  if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'goto', sign: 'stop', b: u.hex, label: 'Stop' }))
+  if (!['civil', 'air'].includes(kind.class) && !u.exploring) orders.push(fill('order', { verb: 'explore', label: 'Explore' }))
   if (idle(u)) orders.push(fill('order', { verb: 'skip', label: 'Skip turn' }))
   if (kind.name !== 'Settler' || ownCities().length) orders.push(fill('disband'))
   const way = u.goal >= 0 ? turnsAlong(u, route(u.hex, u.goal)) : 0
@@ -219,7 +217,7 @@ export const effect = (item) => {
     const u = game.rules.units[item]
     if (u.name === 'Settler') return 'Founds a new city. Needs 2 citizens.'
     if (u.name === 'Builder') return 'Builds improvements on your tiles.'
-    const role = { scout: 'Fast explorer', melee: 'Melee', spear: 'Good against mounted', mounted: 'Mounted', ranged: 'Ranged', siege: 'Good against cities' }[u.class]
+    const role = { scout: 'Fast explorer', melee: 'Melee', spear: 'Good against mounted', mounted: 'Mounted', ranged: 'Ranged', siege: 'Good against cities', air: u.bomber ? 'Bomber: strikes cities from afar' : 'Fighter: strikes units from afar' }[u.class]
     return `${role}, strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves`
   }
   const b = game.rules.buildings[item - 100]
@@ -405,6 +403,13 @@ export const drawHint = () => {
   const onDial = left < dial.right && left + w > dial.left && top < dial.bottom && top + h > dial.top
   if (onDial && dial.left - w - 8 >= 8) left = dial.left - w - 8
   else if (onDial) top = dial.top - h - 10
+  const block = $('side').getBoundingClientRect()
+  if (!panel && block.width && left < block.right && left + w > block.left && top < block.bottom && top + h > block.top) {
+    if (block.top - h - 10 >= 8) top = block.top - h - 10
+    else left = block.right + 10
+  }
+  const legend = $('legend').getBoundingClientRect()
+  if (legend.width && left < legend.right && left + w > legend.left && top < legend.bottom && top + h > legend.top) top = legend.top - h - 10 >= 8 ? legend.top - h - 10 : legend.bottom + 10
   el.dataset.side = aside ? 'right' : above || top < spot.top ? 'above' : 'below'
   el.style.left = `${Math.round(left)}px`
   el.style.setProperty('--at', `${Math.max(14, Math.min(w - 14, (spot.left + spot.right) / 2 - left))}px`)

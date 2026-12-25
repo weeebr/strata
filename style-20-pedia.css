@@ -153,6 +153,11 @@
         overflow-x: auto;
         scrollbar-width: none;
       }
+      @media (min-width: 701px) and (min-height: 501px) {
+        #pedia-kinds {
+          flex-wrap: wrap;
+        }
+      }
       #pedia-kinds button {
         flex: none;
         min-height: var(--tap);
@@ -362,63 +367,23 @@
       #nations-body article .dot[data-nation="17"] {
         --art: url(portrait-17.webp);
       }
-      @media (min-width: 701px) and (max-width: 959px) and (min-height: 501px) {
+      @media (min-width: 701px) and (min-height: 501px) {
+        #new form {
+          position: relative;
+        }
         #pick-nation {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          grid-auto-rows: 36px;
-          max-height: none;
-          padding-bottom: 186px;
+          position: static;
+          grid-template-columns: repeat(2, 150px);
+          grid-auto-rows: 40px;
+          align-content: start;
+          width: 318px;
+          max-height: max(182px, calc(100vh - 424px));
+          overflow-y: auto;
+          padding: 2px;
         }
-        #pick-nation > label {
-          gap: 6px;
-          padding: 0 4px;
-        }
-        #pick-nation > label::after {
-          width: 26px;
-          height: 26px;
-          font-size: 14px;
-        }
-        #pick-nation b {
-          font-size: 15px;
-          line-height: 1.1;
-        }
-        #pick-nation::before {
-          inset: auto 0 0;
-          height: 180px;
-        }
+        #pick-nation::before,
         #pick-nation > label:has(:checked)::before {
-          inset: auto 0 0 auto;
-          height: 180px;
-        }
-        #pick-nation > label:has(:checked) em {
-          left: 14px;
-          right: 160px;
-          top: auto;
-          bottom: 8px;
-          translate: none;
-          max-width: none;
-          font-size: 14px;
-          line-height: 1.35;
-        }
-        #pick-nation > label:has(:checked) em::before {
-          margin-bottom: 4px;
-          padding-bottom: 2px;
-          font-size: 26px;
-        }
-        #pick-nation em > span {
-          font-size: 14px;
-          line-height: 1.3;
-          margin-bottom: 2px;
-        }
-        #pick-nation em > span > strong {
-          display: inline;
-          font-size: 14px;
-          margin-right: 4px;
-        }
-      }
-      @media (min-width: 960px) and (min-height: 501px) {
-        #pick-nation {
-          grid-template-columns: repeat(4, 150px);
+          display: none;
         }
         #pick-nation > label {
           gap: 8px;
@@ -432,11 +397,35 @@
           font-size: 16px;
           line-height: 1.1;
         }
-        #pick-nation::before {
-          inset: 0 0 0 624px;
+        #pick-nation > label:has(:checked) em {
+          left: 334px;
+          top: 130px;
+          translate: none;
+          max-width: 330px;
+          font-size: 15px;
+          line-height: 1.35;
+        }
+        #pick-nation > label:has(:checked) em::before {
+          margin-bottom: 6px;
+          padding-bottom: 4px;
+          font-size: 32px;
+        }
+        #pick-nation em > span {
+          font-size: 14px;
+          line-height: 1.3;
+          margin-bottom: 4px;
+        }
+        #pick-nation em > span > strong {
+          font-size: 16px;
+        }
+      }
+      @media (min-width: 960px) and (min-height: 501px) {
+        #pick-nation {
+          grid-template-columns: repeat(4, 150px);
+          width: 634px;
         }
         #pick-nation > label:has(:checked) em {
-          left: 648px;
+          left: 652px;
         }
       }
     

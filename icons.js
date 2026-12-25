@@ -133,6 +133,9 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path fill="currentColor" d="M22 12l-4.8-2.8v5.6z" />
         <path d="M4.500 12L2.500 9.5M4.500 12l-2 2.5" />
       </symbol>
+      <symbol id="i-air" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 2l1.6 6.2 8.4 4.6v2.4l-8.4-2.4-.6 5.4 3 2.2V22l-4-1.2L8 22v-1.6l3-2.2-.6-5.4L2 15.2v-2.4l8.4-4.6z" />
+      </symbol>
       <symbol id="i-siege" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M3 16h18v2.2H3z" />
         <path d="M14.500 16L11 9.500M9 16l2-6.5" />

@@ -104,7 +104,8 @@ export const rocketTruck = (m) => {
   })
 }
 
-const plane = (m, { y, long, span, sweep, body, skin, engines }) => {
+const aloft = (draw) => (m) => m.at([0, 4.3, 0], {}, () => draw(m))
+const plane = (m, { y, long, span, sweep, body, skin, engines, props = true }) => {
   m.paint(skin, 'metal').tube([[0, y, -long, .04], [0, y, -long * .6, body * .6], [0, y, long * .2, body], [0, y, long * .7, body * .8], [0, y, long, .05]], { sides: 14 })
   m.paint(skin, 'metal').sheet((u, v) => { const x = (u - .5) * 2 * span, k = Math.abs(x) / span; return [x, y - .02, lerp(.34, -.18, v) * (1 - .55 * k) - k * sweep] }, 20, 4)
   m.paint(skin, 'metal').sheet((u, v) => { const x = (u - .5) * span * .8; return [x, y + .02, -long + lerp(.26, .02, v) * (1 - Math.abs(u - .5)) - Math.abs(x) * .12] }, 10, 3)
@@ -113,20 +114,33 @@ const plane = (m, { y, long, span, sweep, body, skin, engines }) => {
   for (const s of [1, -1]) m.paint(0xffffff, 'owner').box([s * span * .7, y, -sweep * .7 - .02], .3, .045, .13, .01)
   for (const x of engines) {
     m.paint(0x3a3e34, 'metal').tube([[x, y - .06, -.02, .08], [x, y - .06, .3, .13], [x, y - .06, .46, .05]], { sides: 10 })
+    if (!props) continue
     m.paint(0x17130f, 'metal').sheet((u, v) => [x + (u - .5) * .56, y - .06 + (v - .5) * .045, .48], 2, 2)
     m.paint(0x17130f, 'metal').sheet((u, v) => [x + (u - .5) * .045, y - .06 + (v - .5) * .56, .48], 2, 2)
   }
 }
-export const fighter = (m) => plane(m, { y: 1.7, long: 1.05, span: 1.25, sweep: .18, body: .17, skin: 0x8c959c, engines: [] })
-export const propBomber = (m) => plane(m, { y: 2.0, long: 1.45, span: 2.0, sweep: .22, body: .25, skin: 0x626a4c, engines: [-.85, .85] })
+export const fighter = aloft((m) => plane(m, { y: 1.7, long: 1.05, span: 1.25, sweep: .18, body: .17, skin: 0x8c959c, engines: [] }))
+export const propBomber = aloft((m) => plane(m, { y: 2.0, long: 1.45, span: 2.0, sweep: .22, body: .25, skin: 0x626a4c, engines: [-.85, .85] }))
 
-export const bomber = (m) => {
+export const jetFighter = aloft((m) => plane(m, { y: 1.7, long: 1.3, span: 1.05, sweep: .72, body: .16, skin: 0xaab4bd, engines: [-.2, .2], props: false }))
+export const jetBomber = aloft((m) => plane(m, { y: 2.1, long: 1.75, span: 2.25, sweep: .95, body: .23, skin: 0xc3c9ce, engines: [-1.15, -.62, .62, 1.15], props: false }))
+export const biplane = aloft((m) => {
+  plane(m, { y: 1.5, long: .85, span: 1.2, sweep: 0, body: .17, skin: 0xb59a68, engines: [] })
+  m.paint(0xc9b07e, 'cloth').sheet((u, v) => [(u - .5) * 2.6, 1.93, lerp(.46, -.04, v)], 12, 4)
+  for (const x of [-.8, -.28, .28, .8]) for (const z of [.02, .3]) m.paint(0x4a331f, 'wood').tube([[x, 1.48, z, .022], [x, 1.93, z + .08, .022]], { sides: 5 })
+  m.paint(0xffffff, 'owner'); for (const s of [1, -1]) m.box([s * .95, 1.945, .2], .34, .03, .26, .01)
+  m.paint(0x17130f, 'metal').sheet((u, v) => [(u - .5) * .1, 1.5 + (v - .5) * .72, .9], 2, 2)
+  for (const x of [-.3, .3]) m.paint(0x1b1c1e, 'leather').tube([[x, 1.14, .34, .11], [x * 1.12, 1.14, .34, .11]], { sides: 12 })
+  for (const s of [1, -1]) m.paint(0x4a331f, 'wood').tube([[s * .1, 1.4, .3, .022], [s * .3, 1.16, .34, .022]], { sides: 5 })
+})
+
+export const bomber = aloft((m) => {
   const y = 2.1, half = 1.7
   m.paint(0x34383f, 'metal').sheet((u, v) => { const x = (u - .5) * 2 * half, k = Math.abs(x) / half, saw = Math.abs(Math.sin(k * Math.PI * 2.5)) * .28; return [x, y + .09 * (1 - k) * Math.sin(v * Math.PI), lerp(.95 - k * 1.25, -.15 - k * .72 - saw * (1 - k * .5), v)] }, 40, 8, { two: .03 })
   m.paint(0x2a2e34, 'metal').ball([0, y + .06, .28], .26, .15, .55)
   m.paint(0x9cc4d8, 'metal').ball([0, y + .15, .56], .11, .06, .16)
   m.paint(0xffffff, 'owner'); for (const x of [-.85, .85]) m.box([x, y + .03, -.12], .28, .04, .1, .01)
-}
+})
 
 export const robot = (m) => {
   const steel = 0x5f6672

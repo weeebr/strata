@@ -2,6 +2,7 @@ import { models, squads, stride } from './models.js'
 import * as shaders from './shaders.js'
 import { offsetOnHex } from './placing.js'
 import { meshes } from './forms.js'
+import { workModels } from './works.js'
 
 const root3 = Math.sqrt(3), detail = 6, patch = 3 * detail * (detail + 1) + 1, fastGap = 10, frameGap = 31, calmGap = 48, lateMs = 25, stirFor = 4, idleGap = 500, restAfter = 60000, burst = 2000, budgetMs = 10, slotFloats = 13, blocks = 7, farAway = 15, midAway = 7.5, many = 40
 const sides = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]
@@ -264,7 +265,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const scenery = new Array(hexes).fill(null), dirty = new Set()
   let troops = new Map(), cityAt = new Map(), crowd = new Map(), army = [], play = null, drifting = null, markedAt = -9, markedKey = '', markedHex = 0, held = null, shakeAt = 0
   const flying = new Set(), busy = new Set()
-  const mounts = new Set(['fighter', 'propBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
+  const mounts = new Set(['fighter', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
   const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
   const sacked = new Set()
   let razed = new Set(), kin = [], minors = new Map()
@@ -457,18 +458,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (work === 'Sphinx') { put('sphinx', X[h], Z[h], 1.25, -Math.PI / 2 + .35); for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 51, .65); if (Math.hypot(x - X[h], z - Z[h]) > .42) put('rock', x, z, .5, i) } }
     if (work === 'Nubian Pyramid') put('sphinx', X[h], Z[h], 1, 0)
     if (work === 'Château') put('hall', X[h], Z[h], 1, 0)
-    if (work === 'Golf Course') put('walledGarden', X[h], Z[h], 1.2, 0)
-    if (work === 'Open-Air Museum') put('walledGarden', X[h], Z[h], 1.1, 0)
-    if (work === 'Chemamull') put('spoil', X[h], Z[h], 1.2, 0)
-    if (work === 'Outback Station') put('walledGarden', X[h], Z[h], .9, 0)
-    if (work === 'Polder') put('walledGarden', X[h], Z[h], 1.1, 0)
-    if (work === 'Kampung') put('walledGarden', X[h], Z[h], 1, 0)
-    if (work === 'Hockey Rink') put('walledGarden', X[h], Z[h], .9, 0)
-    if (work === 'Mission') put('walledGarden', X[h], Z[h], .8, 0)
-    if (work === 'Mekewap') put('walledGarden', X[h], Z[h], .8, 0)
-    if (work === 'Kurgan') put('spoil', X[h], Z[h], 2.4, 0)
-    if (work === 'Terrace Farm') put('stepTemple', X[h], Z[h], .8, 0)
-    if (work === 'Stepwell') put('walledGarden', X[h], Z[h], 1, 0)
+    if (workModels[work]) put(workModels[work][0], X[h], Z[h], workModels[work][1], 0)
     if (work === 'Ziggurat') put('stepTemple', X[h], Z[h], 1.5, 0)
     if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
     if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)

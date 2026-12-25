@@ -1,0 +1,8 @@
+      .wall .k-card > i {
+        flex: 1 1 0;
+        min-height: 20px;
+      }
+      .wall .k-card > span,
+      .wall .k-card > .k-band {
+        flex: none;
+      }

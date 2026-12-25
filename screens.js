@@ -93,12 +93,13 @@ export const drawNations = () => {
     const towns = s.cities.filter((c) => c.owner === i)
     const from = ownCities()[0]?.hex ?? s.start
     const spot = (towns.length ? towns : s.units.filter((u) => u.owner === i)).toSorted((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
-    const show = i && n.alive && spot ? fill('show', { hex: spot.hex }) : ''
+    const show = n.alive && spot ? fill('show', { hex: spot.hex }) : ''
     const deal = i && n.alive && !s.ending && s.nations.length && !game.pair ? fill('deal-open', { nation: i }) : ''
     return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${status}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: show + deal })
   }).join('')
   const war = met || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
-  paint($('nations-body'), fill('nations', { unmet: (s.condition ? fill('small', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : '') + (met ? '' : fill('nations-unmet')), ways: rows, war }))
+  const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: fill('show', { hex: c.hex }) })).join('')
+  paint($('nations-body'), fill('nations', { states: states ? fill('states', { rows: states }) : '', unmet: (s.condition ? fill('small', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : '') + (met ? '' : fill('nations-unmet')), ways: rows, war }))
 }
 
 export const dotOf = (i) => fill('dot', { nation: nationStyle(i), type: game.state.nations[i]?.type })

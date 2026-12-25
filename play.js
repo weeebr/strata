@@ -1,14 +1,22 @@
+import { askAt, closeChoice, eaten } from './choice.js'
 import { draw, drawMarks, drawPick, drawSide } from './hud.js'
 import { queue, say } from './link.js'
 import { endMoment } from './moments.js'
-import { $, fill, fine, game, idle, inTurns, itemName, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
+import { $, fill, fine, game, idle, inTurns, itemName, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { barsCity, buildSites, drawHover, drawNews, errand, freeTiles, minorAt, pending } from './panels.js'
-import { hasEnded, openEnd, otherName, pairWait } from './screens.js'
+import { confirmThen, hasEnded, openEnd, otherName, pairWait } from './screens.js'
+import { warAsk } from './war.js'
 import { culture, fits, openGovernment, openResearch, turnsToLearn } from './tree.js'
 
 export const press = () => {
-  if (!game.sim && !game.busy && performance.now() - game.since > 300) (pairWait() ?? nextStep()).run()
+  if (game.sim || game.busy || performance.now() - game.since <= 300) return
+  const step = pairWait() ?? nextStep()
+  const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id
+  step.run()
+  if (!open) return
+  game.full = true
+  draw()
 }
 
 export const hostile = (u) => u.owner !== 0 && game.rules.units[u.type].class !== 'civil' && (u.owner === game.state.nations.length || game.state.nations[u.owner].war)
@@ -64,7 +72,7 @@ export const nextStep = () => {
     choose({ kind: 'city', id: trader.id }, trader.hex)
   } }
   const ask = pending()[0]
-  if (ask) return { label: ask.label, sel: ask.sel, hex: ask.hex, run: () => choose(ask.sel, ask.hex) }
+  if (ask) return { label: ask.label, sel: ask.sel, hex: ask.hex, run: () => ask.open ? ask.open() : choose(ask.sel, ask.hex) }
   const rank = (u) => u.health < 60 ? 0 : game.rules.units[u.type].class === 'scout' ? 1 : 2
   const waiting = ownUnits().filter(asks).sort((a, b) => rank(a) - rank(b) || near(a.hex) - near(b.hex))
   const unit = waiting.find((u) => u.id === selectedUnit()?.id) ?? waiting[0]
@@ -79,7 +87,7 @@ export const nextStep = () => {
       game.passed.add(`sent${unit.id}:${s.turn}:${site}`)
       say(['go', unit.id, site])
     } }
-    if (!unit.targets?.length && !['civil', 'scout'].includes(kind.class)) {
+    if (!unit.targets?.length && !['civil', 'scout', 'air'].includes(kind.class)) {
       if (unit.health < 100 && unit.canSleep) return { label: 'Rest until healed', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
       if (!afloat(unit.hex) && game.tiles[unit.hex]?.owner === 0) return { label: 'Fortify', sel, hex: unit.hex, run: () => say([verbs.fortify, unit.id, 0]) }
     }
@@ -211,7 +219,7 @@ export const wayTo = (hex) => {
   const path = goal < 0 ? [] : route(unit.hex, goal)
   if (path.length < 2) return ''
   const shore = afloat(path[0]) !== afloat(path[1])
-  return `${game.aim >= 0 ? 'Enter' : fine.matches ? 'Right-click' : 'Tap'} to move: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
+  return `${game.aim >= 0 ? 'Enter to move' : fine.matches ? 'Right-click to move' : unit.moves ? 'Tap to move' : 'Tap to send it there'}: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
 }
 
 export const plot = () => {
@@ -268,6 +276,7 @@ export const route = (from, to) => {
   return path.reverse()
 }
 export const leave = () => {
+  if (closeChoice()) return
   if (game.moment) return endMoment()
   if (game.allNews) {
     game.allNews = false
@@ -288,6 +297,7 @@ export const leave = () => {
 }
 
 export const choose = (sel, hex) => {
+  closeChoice()
   game.queuing = undefined
   if (sel?.kind !== 'city' || sel.id !== game.manage) game.manage = -1
   if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? `select ${game.rules.units[game.state.units.find((u) => u.id === sel.id)?.type]?.name}` : 'select')
@@ -312,6 +322,8 @@ const keepCitizen = (hex) => {
 
 export const select = (hex, key) => {
   if (hex < 0) return choose(null, -1)
+  if (!key && claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
+  if (key?.[0] === 's') return choose({ kind: 'tile', hex }, -1)
   if (!key && game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   const here = [
     ...game.state.units.filter((u) => u.hex === hex).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: u.owner })),
@@ -325,6 +337,8 @@ export const select = (hex, key) => {
   choose(game.tiles[hex] ? { kind: 'tile', hex } : null, -1)
 }
 
+const claims = (hex) => ['offer', 'land'].includes(game.sel?.kind) && !game.state.ending && !!ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'land' ? 'buyable' : 'offer']?.includes(hex)
+
 export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   if (game.state.ending || hex < 0) return
   if (game.busy) {
@@ -334,11 +348,14 @@ export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   }
   if (city?.strikes?.includes(hex)) return say([verbs.strike, city.id, hex])
   if (!unit && (city || game.sel?.kind === 'tile')) return refuse('Select a unit to move it.')
+  if (unit?.owner === 0 && hex === unit.hex && unit.goal >= 0) return say(['go', unit.id, hex])
   if (unit?.owner !== 0 || hex === unit.hex) return
+  if (warAsk(hex, unit)) return
   if (unit.targets?.some(([h]) => h === hex)) return say([verbs.attack, unit.id, hex])
   if (unit.reach?.includes(hex)) return say([verbs.move, unit.id, hex])
   const tile = game.tiles[hex], kind = game.rules.units[unit.type]
   if (!tile) return refuse('You have not seen that tile yet.')
+  if (kind.class === 'air') return refuse('Aircraft strike within their range or move to your city with room.')
   const units = game.state.units.filter((u) => u.hex === hex)
   const foe = foeAt(hex)
   if (foe !== undefined) {
@@ -370,8 +387,14 @@ export const freeNextTo = (hex, from) => neighbours(hex).map(h => game.tiles[h])
   .sort((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
 
 export const tap = (hex, key) => {
+  if (eaten() && !key) return
   if (hex < 0) return choose(null, -1)
   const unit = selectedUnit(), city = selectedCity()
+  const mine = unit?.owner === 0 && !game.state.ending
+  if (key?.[0] === 's') {
+    if (!mine) return choose({ kind: 'tile', hex }, -1)
+    key = null
+  }
   const known = game.tiles[hex]
   const target = unit?.targets?.some(([h]) => h === hex), strike = city?.strikes?.includes(hex)
   const arm = (words) => {
@@ -386,9 +409,10 @@ export const tap = (hex, key) => {
     trace()
   }
   if (target || strike) return arm(target ? [verbs.attack, unit.id, hex] : [verbs.strike, city.id, hex])
+  if (unit?.owner === 0 && !game.state.ending && !key && hex !== unit.hex && !minorAt(hex) && warAsk(hex, unit)) return
   const units = game.state.units.filter((u) => u.hex === hex)
   const town = game.state.cities.find((c) => c.hex === hex)
-  const mine = unit?.owner === 0 && !game.state.ending
+  if (mine && key?.[0] === 'u' && unit.reach?.includes(hex) && units.length && units.every((u) => u.owner !== 0)) key = null
   const walk = (words) => {
     game.going = unit.id
     game.armed = -1
@@ -410,23 +434,35 @@ export const tap = (hex, key) => {
   }
   if (game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? leave() : choose({ kind: 'tile', hex }, -1)
-  if (['offer', 'land'].includes(game.sel?.kind) && !game.state.ending) {
-    const land = game.sel.kind === 'land'
-    if (ownCities().find((c) => c.id === game.sel.id)?.[land ? 'buyable' : 'offer']?.includes(hex)) return say([land ? verbs.buytile : verbs.border, game.sel.id, hex])
+  if (claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
+  const civil = (type) => game.rules.units[type].class === 'civil'
+  const mates = units.filter((u) => u.owner === 0 && u.id !== unit?.id)
+  const like = mine && mates.some((u) => civil(u.type) === civil(unit.type))
+  if (mine && !key && known && hex !== unit.hex && (town?.owner === 0 || !like)) {
+    const home = town?.owner === 0 ? town : null
+    const mate = home ? null : mates[0]
+    const taken = home && like
+    let goal = unit.reach?.includes(hex) && !taken ? hex : -1
+    if (goal < 0 && !taken && game.rules.units[unit.type].class !== 'air') {
+      const near = goalOf(unit, hex)
+      if (near >= 0 && (near === hex || gap(unit.hex, hex) > 1.8)) {
+        route(unit.hex, near)
+        if (preview.back.has(near)) goal = near
+      }
+    }
+    const other = home ? { kind: 'city', id: home.id } : mate ? { kind: 'unit', id: mate.id, type: mate.type, owner: 0 } : { kind: 'tile', hex }
+    if (goal < 0) return choose(other, -1)
+    const words = unit.reach?.includes(goal) ? [verbs.move, unit.id, goal] : ['go', unit.id, goal]
+    if (home || mate || !unit.moves) return askAt(unit, hex, words, other)
+    return walk(words)
   }
+  if (mine && !key && hex === unit.hex && town?.owner === 0) return choose({ kind: 'city', id: town.id }, -1)
   const here = [...units.filter((u) => u.owner === 0).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: 0 })), ...town?.owner === 0 ? [{ kind: 'city', id: town.id }] : []]
   if (here.length) {
     const next = here[here.findIndex((s) => s.kind === game.sel?.kind && s.id === game.sel.id) + 1]
     return next ? choose(next, -1) : leave()
   }
   if (mine && unit.reach?.includes(hex)) return walk([verbs.move, unit.id, hex])
-  const foe = foeAt(hex)
-  if (unit?.owner === 0 && foe !== undefined && game.rules.units[unit.type].class !== 'civil' && (foe === game.state.nations.length || game.state.nations[foe].war)) {
-    const goal = freeNextTo(hex, unit.hex)
-    if (goal && gap(unit.hex, hex) > 1.8) return walk(['go', unit.id, goal.hex])
-  }
-  if (mine && !units.length && !town && known && hex !== unit.hex && (!water.includes(known.terrain) || canSea(known.terrain))) return walk(['go', unit.id, hex])
-  if (mine && known && hex !== unit.hex && water.includes(known.terrain)) return order(hex)
   if (game.sel) return leave()
   choose(known ? { kind: 'tile', hex } : null, -1)
 }
