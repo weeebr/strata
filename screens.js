@@ -100,8 +100,14 @@ export const drawNations = () => {
     return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${i && leaderOf(i) ? `${leaderOf(i).name}. ` : ''}${status}${!n.alive && leaderOf(i) ? `. \u201c${leaderOf(i).lines.defeat}\u201d` : ''}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: war + deal + show })
   }).join('')
   const war = met || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
+  const emergencies = (s.emergencies ?? []).map((e) => {
+    const called = (i) => i ? nationName(i) : 'you'
+    const members = e.members.map(([i, why]) => `${called(i)}${['', ' (friend)', ' (grievances)', ' (agenda)'][why] ?? ''}`).join(', ')
+    const city = s.cities.find((c) => c.id === e.city)
+    return fill('emergency-row', { name: e.name, who: `${e.target ? `${nationName(e.target)} took it` : 'You took it'} from ${called(e.victim)}. Against ${called(e.target)}: ${members || 'nobody yet'}.`, time: e.open ? `${inTurns(e.left)} left to free it.` : `Fighting starts next turn and lasts ${inTurns(e.left)}.`, stakes: `If freed, the members share ${e.gold} gold and heal 5 more in ${e.target ? 'their' : 'your'} land. If not, ${e.target ? `${nationName(e.target)}'s` : 'your'} city strikes hit members 2 harder.`, show: city ? fill('show', { hex: city.hex }) : '' })
+  }).join('')
   const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: fill('show', { hex: c.hex }) })).join('')
-  paint($('nations-body'), fill('nations', { states: states ? fill('states', { rows: states }) : '', unmet: (s.condition ? fill('small', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : '') + (met ? '' : fill('nations-unmet')), ways: rows, war }))
+  paint($('nations-body'), fill('nations', { emergencies: emergencies ? fill('emergencies', { rows: emergencies }) : '', states: states ? fill('states', { rows: states }) : '', unmet: (s.condition ? fill('small', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : '') + (met ? '' : fill('nations-unmet')), ways: rows, war }))
 }
 
 export const dotOf = (i) => fill('dot', { nation: nationStyle(i), type: game.state.nations[i]?.type })
@@ -124,7 +130,7 @@ export const standings = () => {
   const landing = site ? Math.max(1, turnsFor(site.cost - site.stock, site.rate ?? site.yield[1])) : 0
   const space = r.techs.findIndex((t) => t.victory), total = r.techs.length - 1
   const flying = met.filter((i) => s.nations[i].study >= 0).sort((a, b) => s.nations[a].study - s.nations[b].study)[0]
-  const studied = (i) => s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
+  const studied = (i) => s.beyond ? ['Decided', -1] : s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
   const lead = (value) => met.toSorted((a, b) => value(b) - value(a) || s.nations[b].score - s.nations[a].score)[0]
   const sage = flying ?? lead((i) => s.nations[i].techs)
   const landed = s.cities.find((c) => c.built.includes(r.buildings.indexOf(wonder)))
@@ -133,7 +139,7 @@ export const standings = () => {
   const gap = met.length ? s.nations[0].score - s.nations[scoreLead].score : 0
   const capitalText = (i) => [`${held(i)} of ${count} capitals`, held(i) / count]
   const ways = [
-    ...space < 0 ? [] : [{ key: 'science', name: 'Science', short: `First to learn ${r.techs[space].name}`, you: studied(0), rival: met.length && [sage, ...studied(sage)], alert: !s.beyond && !!flying, take: `Be the first to learn ${r.techs[space].name}.`, stop: 'Take their capital while they study it, or finish first.' }],
+    ...space < 0 ? [] : [{ key: 'science', name: 'Science', short: s.beyond ? 'The game is decided, you play on' : `First to learn ${r.techs[space].name}`, you: studied(0), rival: !s.beyond && met.length && [sage, ...studied(sage)], alert: !s.beyond && !!flying, take: `Be the first to learn ${r.techs[space].name}.`, stop: 'Take their capital while they study it, or finish first.' }],
     { key: 'conquest', name: 'Domination', short: 'Hold every capital', you: capitalText(0), rival: met.length && [capitalLead, ...capitalText(capitalLead)], alert: !s.beyond && met.some((i) => held(i) > 1 && held(i) === count - 1), take: 'Hold the capital of every nation at the same time.', stop: 'Keep your capital: walls and a soldier inside.' },
     { key: 'score', name: 'Points', short: s.beyond ? 'The game is decided, you play on' : `Most when turn ${s.turns} ends, ${Math.max(0, s.turns - s.turn)} turns left`, you: [met.length ? `${s.nations[0].score}, ${gap < 0 ? -gap + ' behind' : gap ? 'ahead by ' + gap : 'level'}` : `${s.nations[0].score}`, -1], rival: met.length && [scoreLead, `${s.nations[scoreLead].score}`, -1], take: `Have the most points when turn ${s.turns} ends.`, stop: 'Grow, research, raise culture and do great deeds.', moonLine },
   ]

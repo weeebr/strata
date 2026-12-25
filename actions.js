@@ -3,7 +3,7 @@ import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
-import { $, beside, game, inTurns, nationName, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
+import { $, beside, game, inTurns, narrow, nationName, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
@@ -14,6 +14,7 @@ import './find.js'
 import { setLens } from './lens.js'
 import { produce, reorder, toggleQueue } from './queue.js'
 import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch } from './tree.js'
+import { reward } from './reward.js'
 
 export const actions = {
   reload: () => location.reload(),
@@ -82,7 +83,10 @@ export const actions = {
     sound.play('select')
     place()
   },
-  lens: ({ b }) => setLens(b),
+  lens: ({ b }) => {
+    setLens(b)
+    if (narrow.matches) for (const id of ['lenses', 'menu']) if ($(id).matches(':popover-open')) $(id).hidePopover()
+  },
   search: () => {
     $('lenses').hidePopover()
     $('find').showPopover()
@@ -99,15 +103,20 @@ export const actions = {
   },
   term: ({ b, n }) => say([verbs.term, +b, +n]),
   dealask: () => say([verbs.deal, 0, 1]),
-  dealdo: () => say([verbs.deal, 0, 0]),
+  dealdo: () => {
+    game.agreed = [...$('deal-body').querySelectorAll('.mutual [aria-pressed=true] b, .table .k-row.amount b, .table [aria-pressed=true] b')].map((b) => b.textContent)
+    say([verbs.deal, 0, 0])
+  },
   dealno: async () => {
     await say([verbs.deal, 0, 2])
     $('deal').close()
   },
   citizens: () => {
+    game.swapped = ''
     game.manage = game.manage === selectedCity().id ? -1 : selectedCity().id
     game.full = false
     draw()
+    if (game.manage >= 0) game.world.focus(selectedCity().hex)
   },
   border: ({ b }) => say([verbs.border, game.sel.id, +b]),
   buytile: ({ b }) => say([verbs.buytile, game.sel.id, +b]),
@@ -123,7 +132,7 @@ export const actions = {
       game.drop = null
       return draw()
     }
-    if (!['clear', 'harvest', 'plant'].includes(verb)) return say(verb === 'explore' || verb === 'goto' ? ['go', selectedUnit().id, verb === 'goto' ? +b : -1] : [verbs[verb], selectedUnit().id, +(b ?? 0)])
+    if (!['clear', 'harvest', 'plant'].includes(verb)) return say(['explore', 'goto', 'halt'].includes(verb) ? ['go', selectedUnit().id, verb === 'explore' ? -1 : +b] : [verbs[verb], selectedUnit().id, +(b ?? 0)])
     const { id, hex, chores } = selectedUnit(), [, , food, production] = chores.find(([done]) => done === verbs[verb])
     const run = async () => {
       await say([verbs[verb], id, 0])
@@ -187,7 +196,8 @@ export const actions = {
   },
   ages: () => showMoment(game.state, game.state, true),
   vow: (d, button) => takeVow(button),
-  dedicate: async (d) => {
+  dedicate: async (d, button) => {
+    reward(button)
     await say([verbs.dedicate, +d.b, 0])
     if (game.state.nations[0].vowed) showMoment(game.state, game.state, true)
   },
@@ -372,3 +382,5 @@ export const actions = {
   pediakind: ({ b }) => pickKind(b),
   pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'Units'),
 }
+
+export const unitKey = (key) => $('side').querySelector({ b: '[data-verb=found]', f: '[data-verb=fortify]', x: '[data-verb=skip]', z: '[data-verb=sleep]', h: '[data-verb=sleep]', r: '[data-verb=explore]', u: '[data-verb=upgrade]', Delete: '[data-act=disband]' }[key])?.click()

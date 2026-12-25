@@ -82,8 +82,8 @@ button.row[data-act=study][data-name="Metal Casting"]::before { background: url(
 #tree i.art[data-tech="Metal Casting"] { background-image: url(t-metal-casting.webp); }
 button.row[data-act=study][data-name="Siege Tactics"]::before { background: url(t-siege-tactics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Siege Tactics"] { background-image: url(t-siege-tactics.webp); }
-button.row[data-act=study][data-name="Industrialization"]::before { background: url(t-machinery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Industrialization"] { background-image: url(t-machinery.webp); }
+button.row[data-act=study][data-name="Industrialization"]::before { background: url(b-factory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Industrialization"] { background-image: url(b-factory.webp); }
 button.row[data-act=study][data-name="Scientific Theory"]::before { background: url(t-scientific-method.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Scientific Theory"] { background-image: url(t-scientific-method.webp); }
 button.row[data-act=study][data-name="Ballistics"]::before { background: url(t-military-engineering.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
@@ -92,54 +92,54 @@ button.row[data-act=study][data-name="Military Science"]::before { background: u
 #tree i.art[data-tech="Military Science"] { background-image: url(t-scientific-method.webp); }
 button.row[data-act=study][data-name="Steam Power"]::before { background: url(t-steam-power.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Steam Power"] { background-image: url(t-steam-power.webp); }
-button.row[data-act=study][data-name="Sanitation"]::before { background: url(t-construction.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Sanitation"] { background-image: url(t-construction.webp); }
-button.row[data-act=study][data-name="Economics"]::before { background: url(t-banking.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Economics"] { background-image: url(t-banking.webp); }
+button.row[data-act=study][data-name="Sanitation"]::before { background: url(b-sewer.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Sanitation"] { background-image: url(b-sewer.webp); }
+button.row[data-act=study][data-name="Economics"]::before { background: url(b-stock-exchange.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Economics"] { background-image: url(b-stock-exchange.webp); }
 button.row[data-act=study][data-name="Rifling"]::before { background: url(t-rifling.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Rifling"] { background-image: url(t-rifling.webp); }
-button.row[data-act=study][data-name="Flight"]::before { background: url(t-engineering.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Flight"] { background-image: url(t-engineering.webp); }
+button.row[data-act=study][data-name="Flight"]::before { background: url(unit-biplane.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Flight"] { background-image: url(unit-biplane.webp); }
 button.row[data-act=study][data-name="Replaceable Parts"]::before { background: url(t-mass-production.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Replaceable Parts"] { background-image: url(t-mass-production.webp); }
 button.row[data-act=study][data-name="Steel"]::before { background: url(t-metallurgy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Steel"] { background-image: url(t-metallurgy.webp); }
-button.row[data-act=study][data-name="Refining"]::before { background: url(t-combustion.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Refining"] { background-image: url(t-combustion.webp); }
+button.row[data-act=study][data-name="Refining"]::before { background: url(b-refinery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Refining"] { background-image: url(b-refinery.webp); }
 button.row[data-act=study][data-name="Electricity"]::before { background: url(t-electricity.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Electricity"] { background-image: url(t-electricity.webp); }
-button.row[data-act=study][data-name="Radio"]::before { background: url(t-electricity.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Radio"] { background-image: url(t-electricity.webp); }
+button.row[data-act=study][data-name="Radio"]::before { background: url(b-broadcast-centre.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Radio"] { background-image: url(b-broadcast-centre.webp); }
 button.row[data-act=study][data-name="Chemistry"]::before { background: url(t-scientific-method.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Chemistry"] { background-image: url(t-scientific-method.webp); }
 button.row[data-act=study][data-name="Combustion"]::before { background: url(t-combustion.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Combustion"] { background-image: url(t-combustion.webp); }
-button.row[data-act=study][data-name="Advanced Ballistics"]::before { background: url(t-military-engineering.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Advanced Ballistics"] { background-image: url(t-military-engineering.webp); }
-button.row[data-act=study][data-name="Advanced Flight"]::before { background: url(t-engineering.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Advanced Flight"] { background-image: url(t-engineering.webp); }
+button.row[data-act=study][data-name="Advanced Ballistics"]::before { background: url(unit-rocket-artillery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Advanced Ballistics"] { background-image: url(unit-rocket-artillery.webp); }
+button.row[data-act=study][data-name="Advanced Flight"]::before { background: url(unit-jet-fighter.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Advanced Flight"] { background-image: url(unit-jet-fighter.webp); }
 button.row[data-act=study][data-name="Rocketry"]::before { background: url(t-rocketry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Rocketry"] { background-image: url(t-rocketry.webp); }
-button.row[data-act=study][data-name="Combined Arms"]::before { background: url(t-military-tactics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Combined Arms"] { background-image: url(t-military-tactics.webp); }
-button.row[data-act=study][data-name="Plastics"]::before { background: url(t-mass-production.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Plastics"] { background-image: url(t-mass-production.webp); }
-button.row[data-act=study][data-name="Computers"]::before { background: url(t-mathematics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Computers"] { background-image: url(t-mathematics.webp); }
-button.row[data-act=study][data-name="Nuclear Fission"]::before { background: url(t-electricity.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Nuclear Fission"] { background-image: url(t-electricity.webp); }
-button.row[data-act=study][data-name="Synthetic Materials"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Synthetic Materials"] { background-image: url(t-spaceflight.webp); }
-button.row[data-act=study][data-name="Telecommunications"]::before { background: url(t-guilds.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Telecommunications"] { background-image: url(t-guilds.webp); }
+button.row[data-act=study][data-name="Combined Arms"]::before { background: url(unit-tank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Combined Arms"] { background-image: url(unit-tank.webp); }
+button.row[data-act=study][data-name="Plastics"]::before { background: url(b-factory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Plastics"] { background-image: url(b-factory.webp); }
+button.row[data-act=study][data-name="Computers"]::before { background: url(b-data-centre.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Computers"] { background-image: url(b-data-centre.webp); }
+button.row[data-act=study][data-name="Nuclear Fission"]::before { background: url(b-nuclear-plant.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Nuclear Fission"] { background-image: url(b-nuclear-plant.webp); }
+button.row[data-act=study][data-name="Synthetic Materials"]::before { background: url(t-mass-production.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Synthetic Materials"] { background-image: url(t-mass-production.webp); }
+button.row[data-act=study][data-name="Telecommunications"]::before { background: url(b-network-hub.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Telecommunications"] { background-image: url(b-network-hub.webp); }
 button.row[data-act=study][data-name="Satellites"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Satellites"] { background-image: url(t-spaceflight.webp); }
 button.row[data-act=study][data-name="Guidance Systems"]::before { background: url(t-rocketry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Guidance Systems"] { background-image: url(t-rocketry.webp); }
-button.row[data-act=study][data-name="Lasers"]::before { background: url(t-printing.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Lasers"] { background-image: url(t-printing.webp); }
-button.row[data-act=study][data-name="Composites"]::before { background: url(t-metal-casting.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Composites"] { background-image: url(t-metal-casting.webp); }
+button.row[data-act=study][data-name="Lasers"]::before { background: url(b-laser-defence.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Lasers"] { background-image: url(b-laser-defence.webp); }
+button.row[data-act=study][data-name="Composites"]::before { background: url(unit-modern-armour.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Composites"] { background-image: url(unit-modern-armour.webp); }
 button.row[data-act=study][data-name="Stealth Technology"]::before { background: url(unit-jet-bomber.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Stealth Technology"] { background-image: url(unit-jet-bomber.webp); }
 button.row[data-act=study][data-name="Robotics"]::before { background: url(b-cybernetics-lab.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
@@ -152,16 +152,16 @@ button.row[data-act=study][data-name="Seasteads"]::before { background: url(b-fl
 #tree i.art[data-tech="Seasteads"] { background-image: url(b-floating-farm.webp); }
 button.row[data-act=study][data-name="Advanced AI"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Advanced AI"] { background-image: url(t-spaceflight.webp); }
-button.row[data-act=study][data-name="Advanced Power Cells"]::before { background: url(t-astronomy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Advanced Power Cells"] { background-image: url(t-astronomy.webp); }
-button.row[data-act=study][data-name="Cybernetics"]::before { background: url(t-steam-power.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Cybernetics"] { background-image: url(t-steam-power.webp); }
+button.row[data-act=study][data-name="Advanced Power Cells"]::before { background: url(t-electricity.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Advanced Power Cells"] { background-image: url(t-electricity.webp); }
+button.row[data-act=study][data-name="Cybernetics"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Cybernetics"] { background-image: url(t-spaceflight.webp); }
 button.row[data-act=study][data-name="Smart Materials"]::before { background: url(t-metal-casting.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Smart Materials"] { background-image: url(t-metal-casting.webp); }
 button.row[data-act=study][data-name="Predictive Systems"]::before { background: url(b-data-centre.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Predictive Systems"] { background-image: url(b-data-centre.webp); }
-button.row[data-act=study][data-name="Offworld Mission"]::before { background: url(t-rifling.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Offworld Mission"] { background-image: url(t-rifling.webp); }
+button.row[data-act=study][data-name="Offworld Mission"]::before { background: url(t-guilds.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Offworld Mission"] { background-image: url(t-guilds.webp); }
 button.row[data-act=study][data-name="Future Technology"]::before { background: url(b-arcology.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Future Technology"] { background-image: url(b-arcology.webp); }
 button.row[data-act=study][data-name="Spaceflight"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }

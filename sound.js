@@ -9,7 +9,7 @@ export const createSound = () => {
   let ctx = null, out = null, hall = null, music = null, stage = null, land = null, piece = null, worker = null, timer = 0, offline = false
   const parts = { music: 1, moments: 1, land: 1 }
   let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, told = false, quiet = false, warred = false
-  let queue = [], musicAt = 0, bigAt = 0, ending = null, finished = null, live = [], foe = null, racing = 0, held = null
+  let queue = [], musicAt = 0, bigAt = 0, ending = null, finished = null, live = [], foe = null, racing = 0, held = null, ready = false
   const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
   const buffers = new Map(), own = new Map(), running = {}, recent = {}
   const next = { bird: 0, cricket: 0, hammer: 0 }
@@ -131,7 +131,8 @@ export const createSound = () => {
   const begin = (kind, at) => {
     if (piece) {
       const old = piece
-      fade(old, 0, at, .9)
+      for (const event of queue) if (event[0] < at) note(event, old)
+      fade(old, 0, kind === 'relief' ? at - 3 : at, kind === 'relief' ? 1.6 : .9)
       setTimeout(() => [old.dry, old.wet].forEach((g) => g.disconnect()), (at - ctx.currentTime + 6) * 1000)
     }
     if (kind === 'relief') warred = false
@@ -279,6 +280,8 @@ export const createSound = () => {
     })
     loud()
     if (offline) return
+    const loading = ctx
+    finished.then(() => ready = ctx === loading)
     for (const type of ['visibilitychange', 'pointerup', 'keydown']) document.addEventListener(type, rest, true)
     timer = setInterval(tick, 120)
     rest()
@@ -298,6 +301,7 @@ export const createSound = () => {
     ctx = out = hall = mix = music = stage = land = piece = ending = finished = null
     queue = []
     live = []
+    ready = false
     musicAt = bigAt = duckedUntil = 0
     Object.assign(marks, { fights: [], foughtAt: -9, movedAt: -9, blowAt: -9, landAt: -9 })
     sounding = []
@@ -365,7 +369,7 @@ export const createSound = () => {
       if (seen.leader >= 0) foe = seen.leader % nations.length
       if (offline && ctx && buffers.size) layer()
     },
-    play: (cue, winner, side = 0) => {
+    play: function play(cue, winner, side = 0) {
       if (!ctx || !offline && ctx.state !== 'running') return
       const brief = !!cue?.endsWith(' short'), name = brief ? cue.slice(0, -6) : cue
       const now = ctx.currentTime + .03
@@ -381,6 +385,11 @@ export const createSound = () => {
         told = true
         begin(name === 'theme' ? 'theme' : name.slice(0, -6), now)
         if (offline) for (const event of queue.splice(0)) note(event, piece)
+        return
+      }
+      if (!offline && !ready) {
+        const same = ctx, since = ctx.currentTime
+        finished.then(() => ctx === same && ctx.currentTime - since < 6 && play(cue, winner, side))
         return
       }
       const closing = ['victory', 'domination', 'defeat', 'space won', 'space lost'].includes(name)

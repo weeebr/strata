@@ -1,6 +1,6 @@
 import { openPedia } from './pedia.js'
-import { actions } from './actions.js'
-import { draw, drawMarks, inSight, spot } from './hud.js'
+import { actions, unitKey } from './actions.js'
+import { draw, drawLabels, drawMarks, drawSide, inSight, spot } from './hud.js'
 import { catchUp } from './link.js'
 import { passBy, wake } from './moments.js'
 import { lensKeys, nextLens } from './lens.js'
@@ -115,8 +115,14 @@ $("map").addEventListener("pointerup", (e) => {
     leave();
     if (!mouse) return;
   }
-  const key = drag.key && labels.has(drag.key) ? drag.key : null;
-  const hex = key ? labels.get(key).hex : game.world.pick(e.clientX, e.clientY);
+  const held = drag.key && labels.has(drag.key) ? drag.key : null;
+  const key = held?.startsWith("advice") ? null : held;
+  const hex = held ? labels.get(held).hex : game.world.pick(e.clientX, e.clientY);
+  if (held && !key && !mouse && game.advice !== hex) {
+    game.advice = hex;
+    drawSide();
+    return drawLabels();
+  }
   if (game.drop || drag.button === 2) order(hex);
   else if (!mouse) tap(hex, key);
   else if (game.nudged === game.sel || !marked(hex)) select(hex, key);
@@ -410,7 +416,8 @@ addEventListener("keydown", (e) => {
   if (key === "Enter" || key === " ") {
     if (onControl && !e.shiftKey) return;
     e.preventDefault();
-    if (!e.repeat) press(e.shiftKey && key === "Enter");
+    const skip = key === " " && $("side").querySelector("[data-verb=skip]");
+    if (!e.repeat) skip ? skip.click() : press(e.shiftKey && key === "Enter");
     return;
   }
   if (e.target.closest("input, select")) return;
@@ -445,29 +452,18 @@ addEventListener("keydown", (e) => {
       game.world.zoom(1.18);
       break;
     case "n":
+    case ".":
       nextIdle();
       break;
     case "b":
     case "f":
     case "x":
     case "z":
+    case "h":
     case "r":
     case "u":
     case "Delete":
-      if (!e.repeat)
-        $("side")
-          .querySelector(
-            {
-              b: "[data-verb=found]",
-              f: "[data-verb=fortify]",
-              x: "[data-verb=skip]",
-              z: "[data-verb=sleep]",
-              r: "[data-verb=explore]",
-              u: "[data-verb=upgrade]",
-              Delete: "[data-act=disband]",
-            }[key],
-          )
-          ?.click();
+      if (!e.repeat) unitKey(key);
       break;
     default:
       return;

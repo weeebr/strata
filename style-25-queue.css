@@ -67,9 +67,9 @@ ol.queue li button .icon {
 
 @media (pointer: coarse) {
   ol.queue li button {
-    width: 40px;
-    min-width: 40px;
-    min-height: 40px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -85,4 +85,13 @@ ol.queue li button .icon {
 
 .waits::after {
   content: " \203a";
+}
+
+.head img.sheet-face {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #c9a45c;
+  border-radius: 10px;
+  object-fit: cover;
 }

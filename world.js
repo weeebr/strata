@@ -58,6 +58,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (hill) y += hill ** 2 * ((1 - Math.abs(2 * noise(x * 1.5 + 5, z * 1.5) - 1)) ** 2 * .44 - .12) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .07
     if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
     if (natural.size) y = land.shape(found, x, z, y)
+    const shoal = y < 0 ? Math.max(0, Math.min(1, (found.reduce((n, [t, w]) => rules.features[t.feature]?.name === 'Reef' ? n + w : n, 0) / sum - .5) * 4)) * Math.max(0, Math.min(1, (noise(x * 2.7, z * 2.7) - .34) * 5)) : 0
+    if (shoal) y = y * (1 - shoal) - shoal * (.02 + .08 * noise(x * 6, z * 6) ** 2)
     return y > 0 ? y + (noise(x * 1.6, z * 1.6 + 30) - .5) * .045 * Math.min(1, y * 10) : y
   }
 

@@ -263,6 +263,7 @@ export const moments = {
   'city-state met': { length: 1.8, weight: 1.05, beat: .25, lines: { reed: '@.55 D4 A4:.5 G4:.5 A4:3', harp: '@.45 D3+A3:2 G3+D4:3', wood: 'r:2 @.3 x' } },
   envoy: { length: 1.4, weight: 1, beat: .22, lines: { paper: '@.45 x', flute: 'r @.45 A5:.5 D6:2', harp: '@.45 D4 F#4 A4:2' } },
   'golden age': { length: 4.6, weight: 1.05, beat: .45, full: true, lines: { harp: '%.2 @.55 D3 A3 D4 F#4 A4 D5 F#5 A5', horns: 'r:2 @.65 D4 A4 D5:4', violins: 'r:3 @.45 F#5+A5:5^', choir: 'r:3 @.45 D3+A3+F#4:5^', timpani: 'r:2 @.55 D2' } },
+  'heroic age': { length: 5.4, weight: 1.1, beat: .45, full: true, lines: { drum: '@.5 x:.5 x:.5 x:.5 x:.5 @.8 x', trumpets: 'r:2 @.6 D4:.75 D4:.25 A4 D5:1 F#5 A5:4^', horns: 'r:2 @.65 D4 A4 D5 D4+A4+D5:5^', violins: 'r:5 @.5 F#5+A5+D6:5^', choir: 'r:4 @.55 D3+A3+D4+F#4:6^', timpani: 'r:2 @.6 D2~3 @.9 D2', cymbal: 'r:5 @.7 x' } },
   'dark age': { length: 4.2, weight: 1.05, beat: .55, full: true, lines: { muted: '@.55 D3+A3:2 D3+A#3:2 C#3+G3:3', cellos: '@.45 D2+A2:4 A#1+F2:3', choir: 'r:2 @.3 D3+F3:4^', tamtam: '@.3 x' } },
   pillage: { length: 2.4, weight: 1.1, beat: .25, lines: { wood: '@.85 x:.5 x:.5 x @.6 x:.5 x:1.5', paper: 'r:1.5 @.7 x:.4 x:.3 x:.5 x:.3 x:.6 x', leather: 'r @.55 x r @.4 x', taiko: '@.6 x r:2 @.4 x', basses: 'r:2 @.5 D2:1 C2:4' } },
   'peace bought': { length: 2.8, weight: 1.1, beat: .3, lines: { metal: '@.4 x:.5 @.3 x:.5 x:.4 @.45 x', harp: 'r:2 %.3 @.55 G3 B3 D4 A3 D4 F#4:3', violins: 'r:2 @.3 B4+D5:1 A4+D5:4^', cellos: 'r:2 @.35 G2+D3:1 D2+A2:4' } },

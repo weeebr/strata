@@ -44,12 +44,17 @@ export const sceneryWorld = (live) => {
     const wet = t.terrain <= lake, city = live.cityAt.get(h)
     const heading = Math.floor(roll(0, 50) * 6) * Math.PI / 3, along = (x, z) => [X[h] + Math.cos(heading) * x + Math.sin(heading) * z, Z[h] - Math.sin(heading) * x + Math.cos(heading) * z]
     land.furnish(h, { put, heightOf, roll })
+    const feature = rules.features[t.feature]?.name
+    const steam = (dx, dz, up, size) => { for (let j = 0; j < 5; j++) put('plume', X[h] + dx, Z[h] + dz, size - j * .12, 0, { y: heightOf(X[h] + dx, Z[h] + dz) + up + j * .05, phase: j / 5, range: 1 }) }
     if (wet) {
+      if (feature === 'Reef') for (let i = 0; i < 12; i++) { const [x, z] = spot(i, 80, .62); put('coral', x, z, 1.3 + roll(i, 81) * .8, roll(i, 82) * 6, { y: .003 }) }
       if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
       if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
       if (work === 'Offshore Oil Rig') { put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 }); put('derrick', X[h], Z[h], 1.4, heading, { y: .16 }) }
       if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.34, .18, .5, 1], [.3, -.22, -2.2, .85], [.16, .36, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size, heading + turn, { mode: 8, y: .01, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .5, turn) }
-      else if (t.owner >= 0 && t.terrain === coast && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
+      if (work === 'Offshore Wind Farm') for (const [dx, dz] of [[-.4, .12], [.02, -.34], [.38, .16]]) { put('pile', X[h] + dx, Z[h] + dz, 1, 0, { y: 0 }); put('turbine', X[h] + dx, Z[h] + dz, .95, -1.25, { y: .07, phase: roll(dx > 0 ? 2 : 1, 62) }) }
+      if (work === 'Fishing Boats') put('net', X[h] - .06, Z[h] - .02, 1.7, heading, { y: .006 })
+      else if (t.owner >= 0 && t.terrain === coast && work !== 'Offshore Wind Farm' && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
       if (roll(0, 22) < .16) for (let i = 0; i < 3; i++) put('bird', X[h] + i * .09, Z[h] + i * .05, .9, 0, { mode: 4, range: .5 + i * .06, y: .55 + i * .05, phase: roll(1, 22) + i * .004 })
       return out
     }
@@ -171,6 +176,8 @@ export const sceneryWorld = (live) => {
     if (t.feature === rainforest) { stands(['jungle', 'kapok', 'jungle', 'palm'], work ? 5 : 11); if (roll(0, 48) < .5) for (let i = 0; i < 2; i++) put('bird', X[h], Z[h], .8, 0, { mode: 4, range: .45, y: .85, tint: white, phase: roll(2, 48) + i * .01 }) }
     if (t.feature === marsh) { trees(['reeds', 'reeds', 'reeds', 'bush', 'lily'], 34, .95, 1.15); if (roll(0, 49) < .5) put('bird', X[h], Z[h], .9, 0, { mode: 4, range: .4, y: .5 }) }
     if (t.feature === oasis) { trees(['palm'], 9, .55, .75); trees(['bush'], 7, .6, .6) }
+    if (feature === 'Geothermal Fissure' && !work) { put('fissure', X[h], Z[h], 1.6, heading); steam(-.08, .02, .05, 2.3); steam(.12, -.05, .06, 1.6) }
+    if (work === 'Geothermal Plant') { steam(.135, -.12, .2, 1.7); steam(.255, -.12, .2, 1.5) }
     if (t.feature === 5) { trees(['reeds', 'bush', 'lily', 'bush'], work ? 6 : 16, .55, .8) }
     if (work === 'Farm' || work === 'Plantation') {
       const lay = Math.floor(roll(1, 50) * 3), [home, stack, idle] = [[[.55, .02], [.05, .05], [-.4, -.3]], [[-.5, .2], [.2, -.25], [.3, .35]], [[.1, -.55], [-.25, .15], [.35, .2]]][lay]

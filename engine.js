@@ -27,7 +27,7 @@ export const boot = async (module) => {
       crypto.getRandomValues(new Uint8Array(memory.buffer, at, length))
       return 0
     },
-    proc_exit: () => { throw new Error('the engine stopped') },
+    proc_exit: () => { throw new Error('The game stopped. Reload the page to go on.') },
   }
   const imports = Object.fromEntries(WebAssembly.Module.imports(module).map(({ name }) => [name, wasi[name] ?? (() => 8)]))
   const { exports } = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: imports })

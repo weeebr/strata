@@ -6,6 +6,7 @@ import { $, bad, fill, floats, game, idle, itemName, keep, labels, logged, narro
 import { hideHint, learn } from './panels.js'
 import { drawMain, order, refuse } from './play.js'
 import { hasEnded, openEnd, otherName, pairing } from './screens.js'
+import { rewards } from './reward.js'
 
 export const link = { pending: new Set(), back: [], boot: null }
 
@@ -112,6 +113,7 @@ export const receive = (state) => {
   if (['offer', 'land'].includes(game.sel?.kind) && !ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'offer' ? 'offer' : 'buyable']?.length) game.sel = null
   const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 'nation'].includes(p.kind) && !before.picks?.some((q) => q.kind === p.kind && q.hex === p.hex && q.nation === p.nation)) ?? -1 : -1
   if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: state.picks[town].kind }
+  rewards(state, before)
   game.drop = null
   game.armed = game.aim = -1
   if (game.motion) game.motion.then(() => game.state === state && showMoment(state, before))

@@ -33,15 +33,11 @@ export const askAt = (unit, hex, words, other, why = '') => {
   const top = Math.max(...['status', 'feed'].map((id) => box(id)?.bottom ?? 0), 0) + 8
   const sheet = box('side'), button = box('main')
   const floor = sheet && sheet.width > innerWidth * .6 ? sheet.top - 8 : innerHeight - 8
-  let left = Math.min(Math.max(8, area.left + x - wide / 2), innerWidth - wide - 8)
-  let above = area.top + y - tall - ({ city: 76, unit: 56 }[other.kind] ?? 28)
-  if (above < top) above = area.top + y + 28
-  above = Math.max(top, Math.min(above, floor - tall))
-  for (const taken of [button, sheet]) {
-    if (!taken || left + wide <= taken.left || left >= taken.right || above + tall <= taken.top || above >= taken.bottom) continue
-    if (taken.left - wide - 8 >= 8) left = taken.left - wide - 8
-    else above = taken.top - tall - 8
-  }
+  const tx = area.left + x, ty = area.top + y, up = ty - tall - ({ city: 76, unit: 56 }[other.kind] ?? 28)
+  const taken = [button, sheet, document.querySelector('.badge.picked span')?.getBoundingClientRect(), { left: tx - 20, right: tx + 20, top: ty - 20, bottom: ty + 20 }, ...[...document.querySelectorAll('.banner > *')].map((e) => e.getBoundingClientRect())].filter(Boolean)
+  const places = [[tx - wide / 2, up], [tx - wide / 2, ty + 28], [tx - wide - 36, ty - tall / 2], [tx + 36, ty - tall / 2], ...taken.flatMap((t) => [[tx - wide / 2, t.top - tall - 8], [tx - wide / 2, t.bottom + 8], [t.left - wide - 8, ty - tall / 2], [t.right + 8, ty - tall / 2]])]
+    .map(([l, t]) => [Math.max(8, Math.min(l, innerWidth - wide - 8)), Math.max(top, Math.min(t, floor - tall))])
+  const [left, above] = places.find(([l, t]) => taken.every((r) => l + wide <= r.left || l >= r.right || t + tall <= r.top || t >= r.bottom)) ?? places[0]
   card.style.left = `${left}px`
   card.style.top = `${above}px`
 }

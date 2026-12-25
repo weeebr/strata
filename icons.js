@@ -194,6 +194,9 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
       <symbol id="i-close" viewBox="0 0 24 24">
         <path d="M6 6l12 12M18 6L6 18" />
       </symbol>
+      <symbol id="i-news" viewBox="0 0 24 24">
+        <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+      </symbol>
       <symbol id="i-capital" viewBox="0 0 24 24">
         <path
           fill="currentColor"

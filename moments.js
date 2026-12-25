@@ -1,9 +1,11 @@
 import { $, actor, css, cues, eras, fill, game, narrow, nationName, noUnlocks, ownCities, sound, touched, leaderOf } from './page.js'
-import { drawHint, drawNews, effect, hideHint } from './panels.js'
+import { drawHint, drawNews, effect, hideHint, newsFolded } from './panels.js'
 import { pointers } from './input.js'
 import { openLeader } from './leader.js'
 import { capitalsHeld, openNations } from './screens.js'
 import { openResearch, unlocks } from './tree.js'
+import { emergencyMoments } from './emergency.js'
+import standIns from './pictures.js'
 
 export const showMoment = (state, before, asked) => {
   if (game.sim || before?.run !== state.run || state.ending) return clearMoments()
@@ -17,7 +19,7 @@ export const showMoment = (state, before, asked) => {
   const span = game.rules.tuning.ageTurns, ageNumber = (s) => Math.floor((s.turn - 1) / span) + 1
   const dawn = span && state.nations[0].age !== undefined && ageNumber(state) > 1 && (asked || ageNumber(state) > ageNumber(before))
   const last = before.turn < state.turns - 10 && state.turn >= state.turns - 10
-  const found = greatMoments(state, before)
+  const found = [...greatMoments(state, before), ...emergencyMoments(state, before)]
   if (last) {
     const rival = state.nations.map((n, i) => i).filter((i) => i && state.nations[i].score >= 0 && state.nations[i].alive).sort((a, b) => state.nations[b].score - state.nations[a].score)[0]
     const lead = rival && mine.score - state.nations[rival].score
@@ -28,8 +30,8 @@ export const showMoment = (state, before, asked) => {
     const headline = `${eras[Math.min(ageNumber(state), eras.length) - 1]} ${['Dark', 'Normal', 'Golden', 'Heroic'][age + 1]} Age`
     const sentence = ['Hard times. Your dedication earns deeds, the way back up.', 'Your dedication earns deeds towards a golden age.', 'Your dedication pays its bonus for the whole age.', 'Your people rise again: two dedications, both pay their bonus.'][age + 1]
     const gifts = { Monumentality: ['A deed for each building finished', 'Builders move 2 further; Builders and Settlers bought 30% cheaper'], 'Free Inquiry': ['A deed for each eureka', 'Eurekas give 10% more; Library and University +1 science'], 'Pen, Brush and Voice': ['A deed for each inspiration', 'Inspirations give 10% more; every city +2 culture'], 'Reform the Coinage': ['A deed for each trade route sent', 'Routes cannot be cut; every route +3 gold'], 'Heartbeat of Steam': ['2 deeds for each late building', '10% production towards wonders of the age'], 'To Arms': ['A deed for each unit beaten', 'Soldiers built 15% faster'], 'Sky and Stars': ['A deed for each technology of the latest era', 'Technologies of the latest era 10% cheaper'], 'Hic Sunt Dracones': ['3 deeds for each natural wonder found', 'Ships move 2 further; cities founded across the water from your capital start with 3 more citizens'], 'Automaton Warfare': ['A deed for each unit your Giant Death Robots beat', 'A Giant Death Robot in your capital and Uranium of your own'] }
-    const picks = (state.turn - 1) % span >= 5 ? '' : (game.rules.dedications ?? []).map((d, i) => ageNumber(state) >= d.from && ageNumber(state) <= d.to && (!state.nations[0].vowed || state.nations[0].vows >> i & 1) ? fill('dedication', { i, picked: !!(state.nations[0].vows >> i & 1), art: `ded-${d.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}`, name: d.name, gift: gifts[d.name]?.[age > 0 ? 1 : 0] ?? '' }).replace(state.nations[0].vowed ? ' data-act="vow"' : '', '') : '').join('')
-    found.push({ id: 16, age: ['dark', 'normal', 'golden', 'heroic'][age + 1], scene: `m-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-age`, owner: 0, symbol: 'culture', headline, sentence, numbers: asked || !(deeds >= 0) ? '' : `Your deeds: ${deeds}.${short > 0 && age < 1 ? ` ${short} more would have made it golden.` : ''}`, picks, time: picks ? 60000 : 8000, cue: age > 0 ? 'golden age' : age < 0 ? 'dark age' : 'era' })
+    const picks = (state.turn - 1) % span >= 5 ? '' : (game.rules.dedications ?? []).map((d, i) => ageNumber(state) >= d.from && ageNumber(state) <= d.to && (!state.nations[0].vowed || state.nations[0].vows >> i & 1) ? fill('dedication', { i, picked: !!state.nations[0].vowed && !!(state.nations[0].vows >> i & 1), art: `ded-${d.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}`, name: d.name, gift: gifts[d.name]?.[age > 0 ? 1 : 0] ?? '' }).replace(state.nations[0].vowed ? ' data-act="vow"' : '', '') : '').join('')
+    found.push({ id: 16, age: ['dark', 'normal', 'golden', 'heroic'][age + 1], scene: `m-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-age`, owner: 0, symbol: 'culture', headline, sentence, numbers: asked || !(deeds >= 0) ? '' : `Your deeds: ${deeds}.${short > 0 && age < 1 ? ` ${short} more would have made it golden.` : ''}`, picks, time: picks ? 60000 : 8000, cue: age > 1 ? 'heroic age' : age > 0 ? 'golden age' : age < 0 ? 'dark age' : 'era' })
   }
   if (era(state) > era(before)) {
     const tech = game.rules.techs[state.techs.find((t) => game.rules.techs[t].era === era(state))]
@@ -44,7 +46,8 @@ export const showMoment = (state, before, asked) => {
   if (marvel) {
     const [, hex, value] = marvel, { name, own, beside } = game.rules.naturalWonders[value]
     const gives = (yields) => yields?.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
-    found.push({ id: 17, symbol: 'scout', owner: 0, hex, headline: name, sentence: 'Your people found a natural wonder.', numbers: [gives(own) && `${gives(own)} on it`, gives(beside) && `${gives(beside)} beside it`].filter(Boolean).join(' \u00b7 '), time: 6000 })
+    const painting = standIns[`scene-nw-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
+    found.push({ id: 17, stage: !!painting, scene: painting, symbol: 'scout', owner: 0, hex, headline: name, sentence: 'Your people found a natural wonder.', numbers: [gives(own) && `${gives(own)} on it`, gives(beside) && `${gives(beside)} beside it`].filter(Boolean).join(' \u00b7 '), time: 6000 })
   }
   if (gift && localStorage.village !== String(state.run)) {
     localStorage.village = state.run
@@ -59,7 +62,7 @@ export const showMoment = (state, before, asked) => {
     endMoment()
     return present(found.find((m) => m.id === 16))
   }
-  const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 1: 2, 3: 2, 4: 2, 6: 2, 10: 2, 12: 2, 15: 2, 17: 2, 2: 3, 7: 3 }
+  const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 1: 2, 3: 2, 4: 2, 6: 2, 10: 2, 12: 2, 15: 2, 17: 2, 19: 1, 2: 3, 7: 3 }
   game.waiting = [...game.waiting, ...found.map((m) => ({ ...m, rank: rank[m.id], turn: state.turn }))].sort((a, b) => a.rank - b.rank)
   if (game.moment && game.waiting[0]?.picks && !game.moment.picks) endMoment()
 }
@@ -87,6 +90,7 @@ const present = (moment) => {
   Object.assign(el.dataset, { id: moment.id, owner: moment.owner, age: moment.age ?? '' })
   el.classList.toggle('short', short)
   el.classList.toggle('stage', stage)
+  el.classList.toggle('large', !!moment.large)
   el.classList.toggle('big', !short && !stage && moment.time >= 8000)
   el.classList.toggle('painted', !!moment.scene && !short)
   if (moment.scene && !short) el.querySelector('.scene').src = `${moment.scene}.webp`
@@ -120,10 +124,16 @@ const present = (moment) => {
 const held = () => !game.state || game.sim || game.busy || game.walking || game.allNews || game.error || game.armed >= 0 || pointers.size || performance.now() < game.breath || !$('choice').hidden || document.querySelector('dialog[open], #menu:popover-open') || narrow.matches && $('side').classList.contains('full')
 
 setInterval(() => {
+  if (game.state && $('news').classList.contains('folded') !== newsFolded()) drawNews()
   if (!game.moment) return game.waiting.length && !held() ? present(game.waiting.shift()) : null
   const waits = $('moment').matches(':hover') || document.querySelector('dialog[open]') || narrow.matches && $('side').classList.contains('full')
   if (!waits && !game.moment.picks && !(game.moment.stays && $('moment').classList.contains('stage')) && (game.moment.left -= 250) <= 0) endMoment()
 }, 250)
+
+export const dedicationDue = () => {
+  const s = game.state, span = game.rules.tuning.ageTurns, own = s.nations[0]
+  return !!span && s.turn > span && (s.turn - 1) % span < 5 && own.age !== undefined && !own.vowed && !!game.rules.dedications?.some((d) => { const age = Math.floor((s.turn - 1) / span) + 1; return age >= d.from && age <= d.to })
+}
 
 export const greatMoments = (state, before) => {
   const all = (kind, part) => state.news.filter(([k, , , text]) => k === kind && text.includes(part))
@@ -162,10 +172,11 @@ export const greatMoments = (state, before) => {
     const points = game.rules.tuning.moonPoints + game.rules.tuning.scorePerWonder, left = `${state.turns - state.turn} turns remain`
     const home = state.cities.find((c) => c.owner === 0 && c.built.includes(value))
     const art = `b-${name.toLowerCase().replace(/'/g, '').replace(/ /g, '-')}`
+    const painting = standIns[`scene-w-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
     const town = before.cities.find((c) => c.owner === 0 && c.item === 100 + value)
     if (victory) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
       : { id: 12, scene: 'm-space', owner: Math.max(0, owner), symbol: 'science', headline: `${who} stands on the Moon`, sentence: 'The whole world looked up, to them.', numbers: `+${points} points for ${owner > 0 ? who : 'them'} \u00b7 ${left}`, time: 6000 })
-    else found.push(owner === 0 ? { id: 5, stage: true, face: `url(${art}.webp)`, scene: art, owner, symbol: 'culture', hex, headline: name, sentence: `${who} has raised it for all time.`, numbers: [gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 }
+    else found.push(owner === 0 ? { id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `${who} has raised it for all time.`, numbers: [gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 }
       : { id: 6, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: town ? `${town.name} keeps the ${town.stock} production for other work.` : '', time: 6000 })
   }
   const lost = state.news.find(([k]) => k === 5)

@@ -3,6 +3,26 @@
           top: calc(var(--top) + var(--s3));
           z-index: 3;
         }
+        #news.lone:not(.folded, .open) .more,
+        #news.folded li:not(.more) {
+          display: none;
+        }
+        #news.folded {
+          display: flex;
+          width: max-content;
+          align-self: flex-end;
+        }
+        #news.folded .more {
+          display: block;
+          width: auto;
+        }
+        #news.folded .more button {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--s1);
+          min-width: 56px;
+        }
         #moment:not(.stage) .go,
         #moment.painted:not(.stage) .go {
           flex-direction: row;
@@ -67,11 +87,26 @@
         }
       }
       @media (max-height: 500px) {
+        body:has(#feed #moment:not([hidden], .stage)) #lens {
+          display: none;
+        }
         #moment.big:not(.stage) .scene {
           height: 64px;
         }
       }
+      @media (min-width: 701px) and (max-height: 500px) {
+        body #side:has([data-act="answer"]) {
+          width: 420px;
+        }
+      }
       @media (max-width: 700px) {
+        body #feed {
+          left: calc(60px + var(--sl));
+          width: auto;
+        }
+        #news.folded {
+          align-self: flex-start;
+        }
         body #feed:has(#moment.big:not([hidden])) {
           left: calc(var(--s2) + var(--sl));
         }

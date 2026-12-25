@@ -46,6 +46,10 @@
           box-shadow: none;
           text-align: left;
         }
+        #log .turns span > small {
+          display: block;
+          color: var(--quiet);
+        }
         #side h3:has(+ [data-act="route"])::after {
           display: none;
         }

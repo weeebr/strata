@@ -1,11 +1,12 @@
 import { askAt, closeChoice, eaten } from './choice.js'
 import { draw, drawMarks, drawPick, drawSide } from './hud.js'
 import { queue, say } from './link.js'
-import { endMoment } from './moments.js'
+import { dedicationDue, endMoment, showMoment } from './moments.js'
 import { $, fill, fine, game, idle, inTurns, itemName, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign } from './way.js'
-import { barsCity, buildSites, drawHover, drawNews, errand, freeTiles, minorAt, pending } from './panels.js'
+import { barsCity, buildSites, drawHover, drawNews, errand, minorAt, pending } from './panels.js'
+import { advice } from './sites.js'
 import { confirmThen, hasEnded, openEnd, otherName, pairWait } from './screens.js'
 import { dropAt, warAsk } from './war.js'
 import { culture, fits, openGovernment, openResearch, turnsToLearn } from './tree.js'
@@ -38,7 +39,7 @@ export const asks = (u) => idle(u) && !useless(u) && !u.exploring && !!(u.reach?
 
 export const useless = (u) => {
   const { name } = game.rules.units[u.type]
-  return !u.improve?.length && !u.chores?.length && !u.found && (name === 'Builder' ? errand(u) < 0 : name === 'Settler' && !!barsCity(u.hex) && errand(u) < 0)
+  return !u.improve?.length && !u.chores?.length && !u.found && name === 'Builder' && errand(u) < 0
 }
 
 const striking = () => ownCities().filter((c) => c.strikes.length && !game.passed.has(`strike${c.id}:${game.state.turn}`))
@@ -66,6 +67,7 @@ export const nextStep = () => {
   const city = ownCities().filter((c) => c.item < 0 && c.options.length).sort((a, b) => near(a.hex) - near(b.hex))[0]
   if (city) return { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex) }
   if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => openResearch() }
+  if (dedicationDue()) return { label: 'Choose dedication', run: () => showMoment(s, s, true) }
   const civic = civicStep()
   if (civic) return civic
   const trader = routeStep()
@@ -81,11 +83,11 @@ export const nextStep = () => {
   if (unit) {
     const sel = { kind: 'unit', id: unit.id, type: unit.type, owner: 0 }
     const kind = game.rules.units[unit.type]
-    if (unit.id !== selectedUnit()?.id) return { label: unit.improve?.length || !['civil', 'scout'].includes(kind.class) ? 'Unit needs orders' : unit.found ? 'Settle or move' : errand(unit) >= 0 ? kind.name === 'Builder' ? 'Go to build' : 'Go to a city place' : `Move ${kind.name}`, sel, hex: unit.hex, run: () => choose(sel, unit.hex) }
+    if (unit.id !== selectedUnit()?.id) return { label: unit.improve?.length || !['civil', 'scout'].includes(kind.class) ? 'Unit needs orders' : unit.found ? 'Settle or move' : errand(unit) >= 0 ? 'Go to build' : `Move ${kind.name}`, sel, hex: unit.hex, run: () => choose(sel, unit.hex) }
     if (unit.found && !afloat(unit.hex)) return { label: 'Found city', sel, hex: unit.hex, run: () => say([verbs.found, unit.id, 0]) }
     if (kind.name === 'Builder' && unit.improve?.length === 1) return { label: `Build ${game.rules.improvements[unit.improve[0]].name.toLowerCase()}`, sel, hex: unit.hex, run: () => say([verbs.improve, unit.id, unit.improve[0]]) }
     const site = errand(unit)
-    if (site >= 0 && !game.passed.has(`sent${unit.id}:${s.turn}:${site}`)) return { label: kind.name === 'Builder' ? 'Go to build' : 'Go to a city place', sel, hex: unit.hex, run: () => {
+    if (site >= 0 && !game.passed.has(`sent${unit.id}:${s.turn}:${site}`)) return { label: 'Go to build', sel, hex: unit.hex, run: () => {
       game.passed.add(`sent${unit.id}:${s.turn}:${site}`)
       say(['go', unit.id, site])
     } }
@@ -295,7 +297,10 @@ export const choose = (sel, hex) => {
 }
 
 const keepCitizen = (hex) => {
-  if (!game.state.ending && selectedCity()?.swap?.includes(hex)) return say([verbs.swap, game.sel.id, hex])
+  if (!game.state.ending && selectedCity()?.swap?.includes(hex)) return say([verbs.swap, game.sel.id, hex]).then(() => {
+    game.swapped = game.error ? '' : selectedCity()?.name
+    drawSide()
+  })
   if (!game.state.ending && game.tiles[hex]?.city === game.sel.id && selectedCity()?.hex !== hex) return say([verbs.citizen, game.sel.id, hex])
   game.manage = -1
   draw()
@@ -408,10 +413,13 @@ export const tap = (hex, key) => {
   }
   if (mine && unit.goal >= 0 && (key ? key === `u${unit.id}` : hex === unit.hex)) return say(['go', unit.id, unit.hex])
   if (key) {
-    if (game.sel?.kind[0] === key[0] && game.sel.id === +key.slice(1)) return leave()
-    const id = +key.slice(1)
+    const id = +key.slice(1), held = game.sel?.kind[0] === key[0] && game.sel.id === id
     const u = key[0] === 'u' && game.state.units.find((x) => x.id === id)
-    return choose(u ? { kind: 'unit', id, type: u.type, owner: u.owner } : { kind: 'city', id }, -1)
+    const home = u?.owner === 0 && game.state.cities.find((c) => c.hex === u.hex && c.owner === 0)
+    if (held && !home) return leave()
+    if (!held) choose(u ? { kind: 'unit', id, type: u.type, owner: u.owner } : { kind: 'city', id }, -1)
+    if (home) askAt(u, u.hex, null, { kind: 'city', id: home.id })
+    return
   }
   if (game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? leave() : choose({ kind: 'tile', hex }, -1)
@@ -462,7 +470,7 @@ export const marked = (hex) => {
 export const goldDots = (unit) => {
   if (game.dots?.state === game.state && game.dots.id === unit.id && game.dots.hex === unit.hex) return game.dots.hexes
   const { name } = game.rules.units[unit.type]
-  const hexes = unit.owner === 0 && !unit.found && name === 'Settler' ? freeTiles(unit).map((t) => t.hex)
+  const hexes = unit.owner === 0 && name === 'Settler' ? advice(unit).map((s) => s.hex)
     : unit.owner === 0 && !unit.improve?.length && name === 'Builder' ? buildSites().filter((x) => x.known).map((x) => x.hex) : []
   game.dots = { state: game.state, id: unit.id, hex: unit.hex, hexes }
   return hexes

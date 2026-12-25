@@ -1,8 +1,10 @@
 import { $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, narrow, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields } from './page.js'
 import { drawDeal } from './deal.js'
+import { askedHead, askedText } from './emergency.js'
 import { queueList } from './queue.js'
 import { afloat } from './sea.js'
 import { frontier, gap, goldDots, hostile, neighbours, route } from './play.js'
+import { advice } from './sites.js'
 import { arrival, turnsAlong, wayTo } from './way.js'
 
 export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
@@ -51,7 +53,7 @@ export const askPanel = () => {
   const named = game.state.nations[pick?.nation]?.type >= 0 && nationName(pick.nation)
   const title = pick ? { village: 'Village', camp: 'Raider camp', town: 'Taken town', emergency: 'Emergency', promise: 'Your promise' }[pick.kind] ?? (named || 'Travellers') : city.name
   const notes = { nation: [`You see their capital. No war from them until turn ${game.state.turn + 30}.`, 'You learn no more for now.'] }[pick?.kind]
-  const text = pick ? pick.text : kind === 'offer' ? `${city.name} can take more land. Choose a tile.` : `${game.state.tilePrice} gold each. Choose a tile.`
+  const text = pick ? askedText(pick) : kind === 'offer' ? `${city.name} can take more land. Choose a tile.` : `${game.state.tilePrice} gold each. Choose a tile.`
   const rows = pick ? pick.options.map((o, k) => {
     if (!o.name) return ''
     const why = !o.suggested && o.gold < 0 ? game.rules.techs.some((t, i) => game.state.techs.includes(i) && o.name.startsWith(`Learn ${t.name} (`)) ? 'Already known' : barred(-o.gold, ['nation', 'trade'].includes(pick.kind) ? pick.nation : -1) : ''
@@ -63,7 +65,7 @@ export const askPanel = () => {
     const type = game.state.nations[pick.nation].type, ruler = leaderOf(pick.nation)
     return fill('meet-card', { art: `${type < 6 ? 'figure' : 'portrait'}-${type}`, name: named || 'A distant people', ruler: ruler ? `${ruler.name}, ${ruler.years}` : '', greeting: ruler?.lines.met ?? 'Greetings, stranger.', text, rows: rows.join('') })
   }
-  return fill('ask-panel', { head: fill('head', { title }), text, rows: rows.join('') })
+  return fill('ask-panel', { head: pick ? askedHead(pick, title) : fill('head', { title }), text, rows: rows.join('') })
 }
 
 export const tileName = (t) => {
@@ -119,7 +121,7 @@ export const unitPanel = (u) => {
   const site = u.owner === 0 ? errand(u) : -1
   if (site >= 0) {
     const turns = turnsAlong(u, route(u.hex, site))
-    orders.push(fill('order-on', { verb: 'goto', sign: 'goto', b: site, label: `Go to ${kind.name === 'Builder' ? 'a tile to build' : 'a city place'}, ${turns ? inTurns(turns) : 'this turn'}` }))
+    orders.push(fill('order-on', { verb: 'goto', sign: 'goto', b: site, label: `Go to a tile to build, ${turns ? inTurns(turns) : 'this turn'}` }))
   }
   for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair (no charge)' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
   for (const [hex, kind] of u.pave ?? []) {
@@ -139,7 +141,7 @@ export const unitPanel = (u) => {
   if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
   if (!['civil', 'air'].includes(kind.class) && state !== 'rest' && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
   if (u.asleep || u.canSleep) orders.push(fill('order-on', { verb: 'sleep', sign: u.asleep ? 'wake' : u.health < 100 ? 'heal' : 'sleep', b: u.asleep ? 1 : 0, label: u.asleep ? 'Wake' : u.health < 100 ? 'Heal' : 'Sleep' }))
-  if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'goto', sign: 'stop', b: u.hex, label: 'Stop' }))
+  if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'halt', sign: 'stop', b: u.hex, label: 'Stop' }))
   if (!['civil', 'air'].includes(kind.class) && !u.exploring) orders.push(fill('order', { verb: 'explore', label: 'Explore' }))
   if (u.escort >= 0 || u.canLink) orders.push(fill('order', { verb: 'link', label: u.escort >= 0 ? 'Unlink escort' : 'Escort formation' }))
   if (idle(u)) orders.push(fill('order', { verb: 'skip', label: 'Skip turn' }))
@@ -147,8 +149,9 @@ export const unitPanel = (u) => {
   const way = u.goal >= 0 ? turnsAlong(u, route(u.hex, u.goal)) : 0
   const stopped = { enemy: 'It stopped: it saw an enemy.', healed: 'It is healthy again.', blocked: 'It stopped exploring because the way is blocked.', explored: 'It has explored all it can reach.' }[u.woke]
   const press = fine.matches ? 'Right-click' : 'Tap'
-  const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.class === 'scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'marked tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
-  const hint = u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped || word
+  const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.class === 'scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
+  const tip = narrow.matches && kind.name === 'Settler' && advice(u).find((s) => s.hex === game.advice)
+  const hint = tip ? `${tip.words}.${tip.hex === u.hex ? '' : ' Tap it again to go there.'}` : u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped || word
   const text = {
     can: afloat(u.hex) ? 'At sea. Cannot fight, and is weak against fire from land.' : hint,
     half: afloat(u.hex) ? 'At sea. Cannot fight, and is weak against fire from land.' : hint,
@@ -162,7 +165,7 @@ export const unitPanel = (u) => {
   const aimText = `${fine.matches ? 'Click' : 'Tap'} an outlined tile to drop it there. The red tiles are the blast.`
   const note = narrow.matches && !text && !aiming ? '' : fill('unit-state', { state, word: unitWord(u), text: aiming ? aimText : text, mark })
   const line = narrow.matches ? factLine([[`${mark} ${facts[0][0]}`, facts[0][1]], ...facts.slice(1)]) + meter(u.health, 100) : table
-  return fill('unit-panel', { head, table: line, note, found: blocked && fill('small', { text: site >= 0 || u.goal >= 0 || !barsCity(u.hex) ? blocked : `${blocked} No free place known. Send a scout to find one.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : ''), orders: orders.join('') })
+  return fill('unit-panel', { head, table: line, note, found: blocked && fill('small', { text: u.goal >= 0 || !barsCity(u.hex) || advice(u).length ? blocked : `${blocked} No good place known. Send a scout to find one.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : ''), orders: orders.join('') })
 }
 
 export const buildSites = () => {
@@ -190,35 +193,26 @@ export const idleBuilder = (hex) => {
   return next ? `Nothing to build yet: ${next.tech.name} lets you build a ${next.name}.` : 'Nothing left to build in your land. New land brings new work.'
 }
 
-export const freeTiles = (unit) => game.tiles.filter((t) => t && !water.includes(t.terrain) && gap(unit.hex, t.hex) < 7 && !barsCity(t.hex))
-
 export const errand = (u) => {
-  const { name } = game.rules.units[u.type]
-  const dots = name === 'Builder' ? new Set(goldDots(u)) : null
-  if (u.goal >= 0 || (dots ? !dots.size || dots.has(u.hex) : name !== 'Settler' || u.found || !barsCity(u.hex))) return -1
+  if (game.rules.units[u.type].name !== 'Builder') return -1
+  const dots = new Set(goldDots(u))
+  if (u.goal >= 0 || !dots.size || dots.has(u.hex)) return -1
   if (u.site !== undefined) return u.site
-  for (const o of dots ? ownUnits() : []) if (o.id !== u.id && game.rules.units[o.type].name === name) dots.delete(o.goal >= 0 ? o.goal : o.hex)
+  for (const o of ownUnits()) if (o.id !== u.id && game.rules.units[o.type].name === 'Builder') dots.delete(o.goal >= 0 ? o.goal : o.hex)
   const taken = new Set([...game.state.units, ...game.state.cities].filter((x) => x.owner !== 0).map((x) => x.hex))
   taken.add(u.hex)
   const foes = [...game.state.units.filter(hostile), ...game.tiles.filter((t) => t?.site > 1)]
   const danger = (hex) => foes.some((f) => gap(f.hex, hex) < 3.6)
   const open = frontier(u.hex)
-  let best = -1, value = -Infinity
   for (let at; (at = open.pop()) !== undefined;) {
-    if (dots?.has(at) && !danger(at)) return u.site = at
-    const round = neighbours(at)
-    if (!dots) {
-      const worth = [at, ...round].reduce((sum, h) => sum + (game.tiles[h] ? game.tiles[h].yields[0] * 2 + game.tiles[h].yields[1] + game.tiles[h].yields[2] / 2 : 0), 0)
-        + (game.tiles[at]?.river >= 0 || round.some((h) => [1, 2].includes(game.tiles[h]?.terrain)) ? 8 : 0) - open.cost * 3
-      if (worth > value && at !== u.hex && !barsCity(at) && !round.some((h) => game.tiles[h]?.owner > 0) && !danger(at)) [best, value] = [at, worth]
-    }
-    for (const hex of round) {
+    if (dots.has(at) && !danger(at)) return u.site = at
+    for (const hex of neighbours(at)) {
       if (taken.has(hex)) continue
       taken.add(hex)
       if (game.tiles[hex] && !water.includes(game.tiles[hex].terrain) && !danger(hex)) open.push(hex)
     }
   }
-  return u.site = best
+  return u.site = -1
 }
 
 export const barsCity = (hex) => {
@@ -458,6 +452,10 @@ export const spotOf = (at) => {
   return depth > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight && $('map').contains(document.elementFromPoint(x, y)) ? { left: x - 14, right: x + 14, top: y - 14, bottom: y + 14 } : null
 }
 
+const tight = matchMedia('(max-width: 700px), (max-height: 500px)')
+
+export const newsFolded = () => tight.matches && !game.allNews && !game.error && !!game.sel && !$('side').hidden && (game.sel.kind !== 'unit' || performance.now() > game.newsUntil || innerHeight <= 500 && $('legend').checkVisibility())
+
 export const drawNews = () => {
   const offers = game.state.ending ? [] : game.state.nations.flatMap((n, i) => n.offered && n.alive ? [[19, -4, 0, `${nationName(i)} offers peace.`]] : [])
   if (!game.state.ending) game.state.nations.forEach((n, i) => {
@@ -465,7 +463,15 @@ export const drawNews = () => {
   })
   const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => bad(b) - bad(a))]
   const list = sorted.map((entry) => fill(entry[1] === -1 ? 'news-line-off' : 'news-line', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: entry[4] === 'gold' ? 'spend' : { 17: 'deeds', 18: 'spend', 19: 'nations' }[entry[0]] ?? 'news', hex: entry[1], text: entry[3] }))
-  if (list.length > 1) list.push(fill('news-more', { label: game.allNews ? 'Show one line' : 'Show all news', face: game.allNews ? 'Less' : '+' + (list.length - 1) }))
+  const top = sorted[0]?.[3] ?? '', count = list.length
+  if (top !== game.newsTop) {
+    game.newsTop = top
+    game.newsUntil = performance.now() + Math.min(10000, Math.max(4000, 2000 + 300 * top.split(/\s+/).length))
+  }
+  const folded = newsFolded()
+  if (count > 1 || count && tight.matches) list.push(fill('news-more', { label: game.allNews ? 'Show one line' : 'Show all news', face: game.allNews ? 'Less' : folded ? icon('news') + count : '+' + (count - 1) }))
+  $('news').classList.toggle('folded', folded)
+  $('news').classList.toggle('lone', count === 1)
   $('news').hidden = !list.length
   $('news').classList.toggle('open', game.allNews)
   $('news').classList.toggle('error', !!game.error)

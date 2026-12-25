@@ -393,8 +393,9 @@ export const shade = [head + motion + `out float v_far; void main() { vec3 n, p 
 
 export const plume = [head + `
 layout(location=0) in vec4 a_pos; layout(location=3) in vec4 i_place; layout(location=4) in vec4 i_act;
-out vec2 v_corner; out vec3 v_pos; out float v_age;
+out vec2 v_corner; out vec3 v_pos; out float v_age; out float v_steam;
 void main() {
+  v_steam = i_act.w;
   float c = fract(u_time * .11 + a_pos.w + i_act.y), size = i_act.x;
   vec3 at = i_place.xyz + vec3(c * c * .2 + sin(c * 6. + i_act.y * 9.) * .014, c * .3, c * c * .08) * size;
   float wide = mix(.016, .075, sqrt(c)) * size * smoothstep(.55, .95, known(i_place.xz).r);
@@ -402,13 +403,13 @@ void main() {
   v_pos = at + (normalize(right) * a_pos.x + normalize(up) * a_pos.y) * wide; v_corner = a_pos.xy; v_age = c;
   gl_Position = u_view * vec4(v_pos, 1.);
 }`, head + light + `
-in vec2 v_corner; in vec3 v_pos; in float v_age; out vec4 o;
+in vec2 v_corner; in vec3 v_pos; in float v_age; in float v_steam; out vec4 o;
 void main() {
   float ragged = texture(u_noise, v_pos.xz * 3.1 + v_pos.y * 2.3 - u_time * .02).g;
   float body = 1. - smoothstep(.2, 1., length(v_corner) + (ragged - .5) * .9);
   float alpha = body * smoothstep(0., .12, v_age) * (1. - v_age) * .9;
   if (alpha < .01) discard;
-  vec3 c = mix(vec3(.05, .045, .045), vec3(.22, .23, .26), v_age) * (1. + .3 * v_corner.y);
+  vec3 c = mix(mix(vec3(.05, .045, .045), vec3(.22, .23, .26), v_age), mix(vec3(.72, .75, .78), vec3(.9, .91, .93), v_age), v_steam) * (1. + mix(.3, .1, v_steam) * v_corner.y);
   o = vec4(finish(c, known(v_pos.xz).g, distance(u_eye, v_pos), .5), alpha);
 }`]
 

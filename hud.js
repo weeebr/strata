@@ -3,6 +3,7 @@ import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yieldNames, yields } from './page.js'
 import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
 import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route, trace } from './play.js'
+import { adviser } from './sites.js'
 import { turnsAlong } from './way.js'
 import { drawLeader } from './leader.js'
 import { drawLens, lensView } from './lens.js'
@@ -195,7 +196,7 @@ export const drawSide = () => {
   }
   if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
   const managing = city?.owner === 0 && game.manage === city.id
-  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) + siloOrders(tile) }) : ''
+  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: 'Tile' }), tile: tileText(tile) + siloOrders(tile) }) : ''
   document.body.classList.toggle('selected', !!html)
   $('side').hidden = !html
   $('side').classList.toggle('city', city?.owner === 0 && !managing)
@@ -297,6 +298,7 @@ export const drawLabels = () => {
     label(`tile${tile.hex}`, tile.hex, .4, 'goal', fill('goal', { text: mark + yields(tile.yields) }))
   }
   for (const hex of managed && managed.swap || []) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: `Swap tile ${yields(game.tiles[hex].yields)}` }))
+  for (const s of adviser()) label(`advice${s.hex}`, s.hex, .2, `site${s.best ? ' best' : ''}${game.advice === s.hex ? ' shown' : ''}`, fill('site', { icon: icon('city'), words: s.words }), { under: true })
   const walker = game.state.units.find((u) => u.owner === 0 && u.goal >= 0 && (u.id === game.going || game.sel?.kind === 'unit' && u.id === game.sel.id))
   if (walker) {
     const turns = turnsAlong(walker, route(walker.hex, walker.goal))

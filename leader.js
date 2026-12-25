@@ -10,7 +10,7 @@ export const openLeader = (nation) => {
 export const whyNoWar = (i) => {
   const s = game.state, n = s.nations[i], name = nationName(i)
   const peace = s.turn >= 10 && game.log.findLast(([, , text]) => text.startsWith(`Peace with ${name}`))?.[0]
-  return n.friend ? 'Not while you are friends.' : n.truce ? `Your peace with them holds for ${inTurns(n.truce)}.` : s.turn < 10 ? 'War is possible from turn 10.' : peace + 10 > s.turn ? `Peace holds until turn ${peace + 10}.` : 'A peace treaty holds for 10 turns.'
+  return n.friend ? 'Not while you are friends.' : n.truce ? `Your peace with them holds for ${inTurns(n.truce)}.` : s.turn < 10 ? 'War is possible from turn 10.' : peace + 10 > s.turn ? `Peace holds until turn ${peace + 10}.` : [n, s.nations[0]].some((o) => game.rules.nations[o.type]?.noSurprise) ? 'Denounce them first, then wait 5 turns.' : 'A peace treaty holds for 10 turns.'
 }
 
 export const drawLeader = () => {

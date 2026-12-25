@@ -12,6 +12,7 @@ export const modelsTown = {
     p.paint(0x8a4a32); p.cone(.24, -.03, .06, .085, .085, .14, 10); p.paint(0x6e3a28); p.cone(.24, .11, .06, .087, 0, .035, 10)
     p.paint(0x17130f); p.cone(-.04, -.022, .2, .1, .08, .026, 10)
   }),
+  pile: shape((p) => { p.paint(0xe2b53c); p.cone(0, -.08, 0, .042, .036, .13, 9); p.paint(0x6b6f73); p.cone(0, .045, 0, .066, .066, .016, 9); p.box(.052, -.02, 0, .008, .068, .03); p.paint(0xe8f2f4); p.cone(0, -.012, 0, .075, .05, .016, 11) }),
   turbine: shape((p) => {
     p.paint(0xe9ecee); p.cone(0, -.04, 0, .032, .014, .6, 8); p.box(.012, .545, 0, .07, .036, .034)
     p.move('rotor', .562); p.paint(0xf7f8f9)
@@ -79,7 +80,8 @@ export const modelsTown = {
   crane: shape((p) => { p.paint(timber); p.box(0, -.03, 0, .02, .26, .02); p.box(.07, .21, 0, .18, .014, .014); p.paint(dark); p.box(.14, .1, 0, .004, .11, .004); p.paint(0xcfc8ba); p.box(.14, .065, 0, .045, .035, .035) }),
   sleeper: shape((p) => { p.paint(0x4a3626); for (const x of [-.066, 0, .066]) p.box(x, 0, 0, .026, .012, .15); p.paint(0x2e2f36); for (const z of [-.045, .045]) p.box(0, .012, z, .2, .012, .014) }),
   portal: shape((p) => { p.paint(0x8c8578); p.box(-.075, -.02, 0, .045, .13, .07); p.box(.075, -.02, 0, .045, .13, .07); p.box(0, .105, 0, .2, .04, .08); p.paint(0x14100d); p.box(0, -.02, -.012, .11, .125, .05) }),
-  oilDeck: shape((p) => { p.paint(0x55504a); for (const x of [-.085, .085]) for (const z of [-.085, .085]) p.box(x, 0, z, .022, .1, .022); p.paint(0x8a7a63); p.box(0, .086, 0, .23, .022, .23); p.paint(0xb4553a); p.box(.078, .108, -.07, .06, .045, .05); p.paint(0x2e2a26); p.box(-.08, .108, .075, .012, .07, .012) }),
+  oilDeck: shape((p) => { p.paint(0x55504a); for (const x of [-.085, .085]) for (const z of [-.085, .085]) p.box(x, 0, z, .022, .1, .022); p.paint(0x8a7a63); p.box(0, .086, 0, .23, .022, .23); p.paint(0xb4553a); p.box(.078, .108, -.07, .06, .045, .05); p.paint(0x2e2a26); p.box(-.08, .108, .075, .012, .07, .012); p.paint(0x6b6f73); p.box(-.14, .09, -.05, .09, .012, .03); p.paint(0x4a5257); p.cone(-.2, .098, -.05, .075, .075, .012, 8); p.paint(0xf2c94c); p.cone(-.2, .11, -.05, .058, .058, .002, 12); p.paint(0x4a5257); p.cone(-.2, .112, -.05, .048, .048, .002, 12); p.paint(0xffffff); for (const x of [-.215, -.185]) p.box(x, .114, -.05, .008, .002, .042); p.box(-.2, .114, -.05, .03, .002, .008) }),
+  net: shape((p) => { const at = (i) => [Math.cos(i / 14 * Math.PI * 1.5) * .15, Math.sin(i / 14 * Math.PI * 1.5) * .11]; for (let i = 0; i <= 14; i++) { const [x, z] = at(i); p.paint(i % 2 ? 0xe8a23c : 0xf2ead8); p.ball(x, .006, z, .012, .009, .012, 5, 3); if (i) { const [a, b] = at(i - 1); p.paint(0x5a4a35); p.tube([[a, .006, b, .003], [x, .006, z, .003]], 4) } } p.paint(0x6b4a2c); for (const i of [0, 7, 14]) { const [x, z] = at(i); p.box(x, -.02, z, .009, .07, .009) } }),
   boat: shape((p) => {
     p.paint(0x80572f, 'plain'); p.tube([[-.105, .034, 0, .006, .008], [-.072, .008, 0, .02, .03], [0, .002, 0, .024, .038], [.072, .01, 0, .018, .028], [.112, .045, 0, .004, .006]], 8)
     p.paint(timber); for (const z of [-.034, .034]) p.tube([[-.085, .034, z * .6, .004], [0, .028, z, .004], [.085, .036, z * .5, .004]], 4); p.box(0, .02, 0, .008, .18, .008); p.box(0, .175, 0, .006, .006, .09)

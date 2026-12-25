@@ -69,7 +69,7 @@
         display: block;
         position: relative;
         align-self: center;
-        width: min(320px, 72vw, 42vh);
+        width: min(256px, 72vw, 42vh);
         height: auto;
         aspect-ratio: 1;
         margin-bottom: var(--s4);
@@ -83,6 +83,16 @@
       #feed #moment.stage[data-id="5"] .scene {
         filter: blur(24px) brightness(0.55);
         scale: 1.2;
+      }
+      #feed #moment.stage[data-id="5"]:not(.large) .go {
+        justify-content: center;
+      }
+      #feed #moment.stage.large[data-id="5"] .picture {
+        display: none;
+      }
+      #feed #moment.stage.large[data-id="5"] .scene {
+        filter: none;
+        scale: 1;
       }
       #feed #moment.stage[data-id="13"] .picture {
         display: block;

@@ -233,7 +233,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     return { title: 'Next step', lines: [waiting ? line(waiting > 1 ? `${waiting} things still want an order` : 'One thing still wants an order') : '', ...gold()], more: [] }
   }
 
-  const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'] }
+  const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
   const order = (verb) => chores[verb] ? { title: chores[verb][0], lines: [line(chores[verb][1])], more: [] } : ({ title: { found: 'Found city', fortify: 'Fortify', skip: 'Skip turn', sleep: 'Sleep, heal or wake', explore: 'Explore', upgrade: 'Upgrade' }[verb], lines: [line(`Key: ${{ found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'R', upgrade: 'U' }[verb]}`)], more: [] })
 
   const term = (code) => {
@@ -356,7 +356,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     if (el.id === 'sound') return ['speaker', 0]
     if (d.act === 'term') return ['term', +d.b]
     if (el.id === 'main') return el.querySelector('small') ? ['next', 0] : fine() ? ['main', 0] : null
-    if (el.matches('.orders button')) return !fine() ? ['label', el] : ['found', 'fortify', 'skip', 'sleep', 'explore', 'upgrade', 'clear', 'harvest', 'plant'].includes(d.verb) ? ['order', d.verb] : null
+    if (el.matches('.orders button')) return !fine() ? ['label', el] : ['found', 'fortify', 'skip', 'sleep', 'explore', 'upgrade', 'clear', 'harvest', 'plant', 'link', 'halt'].includes(d.verb) ? ['order', d.verb] : null
     if (el.id === 'nations-button') return ['winning', el.querySelector('.near') ? 1 : 0]
     if (d.act === 'study') return ['tech', +d.b]
     if (d.act === 'produce') return ['item', +d.b]
