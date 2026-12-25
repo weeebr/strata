@@ -361,7 +361,7 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     for (const k of axes) moving ||= Math.abs(live.goal[k] - live.camera[k]) > .002
     const fast = moving || !!tour || !!live.play || live.clock - live.markedAt < .5, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
     const gap = fast && active ? fastGap : loading || live.drifting ? frameGap : !active ? idleGap : live.clock - live.stirred < stirFor ? frameGap : calmGap
-    if (document.hidden || gl.isContextLost() || now - live.last < gap || (still && !live.awake)) return
+    if (live.resting || document.hidden || gl.isContextLost() || now - live.last < gap || (still && !live.awake)) return
     const over = document.querySelector('dialog:modal')
     if (stats.frames && over && over.id !== 'home' && over.offsetWidth >= canvas.clientWidth && over.offsetHeight >= canvas.clientHeight) return
     const passed = Math.min(.1, (now - live.last) / 1000); live.last = now
@@ -434,6 +434,7 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     pan: (dx, dy) => { live.held = null; slide(dx, dy) },
     zoom: (factor) => { live.held = null; live.goal.away = clamp(live.goal.away * factor, 4, 34); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
     spin: (angle) => { live.held = null; live.goal.turn += angle; live.wake() },
+    rest: (on) => { live.resting = on },
     memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.close?.vertices ?? 0) + (k.far && k.far !== k.close ? k.far.vertices : 0), 0) * stride / 1024), instances: Object.values(live.kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * (k.close?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),
     stop: () => { live.stopped = true; stopBaking(); listening.abort(); gl.getExtension('WEBGL_lose_context')?.loseContext() },
   }

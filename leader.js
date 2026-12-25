@@ -20,6 +20,7 @@ export const drawLeader = () => {
   const from = ownCities()[0]?.hex ?? s.start
   const spot = (towns.length ? towns : s.units.filter((u) => u.owner === i)).toSorted((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
   const tones = { Friendly: 'good', Neutral: 'cold', Unfriendly: 'bad' }
+  const denounced = n.alive && !n.war && !n.friend && !n.canDenounce
   const [mood, tone, said] = !n.alive ? ['Wiped out', 'cold', 'Their story has ended.']
     : n.war ? ['At war', 'bad', 'Our soldiers will answer for us.']
       : n.mood ? [n.mood, tones[n.mood], n.mood === 'Friendly' ? 'Welcome, friend. Our doors stand open to you.' : n.mood === 'Unfriendly' ? 'You have done us wrong. Do not expect us to forget it.' : 'What brings you to us? Speak.']
@@ -28,8 +29,10 @@ export const drawLeader = () => {
           : n.friend ? ['Friendly', 'good', 'Welcome, friend. Our doors stand open to you.']
             : ['Neutral', 'cold', n.truce ? 'There is peace between us. Let it last.' : 'What brings you to us? Speak.']
   const ruler = leaderOf(i), wants = game.rules.nations[n.type]?.agenda, felt = (text) => n.reasons?.some(([reason]) => reason === text)
+  const sour = tone === 'bad' || n.holds > 0 || denounced
+  const opinion = felt(wants?.bad) ? tone === 'good' ? '' : 'disliked' : !sour && felt(wants?.good) ? 'liked' : ''
   const theirs = game.log.findLast(([, , text]) => text.includes('declared war') && text.includes(name))?.[2].startsWith(name)
-  const line = ruler && ruler.lines[!n.alive ? 'defeat' : n.war ? theirs ? 'war' : 'attacked' : felt(wants?.bad) ? 'disliked' : felt(wants?.good) ? 'liked' : '']
+  const line = ruler && ruler.lines[!n.alive ? 'defeat' : n.war ? theirs ? 'war' : 'attacked' : opinion]
   const facts = [
     n.war && (n.offered ? 'They offer you peace.' : n.asked ? 'You have offered peace and wait for their answer.' : 'You are at war.'),
     n.truce && `They will not attack you for ${inTurns(n.truce)}.`,
@@ -59,7 +62,7 @@ export const drawLeader = () => {
   $('leader').style.setProperty('--scene', `url(bg-nation-${n.type}.webp)`)
   $('leader').style.setProperty('--scene-t', `var(--t-bg-nation-${n.type}, none)`)
   paint($('leader-body'), fill('leader', {
-    art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
+    art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || (denounced && tone !== 'bad' ? 'You named me before the world. Say what you want.' : said), ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
     agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${n.wants}. ` : ''}${name} ${n.habit}.` }) : '',
     facts: facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '',
     reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: value > 0 ? `+${value}` : value })).join('') }) : '',

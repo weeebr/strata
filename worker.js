@@ -1,7 +1,7 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = 'eaf56a86f40b'
+const build = '67f0f1193b06'
 
 const openStore = (name) => new Promise((done, fail) => {
   const request = indexedDB.open(name, 1)

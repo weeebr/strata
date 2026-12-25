@@ -34,7 +34,7 @@ export const showMoment = (state, before, asked) => {
     const sentence = ['Hard times. Your dedication earns deeds, the way back up.', 'Your dedication earns deeds towards a golden age.', 'Your dedication pays its bonus for the whole age.', 'Your people rise again: two dedications, both pay their bonus.'][age + 1]
     const gifts = { Monumentality: ['A deed for each building finished', 'Builders move 2 further; Builders and Settlers bought 30% cheaper'], 'Free Inquiry': ['A deed for each eureka', 'Eurekas give 10% more; Library and University +1 science'], 'Pen, Brush and Voice': ['A deed for each inspiration', 'Inspirations give 10% more; every city +2 culture'], 'Reform the Coinage': ['A deed for each trade route sent', 'Routes cannot be cut; every route +3 gold'], 'Heartbeat of Steam': ['2 deeds for each late building', '10% production towards wonders of the age'], 'To Arms': ['A deed for each unit beaten', 'Soldiers built 15% faster'], 'Sky and Stars': ['A deed for each technology of the latest era', 'Technologies of the latest era 10% cheaper'], 'Hic Sunt Dracones': ['3 deeds for each natural wonder found', 'Ships move 2 further; cities founded across the water from your capital start with 3 more citizens'], 'Automaton Warfare': ['A deed for each unit your Giant Death Robots beat', 'A Giant Death Robot in your capital and Uranium of your own'] }
     const picks = (state.turn - 1) % span >= 5 ? '' : (game.rules.dedications ?? []).map((d, i) => ageNumber(state) >= d.from && ageNumber(state) <= d.to && (!state.nations[0].vowed || state.nations[0].vows >> i & 1) ? fill('dedication', { i, picked: !!state.nations[0].vowed && !!(state.nations[0].vows >> i & 1), art: `ded-${d.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}`, name: d.name, gift: gifts[d.name]?.[age > 0 ? 1 : 0] ?? '' }).replace(state.nations[0].vowed ? ' data-act="vow"' : '', '') : '').join('')
-    found.push({ id: 16, age: ['dark', 'normal', 'golden', 'heroic'][age + 1], scene: `m-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-age`, owner: 0, symbol: 'culture', headline, sentence, numbers: asked || !(deeds >= 0) ? '' : `Your deeds: ${deeds}.${short > 0 && age < 1 ? ` ${short} more would have made it golden.` : ''}`, picks, time: picks ? 60000 : 8000, cue: age > 1 ? 'heroic age' : age > 0 ? 'golden age' : age < 0 ? 'dark age' : 'era' })
+    found.push({ id: 16, age: ['dark', 'normal', 'golden', 'heroic'][age + 1], scene: standIns[`scene-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-${era(state)}`] ?? `m-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-age`, owner: 0, symbol: 'culture', headline, sentence, numbers: asked || !(deeds >= 0) ? '' : `Your deeds: ${deeds}.${short > 0 && age < 1 ? ` ${short} more would have made it golden.` : ''}`, picks, time: picks ? 60000 : 8000, cue: age > 1 ? 'heroic age' : age > 0 ? 'golden age' : age < 0 ? 'dark age' : 'era' })
   }
   if (era(state) > era(before)) {
     const tech = game.rules.techs[state.techs.find((t) => game.rules.techs[t].era === era(state))]
@@ -150,18 +150,20 @@ export const greatMoments = (state, before) => {
     const taken = text.includes('You captured')
     if (!taken && !text.includes('your city')) continue
     const old = before.cities.find((c) => c.hex === hex), town = state.cities.find((c) => c.hex === hex)
+    const seat = old?.capital && state.cities.find((c) => c.owner === 0 && c.capital)
     if (old && town) found.push(taken ? {
       id: 8, stage: old.original, stays: true, scene: 'm-city-taken', owner: old.owner, symbol: old.original ? 'capital' : 'city', hex,
       headline: old.original ? `${town.name} has fallen to you` : `${town.name} is yours`,
       sentence: old.original ? `The heart of ${nationName(old.owner)} is in your hands.` : `Taken from ${nationName(old.owner)}.`,
       numbers: old.original ? `${capitalsHeld(0)} of ${state.nations.length} capitals` : [`${town.people} citizens`, gain > 0 && `+${gain} points`].filter(Boolean).join(' \u00b7 '),
       time: old.original ? 8000 : 6000,
-    } : { id: 8, stage: old.original, stays: true, scene: old.original ? 'm-capital-lost' : 'm-city-lost', owner: town.owner, symbol: 'city', hex, headline: `${old.name} has fallen`, sentence: `${nationName(town.owner)} holds it now.`, numbers: gain < 0 ? `${-gain} points lost` : '', time: 6000 })
+    } : { id: 8, stage: old.original, stays: true, scene: old.original ? 'm-capital-lost' : 'm-city-lost', owner: town.owner, symbol: 'city', hex, headline: `${old.name} has fallen`, sentence: `${nationName(town.owner)} holds it now.${seat ? ` ${seat.name} is your capital now.` : ''}`, numbers: gain < 0 ? `${-gain} points lost` : '', time: 6000 })
   }
   for (const declared of all(7, 'declared war on you')) {
     const rival = actor(declared[3]), name = nationName(rival)
     const ruler = leaderOf(rival)
-    if (rival > 0) found.push({ id: 13, stage: true, stays: true, go: 'Go to the front', face: `url(portrait-${state.nations[rival].type}.webp)`, scene: `bg-nation-${state.nations[rival].type}`, owner: rival, symbol: 'capital', headline: `${name} declares war`, sentence: ruler ? `\u201c${ruler.lines.war}\u201d` : '', numbers: ruler?.name ?? '', time: 6000, hex: state.cities.find((c) => c.owner === rival)?.hex ?? state.units.find((u) => u.owner === rival)?.hex, open: openNations })
+    const front = state.cities.find((c) => c.owner === rival)?.hex ?? state.units.find((u) => u.owner === rival)?.hex
+    if (rival > 0) found.push({ id: 13, stage: true, stays: true, go: front >= 0 ? 'Go to the front' : 'Open Nations', face: `url(portrait-${state.nations[rival].type}.webp)`, scene: `bg-nation-${state.nations[rival].type}`, owner: rival, symbol: 'capital', headline: `${name} declares war`, sentence: ruler ? `\u201c${ruler.lines.war}\u201d` : '', numbers: ruler?.name ?? '', time: 6000, hex: front, open: openNations })
   }
   const peace = news(8, 'Peace with '), friend = peace ? state.nations.findIndex((n, i) => i && n.type >= 0 && peace[3] === `Peace with ${nationName(i)}`) : 0
   if (friend > 0) found.push({ id: 15, scene: 'm-peace', owner: friend, symbol: 'capital', headline: `Peace with ${nationName(friend)}`, sentence: leaderOf(friend) ? `${leaderOf(friend).name}: “${leaderOf(friend).lines.peace}”` : 'The fighting is over.', numbers: '', time: 6000, open: openNations })

@@ -82,12 +82,12 @@ const entries = () => {
     })),
     ...r.techs.map((t, i) => entry('Technologies', t, i, {
       art: slug('t', t.name), note: `${eraOf(t.era)} technology`,
-      facts: [['Cost', `${t.cost} science`], ['Eureka', t.eureka?.deed], ['Turns at least', t.turns], ['Wins the game', t.victory && 'Yes']],
+      facts: [['Cost', `${t.cost} science`], ['Eureka', t.eureka?.deed], ['Turns at least', t.turns], ['Builders may', [named(r.clearing.map((c) => ({ ...c, name: c.feature.toLowerCase() })), (c) => c.tech === t.name).map((name) => `clear ${name}`), named(r.harvests.map((h) => ({ ...h, name: h.resource.toLowerCase() })), (h) => h.tech === t.name).map((name) => `harvest ${name}`)].flat().join(', ')], ['Also', [t.name === 'Sailing' && 'land units can cross coasts and lakes', t.name === 'Astronomy' && 'land units can cross the open sea', ...r.improvements.filter((x) => x.better === t.name).map((x) => `${x.name}: ${gain(x.extra)} more`)].filter(Boolean).join('; ')], ['Wins the game', t.victory && 'Yes']],
       links: [['Needs', t.needs], ['Leads to', named(r.techs, (x) => x.needs.includes(t.name))], ['Unlocks', [r.units, r.buildings, r.improvements].flatMap((list) => named(list, (x) => x.tech === t.name))], ['Shows on the map', named(r.resources, (x) => x.revealedBy === t.name)]],
     })),
     ...r.civics.map((c, i) => entry('Civics', c, i, {
       art: slug('c', c.name), note: `${eraOf(c.era)} civic`,
-      facts: [['Cost', `${c.cost} culture`], ['Inspiration', c.deed?.replace(/^./, (x) => x.toUpperCase())], ['Envoys', c.envoys && `+${c.envoys}`], ['Trade routes', c.routes && `+${c.routes}`]],
+      facts: [['Cost', `${c.cost} culture`], ['Inspiration', c.deed?.replace(/^./, (x) => x.toUpperCase())], ['Builders may', c.name === r.plant.civic && `plant ${r.plant.feature.toLowerCase()}`], ['Envoys', c.envoys && `+${c.envoys}`], ['Trade routes', c.routes && `+${c.routes}`]],
       links: [['Needs', c.needs], ['Leads to', named(r.civics, (x) => x.needs.includes(c.name))], ['Unlocks', [r.governments, r.cards, r.buildings, r.improvements, r.units].flatMap((list) => named(list, (x) => x.civic === c.name))]],
     })),
     ...r.governments.map((g, i) => entry('Governments', g, i, {
@@ -107,12 +107,14 @@ const entries = () => {
     })),
     ...r.resources.map((x, i) => entry('Resources', x, i, {
       art: slug('r', x.name), note: `${word(x.kind)} resource`,
+      text: { bonus: 'Extra yield for the city that works it.', luxury: `Once you hold it, every city of yours gains ${r.tuning.luxuryPercent} percent.`, strategic: 'Some units can be trained only while you have it.' }[x.kind],
       facts: [['Gives', gain(x.yield)], ['Found on', [...x.on ?? [], x.feature].filter(Boolean).join(', ')], ['Harvest', gain(r.harvests.find((h) => h.resource === x.name)?.yield)]],
       links: [['How it works', [...x.sea ? ['Oil at sea'] : [], ...named(r.units, (u) => u.resource === x.name).length ? ['Strategic resources'] : []]], ['Improved by', [x.improvement, x.sea]], ['Shown by', [x.revealedBy]], ['Needed for', named(r.units, (u) => u.resource === x.name)]],
     })),
     ...[...r.improvements, ...r.features, ...r.terrains, ...r.naturalWonders].map((x, i) => entry('Land', x, i, {
+      art: standIns[`land-${x.name.toLowerCase().replace(/ /g, '-')}`] ? slug('land', x.name) : '',
       note: r.improvements.includes(x) ? x.engineer ? 'Built by a Military Engineer' : 'Built by a builder' : r.features.includes(x) ? 'Feature of the land' : r.terrains.includes(x) ? 'Land' : 'Natural wonder',
-      facts: [['Gives', gain(x.yield ?? x.own) || !r.naturalWonders.includes(x) && 'nothing'], ['Gives beside it', gain(x.beside)], ['Tiles beside it', x.double && 'give twice as much'], ['Size', x.tiles && `${x.tiles} tiles`], [r.improvements.includes(x) ? 'Built on' : 'Found on', x.on?.join(', ')], ['Only', x.flat && 'flat land' || x.hilly && 'hills'], ['Only for', x.nation], ['From Castles, beside another', x.later && gain(x.later)], ['A soldier on it', x.guard && `+${x.guard} strength`], ['Beside a wonder city', x.wonderCulture && `+${x.wonderCulture} culture`], ['Only on', x.border && 'the edge of your land'], ['Once improved', gain(x.extra)], ['Cleared', gain(r.clearing.find((c) => c.feature === x.name)?.yield)]],
+      facts: [['Gives', gain(x.yield ?? x.own) || !r.naturalWonders.includes(x) && 'nothing'], ['Gives beside it', gain(x.beside)], ['Tiles beside it', x.double && 'give twice as much'], ['Size', x.tiles && `${x.tiles} tiles`], [r.improvements.includes(x) ? 'Built on' : 'Found on', x.on?.join(', ')], ['Only', x.flat && 'flat land' || x.hilly && 'hills'], ['Only for', x.nation], ['From Castles, beside another', x.later && gain(x.later)], ['A soldier on it', x.guard && `+${x.guard} strength`], ['Beside a wonder city', x.wonderCulture && `+${x.wonderCulture} culture`], ['Only on', x.border && 'the edge of your land'], ['Once improved', gain(x.extra)], ['Cleared', gain(r.clearing.find((c) => c.feature === x.name)?.yield)], ['To cross', x.name === 'Mountains' ? 'no unit enters; a tunnel passes through' : ['Forest', 'Rainforest', 'Marsh', 'Reef'].includes(x.name) && '2 moves, 1 on a road'], ['Defending here', ['Forest', 'Rainforest', 'Reef'].includes(x.name) ? `+${r.tuning.roughDefence} strength` : ['Marsh', 'Floodplains'].includes(x.name) && '-2 strength']],
       links: [['Needs', [x.tech, x.civic]], ['Better with', [x.better]]],
     })),
     ...r.cityStates.names.map((c, i) => {
@@ -135,6 +137,8 @@ const entries = () => {
         'Heartbeat of Steam': 'Wonders are built faster.',
         'To Arms': 'Soldiers are built faster.',
         'Sky and Stars': 'The last technologies come cheaper.',
+        'Hic Sunt Dracones': 'Units move further at sea, and a town founded across the water starts with three more citizens.',
+        'Automaton Warfare': 'A Giant Death Robot joins you at your capital, and you have its fuel.',
       }[d.name],
       facts: [['Offered', `from the ${eraOf(d.from)} era${d.to < 99 ? ` to the ${eraOf(Math.min(d.to, 8))} era` : ''}`]], links: [['How it works', ['Ages']]],
     })),
@@ -148,6 +152,7 @@ const entries = () => {
       'Inland sea': 'Land around a sea in the middle.',
       'High plateau': 'Broad dry heights.',
       'Broken coast': 'Bays, capes and narrow ways.',
+      Islands: 'Many islands in a wide sea.',
     }[w.name] })), ...r.conditions.map((c) => ({ ...c, note: 'Condition of the land' }))].map((x, i) => entry('Worlds', x, i, { note: x.note })),
   ]
 }

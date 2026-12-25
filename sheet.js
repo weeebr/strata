@@ -27,24 +27,25 @@ const tallness = (sheet, full) => {
   return height
 }
 
-const glide = (sheet, to, done) => {
-  sheet.style.transition = `height ${settle}ms ease-out, translate ${settle}ms ease-out`
-  Object.assign(sheet.style, to)
+const glide = (sheet, down, done) => {
+  sheet.style.transition = `translate ${settle}ms ease-out`
+  sheet.style.translate = `0 ${down}px`
   clearTimeout(sheet.gliding)
-  sheet.gliding = setTimeout(done, settle)
+  sheet.gliding = setTimeout(() => {
+    game.world.rest(false)
+    done()
+  }, settle)
 }
 
-const stopAt = (sheet, full) => {
-  const from = sheet.offsetHeight
+const stopAt = (sheet, full, down) => {
   game.full = full
-  drawSide()
-  const to = tallness(sheet, full)
-  Object.assign(sheet.style, { transition: 'none', height: `${from}px`, maxHeight: 'none', translate: '' })
-  sheet.offsetHeight
-  glide(sheet, { height: `${to}px` }, () => free(sheet))
+  glide(sheet, down, () => {
+    free(sheet)
+    drawSide()
+  })
 }
 
-const shutSheet = (sheet) => glide(sheet, { translate: `0 ${sheet.offsetHeight + 24}px` }, () => {
+const shutSheet = (sheet) => glide(sheet, sheet.offsetHeight + 24, () => {
   free(sheet)
   if (sheet.id === 'war') return sheet.close()
   game.full = false
@@ -54,8 +55,8 @@ const shutSheet = (sheet) => glide(sheet, { translate: `0 ${sheet.offsetHeight +
 let hold = null
 
 const start = (sheet, e) => {
-  hold = null
   if (!sheets.matches || e.touches.length > 1) return
+  hold = null
   const { clientX, clientY } = e.touches[0]
   hold = { sheet, x: clientX, y: clientY, from: clientY, target: e.target, dragging: false, trail: [[e.timeStamp, clientY]] }
 }
@@ -74,16 +75,17 @@ const move = (e) => {
     if (Math.hypot(dx, dy) < 8) return own && e.preventDefault()
     if (!own) return (hold = null)
     clearTimeout(sheet.gliding)
-    const height = sheet.offsetHeight
+    if (sheet.style.translate) drawSide()
     free(sheet)
-    Object.assign(hold, { dragging: true, full, height, open: full ? tallness(sheet, false) : height, top: full || !more ? height : tallness(sheet, true), y: clientY })
+    const height = sheet.offsetHeight, open = full ? tallness(sheet, false) : height
+    if (more) sheet.classList.add('full')
+    Object.assign(hold, { dragging: true, full, open, top: sheet.offsetHeight, height, y: clientY })
+    game.world.rest(true)
     sheet.style.transition = 'none'
-    sheet.style.maxHeight = 'none'
   }
   e.preventDefault()
   const wanted = hold.height - (clientY - hold.y)
-  sheet.style.height = `${Math.min(hold.top, Math.max(hold.open, wanted))}px`
-  sheet.style.translate = `0 ${Math.max(0, hold.open - wanted)}px`
+  sheet.style.translate = `0 ${Math.max(0, hold.top - wanted)}px`
   const recent = hold.trail.filter(([time]) => e.timeStamp - time < 100)
   hold.trail = [...recent.length ? recent : hold.trail.slice(-1), [e.timeStamp, clientY]]
 }
@@ -96,14 +98,14 @@ const end = (e) => {
   const { sheet, full, trail } = held
   const y = e.changedTouches[0].clientY, moved = y - held.from
   const [time, then] = trail[0], speed = (y - then) / Math.max(16, e.timeStamp - time)
-  const down = speed > .4 || (moved > 60 && speed > -.2)
+  const down = speed > .4 || (moved > 60 && speed > -.2), low = held.top - held.open
   if (full) {
     if (speed > 1.2 && moved > innerHeight * .4) return shutSheet(sheet)
-    return stopAt(sheet, !down)
+    return stopAt(sheet, !down, down ? low : 0)
   }
   if (down && moved > 0) return shutSheet(sheet)
-  if (sheet.id === 'side' && held.top > held.open && (speed < -.4 || (moved < -40 && speed < .2))) return stopAt(sheet, true)
-  glide(sheet, { height: `${held.open}px`, translate: '0 0' }, () => free(sheet))
+  const up = low > 0 && (speed < -.4 || (moved < -40 && speed < .2))
+  stopAt(sheet, up, up ? 0 : low)
 }
 
 for (const sheet of [$('side'), $('war')]) {

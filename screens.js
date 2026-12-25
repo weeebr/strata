@@ -202,7 +202,7 @@ export const openEnd = () => {
   const sim = !!game.sim
   $('end').classList.toggle('sim', sim)
   $('end-onward').hidden = sim || gone || !!s.beyond
-  Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space })
+  Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space, conquest: s.ending === 1 })
   $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} masters ${space.toLowerCase()}` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   const toGo = game.rules.techs.length - 1 - s.techs.length
   const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. ${toGo > 0 ? `You had ${toGo} ${toGo === 1 ? 'technology' : 'technologies'} to go` : `You had only ${space} left to learn`}. ` : ''

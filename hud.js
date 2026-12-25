@@ -126,6 +126,7 @@ export const drawSide = () => {
   const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
   const fresh = $('side').key !== key
   $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift', trade: 'caravan' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
+  $('side').dataset.old = !game.state.techs.some((t) => game.rules.techs[t].era > 0)
   paint($('side'), html)
   const choosing = ['offer', 'land'].includes(game.sel?.kind) || game.sel?.of === 'town' ? `${key}:${game.state.turn}` : ''
   if (choosing && choosing !== game.framed) {
