@@ -17,3 +17,9 @@
   overscroll-behavior: contain;
   padding-inline: max(var(--s4), (100% - 1040px) / 2);
 }
+@media (max-width: 700px) {
+  #new :is(header, .actions) {
+    box-shadow: 0 0 0 100vmax #120d09;
+    clip-path: inset(0 -100vmax);
+  }
+}

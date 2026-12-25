@@ -136,6 +136,7 @@
   }
   #side#side.city button.row[data-act="produce"]::before {
     height: 34px;
+    background-position: 50% 25%;
   }
   #side#side.city .option > button.price {
     min-height: 26px;
@@ -173,3 +174,13 @@
   .council .choose .k-tabs { flex-wrap: wrap; }
   .council .choose .k-tabs button { flex: 1; min-width: 0; padding-inline: var(--s1); }
 }
+@media (min-width: 701px) and (min-height: 501px) {
+  .council .wall .k-holder { aspect-ratio: auto; place-items: stretch; min-height: calc(clamp(64px, 6.6vw, 92px) * 1.4); }
+  .council .wall .k-holder:not(:has(.k-card)) { place-items: center; }
+  .council .wall .k-holder > .k-card { position: static; aspect-ratio: auto; }
+  .council .wall .k-holder .k-card > :is(span, .k-band) { font-size: 11px; overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+  .council .wall .bench { align-items: stretch; }
+  .council .wall .k-holder:has(.k-card) > .icon { display: none; }
+  .council .wall .k-holder .k-card > .k-band { padding-inline: 0; font-size: 10.5px; }
+}
+body:has(#moment:not([hidden])) #tip { display: none; }
