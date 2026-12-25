@@ -25,6 +25,7 @@ export default {
 'Solar Farm': 'Solar cells turn light straight into electricity, an effect first seen in 1839. They powered early satellites. Falling prices have since covered large fields with them.',
 'Sphinx': 'The Egyptian sphinx joins a lion’s body to a human head. The greatest, at Giza, was cut from the bedrock some 4500 years ago. Avenues of smaller ones lined the way to temples.',
 'Border Wall': 'This stretch of wall stands for China’s long frontier defences. Earth was rammed between boards, and later brick and stone faced it. Signal fires passed warnings from tower to tower.',
+'Pa': 'A pa was a fortified village of the Maori, usually on a hill or headland. Ditches, banks and palisades ringed it, and food was stored inside against a siege.',
 'Château': 'A château is a French country house or castle, often amid its own lands. Those of the Loire valley turned from fortresses into palaces in the Renaissance. Many are known for their wine.',
 'Nubian Pyramid': 'The kings and queens of Kush were buried beneath small, steep pyramids. Hundreds stand at sites such as Meroë in Sudan. Chapels with carved reliefs adjoined them.',
 'Hacienda': 'Haciendas were large estates in Spanish America that farmed and kept cattle. Workers were often tied to them by debt. Many were broken up by land reforms.',

@@ -49,12 +49,6 @@
 #new #pick-world > label { flex-direction: row; justify-content: center; gap: 4px; min-height: 44px; padding: 2px 4px; font-size: 12px; line-height: 1.15; }
 #new #pick-world > label::before { width: 26px; height: 26px; flex: none; margin: 0; }
 }
-.meet .leader {
-border-bottom: 0;
-}
-.meet .leader > i {
-border-bottom: 6px solid var(--nation);
-}
 #war .meet .answers .k-plate {
 justify-content: flex-start;
 }
@@ -180,6 +174,7 @@ body.moment-up:not(#_) #tip { display: none; }
 .routesort { display: flex; gap: var(--s1); }
 .routesort.routesort > button { flex: 1; min-width: 0; min-height: 32px; margin: 0; padding: 0 var(--s1); }
 .routesort.routesort > button[aria-pressed="true"] { border-color: #e9c35b; }
+@media (pointer: coarse) { .routesort.routesort > button, #side#side .running button { min-height: 44px; } }
 #side .sends { display: flex; flex-direction: column; gap: var(--s1); margin-bottom: var(--s2); }
 #side#side .sends > [data-act="sends"]::after { content: "›"; margin-left: auto; padding-left: var(--s2); }
 #side#side .sends > [data-act="sends"] { display: flex; }

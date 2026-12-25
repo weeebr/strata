@@ -2,6 +2,7 @@ import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits
 import { routeGain, routeOffers, routeSort } from './routes.js'
 import { spendRows } from './panels.js'
 import { dotOf } from './screens.js'
+import standIns from './pictures.js'
 
 export const openEmpire = () => {
 drawEmpire()
@@ -16,7 +17,10 @@ paint($('empire-body'), { cities, gold, resources, relations }[tab]())
 
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-')
 
-const itemArt = (item) => `--pic:url(${item >= 100 ? 'b' : 'unit'}-${slug(itemName(item))}.webp)`
+const itemArt = (item) => {
+const file = `${item >= 100 ? 'b' : 'unit'}-${slug(itemName(item))}`
+return `--pic:url(${standIns[file] ?? file}.webp)`
+}
 
 const signed = (v) => v > 0 ? `+${v}` : `${v}`
 
@@ -75,8 +79,8 @@ const relations = () => {
 const s = game.state
 const rows = s.nations.map((n, i) => [n, i]).filter(([n, i]) => i && n.type >= 0 && n.score >= 0 && n.alive).map(([n, i]) => {
 const deals = (s.pacts ?? []).filter((p) => p[1] === i && p[2]).length
-const agreed = [n.friend && `Friends for ${inTurns(n.friend)}`, n.truce && `Will not attack for ${inTurns(n.truce)}`, n.open ? `Borders open for ${inTurns(n.open)}` : n.borders && 'Borders closed to you', deals && `${deals} ${deals > 1 ? 'deals' : 'deal'} running`, n.offered && 'Offers peace'].filter(Boolean).join('. ')
-return fill('empire-relation', { nation: i, type: n.type, dot: dotOf(i), name: nationName(i), status: n.war ? 'At war' : n.friend ? 'Friends' : 'At peace', war: n.war ? ' war' : '', mood: n.holds >= 100 ? 'Angry with you' : n.holds ? 'Wary of you' : 'Calm', agreed: agreed || 'Nothing agreed', score: n.score, might: n.might })
+const agreed = [n.ally ? `${['Research', 'Cultural', 'Economic', 'Military'][n.ally[0]]} Alliance, level ${n.ally[1]}, for ${inTurns(n.ally[2])}` : n.friend && `Friends for ${inTurns(n.friend)}`, n.truce && `Will not attack for ${inTurns(n.truce)}`, n.open ? `Borders open for ${inTurns(n.open)}` : n.borders && 'Borders closed to you', deals && `${deals} ${deals > 1 ? 'deals' : 'deal'} running`, n.offered && 'Offers peace'].filter(Boolean).join('. ')
+return fill('empire-relation', { nation: i, type: n.type, dot: dotOf(i), name: nationName(i), status: n.war ? 'At war' : n.ally ? 'Allied' : n.friend ? 'Friends' : 'At peace', war: n.war ? ' war' : '', mood: n.holds >= 100 ? 'Angry with you' : n.holds ? 'Wary of you' : 'Calm', agreed: agreed || 'Nothing agreed', score: n.score, might: n.might })
 }).join('')
 return rows ? fill('empire-relations', { rows, score: s.nations[0].score, might: s.nations[0].might }) : fill('empire-none', { text: 'You have met nobody yet.' })
 }
@@ -101,7 +105,7 @@ const spare = res.kind !== 'bonus' && worked > 1 ? `${worked - 1} to spare for a
 return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status: [status, spare].filter(Boolean).join('. '), use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
 }
 const all = [...new Set([...have, ...owned.keys(), ...traded.map((p) => p[3])])].sort((a, b) => a - b)
-const groups = [['luxury', 'Luxuries', `Each different one: +${game.rules.tuning.luxuryPercent}% to all yields in every city`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]
+const groups = [['luxury', 'Luxuries', `Each different one: +${game.rules.tuning.luxuryPercent}% to every yield but food in every city, ${game.rules.tuning.luxuryCap}% at most, and twice that to growth`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]
 .map(([kind, title, note]) => [title, note, all.filter((r) => game.rules.resources[r].kind === kind)])
 .filter(([, , list]) => list.length)
 const world = s.condition ? fill('empire-none', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : ''

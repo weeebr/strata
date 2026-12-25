@@ -12,10 +12,9 @@ return (minor.mine ? fill('envoys', { held: minor.led === 0 ? 'you' : 'mine', na
 
 export const minorPanel = (minor) => {
 const envoys = game.state.envoys ?? 0
-const standIn = { Amphitheater: 'colosseum', Armory: 'barracks' }
 const rows = minor.gives.map((text, i) => {
 const need = [1, 3, 6][i], reached = minor.mine >= need
-return fill('minor-step', { need: need === 1 ? '1 envoy' : `${need} envoys`, text, art: `b-${standIn[/every (\w+)/.exec(text)?.[1]] ?? (/every (\w+)/.exec(text)?.[1] ?? 'monument').toLowerCase()}.webp`, reached: reached ? 'yes' : 'no', held: reached ? 'Yours' : '' })
+return fill('minor-step', { need: need === 1 ? '1 envoy' : `${need} envoys`, text, art: `b-${(/every (.+?)(?: or |$)/.exec(text)?.[1] ?? 'monument').toLowerCase().replaceAll(' ', '-')}.webp`, reached: reached ? 'yes' : 'no', held: reached ? 'Yours' : '' })
 })
 if (minor.gift) rows.push(fill('minor-step', { need: 'Suzerain', text: minor.gift, art: `cs-${minor.type.toLowerCase()}.webp`, reached: minor.led === 0 ? 'yes' : 'no', held: minor.led === 0 ? 'Yours' : '' }))
 if (minor.quest) rows.push(fill('minor-step', { need: 'It asks, for one envoy', text: minor.quest, art: `cs-${minor.type.toLowerCase()}.webp`, reached: 'no', held: '' }))

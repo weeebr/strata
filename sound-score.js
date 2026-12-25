@@ -343,7 +343,7 @@ town: { noise: 'brown', rate: 1.7, type: 'bandpass', freq: 480, q: .8, level: .2
 }
 
 export const units = {
-Biplane: ['prop', 'air'], Fighter: ['prop', 'air'], Bomber: ['prop', 'bombs'], 'Jet Fighter': ['jet', 'air'], 'Jet Bomber': ['jet', 'bombs'],
+Biplane: ['prop', 'air'], Fighter: ['prop', 'air'], 'P-51 Mustang': ['prop', 'air'], Bomber: ['prop', 'bombs'], 'Jet Fighter': ['jet', 'air'], 'Jet Bomber': ['jet', 'bombs'],
 Hypaspist: [, 'blade'], 'Ngao Mbeba': [, 'blade'], Khevsureti: [, 'blade'], Toa: [, 'blade'], Digger: [, 'gun'], Highlander: [, 'gun'], Conquistador: [, 'gun'], Carolean: [, 'gun'], Domrey: ['wheels', 'stone'],
 Warrior: [], Swordsman: [], Spearman: [], Pikeman: [], Hoplite: [], Legionary: [], Berserker: [],
 Archer: [, 'bow'], Crossbowman: [, 'bow'], 'Repeating Crossbow': [, 'bow'],
@@ -351,7 +351,7 @@ Slinger: [, 'bow'], 'Heavy Chariot': ['horse'],
 Horseman: ['horse'], Knight: ['horse'], Cavalry: ['horse'], 'War Chariot': ['horse', 'bow'], 'Horse Archer': ['horse', 'bow'],
 Musketman: [, 'gun'], Rifleman: [, 'gun'], 'Pike and Shot': [, 'gun'], 'Man-at-Arms': [], Skirmisher: [, 'bow'], Courser: ['horse'],
 'Garde Impériale': [, 'gun'], Janissary: [, 'gun'], 'Pítati Archer': [, 'bow'], Llanero: ['horse'], 'War-Cart': ['horse'], 'Eagle Warrior': [, 'blade'], Immortal: [, 'bow'], Samurai: [, 'blade'],
-Cossack: ['horse'], 'Winged Hussar': ['horse'], Huszar: ['horse'], 'Malon Raider': ['horse'], 'Saka Horse Archer': ['horse', 'bow'], Mandekalu: ['horse'], 'Rough Rider': ['horse'], Mountie: ['horse'], 'Warak\'aq': [, 'bow'], Mamluk: ['horse'], Varu: ['horse'], Impi: [], Redcoat: [, 'gun'], Hwacha: ['wheels', 'cannon'],
+Cossack: ['horse'], 'Winged Hussar': ['horse'], Huszar: ['horse'], Hetairoi: ['horse'], 'Black Army': ['horse'], 'Malon Raider': ['horse'], 'Saka Horse Archer': ['horse', 'bow'], Mandekalu: ['horse'], 'Rough Rider': ['horse'], Mountie: ['horse'], 'Warak\'aq': [, 'bow'], Mamluk: ['horse'], Varu: ['horse'], Impi: [], Redcoat: [, 'gun'], Hwacha: ['wheels', 'cannon'],
 Cuirassier: ['horse'], Ranger: [, 'gun'], Infantry: [, 'gun'], 'Anti-Tank Crew': [, 'gun'],
 Catapult: ['wheels', 'stone'], Trebuchet: ['wheels', 'stone'], Cannon: ['wheels', 'cannon'], Bombard: ['wheels', 'cannon'], 'Field Cannon': ['wheels', 'cannon'], Artillery: ['wheels', 'cannon'], Tank: ['tank', 'cannon'],
 'Line Infantry': [, 'gun'], 'Machine Gun': [, 'gun'], 'Special Forces': [, 'gun'], 'Mechanized Infantry': ['tank', 'gun'], Helicopter: ['rotor', 'gun'],

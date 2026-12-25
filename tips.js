@@ -82,7 +82,7 @@ const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvemen
 const resource = (t) => {
 const r = rules.resources[t.resource]
 const users = rules.units.filter((u) => u.resource === r.name && (!u.nation || u.nation === mine())).map((u) => u.name)
-const use = r.kind === 'strategic' ? `needed for ${users.join(', ')}` : r.kind === 'luxury' ? `luxury, all cities +${rules.tuning.luxuryPercent}% once you hold it` : 'extra yield'
+const use = r.kind === 'strategic' ? `needed for ${users.join(', ')}` : r.kind === 'luxury' ? `luxury, all cities +${rules.tuning.luxuryPercent}% once you hold it, ${rules.tuning.luxuryCap}% at most` : 'extra yield'
 return line(`${r.name}: ${use}`)
 }
 
@@ -105,7 +105,8 @@ if (t.resource >= 0) lines.push(resource(t))
 if (t.improvement >= 0) lines.push(line(`Has a ${rules.improvements[t.improvement].name}`))
 const more = can.map((i) => `Builder: ${i.name} ${plus(i.yield)}${known(i.tech) ? '' : ` (needs ${i.tech})`}`)
 if (t.terrain === 8) more.push('Nobody can cross')
-else if (land && rough) more.push(`Rough: 2 moves to enter, +${rules.tuning.roughDefence} defence`)
+else if (land && rough) more.push(`Rough: ${1 + t.hills + (t.feature >= 1 && t.feature <= 3)} moves to enter, +${rules.tuning.roughDefence} defence`)
+if (land && t.river >= 0) more.push('River: stepping onto it from dry land costs 2 more moves unless roads bridge it; attacking across it gives −5')
 return { title: name, lines, more }
 }
 

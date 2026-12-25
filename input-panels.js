@@ -26,6 +26,16 @@ node.offsetTop > $("tree").scrollTop + $("tree").clientHeight / 2,
 next?.scrollIntoView({ block: "center" });
 });
 setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees()), 8000);
+setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => {
+for (const sheet of [$("research"), $("government")]) {
+if (sheet.open) continue;
+sheet.style.visibility = "hidden";
+sheet.setAttribute("open", "");
+sheet.offsetWidth;
+sheet.removeAttribute("open");
+sheet.style.visibility = "";
+}
+}), 1500);
 $("menu").addEventListener("toggle", () => warmPedia(), { once: true });
 for (const type of ["pointerover", "focusin"])
 $("tree-sheet").addEventListener(type, (e) => pointTree(e));

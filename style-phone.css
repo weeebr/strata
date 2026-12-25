@@ -131,7 +131,7 @@ body #side#side.city .head .yields[data-act="why"] {
 position: relative;
 z-index: 2;
 min-height: 44px;
-margin-block: -6px;
+margin-block: -3px -6px;
 align-content: center;
 }
 }

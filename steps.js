@@ -44,11 +44,11 @@ const unit = waiting.find((u) => u.id === selectedUnit()?.id) ?? waiting[0]
 if (unit) {
 const sel = { kind: 'unit', id: unit.id, type: unit.type, owner: 0 }
 const kind = game.rules.units[unit.type]
-if (unit.id !== selectedUnit()?.id) return { label: unit.improve?.length || !['civil', 'scout'].includes(kind.class) ? 'Unit needs orders' : unit.found ? 'Settle or move' : errand(unit) >= 0 ? 'Go to build' : `Move ${kind.name}`, sel, hex: unit.hex, run: () => choose(sel, unit.hex) }
+if (unit.id !== selectedUnit()?.id) return { label: unit.improve?.length || !['civil', 'scout'].includes(kind.class) ? 'Unit needs orders' : unit.found ? 'Settle or move' : errand(unit) >= 0 && unit.woke !== 'enemy' ? 'Go to build' : `Move ${kind.name}`, sel, hex: unit.hex, run: () => choose(sel, unit.hex) }
 if (unit.found && !afloat(unit.hex)) return { label: 'Found city', sel, hex: unit.hex, run: () => say([verbs.found, unit.id, 0]) }
 if (kind.name === 'Builder' && unit.improve?.length === 1) return { label: `Build ${game.rules.improvements[unit.improve[0]].name.toLowerCase()}`, sel, hex: unit.hex, run: () => say([verbs.improve, unit.id, unit.improve[0]]) }
 const site = errand(unit)
-if (site >= 0 && !game.passed.has(`sent${unit.id}:${s.turn}:${site}`)) return { label: 'Go to build', sel, hex: unit.hex, run: () => {
+if (site >= 0 && unit.woke !== 'enemy' && !game.passed.has(`sent${unit.id}:${s.turn}:${site}`)) return { label: 'Go to build', sel, hex: unit.hex, run: () => {
 game.passed.add(`sent${unit.id}:${s.turn}:${site}`)
 say(['go', unit.id, site])
 } }
@@ -80,7 +80,7 @@ aimAt(gun.strikes[0])
 drawMain()
 } }
 }
-const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine && !c.war).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
+const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine && !c.war && (c.mine < 6 || c.led !== 0)).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
 if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, hex: court.hex, run: () => {
 game.passed.add(`envoy:${s.turn}`)
 choose({ kind: 'tile', hex: court.hex }, court.hex)

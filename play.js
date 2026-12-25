@@ -126,7 +126,11 @@ export const neighbours = (hex) => game.world.adjacent[hex] ?? []
 export const stepCost = (hex, from = -1) => {
 const t = game.tiles[hex]
 if (from >= 0 && afloat(from) !== afloat(hex)) return 99
-return from >= 0 && game.state.rails?.includes(hex) && game.state.rails.includes(from) ? .25 : t && !afloat(hex) && !game.state.roads?.includes(hex) && (t.hills || t.feature > 0 && t.feature < 4) || t?.feature === 6 ? 2 : 1
+if (from >= 0 && game.state.rails?.includes(hex) && game.state.rails.includes(from)) return .25
+const paved = game.state.roads?.includes(hex)
+const ground = !t || paved ? 1 : afloat(hex) ? t.feature === 6 ? 2 : 1 : 1 + t.hills + (t.feature > 0 && t.feature < 4)
+const wades = from >= 0 && t?.river >= 0 && game.tiles[from]?.river < 0 && !(paved && game.state.roads.includes(from) && game.state.techs.some((i) => game.rules.techs[i].era > 0))
+return wades ? ground + 2 : ground
 }
 
 export const foeAt = (hex) => {

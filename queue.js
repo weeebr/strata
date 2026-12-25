@@ -26,6 +26,7 @@ export const produce = async (item, keys) => {
 const id = selectedCity().id, front = keys.ctrlKey || keys.metaKey
 if (!front && !keys.shiftKey && game.queuing !== id) {
 $('side').querySelector('.scroll').scrollTo(0, 0)
+document.activeElement?.blur()
 return say([verbs.produce, id, item])
 }
 await say([verbs.queue, id, item])

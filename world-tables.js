@@ -36,4 +36,4 @@ export const ores = { Iron: 'ironRock', 'Gold ore': 'goldRock', Silver: 'silverR
 export const clamp = (x, low, high) => Math.min(high, Math.max(low, x))
 export const pack = (hex) => (255 << 24 | (hex & 255) << 16 | (hex >> 8 & 255) << 8 | hex >> 16) >>> 0
 export const white = pack(0xcccccc)
-export const chimneys = { timber: [[.034, .25, -.02, .34]], tenement: [[.035, .33, -.03, .34]], cottage: [[.038, .17, 0, .34]], longhouse: [[0, .14, 0, .5]], roundhouse: [[0, .17, 0, .5]], brickhouse: [[.045, .29, .02, .34]], works: [[.08, .32, .04, 1], [-.06, .28, .04, 1]], fire: [[0, .07, 0, 1]] }
+export const chimneys = { timber: [[.034, .25, -.02, .34]], tenement: [[.035, .33, -.03, .34]], cottage: [[.038, .17, 0, .34]], longhouse: [[0, .14, 0, .5]], roundhouse: [[0, .17, 0, .5]], brickhouse: [[.045, .29, .02, .34]], works: [[.085, .55, -.045, 1], [-.075, .47, -.045, 1]], fire: [[0, .07, 0, 1]] }

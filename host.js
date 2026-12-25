@@ -2,6 +2,7 @@ import { createSnapshots } from './snapshot.js'
 
 const endings = ['running', 'by conquest', 'by science', 'on score', 'by retiring']
 const kept = 50
+const shared = 8e6
 const format = 2
 const order = /^(@[01] (back|away|here)|(@[01] )?((go|-?\d+) -?\d+ -?\d+|name [cup] \d+( [^\s<>&"\\]+)*)) \d+ \w+ -?\d+ -?\d+$/
 
@@ -18,29 +19,26 @@ const boot = String(Date.now()), missed = []
 const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
 let current = null, unheard = []
 const snapshots = createSnapshots(store, async (setup) => (await launch(setup)).engine)
-const put = async (...row) => {
+const written = async (way, ...row) => {
 try {
-return await store.put(...row)
+return await store[way](...row)
 } catch {
 await snapshots.clear()
-return store.put(...row)
+return store[way](...row)
 }
 }
+const places = (run) => Array.from({ length: countOf(run) }, (_, i) => `${run.id}:${i}`)
 const compatible = (setup) => setup?.format === format && setup.program === program && setup.rules === digest
 const updated = 'The game was updated. Your last game belongs to the older version and cannot be continued, so this is a new one.'
 const runs = async () => (await store.all('runs')).filter((run) => compatible(run.setup)).sort((a, b) => b.used - a.used)
 const hydrate = async (run) => {
 if (!run) return run
-const commands = []
-for (let i = 0; i < (run.count ?? 0); i++) {
-const command = await store.get('commands', `${run.id}:${i}`)
-if (typeof command !== 'string') throw new Unstartable('The saved game does not match this build.')
-commands.push(command)
-}
+const commands = await store.many('commands', places(run))
+if (!commands.every((command) => typeof command === 'string')) throw new Unstartable('The saved game does not match this build.')
 return { ...run, commands, saved: commands.length }
 }
 const drop = async (run) => {
-for (let i = 0; i < countOf(run); i++) await store.del('commands', `${run.id}:${i}`)
+await store.del('commands', ...places(run))
 await store.del('runs', run.id)
 snapshots.drop(run.id)
 }
@@ -82,14 +80,14 @@ const { id, setup, commands } = run
 run.used = Date.now()
 const row = run.saved == null ? await store.get('runs', id) : null
 const from = run.saved ?? row?.count ?? 0
-for (let i = from; i < commands.length; i++) await put('commands', `${id}:${i}`, commands[i])
+await written('putAll', 'commands', commands.slice(from).map((command, i) => [`${id}:${from + i}`, command]))
 run.saved = commands.length
-return put('runs', id, { id, setup, used: run.used, count: commands.length, last: commands.at(-1) ?? null })
+return written('put', 'runs', id, { id, setup, used: run.used, count: commands.length, last: commands.at(-1) ?? null })
 }
 
 const change = async (run) => {
 await save(run)
-await put('files', 'last', run.id)
+await written('put', 'files', 'last', run.id)
 const previous = current
 current = run
 if (previous && previous.id !== run.id && !previous.commands.length && !previous.setup.two) await drop(previous)
@@ -300,10 +298,13 @@ return { run: id, two: false, nation: setup.two?.seat ? table.nations[setup.gues
 const pack = async () => {
 await recover()
 const saved = []
+let room = shared
 for (const row of await runs()) {
 const run = await hydrate(row)
 if (!run.commands.length || run.setup.two && !taken(run)) continue
-saved.push({ id: run.id, setup: run.setup, commands: run.commands, used: run.used, ...await snapshots.pack(run, run.id === current.id && current.engine) })
+const kept = await snapshots.pack(run, run.id === current.id && current.engine, room)
+room -= kept?.size ?? 0
+saved.push({ id: run.id, setup: run.setup, commands: run.commands, used: run.used, state: kept?.state, marks: kept?.marks })
 }
 return { strata: format, runs: saved }
 }
@@ -341,8 +342,9 @@ let added = 0
 for (const { run, kept } of found.sort((a, b) => a.run.used - b.run.used)) {
 let same = false
 for (const row of await runs()) {
+if (row.setup.start !== run.setup.start || row.setup.seat !== run.setup.seat || countOf(row) !== run.commands.length || lastOf(row) !== run.commands.at(-1)) continue
 const other = await hydrate(row)
-if (other.setup.start === run.setup.start && other.setup.seat === run.setup.seat && other.commands.length === run.commands.length && run.commands.every((command, i) => other.commands[i] === command)) same = true
+if (run.commands.every((command, i) => other.commands[i] === command)) same = true
 }
 if (same) continue
 if (await store.get('runs', run.id)) run.id = await freeId()

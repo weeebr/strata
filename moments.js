@@ -241,7 +241,7 @@ const name = s.winner < 0 ? 'Raiders' : `${article(s.winner) && 'The '}${nationN
 const does = (one, many) => `${name} ${agree(nationName(s.winner), one, many)}`
 const last = game.rules.techs.find((t) => t.victory)?.name
 const [scene, headline, sentence] = gone ? ['m-capital-lost', 'Your last city has fallen', s.winner < 0 ? 'Raiders have overrun your people.' : `${does('has', 'have')} ended your story.`]
-: s.ending === 2 ? mine ? ['m-space', `${last} is yours`, 'Your people learned all there was to learn. History will remember them.'] : ['m-space', `${does('reaches', 'reach')} ${last.toLowerCase()} first`, 'They learned everything before you.']
+: s.ending === 2 ? mine ? ['m-space', `${last} is yours`, 'Your people reached the stars first. History will remember them.'] : ['m-space', `${does('reaches', 'reach')} ${last.toLowerCase()} first`, 'They reached the stars before you.']
 : s.ending === 1 ? mine ? ['m-city-taken', 'The world is yours', 'You hold the capital of every nation.'] : ['m-capital-lost', `${does('rules', 'rule')} the world`, 'They hold the capital of every nation, yours too.']
 : mine ? ['m-end-won', 'You lead the world', `The last turn has come and nobody has more points than you.`] : ['m-end-lost', `${does('leads', 'lead')} the world`, 'The last turn has come and they have the most points.']
 clearMoments()

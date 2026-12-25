@@ -2,6 +2,7 @@ import { placeFrom } from './emergency.js'
 import { $, fill, game, icon, idle, inTurns, itemName, ownCities, ownUnits, turnsFor, unitName, unitState, unitWord, yieldNames } from './page.js'
 import { growth } from './panels.js'
 import { gap } from './play.js'
+import standIns from './pictures.js'
 
 export const openRoll = () => {
 drawRoll()
@@ -15,7 +16,10 @@ $('log-body').innerHTML = table('c', 'Cities', ['City', 'Health', 'Place', 'Buil
 $('log-body').scrollTop = held
 }
 
-const art = (item) => `--pic:url(${item >= 100 ? 'b' : 'unit'}-${itemName(item).toLowerCase().replaceAll(' ', '-')}.webp)`
+const art = (item) => {
+const file = `${item >= 100 ? 'b' : 'unit'}-${itemName(item).toLowerCase().replaceAll(' ', '-')}`
+return `--pic:url(${standIns[file] ?? file}.webp)`
+}
 
 const cityRows = () => {
 const capital = ownCities().find((c) => c.capital) ?? ownCities()[0]

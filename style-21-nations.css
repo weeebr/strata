@@ -52,3 +52,4 @@
 #nations-body h3 + div > article[data-nation] > .acts > button { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 8px; font-size: 15px; }
 #nations-body h3 + div > article[data-nation] > .acts > button:only-child { flex: 0 1 184px; }
 }
+@media (pointer: coarse) { #nations #nations-body [data-act="place"] { min-height: 44px; } }

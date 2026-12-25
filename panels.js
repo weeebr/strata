@@ -351,7 +351,7 @@ export const hintIds = ['found', 'danger', 'move', 'attack', 'research', 'build'
 export const drawHint = () => {
 const el = $('hint'), now = performance.now()
 if (game.sim || !game.state || now < game.quiet) return hideHint()
-const blocked = localStorage.hintsOff === '1' || !$('choice').hidden || game.state.ending || game.moment || game.waiting.length && !document.querySelector('dialog[open]') || game.allNews && narrow.matches || game.busy || game.walking || game.error || document.querySelector($('research').open ? '#new[open]' : 'dialog[open], #menu:popover-open')
+const blocked = localStorage.hintsOff === '1' || !$('choice').hidden || game.state.ending || game.moment || game.waiting.length && !document.querySelector('dialog[open]') || game.allNews && narrow.matches || game.busy || game.walking || game.error || !$('hover').hidden || document.querySelector($('research').open ? '#new[open]' : 'dialog[open], #menu:popover-open')
 if (blocked) return hideHint()
 if (!game.hint && hintIds.every((id) => JSON.parse(localStorage.hints ?? '[]').includes(id))) return hideHint()
 const unit = selectedUnit(), city = selectedCity()

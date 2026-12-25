@@ -11,6 +11,7 @@ const body = [
 skin().tube(body, { sides: 40, colour: (p) => mul(c, .82 + .3 * noise(p[0] * 9 + p[2] * 4, p[1] * 9) + .12 * smooth(1.45, 1.6, p[1])) })
 const nb = [0, 1.36, .52], nt = [0, 1.92 + neck, .98 + neck * .4]
 skin().tube([[...nb, .15, .25], [...add(mix(nb, nt, .4), [0, .03, -.03]), .102, .185], [...add(mix(nb, nt, .75), [0, .02, -.03]), .076, .132], [...nt, .07, .1]], { sides: 30 })
+m.tint(mul(rgb(mane), 1.1), 'hair').tube([[...add(nb, [0, .17, -.13]), .022, .05], [...add(mix(nb, nt, .4), [0, .18, -.1]), .032, .08], [...add(mix(nb, nt, .75), [0, .13, -.07]), .03, .07], [...add(nt, [0, .11, -.03]), .018, .03]], { sides: 8 })
 const poll = nt, muzzle = add(nt, [0, -.36 + head, .34 + head * .3])
 skin().tube([[...add(poll, [0, .02, -.03]), .08, .1], [...add(mix(poll, muzzle, .25), [0, .015, .02]), .095, .12], [...mix(poll, muzzle, .55), .065, .09], [...mix(poll, muzzle, .82), .05, .062], [...muzzle, .056, .066], [...add(muzzle, [0, -.035, .02]), .03, .035]], { sides: 28, colour: (p, u) => mix(c, dark, smooth(.55, .9, u)) })
 for (const s of [-1, 1]) {

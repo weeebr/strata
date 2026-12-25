@@ -48,17 +48,18 @@ for (const place of thinned(rows)) await store.del('files', place)
 await store.put('files', `mark:${id}:${row.count}`, row)
 await store.put('files', 'spread', rows.filter((other) => other.marks.length))
 }
-const along = async (run, upto) => {
+const along = async (run, upto, budget) => {
 const found = new Map()
 for (const { id, marks: rows } of await marks())
 for (const [count, size, last] of rows)
 if (count < upto && run.commands[count - 1] === last) found.set(count, { count, size, place: `mark:${id}:${count}` })
 const kept = [...found.values()].sort((a, b) => a.count - b.count)
-for (let total = kept.reduce((sum, mark) => sum + mark.size, 0); total > carried;) {
+let total = kept.reduce((sum, mark) => sum + mark.size, 0)
+while (kept.length && total > Math.min(carried, budget)) {
 const gaps = kept.map((mark, i) => (kept[i + 1]?.count ?? upto) - (kept[i - 1]?.count ?? 0))
 total -= kept.splice(gaps.indexOf(Math.min(...gaps)), 1)[0].size
 }
-return Promise.all(kept.map(async ({ count, place }) => ({ count, data: base64((await store.get('files', place)).data) })))
+return { size: total, marks: await Promise.all(kept.map(async ({ count, place }) => ({ count, data: base64((await store.get('files', place)).data) }))) }
 }
 const newest = async (run) => {
 await writing
@@ -88,12 +89,13 @@ place: (id, [latest, ...others]) => later(async () => {
 await write(id, latest)
 for (const row of others) await spread(id, row)
 }),
-async pack(run, engine) {
+async pack(run, engine, budget) {
 const count = run.commands.length
 const row = engine ? await packed(count, run.commands[count - 1], engine.save()) : await newest(run)
 if (!row) return
 await writing
-return { state: { count: row.count, data: base64(row.data) }, marks: await along(run, row.count) }
+const { size, marks } = await along(run, row.count, budget - row.data.length)
+return { size: size + row.data.length, state: { count: row.count, data: base64(row.data) }, marks }
 },
 mark(run, engine, count) {
 const last = run.commands[count - 1], turn = turnOf(last)

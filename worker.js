@@ -1,7 +1,7 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = '008f05e0c1a5'
+const build = 'eccfbab729ac'
 
 const openStore = (name) => new Promise((done, fail) => {
 const request = indexedDB.open(name, 1)
@@ -23,7 +23,16 @@ transaction.onabort = () => reject(transaction.error)
 done({
 get: (kind, key) => ask(kind, 'readonly', (table) => table.get(key)),
 put: (kind, key, value) => ask(kind, 'readwrite', (table) => table.put(value, key)),
-del: (kind, key) => ask(kind, 'readwrite', (table) => table.delete(key)),
+del: (kind, ...keys) => ask(kind, 'readwrite', (table) => keys.map((key) => table.delete(key)).at(-1) ?? {}),
+many: (kind, keys) => ask(kind, 'readonly', (table) => {
+const result = []
+keys.forEach((key, i) => {
+const request = table.get(key)
+request.onsuccess = () => result[i] = request.result
+})
+return { result }
+}),
+putAll: (kind, rows) => ask(kind, 'readwrite', (table) => rows.map(([key, value]) => table.put(value, key)).at(-1) ?? {}),
 all: (kind) => ask(kind, 'readonly', (table) => table.getAll()),
 })
 }

@@ -374,11 +374,14 @@ slice()
 }
 
 export const paintTree = (lines, cards) => {
-const { width, height, bands } = game.tree
+const { width, height, bands, nodes } = game.tree, sheet = $('tree-sheet'), fresh = sheet.dataset.branch !== game.branch
+sheet.dataset.branch = game.branch
 const eraBands = bands.map((b) => fill('band', { ...b, name: (game.rules.eras ?? eras)[b.era] })).join('')
 $('tree-sheet').style.width = width + 'px'
 $('tree-sheet').style.height = height + 'px'
-paint($('tree-sheet'), eraBands + fill('edges', { paths: lines }) + cards)
+const at = nodes[Math.max(0, cards.findIndex((card) => /data-state="(studied|open)"/.test(card)))].y
+paint(sheet, fresh ? eraBands + cards.filter((card, i) => Math.abs(nodes[i].y - at) < innerHeight / 2).join('') : eraBands + fill('edges', { paths: lines }) + cards.join(''))
+if (fresh) requestAnimationFrame(() => setTimeout(() => $('research').open && drawResearch()))
 paint($('tree-eras'), [...new Set(bands.map((b) => b.era))].map((e) => fill('era-chip', { era: e, name: (game.rules.eras ?? eras)[e] })).join(''))
 markEra()
 }
@@ -408,7 +411,7 @@ needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i,
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(entry ? entry[2] / entry[1] * 100 : 0) }) : '',
 })
-}).join('')
+})
 paintTree(lines, cards)
 findTech()
 }
@@ -446,7 +449,7 @@ needs: node.left ? fill('node-needs', { text: node.left }) : '', advised: String
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(study ? study[1] / study[0] * 100 : 0) }) : '',
 })
-}).join('')
+})
 paintTree(lines, cards)
 const ahead = [...path].filter((t) => !known.has(t)), left = ahead.reduce((sum, t) => sum + (open.get(t)?.[0] ?? game.rules.techs[t].cost) - (open.get(t)?.[1] ?? 0), -s.stored)
 $('tree-way').hidden = ahead.length < 2

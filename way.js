@@ -7,11 +7,12 @@ export const turnsAlong = (unit, path) => {
 const move = afloat(unit.hex) ? game.rules.tuning.seaMove ?? 3 : unit.move ?? game.rules.units[unit.type].move
 let turns = unit.moves ? 0 : 1, left = unit.moves || move
 for (let i = 1; i < path.length; ++i) {
-if (!left) {
+const cost = stepCost(path[i], path[i - 1]), full = afloat(path[i - 1]) ? game.rules.tuning.seaMove ?? 3 : move
+if (!left || cost < 99 && cost > left && left < full) {
 turns++
-left = afloat(path[i - 1]) ? game.rules.tuning.seaMove ?? 3 : move
+left = full
 }
-left = Math.max(0, left - stepCost(path[i], path[i - 1]))
+left = Math.max(0, left - cost)
 }
 return turns
 }
