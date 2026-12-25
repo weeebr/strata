@@ -1,5 +1,5 @@
-import { batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank, timberCart, marksman } from './figures.js'
-import { hypaspist, ngao, mandekalu, okihtcitaw, roughRider, mountie, highlander, conquistador, wingedHussar, huszar, malonRaider, carolean, digger, khevsureti, toa, domrey } from './figures-nations.js'
+import { batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, mustang, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank, timberCart, marksman } from './figures.js'
+import { hypaspist, ngao, mandekalu, okihtcitaw, roughRider, mountie, highlander, conquistador, wingedHussar, huszar, malonRaider, carolean, digger, khevsureti, toa, domrey, hetairoi, blackArmy } from './figures-nations.js'
 import { shape } from './models-base.js'
 import { timber, plaster, stone, dark, iron, slate, umber, steel, bronze, crag, crown, sculpted, person, bow, cape, pole, courses, windows, house } from './models-shapes.js'
 
@@ -376,6 +376,7 @@ ranger: sculpted(ranger),
 hound: sculpted(hound),
 crew: sculpted(crew),
 horseman: sculpted(horseman),
+hetairoi: sculpted(hetairoi), blackArmy: sculpted(blackArmy), mustang: sculpted(mustang, 'mid'),
 knight: sculpted(knight), hypaspist: sculpted(hypaspist), ngao: sculpted(ngao), mandekalu: sculpted(mandekalu), okihtcitaw: sculpted(okihtcitaw), roughRider: sculpted(roughRider), mountie: sculpted(mountie), highlander: sculpted(highlander), conquistador: sculpted(conquistador), wingedHussar: sculpted(wingedHussar), huszar: sculpted(huszar), malonRaider: sculpted(malonRaider), carolean: sculpted(carolean), digger: sculpted(digger), khevsureti: sculpted(khevsureti), toa: sculpted(toa), domrey: sculpted(domrey, 'mid'),
 horseArcher: sculpted(horseArcher),
 cavalry: sculpted(cavalry),

@@ -263,7 +263,7 @@ suggest(next)
 tell(fresh ? `You have not won as ${next} yet.` : `Now win on Hard with ${next}.`)
 }
 
-export const turnList = (list) => fill('turns', { list: list.map(([mark, text, hex, mood]) => fill(hex === -1 ? 'turn-plain' : 'turn-go', { mood, act: hex === -3 ? 'spend' : hex < 0 ? 'deeds' : 'place', hex, mark: mark ? fill('small', { text: mark }) : '', text })).join('') })
+export const turnList = (list) => fill('turns', { list: list.map(([mark, text, hex, mood]) => fill(hex === -1 ? 'turn-plain' : 'turn-go', { mood, act: hex === -3 ? 'spend' : hex < 0 ? 'deeds' : 'place', hex, mark, text })).join('') })
 
 export const scoreParts = (i) => {
 const s = game.state, tuning = game.rules.tuning
@@ -312,14 +312,7 @@ return fill('chart', { left, width, height, grid, marks, lines, textY: height - 
 
 export { openRoll } from './roll.js'
 
-export const openLog = () => {
-const told = new Set(game.log.map(([, , text]) => text))
-const heard = (game.state.gossip ?? []).filter(([, , text]) => !told.has(text)).map(([turn, , text]) => [turn, -1, text])
-const turns = Map.groupBy([...game.log, ...heard].sort((a, b) => a[0] - b[0]).toReversed(), ([turn]) => turn)
-$('log-body').innerHTML = [...turns].map(([turn, lines]) => fill('log-turn', { turn, list: turnList(lines.map(([, hex, text, worse]) => ['', text, hex, worse ? 'bad' : ''])) })).join('') || fill('log-empty')
-$('log').querySelector('h1').textContent = 'News'
-$('log').showModal()
-}
+export { openLog } from './log.js'
 
 export const load = async (path, body) => {
 if (game.busy) return

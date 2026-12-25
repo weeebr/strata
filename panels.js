@@ -133,7 +133,7 @@ if (u.patrol?.length && game.drop?.id !== u.id) orders.push(fill('order-on', { v
 const aiming = game.drop?.id === u.id
 if (aiming) orders.unshift(fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: game.drop.verb === 'patrol' ? 'Cancel the patrol' : game.drop.verb === 'paradrop' ? 'Cancel the jump' : 'Cancel the drop' }))
 if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
-if (!['civil', 'air'].includes(kind.class) && state !== 'rest' && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
+if (!['civil', 'air'].includes(kind.class) && !u.fortified && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
 if (u.asleep || u.canSleep) orders.push(fill('order-on', { verb: 'sleep', sign: u.asleep ? 'wake' : u.health < 100 ? 'heal' : 'sleep', b: u.asleep ? 1 : 0, label: u.asleep ? 'Wake' : u.health < 100 ? 'Heal' : 'Sleep' }))
 else if (u.canAlert && !u.exploring) orders.push(fill('order-on', { verb: 'sleep', sign: 'wake', b: 2, label: 'Alert: sleep until an enemy comes near' }))
 if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'halt', sign: 'stop', b: u.hex, label: 'Stop' }))

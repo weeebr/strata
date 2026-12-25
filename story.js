@@ -13,7 +13,7 @@ const opened = at > era ? fill('story-era', { art: Math.min(at, 5), name: (game.
 era = Math.max(era, at)
 return opened + turnList([['', `Turn ${turn}. ${text}`, hex]])
 }).join('')
-: turnList(moments.map(([turn, text, hex], i) => [i + 1, `Turn ${turn}. ${text}`, hex]))
+: turnList(moments.map(([turn, text, hex], i) => [fill('small', { text: i + 1 }), `Turn ${turn}. ${text}`, hex]))
 const tabs = timeline.length > moments.length ? ['Turning points', 'Timeline'].map((name, i) => fill('story', { i, name, on: String(i === (whole ? 1 : 0)) })).join('') : ''
 return fill('end-turns', { title: whole ? 'Your story' : moments.length === 5 ? 'Five turns that decided it' : 'Turns that decided it', tabs, list })
 }

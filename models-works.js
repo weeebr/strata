@@ -104,6 +104,13 @@ p.paint(wood); for (const x of [-.06, .04]) p.box(x, 0, .11, .007, .075, .007); 
 p.paint(0x9a4a32); for (let i = 0; i < 4; i++) p.box(-.04 + i * .022, .034, .11, .012, .034, .003)
 p.paint(0xff9a3a, 'glow'); p.cone(.1, 0, .11, .016, .001, .03, 6)
 }),
+pa: shape((p) => {
+const ring = (wide, y, high, shade) => { p.paint(shade); p.cone(0, y, 0, wide, wide * .86, high, 14) }
+ring(.31, -.03, .06, 0x6f7f45); ring(.235, .03, .046, 0x8a6f4c); ring(.205, .046, .034, 0x74874a); ring(.15, .08, .036, 0x8a6f4c); ring(.125, .096, .026, 0x7f9150)
+for (const [r, y, n, high] of [[.235, .076, 30, .056], [.15, .12, 20, .052]]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; if (Math.abs(a - Math.PI / 2) < .26) continue; p.paint(i % 3 ? wood : timber); p.box(Math.cos(a) * r * .9, y - .012, Math.sin(a) * r * .9, .011, high + (i % 2) * .012, .011) }
+for (const [x, z, w] of [[-.05, -.035, .085], [.055, 0, .065]]) { p.paint(timber); p.box(x, .11, z, w, .034, .06); p.paint(thatch, 'roof'); p.cone(x, .142, z, w * .82, .002, .058, 4); p.paint(0x9a3a2a); p.box(x, .11, z + .031, w * .3, .03, .004) }
+p.paint(0x9a3a2a); for (const x of [-.045, .045]) p.box(x, .06, .222, .02, .085, .02); p.box(0, .132, .222, .125, .022, .022); p.paint(0xe8e0c8); p.ball(0, .162, .222, .016, .02, .012, 6, 3)
+}),
 kurgan: shape((p) => {
 p.paint(0x8d9455); p.cone(0, -.03, 0, .18, .13, .075, 11); p.paint(0x9a9a5c); p.cone(0, .045, 0, .13, .06, .05, 11); p.cone(0, .095, 0, .06, .012, .024, 11)
 p.paint(stone, 'stone'); for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9; p.box(Math.cos(a) * .19, -.02, Math.sin(a) * .19, .028, .046 + (i % 3) * .01, .028) }

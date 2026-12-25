@@ -308,7 +308,7 @@ width: min(740px, calc(50% + 114px));
 body.leader-open:not(#_) #deal::backdrop {
 background: #0b080633;
 }
-body.deal-open:not(#_) #leader .words {
+body.deal-open:not(#_) #leader :is(.words, .ledger) {
 opacity: 0;
 }
 body.leader-open #deal header .k-frame {

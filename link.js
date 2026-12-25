@@ -109,7 +109,7 @@ if (struck) {
 game.world.focus(struck[1])
 game.struck = true
 }
-const lines = fresh.map((entry) => [state.turn, entry[1], entry[3], bad(entry)]).filter(([turn, , text]) => before?.run === state.run || !game.log.some(([t, , s]) => t === turn && s === text))
+const lines = fresh.map((entry) => [state.turn, entry[1], entry[3], bad(entry), entry[0]]).filter(([turn, , text]) => before?.run === state.run || !game.log.some(([t, , s]) => t === turn && s === text))
 if (lines.length) {
 game.log = [...game.log, ...lines].slice(-400)
 if (!game.sim) keep(state.run, game.log)

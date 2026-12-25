@@ -231,3 +231,33 @@ rider(m, { hands: [[.12, 1.2, .34], [-.12, 1.2, .34]], stout: 1.2, skin: 0x9a603
 m.paint(0xffffff, 'owner').loft([[0, 1.72, .08, .12, .13], [0, 1.82, .08, .13, .14], [0, 1.9, .08, .05, .06]], { sides: 18 })
 })
 })
+
+export const hetairoi = (m) => mounted(m, {
+coat: 0x4a2414, mane: 0x120b07, hands: [[.14, 1.12, .34], [-.32, 1.22, .2]], spec: { tunic: 0x6a2a58, trim: 0xd0a648, sleeves: .4, grips: [[0, 1, 0], [0, .42, .9]], face: { beard: .1 } },
+seat: (m, [x, y, z], shoulders) => {
+m.wrist('strike', [], () => spear(m, [-.34, 1.02, -.8], [-.3, 1.72, 1.75], { head: .3, metal: palette.steel, wood: 0xc9a86a, thick: 1.6 }))
+m.paint(palette.bronze, 'metal').loft([[0, 1.02, .085, .17, .13], [0, 1.24, .1, .188, .152], [0, 1.44, .08, .152, .112]], { sides: 22 })
+m.paint(palette.gold, 'metal').loft([[x, y + .04, z, .12, .136], [x, y + .12, z, .098, .108], [x, y + .19, z, .025, .025]], { sides: 20 })
+m.paint(palette.gold, 'metal').loft([[x, y + .035, z, .175, .19], [x, y + .055, z, .12, .136]], { sides: 22, caps: false })
+m.paint(0xffffff, 'owner').tube([[x, y + .18, z, .018], [x, y + .29, z - .07, .048], [x, y + .16, z - .29, .012]], { sides: 8 })
+riderCloak(m, shoulders, 21)
+},
+})
+
+export const blackArmy = (m) => mounted(m, {
+coat: 0x17140f, mane: 0x050403, hands: [[.14, 1.12, .34], [-.3, 1.3, .24]], spec: { tunic: 0x23252a, trim: 0x4a4e56, sleeves: 1, boots: 0x0d0c0b, trousers: 0x1c1d21, grips: [[0, 1, 0], [-.05, .9, .45]] },
+seat: (m, [x, y, z], shoulders) => {
+const plate = 0x34373e
+m.wrist('strike', [], () => {
+spear(m, [-.32, .9, -.34], [-.3, 2.36, .8], { head: .26, metal: palette.steel, wood: 0x2a2018 })
+m.paint(0xffffff, 'owner').sheet((u, v) => [-.3, 2.2 - .24 * v - .02 * Math.sin(u * 8), .66 - .46 * u - .2 * v * (1 - u)], 10, 6)
+})
+m.paint(plate, 'metal').loft([[0, 1.02, .085, .175, .135], [0, 1.24, .1, .192, .156], [0, 1.45, .08, .156, .114]], { sides: 22 })
+for (const s of [1, -1]) m.paint(plate, 'metal').ball([s * .185, 1.43, .06], .085, .07, .095, { sides: 10, rings: 6 })
+m.paint(plate, 'metal').loft([[x, y - .02, z - .02, .12, .136], [x, y + .08, z, .12, .138], [x, y + .17, z, .075, .09], [x, y + .2, z, .012, .014]], { sides: 22 })
+m.paint(0x0b0b0d, 'matte').box([x, y + .03, z + .13], .15, .024, .02, .004)
+board(m, [.37, 1.14, .22], { wide: .48, high: .72, round: .5, field: 0x1d1f24, rim: palette.steel, boss: 0xf4efdf, ry: 1.2, curve: .1 })
+m.paint(0xffffff, 'owner').tube([[x, y + .18, z - .02, .016], [x, y + .32, z - .08, .04], [x, y + .22, z - .24, .01]], { sides: 8 })
+riderCloak(m, shoulders, 23)
+},
+})

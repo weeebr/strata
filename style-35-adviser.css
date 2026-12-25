@@ -1,8 +1,8 @@
       :is(#research #tree button.node, button.row[data-act="produce"])[data-advised="true"]::after {
 content: "\2605";
 position: absolute;
-top: -7px;
-right: -7px;
+top: 4px;
+right: 4px;
 left: auto;
 display: grid;
 place-items: center;
@@ -16,4 +16,3 @@ font-size: 12px;
 line-height: 1;
 pointer-events: none;
 }
-button.row[data-act="produce"][data-advised="true"]::after { top: 4px; right: 4px; }

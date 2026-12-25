@@ -32,12 +32,13 @@ Trebuchet: [['trebuchet', .02, 0, 1.25], ['crew', -.19, .14, 1.45], ['crewReady'
 Helicopter: [['helicopter', 0, 0, 1.65]], 'Mechanized Infantry': [['carrier', .06, .1, 1.3], ['infantry', -.14, -.12, 1.5]], 'Rocket Artillery': [['rocketTruck', .04, .14, 1.25], ['rocketTruck', -.1, -.16, 1.25]], 'Modern Armour': [['mainTank', 0, .17, 1.25], ['mainTank', -.12, -.18, 1.25]], 'Stealth Bomber': [['bomber', 0, 0, 1.25]], 'Giant Death Robot': [['robot', 0, 0, 1.05]],
 'Field Cannon': [['cannon', .05, .1, 1.1], ['cannon', .05, -.11, 1.1], ['musketman', -.17, 0, 1.5]], 'Line Infantry': ['rifleman', 3], Ranger: ['marksman', 3], Infantry: ['infantry', 3], Artillery: [['howitzer', .05, .13, 1.2], ['howitzer', .05, -.14, 1.2], ['infantry', -.18, 0, 1.5]], 'Anti-Tank Crew': [['cannon', .08, 0, 1.1], ['infantry', -.08, .15, 1.6], ['infantryReady', -.08, -.15, 1.6]],
 Tank: [['tank', 0, .17, 1.15], ['tank', -.12, -.18, 1.15]],
+Hetairoi: ['hetairoi', 2], 'Black Army': ['blackArmy', 2], 'P-51 Mustang': [['mustang', 0, 0, 1.2]],
 }
 for (const figure of ['mason', 'pilgrim', 'crew']) { const draw = models[figure].draw; models[`${figure}Ready`] = sculpted((m) => { m.stance = 1; draw(m) }) }
 for (const name of ['Settler', 'Builder', 'Catapult']) squads[name][squads[name].length - 1][0] += 'Ready'
 for (const [name, plan] of Object.entries(squads)) {
 if (typeof plan[0] !== 'string') continue
-const [figure, count] = plan, mounted = ['horseman', 'knight', 'horseArcher', 'cavalry', 'courser', 'cuirassier', 'llanero', 'cossack', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider'].includes(figure)
+const [figure, count] = plan, mounted = ['horseman', 'knight', 'horseArcher', 'cavalry', 'courser', 'cuirassier', 'llanero', 'cossack', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'hetairoi', 'blackArmy'].includes(figure)
 const [gap, deep] = mounted ? [.3, .2] : { spearman: [.19, .14], pikeman: [.19, .14] }[figure] ?? [.22, .17]
 const other = count === 3 && `${figure}Ready`, draw = models[figure].draw
 if (other) models[other] ??= sculpted((m) => { m.stance = 1; draw(m) })
@@ -48,7 +49,7 @@ for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', '
 const { draw } = models[figure]
 for (const [look, dress] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = dress; draw(m) })
 }
-for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbowman', 'skirmisher', 'knight', 'manAtArms', 'musketman', 'rifleman', 'infantry', 'launcher', 'cavalry', 'cuirassier'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
+for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbowman', 'skirmisher', 'knight', 'manAtArms', 'musketman', 'rifleman', 'infantry', 'launcher', 'cavalry', 'cuirassier', 'hetairoi', 'blackArmy'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
 const { draw } = models[figure], light = /^(horse|courser|pikeman|crossbowman|skirmisher)/.test(figure)
 for (const [look, dress] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? dress : { skin: dress.skin, hair: dress.hair }; draw(m) })
 }

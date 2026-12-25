@@ -33,23 +33,6 @@ min-width: 2ch;
 margin-right: 8px;
 color: var(--quiet);
 }
-#log .turns li > :is(div, button) {
-display: flex;
-align-items: center;
-gap: var(--s2);
-width: 100%;
-min-height: 48px;
-padding: 8px 12px;
-border: 0;
-border-radius: var(--r2);
-background: var(--fill);
-box-shadow: none;
-text-align: left;
-}
-#log .turns span > small {
-display: block;
-color: var(--quiet);
-}
 #main {
 width: 92px;
 height: 92px;
@@ -113,30 +96,6 @@ box-shadow:
 0 0 0 1px var(--edge),
 0 4px 12px #0008;
 }
-}
-#log h3 {
-display: block;
-margin: var(--s3) 0 var(--s2);
-padding: 2px var(--s3);
-background: linear-gradient(90deg, #c9a45c4d, #0000);
-border-left: 0;
-color: #f9eed8;
-font: 400 20px var(--serif);
-}
-#log #log-body li > button {
-min-height: 52px;
-margin-bottom: var(--s2);
-padding: var(--s2) var(--s4);
-border: 1px solid #c9a45c59;
-border-radius: 10px;
-background: linear-gradient(90deg, #3a2a1ce6, #1c130ce6);
-box-shadow: none;
-}
-#log #log-body li > button:not(:disabled):hover {
-border-color: #c9a45c;
-}
-#log #log-body li > button:disabled {
-opacity: 1;
 }
 #saves article {
 border: 1px solid #c9a45c;

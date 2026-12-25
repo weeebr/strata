@@ -161,3 +161,14 @@ m.box([0, 3.18, .04], .44, .36, .4, .1)
 m.paint(0x66e0ff, 'glow'); m.box([0, 3.35, .25], .3, .07, .02, .005); m.ball([0, 2.68, .42], .12, .12, .06)
 m.paint(0xffffff, 'owner').sheet((u, v) => [(u - .5) * .36, 2.42 - v * .34, .42 - v * .03], 4, 4)
 }
+
+export const mustang = aloft((m) => {
+const y = 1.7, silver = 0xc9ced4
+plane(m, { y, long: 1.08, span: 1.28, sweep: .1, body: .165, skin: silver, engines: [] })
+m.paint(0xffffff, 'owner').tube([[0, y, .94, .085], [0, y, 1.08, .066]], { sides: 14, caps: false })
+m.paint(0xd9b13a, 'metal').tube([[0, y, 1.06, .07], [0, y, 1.2, .006]], { sides: 12 })
+for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .5, c = Math.cos(a), s = Math.sin(a); m.paint(0x1b1a18, 'metal').sheet((u, v) => [c * v * .42 - s * (u - .5) * .07, y + s * v * .42 + c * (u - .5) * .07, 1.1], 2, 4) }
+m.paint(0x6fb0d4, 'metal').ball([0, y + .17, -.02], .09, .085, .24)
+m.paint(silver, 'metal').ball([0, y - .15, -.06], .085, .075, .25)
+m.paint(0x23262c, 'matte').box([0, y + .155, .42], .09, .02, .46, .004)
+})
