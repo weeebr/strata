@@ -13,8 +13,21 @@
 #log #log-body .roll-row.head button { min-height: 28px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font-size: 12px; text-align: left; }
 #log #log-body .roll-row.head button[aria-pressed="true"] { text-decoration: underline; }
 #log .roll-row .icon { width: 16px; height: 16px; }
-@media (min-width: 1024px) and (min-height: 600px) {
-body dialog#log#log[open]:has(.roll) { width: 860px; }
+@media (min-width: 701px) and (min-height: 501px) {
+body dialog#log#log[open]:has(.roll) { inset: 0; width: min(940px, calc(100vw - 32px)); height: fit-content; max-height: min(640px, calc(100dvh - 32px)); margin: auto; border: 1px solid #c9a45c; border-radius: 14px; background: #120d09; box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 24px 60px #000c; }
+body dialog#log#log[open]:has(.roll) > header { padding: var(--s3) var(--s4); border-bottom: 1px solid #c9a45c73; background: linear-gradient(#120d0966, #120d09f2), url(bg-government.webp) center 30% / cover, #120d09; }
+body dialog#log#log[open]:has(.roll) > #log-body { flex: 0 1 auto; padding: var(--s3) var(--s4) var(--s4); }
+#log .roll h3 { margin: var(--s2) 0 0; color: #d9b669; font: italic 400 20px var(--serif); }
+#log #log-body .roll-row.head button { color: #cbb894; font: 400 13px var(--serif); letter-spacing: .06em; text-transform: uppercase; }
+#log #log-body .roll button.roll-row:not(.head) { min-height: 56px; border-left: 4px solid #c9a45c; font: 400 16px var(--serif); }
+#log .roll-row > i { display: grid; place-items: center; }
+#log .roll[data-kind="c"] .roll-row:not(.head) > i { border: 1px solid #c9a45c; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #4a3725, #140d08 70%); color: #e9c35b; }
+#log .roll-row > i .icon { width: 20px; height: 20px; }
+#log .roll-row .doing { display: flex; align-items: center; gap: var(--s2); }
+#log .roll-row .doing i { flex: none; width: 40px; height: 40px; border: 1px solid #c9a45c; }
+}
+@media (max-width: 700px), (max-height: 500px) {
+#log .roll-row .doing i { display: none; }
 }
 @media (max-width: 767px) {
 #log .roll-row, #log .roll[data-kind="c"] .roll-row { grid-template-columns: 36px minmax(0, 1.4fr) 44px minmax(0, 1fr) minmax(0, 1fr); }

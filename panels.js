@@ -1,6 +1,7 @@
 import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName } from './page.js'
 import { routePanel } from './routes.js'
 import { drawDeal } from './deal.js'
+import { openLeader } from './leader.js'
 import { askedHead, askedText } from './emergency.js'
 import { queueList } from './queue.js'
 import { afloat } from './sea.js'
@@ -62,6 +63,7 @@ return [r.terrains[t.terrain].name + (t.hills ? ' hills' : ''), t.feature && r.f
 
 export const pending = () => [
 ...game.state.table?.offer ? [{ key: `deal${game.state.table.nation}:${game.state.turn}`, label: `Answer ${nationName(game.state.table.nation)}`, sel: { kind: 'deal' }, open: () => {
+if (innerWidth > 700 && !$('leader').open) openLeader(game.state.table.nation)
 $('deal').showModal()
 drawDeal()
 } }] : [],

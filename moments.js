@@ -118,6 +118,7 @@ if (moment.post) {
 Object.assign(vow.dataset, { act: 'delegate', b: moment.post.nation })
 vow.textContent = moment.post.label
 }
+el.querySelector('.later').hidden = !moment.post
 if (rows.length === 1) takeVow(rows[0])
 el.hidden = false
 el.style.translate = ''
@@ -153,7 +154,7 @@ return present(game.waiting.shift())
 }
 if ($('moment').querySelector('.picks [data-act=vow]') && !dedicationDue()) return endMoment()
 const waits = $('moment').matches(':hover') || document.querySelector('dialog[open]') || narrow.matches && $('side').classList.contains('full')
-if (!waits && !game.moment.picks && !(game.moment.stays && $('moment').classList.contains('stage')) && (game.moment.left -= 250) <= 0) endMoment()
+if (!waits && !game.moment.picks && !game.moment.post && !(game.moment.stays && $('moment').classList.contains('stage')) && (game.moment.left -= 250) <= 0) endMoment()
 }, 250)
 
 for (const type of ['pointerdown', 'keydown'])

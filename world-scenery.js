@@ -51,7 +51,7 @@ if (wet) {
 if (feature === 'Ice') put(`pack${Math.floor(roll(0, 83) * 3)}`, X[h], Z[h], 1, Math.floor(roll(0, 85) * 6) * Math.PI / 3, { y: 0 })
 if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
 if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
-if (work === 'Offshore Oil Rig') { put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 }); put('derrick', X[h], Z[h], 1.4, heading, { y: .16 }) }
+if (work === 'Offshore Oil Rig') put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 })
 if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.34, .18, .5, 1], [.3, -.22, -2.2, .85], [.16, .36, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size, heading + turn, { mode: 8, y: .01, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .5, turn) }
 if (work === 'Offshore Wind Farm') for (const [dx, dz] of [[-.4, .12], [.02, -.34], [.38, .16]]) { put('pile', X[h] + dx, Z[h] + dz, 1, 0, { y: 0 }); put('turbine', X[h] + dx, Z[h] + dz, .95, -1.25, { y: .07, phase: roll(dx > 0 ? 2 : 1, 62) }) }
 if (work === 'Fishing Boats') put('net', X[h] - .06, Z[h] - .02, 1.7, heading, { y: .006 })

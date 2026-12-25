@@ -158,7 +158,8 @@ export const templatesScreens = {
 'empire-group': `<section class="goods"><h3>{title}<small>{note}</small></h3><div>{tiles}</div></section>`,
 'empire-resource': `<article class="good{off}"><i style="{art}"></i><b>{name}</b><small>{status}</small><small>{use}</small></article>`,
 'roll': `<div class="roll" data-kind="{kind}"><h3>{title}</h3><div class="roll-row head"><i></i>{heads}</div>{rows}</div>`,
+'roll-thumb': `<i style="{art}"></i>`,
 'roll-head': `<button data-act="rollsort" data-b="{key}" title="Sort by {title}" aria-pressed="{pressed}">{label}</button>`,
-'roll-row': `<button class="roll-row" data-act="visit" data-b="{key}"><i style="{art}"></i><span class="who"><b>{name}</b><small>{sub}</small></span><span class="health{low}">{health}</span><span class="where">{place}</span><span class="doing">{state}</span>{extra}</button>`,
+'roll-row': `<button class="roll-row" data-act="visit" data-b="{key}"><i style="{art}">{mark}</i><span class="who"><b>{name}</b><small>{sub}</small></span><span class="health{low}">{health}</span><span class="where">{place}</span><span class="doing">{thumb}{state}</span>{extra}</button>`,
 'empire-none': `<p class="nothing">{text}</p>`,
 }

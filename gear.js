@@ -58,7 +58,7 @@ export const rider = (m, spec, { y = .62, ride = {} } = {}) => m.at([0, y, 0], {
 feet: [[.37, .2, -.22], [-.37, .2, -.22]], hips: [0, .97, 0], chest: [0, 1.34, .05], neck: [0, 1.53, .07], kneeOut: 1.1, hands: [[.08, 1.12, .33], [-.34, 1.2, .2]], hem: .72, sandals: false, boots: palette.leather, trousers: palette.wool, ...spec, ...ride,
 }))
 
-export const bow = (m, grip, { dir = [0, 0, 1], up = [0, 1, 0], size = .72, draw, recurve = .12, colour = palette.wood, thick = 1 } = {}) => {
+export const bow = (m, grip, { dir = [0, 0, 1], up = [0, 1, 0], size = .72, draw, recurve = .12, colour = 0x9a6c3c, thick = 2.6 } = {}) => {
 const d = unit(dir), u = unit(up)
 const at = (t, k) => add(grip, add(mul(u, t * size), mul(d, k)))
 const limb = []
@@ -66,7 +66,7 @@ for (let i = 0; i <= 24; i++) { const t = i / 12 - 1, a = Math.abs(t); limb.push
 m.paint(colour, 'wood').tube(limb, { sides: 10 })
 m.paint(palette.darkLeather, 'leather').tube([[...at(-.09, 0), .024], [...at(.09, 0), .024]], { sides: 12 })
 const tipA = limb[0].slice(0, 3), tipB = limb[24].slice(0, 3)
-m.paint(0xe0d8c4, 'cloth').tube(draw ? [[...tipA, .0028], [...draw, .0028], [...tipB, .0028]] : [[...tipA, .0028], [...tipB, .0028]], { sides: 5 })
+m.paint(0xe0d8c4, 'cloth').tube(draw ? [[...tipA, .008], [...draw, .008], [...tipB, .008]] : [[...tipA, .008], [...tipB, .008]], { sides: 5 })
 if (draw) arrow(m, draw, add(grip, mul(d, .16)))
 }
 
@@ -100,10 +100,10 @@ m.paint(palette.darkLeather, 'leather').tube([[...at(-.085, 0), .018], [...at(.0
 
 export const axe = (m, from, to, { double = false, metal = palette.iron } = {}) => {
 const d = unit(sub(to, from)), s = unit(cross(d, [0, 0, 1])), f = cross(s, d)
-m.paint(palette.wood, 'wood').tube([[...from, .019], [...add(to, mul(d, .06)), .022]], { sides: 12 })
+m.paint(palette.wood, 'wood').tube([[...from, .03], [...add(to, mul(d, .06)), .032]], { sides: 12 })
 for (const k of double ? [1, -1] : [1]) {
 const P = (along, out, t) => add(add(add(to, mul(d, along)), mul(s, out * k)), mul(f, t))
-const edge = Array.from({ length: 11 }, (_, i) => { const a = i / 10 * 2 - 1; return [a * .17 - .02 * a * a, .2 - .055 * a * a] })
+const edge = Array.from({ length: 11 }, (_, i) => { const a = i / 10 * 2 - 1; return [a * .24 - .028 * a * a, .28 - .075 * a * a] })
 for (const t of [1, -1]) for (let i = 0; i < 10; i++) {
 const [a0, o0] = edge[i], [a1, o1] = edge[i + 1]
 m.paint(metal, 'metal').tri(P(a0 * .3, .015, .016 * t), P(a0, o0, 0), P(a1, o1, 0)); m.tri(P(a0 * .3, .015, .016 * t), P(a1, o1, 0), P(a1 * .3, .015, .016 * t))

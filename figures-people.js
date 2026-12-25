@@ -26,9 +26,9 @@ sash(m, hips)
 export const slinger = (m) => {
 const body = man(m, { feet: [[.17, .22], [-.17, -.18]], hands: [[.27, 1.12, .28], [-.36, 1.62, -.02]], elbows: [[1, -.6, -.3], [-1, -.2, -.5]], grips: [[0, 1, .2], [0, .9, -.4]], tunic: 0x9c7c4e, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .3 } })
 m.wrist('strike', [], () => {
-for (const s of [1, -1]) m.paint(0x5a4026, 'leather').tube([[-.36, 1.64, -.02, .014], [-.37 + s * .05, 1.88, -.2, .013], [-.38 + s * .035, 2.02, -.38, .013]], { sides: 6 })
-m.paint(palette.darkLeather, 'leather').ball([-.38, 2.03, -.39], .075, .045, .085, { sides: 10, rings: 6 })
-m.paint(0x9a948a, 'wood').ball([-.38, 2.07, -.39], .058, .052, .062, { sides: 10, rings: 6 })
+for (const s of [1, -1]) m.paint(0xd8c090, 'leather').tube([[-.36, 1.64, -.02, .022], [-.37 + s * .16, 1.95, -.24, .022], [-.38 + s * .06, 2.08, -.44, .022]], { sides: 6 })
+m.paint(palette.darkLeather, 'leather').ball([-.38, 2.08, -.45], .09, .05, .1, { sides: 10, rings: 6 })
+m.paint(0xe4e0d4, 'wood').ball([-.38, 2.13, -.45], .085, .08, .09, { sides: 10, rings: 6 })
 })
 m.wrist('left', [], () => m.paint(0x9a948a, 'wood').ball([.27, 1.15, .32], .06, .055, .06, { sides: 10, rings: 6 }))
 m.paint(palette.leather, 'leather').loft([[.19, .8, .04, .075, .06], [.19, .9, .04, .11, .085], [.18, 1.0, .03, .06, .05]], { sides: 14 })

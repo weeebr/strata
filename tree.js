@@ -402,7 +402,7 @@ const cards = r.civics.map((civic, i) => {
 const entry = open.get(i), node = nodes[i]
 const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
 return fill('civic-node', {
-civic: i, state, name: civic.name, gives: civicMarks(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
+civic: i, state, name: civic.name, gives: civicMarks(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : c.rate > 0 ? inTurns(turnsFor(civic.cost, c.rate)) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
 advised: String(i === game.state.advice?.civic[0] && state === 'open'),
 needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,

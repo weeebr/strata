@@ -192,6 +192,14 @@ border-color: #5a4d3b;
 color: #9d9080;
 box-shadow: none;
 }
+#moment .later:not([hidden]) {
+flex: none;
+align-self: center;
+min-height: 40px;
+margin: 0 auto var(--s2);
+display: block;
+padding-inline: var(--s4);
+}
 #moment:not(.stage) .vow[data-act="delegate"] {
 margin: var(--s2) var(--s3) var(--s3);
 }

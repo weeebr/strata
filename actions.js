@@ -235,6 +235,7 @@ delegate: async ({ b }, button) => {
 await say([verbs.delegate, +b, 0])
 if (button.classList.contains('vow')) endMoment()
 },
+notnow: () => endMoment(),
 news: ({ b }) => game.world.focus(+b),
 roll: () => {
 $('menu').hidePopover()

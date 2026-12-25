@@ -23,7 +23,7 @@ return ownCities().map((c) => {
 const health = Math.round(c.health / game.rules.tuning.cityHealth * 100)
 const work = c.item < 0 ? 'Nothing' : game.rules.buildings[c.item - 100]?.convert || c.stock >= c.cost ? itemName(c.item) : `${itemName(c.item)}, ${inTurns(turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]))}`
 return {
-key: `c${c.id}`, name: c.name, sub: `${c.people === 1 ? '1 citizen' : `${c.people} citizens`}. ${growth(c)}`, art: c.item < 0 ? '' : art(c.item), health,
+key: `c${c.id}`, name: c.name, sub: `${c.people === 1 ? '1 citizen' : `${c.people} citizens`}. ${growth(c)}`, art: '', mark: icon('city'), thumb: c.item < 0 ? '' : fill('roll-thumb', { art: art(c.item) }), health,
 place: c === capital ? 'Capital' : placeFrom(c.hex, capital), far: gap(c.hex, capital.hex), state: work, rank: c.item < 0 ? 0 : 1, yields: c.yield,
 }
 })
@@ -33,7 +33,7 @@ const unitRows = () => ownUnits().toSorted((a, b) => idle(b) - idle(a)).map((u) 
 const nearest = ownCities().toSorted((a, b) => gap(a.hex, u.hex) - gap(b.hex, u.hex))[0]
 const kind = game.rules.units[u.type].name
 return {
-key: `u${u.id}`, name: unitName(u), sub: [u.title && kind, u.level && `Level ${u.level}`].filter(Boolean).join(', '), art: art(u.type), health: u.health,
+key: `u${u.id}`, name: unitName(u), sub: [u.title && kind, u.level && `Level ${u.level}`].filter(Boolean).join(', '), art: art(u.type), mark: '', thumb: '', health: u.health,
 place: !nearest ? '' : nearest.hex === u.hex ? `In ${nearest.name}` : placeFrom(u.hex, nearest), far: nearest ? gap(u.hex, nearest.hex) : 0,
 state: unitState(u) === 'can' ? `${u.moves} ${u.moves === 1 ? 'move' : 'moves'} left` : unitWord(u), rank: idle(u) ? 0 : 1, yields: [],
 }
