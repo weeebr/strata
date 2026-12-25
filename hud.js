@@ -1,16 +1,18 @@
 import { drawEmpire } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
-import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yieldNames, yields } from './page.js'
+import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yields } from './page.js'
 import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, naturalAt, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
 import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route, trace } from './play.js'
 import { adviser } from './sites.js'
 import { turnsAlong } from './way.js'
 import { drawLeader } from './leader.js'
-import { drawLens, lensView } from './lens.js'
 import { drawNations, hasEnded, standings } from './screens.js'
 import { drawDeal } from './deal.js'
 import { culture, drawGovernment, drawResearch, techRow, turnsToLearn } from './tree.js'
+import { drawFrame, drawMinimap } from './minimap.js'
+import { drawOverlay } from './overlay.js'
+import { drawNaturals, tuckNaturals } from './naturals.js'
 
 export const draw = () => {
   if (game.sel) game.warned.add(`${game.sel.kind}${game.sel.id}:${game.state.turn}`)
@@ -61,90 +63,6 @@ export const drawTop = () => {
   document.body.style.setProperty('--nations', $('nations-button').offsetWidth + 'px')
   paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: `t-${game.rules.techs[s.research].name.toLowerCase().replace(/ /g, '-')}.webp`, done: Math.min(1, study[2] / study[1]).toFixed(2) }) : fill('study-none', { icon: icon('science') }) }))
   $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('nations-button').parentElement.getBoundingClientRect().left ? 'hidden' : ''
-}
-
-export const spot = (hex) => [110 + (game.world.X[hex] - game.centre[0]) * game.scale, 75 + (game.world.Z[hex] - game.centre[1]) * game.scale]
-
-export const drawMinimap = () => {
-  const s = game.state, { X, Z } = game.world
-  const colours = { Ocean: '#5d87a8', Coast: '#86adc4', Lake: '#86adc4', Grassland: '#8fa861', Plains: '#c3b56c', Desert: '#e0cb90', Tundra: '#a9a78f', Snow: '#eceae2', Mountains: '#7d7268' }
-  const key = `${s.run} ${game.colours} ${game.mapRev} ${devicePixelRatio}`
-  if (game.chart?.key === key) return drawFrame()
-  const seen = game.tiles.filter(Boolean).map((tile) => tile.hex)
-  const xs = seen.map((h) => X[h]), zs = seen.map((h) => Z[h])
-  const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...zs), bottom = Math.max(...zs)
-  game.centre = [(left + right) / 2, (top + bottom) / 2]
-  game.scale = Math.min(9, 106 / ((right - left) / 2 + 1), 71 / ((bottom - top) / 2 + 1))
-  const towns = s.cities.map((c) => [c.hex, c.owner, c.capital])
-  const ratio = devicePixelRatio, sheet = document.createElement('canvas')
-  sheet.width = 220 * ratio
-  sheet.height = 150 * ratio
-  const pen = sheet.getContext('2d')
-  pen.scale(ratio, ratio)
-  const dot = (hex, size, colour) => {
-    pen.fillStyle = colour
-    pen.beginPath()
-    pen.arc(...spot(hex), size, 0, Math.PI * 2)
-    pen.fill()
-  }
-  for (const t of game.tiles.filter(Boolean)) {
-    dot(t.hex, game.scale * 1.05, colours[game.rules.terrains[t.terrain].name])
-    if (t.owner < 0) continue
-    pen.globalAlpha = .5
-    dot(t.hex, game.scale * 1.05, css(game.colours[t.owner]))
-    pen.globalAlpha = 1
-  }
-  for (const [hex, owner, capital] of towns) {
-    if (capital) dot(hex, 6, '#2a2119')
-    dot(hex, capital ? 4.5 : 4, '#faf6ec')
-    dot(hex, 3, css(game.colours[owner]))
-  }
-  game.chart = { key, sheet }
-  drawFrame()
-  if (!game.sim && game.shot !== `${s.run} ${s.turn}`) {
-    game.shot = `${s.run} ${s.turn}`
-    keepShot(s.run, sheet)
-  }
-}
-
-export const keepShot = (run, sheet) => {
-  const small = document.createElement('canvas')
-  small.width = 176
-  small.height = 120
-  small.getContext('2d').drawImage(sheet, 0, 0, small.width, small.height)
-  const others = Object.keys(localStorage).filter((k) => k.startsWith('shot:') && k !== 'shot:' + run).sort()
-  for (const key of others.slice(0, -29)) localStorage.removeItem(key)
-  try {
-    localStorage['shot:' + run] = small.toDataURL('image/webp', .7)
-  } catch {
-    for (const key of others) localStorage.removeItem(key)
-  }
-}
-
-export const drawFrame = () => {
-  const map = $('minimap'), ratio = devicePixelRatio
-  if (!game.chart) return
-  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => {
-    for (let reach = 1; reach > 0; reach -= .1) {
-      const hex = game.world.pick(innerWidth * (.5 + (x - .5) * reach), innerHeight * (.5 + (y - .5) * reach))
-      if (hex >= 0) return spot(hex).map(Math.round)
-    }
-  }).filter(Boolean)
-  const view = `${game.chart.key} ${corners}`
-  if (map.view === view) return
-  map.view = view
-  map.width = 220 * ratio
-  map.height = 150 * ratio
-  map.style.maxWidth = '220px'
-  const pen = map.getContext('2d')
-  pen.drawImage(game.chart.sheet, 0, 0)
-  pen.scale(ratio, ratio)
-  pen.strokeStyle = '#f4eddf'
-  pen.lineWidth = 1.5
-  pen.beginPath()
-  for (const corner of corners) pen.lineTo(...corner)
-  pen.closePath()
-  pen.stroke()
 }
 
 export const advance = () => {
@@ -311,6 +229,7 @@ export const drawLabels = () => {
   }
   for (const c of game.state.cities) label('c' + c.id, c.hex, 1, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: nationStyle(c.owner), people: c.people, name: c.name, capital: c.capital ? icon('capital') : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
   for (const c of game.state.cityStates ?? []) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.mine, name: `${c.name} · ${c.type}`, capital: c.led === 0 ? icon('capital') : '', meter: '' }))
+  drawNaturals()
   for (const [key, item] of labels) if (!item.live) {
     item.el.remove()
     labels.delete(key)
@@ -384,89 +303,9 @@ export const place = () => {
     item.under = front.under
     put(item, front.at[0] - 19, front.at[1] - 13)
   }
+  tuckNaturals()
   trace()
   drawOverlay()
-}
-
-export const drawOverlay = () => {
-  const canvas = $('overlay'), ratio = devicePixelRatio, width = Math.round(innerWidth * ratio), height = Math.round(innerHeight * ratio)
-  const view = lensView()
-  const counting = localStorage.yields === 'on'
-  if (canvas.counting !== counting) {
-    canvas.counting = counting
-    $('yields-menu').setAttribute('aria-pressed', counting)
-    $('lens-yields').setAttribute('aria-pressed', counting)
-  }
-  drawLens(view)
-  if (!view && !counting && !canvas.painted) return
-  canvas.painted = !!view || counting
-  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
-  const pen = canvas.getContext('2d')
-  pen.setTransform(1, 0, 0, 1, 0, 0)
-  pen.clearRect(0, 0, width, height)
-  if (!view && !counting) return
-  pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-  const projected = [], colours = ['#a6cd7a', '#eda36c', '#e9c35b', '#84c7e0', '#d6aadd']
-  const project = h => projected[h] ??= game.world.place(h, .05)
-  for (const tile of game.tiles) {
-    if (!tile) continue
-    const [x, y, depth] = project(tile.hex)
-    if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
-    const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
-    for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
-    const tint = view?.colour[tile.hex]
-    if (tint) {
-      const inset = view.outline ? .92 : 1
-      pen.beginPath()
-      for (let k = 0; k < 6; k++) {
-        const [ax, ay] = sides[k], [bx, by] = sides[(k + 1) % 6]
-        pen.lineTo(x + ((x + ax + bx) / 3 - x) * inset, y + ((y + ay + by) / 3 - y) * inset)
-      }
-      pen.closePath()
-      pen.fillStyle = tint + (view.outline ? '59' : '66')
-      pen.fill()
-      if (view.outline) {
-        pen.strokeStyle = tint
-        pen.lineWidth = 2
-        pen.stroke()
-      }
-    }
-    if (!counting) continue
-    const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .2))
-    const items = tile.yields.map((value, i) => [i, value]).filter(([, value]) => value > 0)
-    for (const [n, [i, value]] of items.entries()) {
-      const row = Math.floor(n / 3), count = Math.min(3, items.length - row * 3)
-      const cx = x + (n % 3 - (count - 1) / 2) * size * 1.08, cy = y + (row - (Math.ceil(items.length / 3) - 1) / 2) * size * 1.08
-      pen.beginPath()
-      pen.arc(cx, cy, size / 2, 0, Math.PI * 2)
-      pen.fillStyle = '#19130ee6'
-      pen.strokeStyle = colours[i]
-      pen.lineWidth = 1.5
-      pen.fill()
-      pen.stroke()
-      const image = glyph(i, colours[i])
-      if (image.complete) pen.drawImage(image, cx - size * .36, cy - size * .4, size * .72, size * .72)
-      if (value < 2) continue
-      pen.font = `700 ${Math.round(size * .55)}px sans-serif`
-      pen.textAlign = 'center'
-      pen.lineWidth = 3
-      pen.strokeStyle = '#19130e'
-      pen.strokeText(value, cx + size * .32, cy + size * .5)
-      pen.fillStyle = '#faf6ec'
-      pen.fillText(value, cx + size * .32, cy + size * .5)
-    }
-  }
-}
-
-export const glyphs = []
-
-export const glyph = (i, colour) => {
-  if (glyphs[i]) return glyphs[i]
-  const symbol = $('i-' + yieldNames[i])
-  const image = new Image()
-  image.onload = () => place()
-  image.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${colour}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" color="${colour}">${symbol.innerHTML}</svg>`)
-  return glyphs[i] = image
 }
 
 export const float = (hex, value, other, kind = 'damage') => {

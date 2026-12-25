@@ -1,4 +1,5 @@
 import { fill, game, nationName } from './page.js'
+import standIns from './pictures.js'
 
 const joiners = (e) => e.members.map(([n, why]) => {
   const reason = ['lost it', `friend of ${nationName(e.victim)}`, 'grievances', 'agenda'][why]
@@ -19,7 +20,7 @@ export const emergencyMoments = (state, before) => (state.emergencies ?? [])
 export const askedHead = (pick, title) => {
   const nation = pick.kind === 'emergency' ? game.state.emergencies?.find((e) => !e.open && !e.member)?.target : pick.nation
   const type = nation > 0 ? game.state.nations[nation].type : -1
-  return type >= 0 ? fill('face-head', { art: `${type < 6 ? 'figure' : 'portrait'}-${type}`, title }) : fill('head', { title })
+  return type >= 0 ? fill('face-head', { art: standIns[`figure-${type}`] ?? `figure-${type}`, title }) : fill('head', { title })
 }
 
 export const askedText = (pick) => {

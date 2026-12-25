@@ -1,7 +1,7 @@
 import { batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank } from './figures.js'
 import { hypaspist, ngao, mandekalu, okihtcitaw, roughRider, mountie, highlander, conquistador, wingedHussar, huszar, malonRaider, carolean, digger, khevsureti, toa, domrey } from './figures-nations.js'
 import { shape } from './models-base.js'
-import { timber, plaster, stone, dark, iron, slate, umber, steel, bronze, crag, sculpted, person, bow, cape, pole, courses, windows, house } from './models-shapes.js'
+import { timber, plaster, stone, dark, iron, slate, umber, steel, bronze, crag, crown, sculpted, person, bow, cape, pole, courses, windows, house } from './models-shapes.js'
 
 const cloudlet = (tones) => shape((p) => { for (let i = 0; i < 16; i++) { const a = i * 2.4, r = i ? .018 + (i % 5) * .009 : 0, s = i ? .014 + ((i * 7) % 5) * .0055 : .044; p.paint(tones[i % 3]); p.ball(Math.cos(a) * r, .035 + Math.sin(i * 1.7) * .02, Math.sin(a) * r, s, s * .82, s, 9, 6) } })
 export const modelsTown = {
@@ -304,28 +304,51 @@ export const modelsTown = {
   }),
   reef: shape((p) => {
     const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1
-    for (let i = 0; i < 9; i++) { const a = i * 2.4, d = i ? .2 + .5 * at(i, 1) : 0, x = Math.cos(a) * d, z = Math.sin(a) * d, r = .11 + .1 * at(i, 2)
-      p.paint(i % 3 ? 0x5cc6c0 : 0x86d9cc); p.cone(x, -.03, z, r, r * .86, .042 + i * .0012, 9)
-      for (let k = 0; k < 6; k++) { const b = k * 1.1 + i, e = r * (.2 + .65 * at(k, i)), s = .02 + .024 * at(i, k + 3); p.paint([0xe8735f, 0xd9588c, 0xf0a94a, 0x8b63b8, 0xe9d27a][(i + k) % 5]); p.ball(x + Math.cos(b) * e, .018, z + Math.sin(b) * e, s, s * .8, s, 6, 3) } }
-    p.paint(0xf1e2b4); p.cone(.34, -.02, -.28, .14, .06, .06, 9); p.paint(0x5f8f46); p.ball(.34, .055, -.28, .05, .045, .05, 7, 4)
-    p.paint(0xf4fbf8); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; if (i % 4) p.box(Math.cos(a) * .74, .002, Math.sin(a) * .74, .1, .012, .026) }
+    const colours = [0xd9735f, 0xc55f86, 0xd99a4e, 0x8a68a8, 0xd8c27c, 0xc8584a]
+    for (let patch = 0; patch < 11; patch++) {
+      const a = patch * 2.39996, d = .68 * Math.sqrt((patch + .3) / 11), px = Math.cos(a) * d, pz = Math.sin(a) * d
+      p.paint([0x8c7a5a, 0x77705a, 0x96725e][patch % 3]); p.ball(px, -.026, pz, .1 + .05 * at(patch, 2), .026, .08 + .05 * at(patch, 3), 9, 3)
+      for (let k = 0; k < 9; k++) {
+        const i = patch * 9 + k, b = k * 2.4 + patch, far = .125 * Math.sqrt(k / 9), x = px + Math.cos(b) * far, z = pz + Math.sin(b) * far, form = Math.floor(at(i, 4) * 3), size = .6 + .8 * at(i, 5)
+        p.paint(colours[(patch + Math.floor(at(i, 1) * 2.4)) % 6])
+        if (form === 0) p.ball(x, -.004, z, .034 * size, .022 * size, .032 * size, 8, 4)
+        else if (form === 1) { p.tube([[x, -.03, z, .009], [x, .022 * size, z, .007]], 5); p.ball(x, .024 * size, z, .042 * size, .006, .036 * size, 9, 3) }
+        else for (let n = 0; n < 3 + Math.floor(at(i, 6) * 4); n++) { const c = n * 2.4 + i, out = (.012 + .03 * at(n, i)) * size, tall = (.02 + .045 * at(i, n + 7)) * size; p.tube([[x, -.02, z, .012 * size], [x + Math.cos(c) * out * .6, tall * .55, z + Math.sin(c) * out * .6, .008 * size], [x + Math.cos(c) * out, tall, z + Math.sin(c) * out, .003]], 4) }
+      }
+    }
+    const lip = [[.7, -.02], [.76, .012], [.83, .016], [.88, .002], [.93, -.004]]
+    for (let i = 0; i < 40; i++) {
+      const rows = [i, i + 1].map((j) => { const a = .25 + j / 40 * 2.65, wave = .045 * Math.sin(a * 5) + .025 * (at(j, 12) - .5), thin = Math.min(1, j / 6, (40 - j) / 6); return lip.map(([out, up]) => { const far = .81 + wave + (out - .81) * (.3 + .7 * thin); return [Math.cos(a) * far, up > 0 ? up * thin * (.7 + .6 * at(j, 14)) : up, Math.sin(a) * far] }) })
+      for (let n = 0; n < lip.length - 1; n++) { p.paint(n === 3 ? 0xf4fbf8 : [0xc9b184, 0xa98a62, 0x977060][n === 0 ? 0 : 1 + Math.floor(at(i, 15 + n) * 2)]); p.face3(rows[0][n], rows[1][n], rows[1][n + 1], [0, 1, 0]); p.face3(rows[0][n], rows[1][n + 1], rows[0][n + 1], [0, 1, 0]) }
+    }
+    p.paint(0xeeddaa); p.ball(.3, -.012, -.24, .15, .032, .1, 12, 5); p.ball(.38, -.014, -.18, .09, .026, .08, 10, 4)
+    for (const [x, z, lean] of [[.27, -.24, -.035], [.37, -.21, .04]]) { p.paint(0x8a6a48); p.tube([[x, 0, z, .009], [x + lean * .5, .07, z, .007], [x + lean, .13, z, .005]], 5); p.paint(0x3f7a38, 'leaf'); for (let k = 0; k < 6; k++) { const b = k * 1.05; p.tube([[x + lean, .13, z, .007], [x + lean + Math.cos(b) * .04, .145, z + Math.sin(b) * .04, .012], [x + lean + Math.cos(b) * .078, .112, z + Math.sin(b) * .078, .001]], 4) } }
   }),
   galapagos: shape((p) => {
-    for (const [x, z, r, h, seed] of [[-.2, -.12, .42, .34, 4], [.36, .26, .26, .2, 9]]) {
-      p.paint(0xe6d3a0); p.cone(x, -.04, z, r * 1.2, r, .07, 11)
-      crag(p, x, z, r * .9, h, seed, [0x4d453f, 0x5d524a, 0x6d5f52], 0x6f8a45)
-      p.paint(0x2c2523); p.cone(x, h * 1.04, z, r * .22, r * .17, .03, 8); p.paint(0xd4602a, 'glow'); p.cone(x, h * 1.04, z, r * .1, r * .1, .034, 6)
+    const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1
+    const sides = p.coarse ? 12 : 28
+    for (const [cx, cz, reach, high, seed] of [[-.18, -.14, .52, .5, 4], [.38, .26, .33, .29, 9], [-.36, .46, .19, .1, 13]]) {
+      const profile = [[1.12, -.06], [1, .02], [.86, .1], [.66, .3], [.46, .62], [.3, .92], [.21, 1], [.13, .84], [0, .8]]
+      const rows = profile.map(([out, up], level) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2, gully = .84 + .22 * Math.abs(Math.sin(a * 3.5 + seed + Math.sin(a * 2))) + .14 * (at(i + level * 31, seed) - .5), far = reach * out * (out > .2 ? gully : 1); return [cx + Math.cos(a) * far, up * high * (level > 1 ? .9 + .2 * at(i * 3 + level, seed + 2) : 1), cz + Math.sin(a) * far] }))
+      for (let level = 0; level < rows.length - 1; level++) for (let i = 0; i < sides; i++) {
+        const a = rows[level][i], b = rows[level][(i + 1) % sides], c = rows[level + 1][(i + 1) % sides], d = rows[level + 1][i], out = [(a[0] + b[0]) / 2 - cx, reach * .8, (a[2] + b[2]) / 2 - cz], green = at(i * 7 + level * 13, seed + 5)
+        p.paint(level === 0 ? 0xe3cf98 : level === 1 ? green < .5 ? 0x6f8a45 : 0x8d7a5c : level < 4 ? [0x55763a, 0x44632f, 0x6b7a45, 0x5d524a][Math.floor(green * 4)] : level < 6 ? [0x6d5f52, 0x584c44, 0x7a6450][(i + level) % 3] : level === 6 ? 0x3c322d : 0x2a2220)
+        p.face3(a, b, c, out); p.face3(a, c, d, out)
+      }
+      if (high > .2) { p.paint(0xe2641f, 'glow'); p.ball(cx, high * .81, cz, reach * .08, .01, reach * .08, 8, 3) }
     }
-    for (const [x, z, s] of [[.22, -.3, 1.3], [-.52, .3, 1], [.02, .46, .85]]) { p.paint(0xe6d3a0); p.cone(x, -.03, z, .11 * s, .08 * s, .05, 8); p.paint(0x6f6a3c); p.ball(x, .045 * s + .012, z, .06 * s, .045 * s, .048 * s, 8, 4); p.paint(0x8d8a5c); p.ball(x + .07 * s, .055 * s + .012, z, .018 * s, .018 * s, .018 * s, 6, 3) }
-    p.paint(0x55763a); for (const [x, z] of [[.55, -.05], [-.45, -.45], [-.05, .34], [.6, .42]]) { p.box(x, -.02, z, .014, .11, .014); p.ball(x, .11, z, .045, .035, .045, 6, 3) }
+    for (const [x, z, s] of [[.24, -.32, 1.2], [-.6, .12, .9], [.06, .5, .8]]) { p.paint(0x4a423c); p.ball(x, -.005, z, .075 * s, .04 * s, .055 * s, 7, 4); p.paint(0x6f6a3c); p.ball(x, .034 * s, z, .034 * s, .026 * s, .028 * s, 8, 4); p.paint(0x8d8a5c); p.ball(x + .04 * s, .042 * s, z, .012 * s, .012 * s, .012 * s, 6, 3) }
+    p.paint(0xf4fbf8); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; if (at(i, 3) > .4) p.ball(-.18 + Math.cos(a) * .66, -.004, -.14 + Math.sin(a) * .66, .026, .006, .018, 5, 3) }
   }),
   crater: shape((p) => {
-    p.paint(0x54483d); p.cone(-.17, -.02, -.08, .14, .02, .2, 11); p.paint(0x3f5a33); p.cone(-.17, -.02, -.08, .15, .1, .07, 11)
+    crag(p, -.17, -.08, .17, .2, 6, [0x4d453f, 0x5d524a, 0x6d5f52], 0x3f5a33)
+    p.paint(0x2c2523); p.cone(-.17, .19, -.08, .03, .024, .02, 8)
+    for (let i = 0; i < 16; i++) { const a = i * 2.39996, d = .08 + .075 * Math.abs(Math.sin(i * 5)); const x = -.17 + Math.cos(a) * d, z = -.08 + Math.sin(a) * d, y = .2 * (1 - d / .19); p.paint(i % 2 ? 0x2f6142 : 0x3f7550, 'leaf'); p.cone(x, y - .012, z, .022, 0, .055, 6) }
   }),
   pantanal: shape((p) => {
-    for (const [x, z, r] of [[-.3, -.2, .34], [.28, .06, .4], [-.18, .42, .26], [.34, -.46, .2]]) for (let k = 0; k < 22; k++) { const a = k * 2.4 + x, d = r * (.4 + .7 * Math.abs(Math.sin(k * 3 + z))); p.paint(k % 2 ? 0x7f9a45 : 0x9aad55); p.cone(x + Math.cos(a) * d, -.02, z + Math.sin(a) * d, .013, 0, .09 + .05 * Math.abs(Math.sin(k * 5)), 4) }
+    for (const [x, z, r] of [[-.3, -.2, .34], [.28, .06, .4], [-.18, .42, .26], [.34, -.46, .2]]) for (let k = 0; k < 22; k++) { const a = k * 2.4 + x, d = r * (.4 + .7 * Math.abs(Math.sin(k * 3 + z))); p.paint(k % 2 ? 0x7f9a45 : 0x9aad55); const gx = x + Math.cos(a) * d, gz = z + Math.sin(a) * d, tall = .07 + .05 * Math.abs(Math.sin(k * 5)); for (let j = 0; j < 4; j++) { const b = j * 1.7 + k; p.tube([[gx, -.02, gz, .005], [gx + Math.cos(b) * .018, tall * .7, gz + Math.sin(b) * .018, .003], [gx + Math.cos(b) * .042, tall * (.8 + .2 * Math.sin(b * 3)), gz + Math.sin(b) * .042, .0006]], 3) } }
     for (const [x, z] of [[.18, .1], [.34, -.02], [-.34, -.14], [.3, .2]]) { p.paint(0x9a8262); p.box(x, .02, z - .006, .006, .06, .006); p.box(x, .02, z + .012, .006, .06, .006); p.paint(0xf6f5ef); p.ball(x, .092, z, .034, .022, .022, 7, 4); p.box(x + .026, .095, z, .008, .05, .008); p.ball(x + .03, .148, z, .013, .012, .012, 5, 3); p.paint(0xe0902c); p.box(x + .05, .144, z, .03, .007, .007) }
-    for (const [x, z] of [[-.68, .12], [.02, -.52], [.66, .34], [.12, .66], [-.52, -.54]]) { p.paint(0x6b5540); p.box(x, -.02, z, .022, .14, .022); p.paint(0x477038); p.ball(x, .17, z, .09, .07, .09, 8, 4); p.paint(0x5c8a44); p.ball(x + .03, .21, z + .01, .06, .05, .06, 7, 4) }
+    for (const [x, z] of [[-.68, .12], [.02, -.52], [.66, .34], [.12, .66], [-.52, -.54]]) { p.paint(0x6b5540); p.tube([[x, -.02, z, .016], [x + .008, .07, z, .011], [x - .004, .15, z + .006, .008]], 6); crown(p, [0x3c6432, 0x4f7c3a, 0x6a9446], [[x, .17, z, .075, .044], [x - .05, .15, z + .02, .048, .032], [x + .048, .16, z - .022, .052, .034], [x + .01, .205, z + .008, .046, .032]]) }
   }),
   everest: shape((p) => {
     p.paint(0x5c4a38); p.box(0, -.08, 0, .012, .24, .012)

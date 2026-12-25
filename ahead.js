@@ -10,7 +10,7 @@ export const askAhead = (state) => {
     ...state.turn > 1 ? [`bg-era-${Math.min(5, Math.max(0, ...state.techs.map((t) => rules.techs[t].era)) + 1)}`, 'bg-era-1'] : [],
     ...span && (state.turn - 1) % span >= span - 8 ? ages.map((age) => `m-${age}-age`) : [],
     ...[...state.studies.map(([t]) => `t-${rules.techs[t].name}`), ...(state.civics?.open ?? []).map(([c]) => `c-${rules.civics[c].name}`)].map((file) => standIns[file.toLowerCase().replace(/ /g, '-')] ?? file.toLowerCase().replace(/ /g, '-')),
-    ...state.nations.flatMap((n) => n.type >= 0 ? [`portrait-${n.type}`, `bg-nation-${n.type}`, ...n.type < 19 ? [`figure-${n.type}`] : []] : []),
+    ...state.nations.flatMap((n) => n.type >= 0 ? [`portrait-${n.type}`, `bg-nation-${n.type}`, standIns[`figure-${n.type}`] ?? `figure-${n.type}`] : []),
     ...state.cities.flatMap((c) => {
       const wonder = c.owner === 0 && c.item >= 100 && rules.buildings[c.item - 100]
       if (!wonder?.wonder) return []

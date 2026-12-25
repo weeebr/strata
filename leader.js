@@ -1,5 +1,6 @@
 import { $, fill, game, inTurns, nationName, ownCities, paint, leaderOf, warTerms } from './page.js'
 import { gap } from './play.js'
+import standIns from './pictures.js'
 
 export const openLeader = (nation) => {
   game.leader = nation
@@ -58,7 +59,7 @@ export const drawLeader = () => {
   $('leader').style.setProperty('--scene', `url(bg-nation-${n.type}.webp)`)
   $('leader').style.setProperty('--scene-t', `var(--t-bg-nation-${n.type}, none)`)
   paint($('leader-body'), fill('leader', {
-    art: `${n.type < 19 ? 'figure' : 'portrait'}-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
+    art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
     agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${n.wants}. ` : ''}${name} ${n.habit}.` }) : '',
     facts: facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '',
     reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: value > 0 ? `+${value}` : value })).join('') }) : '',

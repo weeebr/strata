@@ -18,6 +18,14 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
   let current = null, unheard = []
   const snapshots = createSnapshots(store, open)
+  const put = async (...row) => {
+    try {
+      return await store.put(...row)
+    } catch {
+      await snapshots.clear()
+      return store.put(...row)
+    }
+  }
   const compatible = (setup) => setup?.format === format && setup.program === program && setup.rules === digest
   const updated = 'The game was updated. Your last game belongs to the older version and cannot be continued, so this is a new one.'
   const runs = async () => (await store.all('runs')).filter((run) => compatible(run.setup)).sort((a, b) => b.used - a.used)
@@ -55,7 +63,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
       const words = command.split(' ')
       const state = JSON.parse(await engine.line('quiet ' + words.slice(0, -4).join(' ')))
       if (state.turn !== +words.at(-4) || state.hash !== words.at(-3)) throw new Unstartable('The saved game does not match this build.')
-      if (!whole) snapshots.mark(run, engine, count)
+      if (!whole) await snapshots.mark(run, engine, count)
     }
     run.engine = engine
     run.fresh = true
@@ -68,14 +76,14 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     run.used = Date.now()
     const row = run.saved == null ? await store.get('runs', id) : null
     const from = run.saved ?? row?.count ?? 0
-    for (let i = from; i < commands.length; i++) await store.put('commands', `${id}:${i}`, commands[i])
+    for (let i = from; i < commands.length; i++) await put('commands', `${id}:${i}`, commands[i])
     run.saved = commands.length
-    return store.put('runs', id, { id, setup, used: run.used, count: commands.length, last: commands.at(-1) ?? null })
+    return put('runs', id, { id, setup, used: run.used, count: commands.length, last: commands.at(-1) ?? null })
   }
 
   const change = async (run) => {
     await save(run)
-    await store.put('files', 'last', run.id)
+    await put('files', 'last', run.id)
     const previous = current
     current = run
     if (previous && previous.id !== run.id && !previous.commands.length && !previous.setup.two) await drop(previous)
@@ -139,7 +147,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const record = async ({ turn, ending, winner, nations }) => {
     const { name, seed, world, rivals, level } = current.setup
     const row = { run: current.id, date: new Date().toISOString(), turn, how: endings[ending], won: winner === 0, winner: table.nations[nations[winner]?.type]?.name ?? null, name, seed, world, rivals, level }
-    await store.put('files', 'finished', [...await store.get('files', 'finished') ?? [], row])
+    await put('files', 'finished', [...await store.get('files', 'finished') ?? [], row])
   }
 
   const play = async (body) => {

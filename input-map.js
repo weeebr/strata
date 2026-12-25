@@ -1,6 +1,7 @@
 import { openPedia } from './pedia.js'
 import { actions, unitKey } from './actions.js'
-import { draw, drawLabels, drawMarks, drawSide, inSight, spot } from './hud.js'
+import { draw, drawLabels, drawMarks, drawSide, inSight } from './hud.js'
+import { spot } from './minimap.js'
 import { catchUp } from './link.js'
 import { passBy, wake } from './moments.js'
 import { lensKeys, nextLens } from './lens.js'

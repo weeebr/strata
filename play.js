@@ -309,7 +309,7 @@ const keepCitizen = (hex) => {
 export const select = (hex, key) => {
   if (hex < 0) return choose(null, -1)
   if (!key && claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
-  if (key?.[0] === 's') return choose({ kind: 'tile', hex }, -1)
+  if (key?.[0] === 's' || key?.[0] === 'n') return choose({ kind: 'tile', hex }, -1)
   if (!key && game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   const here = [
     ...game.state.units.filter((u) => u.hex === hex).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: u.owner })),
@@ -378,7 +378,7 @@ export const tap = (hex, key) => {
   if (hex < 0) return choose(null, -1)
   const unit = selectedUnit(), city = selectedCity()
   const mine = unit?.owner === 0 && !game.state.ending
-  if (key?.[0] === 's') {
+  if (key?.[0] === 's' || key?.[0] === 'n') {
     if (!mine) return choose({ kind: 'tile', hex }, -1)
     key = null
   }

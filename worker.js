@@ -1,7 +1,7 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = '4f835855add4'
+const build = '8e72ac37493b'
 
 const openStore = (name) => new Promise((done, fail) => {
   const request = indexedDB.open(name, 1)
@@ -43,7 +43,11 @@ const fetched = async (name) => {
 const host = (async () => {
   const [data, rules] = await Promise.all([fetched('strata.wasm').then((r) => r.arrayBuffer()), fetched('rules.json').then((r) => r.text())])
   const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
-  const store = await openStore(`strata-3-${program}-${digest}`)
+  const own = `strata-3-${program}-${digest}`
+  const store = await openStore(own)
+  indexedDB.databases?.().then(async (all) => {
+    for (const { name } of all) if (name.startsWith('strata-3-') && name !== own) await (await openStore(name)).del('files', IDBKeyRange.bound('mark:', 'states\uffff'))
+  }).catch((error) => console.warn('Old game states were not cleared:', error.message))
   return { handle: createHost({ store, open: () => boot(module), program, rules, digest }), from: [build, program, digest] }
 })()
 

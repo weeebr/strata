@@ -225,4 +225,30 @@ export const modelsWorks = {
     for (const [x, z, w, h, seed] of [[-.34, .1, .1, .34, 43], [.33, .1, .11, .26, 47], [-.17, .19, .075, .16, 51], [.14, .2, .09, .13, 53], [-.02, .2, .06, .06, 57]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
   }),
   spray: shape((p) => { p.paint(0xeaf6fb, 'glow'); p.ball(0, .006, 0, .036, .02, .036, 6, 3); p.ball(.018, 0, .016, .022, .014, .018, 5, 3); p.ball(-.02, .002, -.014, .024, .014, .022, 5, 3) }),
+  tsingy: shape((p) => {
+    const rand = (k) => { const v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v) }
+    const steps = p.coarse ? 2 : 4
+    for (let row = -5, k = 1; row <= 5; row++) {
+      const swing = (rand(row + 40) - .5) * .3, stature = .7 + rand(row * 3 + 80) * .55
+      for (let along = -1 + rand(row + 70) * .2; along < 1; k++) {
+        const long = .14 + rand(k) * .18, mx = along + long / 2, mz = row * .172 + mx * swing * .3 + .05 * Math.sin(mx * 6 + row * 2)
+        along += long * (rand(k + 600) < .16 ? 1.45 : .72)
+        const out = Math.hypot(mx, mz)
+        if (out > .98) continue
+        const turn = swing + (rand(k + 900) - .5) * .6, ax = Math.cos(turn), az = Math.sin(turn), wide = .03 + rand(k + 1200) * .04, high = (.3 + rand(k + 1500) * .34) * stature * (1.5 - out * out * 1.05), broken = rand(k + 2400) < .22
+        const tiltX = (rand(k + 2700) - .5) * .16, tiltZ = (rand(k + 3000) - .5) * .16
+        const at = (t, side, y, slim) => [mx + ax * t * long / 2 - az * side * wide * slim + tiltX * y, y, mz + az * t * long / 2 + ax * side * wide * slim + tiltZ * y]
+        const stations = Array.from({ length: steps + 1 }, (_, i) => { const t = i / steps * 2 - 1, spike = broken ? .66 + rand(k * 5 + i) * .12 : i % 2 ? .78 + rand(k * 11 + i) * .34 : .42 + rand(k * 7 + i) * .36, h = high * spike * (1 - Math.abs(t) * .3), slim = 1 - Math.abs(t) * .45, cap = broken ? slim * .6 : 0
+          return { left: [at(t, 1, -.1, slim * 1.25), at(t, .9 + rand(k * 13 + i) * .4, h * .46, slim * .8), at(t * .96, cap, h, 1)], right: [at(t, -1, -.1, slim * 1.25), at(t, -.9 - rand(k * 17 + i) * .4, h * .52, slim * .8), at(t * .96, -cap, h * (broken ? .93 : 1), 1)] } })
+        const shade = [0xb9b6a6, 0xcbc7b5, 0xa6a596, 0xc2bbA2, 0xd6d2c1][k % 5]
+        for (let i = 0; i < steps; i++) for (const [side, face] of [['left', 1], ['right', -1]]) for (let band = 0; band < 2; band++) {
+          const a = stations[i][side][band], b = stations[i + 1][side][band], c = stations[i + 1][side][band + 1], d = stations[i][side][band + 1], normal = [-az * face, .28 + band * .2, ax * face]
+          p.paint(shade, 'karst'); p.face3(a, b, c, normal); p.face3(a, c, d, normal)
+        }
+        if (broken) for (let i = 0; i < steps; i++) { p.paint(0xdedac8, 'karst'); p.face3(stations[i].left[2], stations[i + 1].left[2], stations[i + 1].right[2], [0, 1, 0]); p.face3(stations[i].left[2], stations[i + 1].right[2], stations[i].right[2], [0, 1, 0]) }
+        for (const [end, way] of [[stations[0], -1], [stations[steps], 1]]) for (let band = 0; band < 2; band++) { p.paint(shade, 'karst'); p.face3(end.left[band], end.right[band], end.right[band + 1], [ax * way, .2, az * way]); p.face3(end.left[band], end.right[band + 1], end.left[band + 1], [ax * way, .2, az * way]) }
+        if (!p.coarse && k % 3 === 0) { p.paint([0x3f6e34, 0x55843c, 0x2f5a30][k / 3 % 3], 'leaf'); p.ball(mx + (rand(k + 1800) - .5) * .1, .05 + rand(k + 2100) * .05, mz + .086, .045, .06, .045, 5, 3) }
+      }
+    }
+  }),
 }

@@ -31,7 +31,7 @@ const build = (draw, coarse) => {
   const quad = (a, b, c, d, hint) => { face([a, b, c], hint); face([a, c, d], hint) }
   const pen = {
     coarse,
-    paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, leaf: 128, roof: 160, glow: 208 }[kind]] },
+    paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 128, roof: 160, glow: 208 }[kind]] },
     raise: (factor) => { rise = factor },
     move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },
     at: (x, y, z, turn, size, inner) => { const before = frame, [ox, oy, oz] = place([x, y, z]); frame = [ox, oy, oz, before[3] + turn, before[4] * size]; inner(); frame = before },

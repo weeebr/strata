@@ -1,5 +1,6 @@
 import { createWorld } from './world.js'
-import { draw, drawFrame, drawLabels, float, inSight, place, strike } from './hud.js'
+import { draw, drawLabels, float, inSight, place, strike } from './hud.js'
+import { drawFrame } from './minimap.js'
 import { pointers } from './input.js'
 import { endMoment, hear, showMoment } from './moments.js'
 import { $, bad, fill, floats, game, idle, itemName, keep, labels, logged, narrow, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, nationColours, sound, tips, verbs } from './page.js'

@@ -1,29 +1,47 @@
-const worth = 700, held = 3, every = 10
+const worth = 700, held = 3, every = 10, room = 26e6
 
 const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())
 
 const turnOf = (command) => +command.split(' ').at(-4)
 
+const thinned = (rows) => {
+  const gone = []
+  for (;;) {
+    let total = 0, least = Infinity, pick = null
+    rows.forEach((row, at) => row.marks.forEach(([count, size], i) => {
+      total += size
+      if (!at && i === row.marks.length - 1) return
+      const gap = (row.marks[i + 1]?.[0] ?? count) - (row.marks[i - 1]?.[0] ?? 0)
+      const loss = gap / (row.marks.at(-1)[0] - count + 1) / (at ? 8 : 1)
+      if (loss < least) [least, pick] = [loss, { row, i }]
+    }))
+    if (total <= room || !pick) return gone
+    gone.push(`mark:${pick.row.id}:${pick.row.marks.splice(pick.i, 1)[0][0]}`)
+  }
+}
+
 export const createSnapshots = (store, open) => {
   let writing = Promise.resolve()
   const later = (work) => writing = writing.then(work).catch((error) => console.warn('The game state was not kept:', error.message))
   const packed = async (count, last, image) => ({ count, last, data: await through(image, new CompressionStream('gzip')) })
-  const marks = async () => await store.get('files', 'marks') ?? []
-  const unmark = async ({ id, counts }) => {
-    for (const count of counts) await store.del('files', `mark:${id}:${count}`)
+  const marks = async () => await store.get('files', 'spread') ?? []
+  const unmark = async ({ id, marks }) => {
+    for (const [count] of marks) await store.del('files', `mark:${id}:${count}`)
   }
   return {
     mark(run, engine, count) {
       const last = run.commands[count - 1], turn = turnOf(last)
       if (turn % every || count < 2 || turnOf(run.commands[count - 2]) === turn) return
       const id = run.id, image = engine.image()
-      later(async () => {
-        await store.put('files', `mark:${id}:${count}`, await packed(count, last, image))
-        const all = await marks(), mine = all.find((row) => row.id === id) ?? { id, counts: [] }
-        if (!mine.counts.includes(count)) mine.counts.push(count)
-        const rows = [mine, ...all.filter((row) => row.id !== id)]
-        for (const old of rows.slice(held)) await unmark(old)
-        await store.put('files', 'marks', rows.slice(0, held))
+      return later(async () => {
+        const row = await packed(count, last, image)
+        const all = await marks(), mine = all.find((other) => other.id === id) ?? { id, marks: [] }
+        mine.marks = [...mine.marks.filter(([other]) => other !== count), [count, row.data.length]].sort((a, b) => a[0] - b[0])
+        const rows = [mine, ...all.filter((other) => other.id !== id)]
+        for (const old of rows.splice(held)) await unmark(old)
+        for (const place of thinned(rows)) await store.del('files', place)
+        await store.put('files', `mark:${id}:${count}`, row)
+        await store.put('files', 'spread', rows)
       })
     },
     keep(run) {
@@ -40,7 +58,7 @@ export const createSnapshots = (store, open) => {
     async restore(run) {
       await writing
       const ids = [run.id, run.setup.from?.run], kept = (await marks()).filter((row) => ids.includes(row.id))
-      const places = [`state:${run.id}`, ...kept.flatMap(({ id, counts }) => counts.filter((count) => count <= run.commands.length).sort((a, b) => b - a).map((count) => `mark:${id}:${count}`))]
+      const places = [`state:${run.id}`, ...kept.flatMap(({ id, marks }) => marks.filter(([count]) => count <= run.commands.length).reverse().map(([count]) => `mark:${id}:${count}`))]
       let row
       for (const place of places) {
         const found = await store.get('files', place)
@@ -63,7 +81,8 @@ export const createSnapshots = (store, open) => {
       const all = await marks(), mine = all.find((row) => row.id === id)
       if (!mine) return
       await unmark(mine)
-      await store.put('files', 'marks', all.filter((row) => row !== mine))
+      await store.put('files', 'spread', all.filter((row) => row !== mine))
     }),
+    clear: () => later(() => store.del('files', IDBKeyRange.bound('mark:', 'states\uffff'))),
   }
 }

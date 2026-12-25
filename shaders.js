@@ -216,11 +216,19 @@ void main() {
     c = mix(c, vec3(.82, .76, .62), casing * .7 * (p.y < 0. ? .4 : 1.));
     c = mix(c, ink * .9, max(line * .9, .12 * (1. - smoothstep(.03, .12, gap))) * (p.y < 0. ? .5 : 1.));
   }
-  if ((here.a & 2u) > 0u && (hexData(k.xy + step1).a & 2u) == 0u) {
-    float rule = max(1. - smoothstep(.011, .011 + thin, abs(gap - .045)), .75 * (1. - smoothstep(.004, .004 + thin, abs(gap - .088))));
+  if ((here.a & 2u) > 0u) {
+    float sum = 0.;
+    for (int i = 0; i < 6; i++) {
+      float way = i % 2 == 0 ? 1. : -1.;
+      vec2 next = (i < 2 ? vec2(1., 0.) : i < 4 ? vec2(0., 1.) : vec2(-1., 1.)) * way;
+      if ((hexData(k.xy + next).a & 2u) == 0u) sum += exp(-26. * (.866 - way * (i < 2 ? sides.x : i < 4 ? sides.y : sides.z)));
+    }
+    float rim = sum > 0. ? -log(sum) / 26. : 1.;
+    float rule = 1. - smoothstep(.009, .009 + thin, abs(rim - .036));
     float glint = .5 + .5 * sin(atan(l.x, l.y) * 2. - u_time * u_shimmer * .9 + (p.x + p.z) * 1.3);
-    c = mix(c, c * vec3(.5, .4, .26), (1. - smoothstep(.02, .12, gap)) * .45);
-    c = mix(c, mix(vec3(.93, .62, .17), vec3(1.3, 1.08, .6), glint * glint * glint), rule * (.7 + .3 * mask.g));
+    c += vec3(.20, .11, .01) * (1. - smoothstep(.04, .32, rim)) * step(.036, rim) * (.4 + .6 * mask.g);
+    c = mix(c, c * .55, 1. - smoothstep(.0, .034, abs(rim - .012)));
+    c = mix(c, mix(vec3(.92, .55, .11), vec3(1.25, .92, .4), glint * glint * glint), rule * (.75 + .25 * mask.g));
     accent = max(accent, rule);
   }
   float drawn = clamp((u_time - u_mark.z - length(p.xz - l - u_mark.xy) * .025) / .07, 0., 1.);
@@ -371,7 +379,7 @@ out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out i
 void main() {
   v_pos = animate(v_norm);
   int code = int(a_colour.a * 255. + .5);
-  v_kind = code < 16 ? 1 : code < 64 ? 2 : code < 112 ? 3 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
+  v_kind = code < 16 ? 1 : code < 64 ? 2 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
   vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
   c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
   bool mote = int(i_act.z + .001) == 17;
@@ -388,7 +396,14 @@ void main() {
   n = normalize(n + (g.gbr - .5) * (leaf * 1.5));
   float sun = sunlit(v_pos + v_norm * .02, .0012) * cloudShade(v_pos.xz);
   vec3 c = shade(colour, n, sun);
-  if (v_kind >= 7) {
+  if (v_kind == 15) {
+    float run = v_pos.x * .8 + v_pos.z * .6, streak = texture(u_noise, vec2(run * 5.5, v_pos.y * .9)).g, pit = texture(u_noise, vec2(run * 9. + .3, v_pos.y * 2.6)).b;
+    float crack = 1. - smoothstep(.012, .06, abs(texture(u_noise, vec2(run * 3.3 + .7, v_pos.y * .5 + v_pos.z * .4)).g - .5));
+    vec3 rock = v_colour * (.62 + .8 * smoothstep(.3, .7, streak)) * (.82 + .36 * pit) * mix(.6, 1.18, smoothstep(.16, .62, v_pos.y)) * (1. - .55 * crack);
+    rock = mix(rock, rock * vec3(.62, .78, .5), smoothstep(.34, .12, v_pos.y));
+    c = shade(rock, n, sun) * mix(.45, 1., smoothstep(.1, .3, v_pos.y));
+  }
+  if (v_kind >= 7 && v_kind < 15) {
     float weave = sin(v_pos.y * 900.) * sin((v_pos.x + v_pos.z) * 900.), grain = sin((v_pos.x + v_pos.z) * 420. + g.g * 9.), glint = max(dot(reflect(normalize(v_pos - u_eye), n), u_light), 0.);
     if (v_kind == 7) c += colour * vec3(.12, .03, .0) * (1. - max(dot(n, u_light), 0.));
     else if (v_kind == 8) c *= 1. + .06 * weave * close;
