@@ -213,8 +213,10 @@
         margin: 0;
         --brass: #8fbf5a;
       }
-      #side.city .pulse small {
-        white-space: nowrap;
+      @media (max-width: 700px) {
+        #side.city .pulse small {
+          white-space: nowrap;
+        }
       }
       #side.city .now {
         position: relative;

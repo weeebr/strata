@@ -312,11 +312,11 @@ export const modelsTown = {
         const i = patch * 9 + k, b = k * 2.4 + patch, far = .125 * Math.sqrt(k / 9), x = px + Math.cos(b) * far, z = pz + Math.sin(b) * far, form = Math.floor(at(i, 4) * 3), size = .6 + .8 * at(i, 5)
         p.paint(colours[(patch + Math.floor(at(i, 1) * 2.4)) % 6])
         if (form === 0) p.ball(x, -.004, z, .034 * size, .022 * size, .032 * size, 8, 4)
-        else if (form === 1) { p.tube([[x, -.03, z, .009], [x, .022 * size, z, .007]], 5); p.ball(x, .024 * size, z, .042 * size, .006, .036 * size, 9, 3) }
-        else for (let n = 0; n < 3 + Math.floor(at(i, 6) * 4); n++) { const c = n * 2.4 + i, out = (.012 + .03 * at(n, i)) * size, tall = (.02 + .045 * at(i, n + 7)) * size; p.tube([[x, -.02, z, .012 * size], [x + Math.cos(c) * out * .6, tall * .55, z + Math.sin(c) * out * .6, .008 * size], [x + Math.cos(c) * out, tall, z + Math.sin(c) * out, .003]], 4) }
+        else if (form === 1) { p.tube([[x, -.03, z, .012], [x, .03 * size, z, .01]], 5); p.ball(x, .034 * size, z, .03 * size, .009, .026 * size, 7, 3) }
+        else for (let n = 0; n < 3 + Math.floor(at(i, 6) * 4); n++) { const c = n * 2.4 + i, out = (.012 + .03 * at(n, i)) * size, tall = (.05 + .06 * at(i, n + 7)) * size; p.tube([[x, -.02, z, .022 * size], [x + Math.cos(c) * out * .7, tall * .6, z + Math.sin(c) * out * .7, .016 * size], [x + Math.cos(c) * out * 1.2, tall, z + Math.sin(c) * out * 1.2, .007]], 5) }
       }
     }
-    const lip = [[.7, -.02], [.76, .012], [.83, .016], [.88, .002], [.93, -.004]]
+    const lip = [[.68, -.02], [.75, .032], [.83, .046], [.89, .022], [.95, -.004]]
     for (let i = 0; i < 40; i++) {
       const rows = [i, i + 1].map((j) => { const a = .25 + j / 40 * 2.65, wave = .045 * Math.sin(a * 5) + .025 * (at(j, 12) - .5), thin = Math.min(1, j / 6, (40 - j) / 6); return lip.map(([out, up]) => { const far = .81 + wave + (out - .81) * (.3 + .7 * thin); return [Math.cos(a) * far, up > 0 ? up * thin * (.7 + .6 * at(j, 14)) : up, Math.sin(a) * far] }) })
       for (let n = 0; n < lip.length - 1; n++) { p.paint(n === 3 ? 0xf4fbf8 : [0xc9b184, 0xa98a62, 0x977060][n === 0 ? 0 : 1 + Math.floor(at(i, 15 + n) * 2)]); p.face3(rows[0][n], rows[1][n], rows[1][n + 1], [0, 1, 0]); p.face3(rows[0][n], rows[1][n + 1], rows[0][n + 1], [0, 1, 0]) }
@@ -355,12 +355,12 @@ export const modelsTown = {
     for (let i = 0; i < 7; i++) for (const side of [-1, 1]) { p.paint([0x3f6fb8, 0xf4f2ea, 0xc8493a, 0x4c8c4a, 0xeab23a][i % 5]); p.box(side * (.022 + i * .027), .128 - i * .027, 0, .02, .026, .004) }
   }),
   uluru: shape((p) => {
-    const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, sides = 26
+    const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, sides = 34
     const rows = [[1.06, -.04], [1, .05], [.95, .17], [.86, .25], [.62, .285]].map(([out, y], level) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2, groove = i % 2 && level < 4 ? .93 : 1, wide = out * groove * (.93 + .12 * at(i, 1)); return [Math.cos(a) * .54 * wide, y * (.9 + .18 * at(i, 2)), Math.sin(a) * .25 * wide] }))
     for (let i = 0; i < sides; i++) {
       const j = (i + 1) % sides, out = [rows[1][i][0] + rows[1][j][0], .1, rows[1][i][2] + rows[1][j][2]]
       for (let level = 1; level < rows.length; level++) { p.paint([0xa8462a, 0xb85432, 0x9a3f27][(i + (level > 2 ? 1 : 0)) % 3]); p.face3(rows[level - 1][i], rows[level - 1][j], rows[level][j], out); p.face3(rows[level - 1][i], rows[level][j], rows[level][i], out) }
-      p.paint(i % 2 ? 0xc4653c : 0xb95a36); p.face3(rows[4][i], rows[4][j], [0, .3, 0], [0, 1, 0])
+      const [a, b] = [rows[4][i], rows[4][j]], [c, d] = [a, b].map(([x]) => [x * .8, .305, 0]); p.paint(i % 2 ? 0xc4653c : 0xab5132); p.face3(a, b, d, [0, 1, 0]); p.face3(a, d, c, [0, 1, 0])
     }
     p.paint(0xc98a52); p.cone(0, -.045, 0, .72, .66, .045, 14)
     for (let i = 0; i < 26; i++) { const a = i * 2.39996, d = .52 + .16 * Math.abs(Math.sin(i * 3)), x = Math.cos(a) * d, z = Math.sin(a) * d * .75, s = .018 + .02 * Math.abs(Math.sin(i * 7)); p.paint(i % 3 ? 0x7d8448 : 0xb29c58); p.ball(x, s * .5, z, s, s * .8, s, 5, 3) }

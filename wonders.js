@@ -38,7 +38,11 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
       const w = near01((1.3 - Math.hypot(x - g.x, z - g.z)) / .28), sharp = 1 - Math.abs(2 * noise(x * 6.3, z * 6.3) - 1), crest = .16 + .08 * cone(x - g.x, z - g.z, .9) + .08 * sharp * sharp
       return y * (1 - w) + w * (crest - gorge(g, x, z) * (crest - .08))
     },
-    'Mount Kilimanjaro': (g, x, z, y) => { const dx = x - g.x, dz = z - g.z, w = near01((1 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .8) + w * (.58 + Math.min(.82 * cone(dx, dz, .98), .58) - .3 * cone(dx, dz, .34)) },
+    'Mount Kilimanjaro': (g, x, z, y) => {
+      const dx = x - g.x, dz = z - g.z, r = Math.hypot(dx, dz), w = near01((1.1 - r) / .35), gully = Math.abs(Math.sin(Math.atan2(dz, dx) * 7 + 4 * noise(x * 2.6, z * 2.6)))
+      const rise = .2 + Math.min(1.05 * near01((1.02 - r) / .82) ** 1.3, .82) - .2 * (1 - gully) * near01((r - .26) / .14) * near01((1 - r) / .3) - .2 * near01((.22 - r) / .07) + (noise(x * 7, z * 7) - .5) * .09
+      return y * (1 - w) + w * rise
+    },
     Matterhorn: (g, x, z, y) => flat(g, x, z, y, 1.15, Math.min(y, .36) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
     'Torres del Paine': (g, x, z, y) => flat(g, x, z, y, 1.25, Math.hypot((x - g.x) * .7, z - g.z - .66) + (noise(x * 5, z * 5) - .5) * .2 < .34 ? -.07 : Math.min(y, .4) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
     Yosemite: (g, x, z, y) => { const [u, v] = axial(g, x, z); return flat(g, x, z, y, 1.45, Math.abs(u + .08 * Math.sin(v * 5)) < .1 && Math.abs(v) < 1 ? -.07 : .09 + (noise(x * 6, z * 6) - .5) * .16 + Math.min(y, .4) * .3) },

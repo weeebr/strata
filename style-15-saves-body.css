@@ -187,8 +187,8 @@
         content: "";
         height: 132px;
         margin: 0 calc(-1 * var(--s3));
-        background: var(--art, linear-gradient(#4a3927, #241a12)) 50% 12% /
-          cover, var(--art-t, none) 50% 12% /
+        background: var(--art, linear-gradient(#4a3927, #241a12)) 50% 4% /
+          cover, var(--art-t, none) 50% 4% /
           cover;
         box-shadow:
           inset 0 -4px 0 var(--banner, #c9a45c),

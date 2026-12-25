@@ -85,12 +85,12 @@ export const drawNations = () => {
   const rows = ways.map((w) => {
     const open = game.way === w.key
     const side = (kind, head, [text, share]) => fill('side', { kind, head, text, meter: share < 0 ? '' : meter(share, 1) })
-    return fill('way', { alert: w.alert ? ' alert' : '', key: w.key, open: String(open), name: w.name, short: w.short, you: side('own', 'You', w.you), rival: w.rival ? side('lead', `${dotOf(w.rival[0])}${nationName(w.rival[0])}`, w.rival.slice(1)) : '', why: open ? fill('why-way', { detail: wayDetail(w) }) : '' })
+    return fill('way', { alert: w.alert ? ' alert' : '', key: w.key, open: String(open), name: w.name, short: w.short, you: side('own', game.sim ? nationName(0) : 'You', w.you), rival: w.rival ? side('lead', `${dotOf(w.rival[0])}${nationName(w.rival[0])}`, w.rival.slice(1)) : '', why: open ? fill('why-way', { detail: wayDetail(w) }) : '' })
   }).join('')
   const nations = s.nations.map((n, i) => {
     if (n.type < 0) return ''
     if (n.score < 0) return fill('nation-heard', { dot: dotOf(i), name: nationName(i), direction: n.heard })
-    const status = !n.alive ? 'Wiped out' : !i ? 'You' : n.war ? 'At war' : 'At peace'
+    const status = !n.alive ? 'Wiped out' : !i && !game.sim ? 'You' : n.war ? 'At war' : 'At peace'
     const towns = s.cities.filter((c) => c.owner === i)
     const from = ownCities()[0]?.hex ?? s.start
     const spot = (towns.length ? towns : s.units.filter((u) => u.owner === i)).toSorted((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
@@ -159,7 +159,7 @@ export const capitalsHeld = (i) => {
 export const wayDetail = (w) => {
   const s = game.state
   const known = s.nations.map((n, i) => i).filter((i) => s.nations[i].score >= 0)
-  const who = (i) => `${dotOf(i)}${i ? nationName(i) : 'You'}`
+  const who = (i) => `${dotOf(i)}${i || game.sim ? nationName(i) : 'You'}`
   const sheet = (heads, cells) => fill('sheet', { heads: heads.map((text) => fill('th', { text })).join(''), rows: known.map((i) => fill('tr', { first: who(i), cells: cells(i).map((text) => fill('td', { text })).join('') })).join('') })
   const middle = {
     science: () => sheet(['Technologies', 'To the end'], (i) => [`${i ? s.nations[i].techs : s.techs.length} of ${game.rules.techs.length - 1}`, s.nations[i].study >= 0 ? inTurns(s.nations[i].study) : '\u2013']),
@@ -192,7 +192,7 @@ export const openNew = (mine = game.state.nations[0].type) => {
 
 export const openEnd = () => {
   const s = game.state
-  const winner = s.winner < 0 ? '' : s.winner === 0 ? 'You' : nationName(s.winner)
+  const winner = s.winner < 0 ? '' : s.winner === 0 && !game.sim ? 'You' : nationName(s.winner)
   const gone = !s.nations[0].alive
   const space = s.ending === 2 && s.winner >= 0 && game.rules.techs.find((t) => t.victory)?.name
   const how = space ? `${winner} learned ${space} first` : !winner || gone ? '' : s.ending === 1 ? `${winner} ${s.winner ? 'holds' : 'hold'} every capital` : `${winner} ${s.winner ? 'leads' : 'lead'} the world`
@@ -282,7 +282,7 @@ export const scoreTable = (order) => {
     ...parts[0].map(([name], row) => [name, (i) => fill('points', { count: parts[i][row][1], points: parts[i][row][2] })]),
     ['Total', (i) => fill('total', { score: s.nations[i].score })],
   ]
-  const who = (i) => `${dotOf(i)}${i ? nationName(i) : 'You'}${s.nations[i].alive ? '' : ', wiped out'}`
+  const who = (i) => `${dotOf(i)}${i || game.sim ? nationName(i) : 'You'}${s.nations[i].alive ? '' : ', wiped out'}`
   const head = (text) => fill('th', { text }), cell = (text) => fill('td', { text })
   return narrow.matches
     ? fill('turned-sheet', { heads: order.map((i) => head(who(i))).join(''), rows: rows.map(([name, of]) => fill('tr', { first: name, cells: order.map((i) => cell(of(i))).join('') })).join('') })
@@ -294,7 +294,7 @@ export const chart = (width) => {
   const height = Math.round(width * (width < 500 ? .6 : .45))
   const top = Math.max(1, ...history.flat())
   const left = Math.max(32, 12 + String(top).length * 8)
-  const names = game.state.nations.map((n, i) => i ? nationName(i) : 'You')
+  const names = game.state.nations.map((n, i) => i || game.sim ? nationName(i) : 'You')
   const right = width - 16 - 8 * Math.max(...names.map((name) => name.length))
   const x = (t) => left + (t - 1) / Math.max(1, turn - 1) * (right - left), y = (v) => height - 24 - v / top * (height - 40)
   const grid = [0, .5, 1].map((part) => fill('chart-grid', { left, textX: left - 8, right, y: y(top * part), textY: y(top * part) + 4, value: Math.round(top * part) })).join('')

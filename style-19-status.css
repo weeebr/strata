@@ -293,6 +293,8 @@
       #side#side.city .pulse p {
         display: flex;
         flex-direction: column;
+        flex: 1;
+        min-width: 0;
         align-items: flex-start;
         justify-content: center;
         gap: 0;

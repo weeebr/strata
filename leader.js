@@ -33,7 +33,7 @@ export const drawLeader = () => {
   const facts = [
     n.war && (n.offered ? 'They offer you peace.' : n.asked ? 'You have offered peace and wait for their answer.' : 'You are at war.'),
     n.truce && `They will not attack you for ${inTurns(n.truce)}.`,
-    n.friend && `You are friends for ${inTurns(n.friend)}.`,
+    n.ally ? `${['Research', 'Cultural', 'Economic', 'Military'][n.ally[0]]} Alliance, level ${n.ally[1]}, for ${inTurns(n.ally[2])}.` : n.friend && `You are friends for ${inTurns(n.friend)}.`,
     n.open ? `Their borders are open to you for ${inTurns(n.open)}.` : n.borders && 'Their borders are closed to you.',
     !n.war && n.alive && !n.canDenounce && !n.friend && 'You have denounced them.',
     n.vow && `They promised to found no cities near yours for ${inTurns(n.vow)}.`,

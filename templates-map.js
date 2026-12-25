@@ -74,7 +74,7 @@ export const templatesMap = {
   'offer-button': `<button data-act="offer">Choose a tile</button>`,
   'land': `<div class="orders">{offer}<button data-act="land">Buy tile <span class="cost">{coin}{price}</span></button></div>`,
   'land-off': `<div class="orders">{offer}<button data-act="land" title="{refusal}" data-why="{refusal}" aria-disabled="true"><span>Buy tile <span class="cost">{coin}{price}</span></span></button></div>`,
-  'growth': `<div class="pulse"><i class="pop" style="--share:{share}" role="img" aria-label="{people} of {housing} citizens"><b>{people}</b></i><p><span>{growth}</span><small>Food {food} / {need}, {surplus} a turn · room for {housing}</small></p></div>`,
+  'growth': `<div class="pulse"><i class="pop" style="--share:{share}" role="img" aria-label="{people} of {housing} citizens"><b>{people}</b></i><p><span>{growth}</span><small>Food {food} / {need}, {surplus} a turn · room&nbsp;for&nbsp;{housing}</small></p></div>`,
   'grip': `<button class="grip quiet" style="flex:none;min-height:44px;padding:0" data-act="grow" aria-label="{label}"><svg width="40" height="5" viewBox="0 0 40 5"><rect width="40" height="5" rx="2.5" fill="currentColor" opacity=".35"/></svg></button>`,
   'city-wide': `{head}<div class="body">{numbers}{pulse}{about}</div><div class="scroll">{current}{list}{built}</div>{focus}`,
   'city-sheet': `{grip}{head}<div class="scroll">{pulse}{current}{list}<div class="body">{about}{built}</div>{focus}</div>`,
