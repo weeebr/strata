@@ -1,0 +1,19 @@
+:is(#nations, #log, #saves)[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-inline: 0;
+  background-color: #120d09;
+}
+:is(#nations, #log, #saves) > :is(header, #keep) {
+  flex: none;
+  margin-inline: 0;
+  padding-inline: max(var(--s4), (100% - 1040px) / 2);
+}
+:is(#nations-body, #log-body, #saves-body) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: max(var(--s4), (100% - 1040px) / 2);
+}

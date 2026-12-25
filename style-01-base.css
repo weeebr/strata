@@ -393,8 +393,7 @@
         box-shadow: var(--shadow);
       }
       * {
-        scrollbar-width: thin;
-        scrollbar-color: var(--over) transparent;
+        scrollbar-width: none;
       }
       button,
       select,

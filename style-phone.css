@@ -140,6 +140,15 @@
 #choice[hidden] {
   display: none;
 }
+#choice p {
+  margin: 0;
+  max-width: 168px;
+  text-align: center;
+}
+#choice p:empty,
+#choice button[hidden] {
+  display: none;
+}
 #choice button {
   min-width: 168px;
   min-height: 48px;

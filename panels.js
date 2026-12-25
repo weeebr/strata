@@ -225,7 +225,7 @@ export const effect = (item) => {
   if (b.victory && game.rules.tuning.moonPoints) parts.push(`+${game.rules.tuning.moonPoints + game.rules.tuning.scorePerWonder} points`)
   b.yield?.forEach((v, i) => v && parts.push(`+${v} ${yieldNames[i]}`))
   b.percent?.forEach((v, i) => v && parts.push(`+${v}% ${yieldNames[i]}`))
-  if (b.repairs) parts.push('production mends the walls until they are whole')
+  if (b.repairs) parts.push('Production mends the walls until they are whole')
   if (b.calms) parts.push(`war weariness falls by ${b.calms} more each turn`)
   b.convert?.forEach((v, i) => v && parts.push(`${v}% of this city's production becomes ${yieldNames[i]}, turn after turn`))
   if (b.housing) parts.push(`+${b.housing} housing`)
@@ -257,14 +257,14 @@ export const effect = (item) => {
 export const cityPanel = (c) => {
   const facts = [...(c.owner === 0 ? [] : [['Citizens', c.people]]), ['Defence', c.power]]
   if (c.owner !== 0 || c.health < game.rules.tuning.cityHealth) facts.push(['Health', `${c.health}\u2009/\u2009${game.rules.tuning.cityHealth}`])
-  if (c.owner !== 0) return fill('city-other', { head: panelHead(c.owner, 'city', c.name), nation: nationName(c.owner), facts: factLine(facts) + (game.state.nations[c.owner].alive && !game.pair && !game.state.ending ? fill('deal-open', { nation: c.owner }) : '') })
+  if (c.owner !== 0) return fill('city-other', { head: panelHead(c.owner, 'city', c.name), nation: nationName(c.owner), facts: factLine(facts) + (game.state.nations[c.owner].alive && !game.pair && !game.state.ending ? fill('deal-open', { nation: c.owner, label: game.state.nations[c.owner].war ? 'Offer peace' : 'Make a deal' }) : '') })
   const prod = c.yield[1], rate = c.rate ?? prod
   const launch = c.item >= 100 && game.rules.buildings[c.item - 100].victory && game.rules.tuning.launchTurns
   const wonder = c.item >= 100 && game.rules.buildings[c.item - 100].wonder
   const project = c.item >= 100 && !!game.rules.buildings[c.item - 100].convert
   const why = c.buy ? `Buy now${c.item < 100 ? ', moves next turn' : ''}` : c.price > game.state.gold ? `Needs ${c.price - game.state.gold} more gold` : c.buyRefusal || 'Not possible this turn'
-  const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: c.stock, cost: c.cost, time: inTurns(turnsFor(c.cost - c.stock, rate)), meter: meter(c.stock, c.cost),
-    launch: launch ? fill('small', { text: `This work cannot be rushed: at least ${launch} turns.` }) : '', buy: wonder ? '' : fill(c.buy ? 'buy' : 'buy-off', { price: c.price, why, coin: icon(yieldNames[2]) }) })
+  const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: c.stock, cost: c.cost, time: c.stock < c.cost ? inTurns(turnsFor(c.cost - c.stock, rate)) : c.people < 2 && game.rules.units[c.item]?.name === 'Settler' ? 'waits for a second citizen' : 'waits for room', meter: meter(c.stock, c.cost),
+    launch: launch ? fill('small', { text: `This work cannot be rushed: at least ${launch} turns.` }) : '', buy: wonder || c.stock >= c.cost ? '' : fill(c.buy ? 'buy' : 'buy-off', { price: c.price, why, coin: icon(yieldNames[2]) }) })
   const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), food: c.food, need: c.need, share: Math.max(0, Math.min(1, c.food / c.need)) })
   const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
   const shop = new Map(c.shop?.map(([i, ...deal]) => [i, deal]))

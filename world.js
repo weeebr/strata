@@ -3,6 +3,7 @@ import * as shaders from './shaders.js'
 import { offsetOnHex } from './placing.js'
 import { meshes } from './forms.js'
 import { workModels } from './works.js'
+import { shaped, wonderLand } from './wonders.js'
 
 const root3 = Math.sqrt(3), detail = 6, patch = 3 * detail * (detail + 1) + 1, fastGap = 10, frameGap = 31, calmGap = 48, lateMs = 25, stirFor = 4, idleGap = 500, restAfter = 60000, burst = 2000, budgetMs = 10, slotFloats = 13, blocks = 7, farAway = 15, midAway = 7.5, many = 40
 const sides = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]
@@ -43,16 +44,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const tiles = new Array(hexes).fill(null)
   const level = (t) => t.terrain === ocean ? -.6 : t.terrain === coast ? -.26 : t.terrain === lake ? -.24 : t.terrain === mountains ? .72 + (t.height - 14) * .035 : t.hills ? .33 : .11
   let natural = new Map()
-  const near01 = (v) => clamp(v, 0, 1), cone = (dx, dz, reach) => Math.max(0, 1 - Math.hypot(dx, dz) / reach)
-  const massif = {
-    'Mount Everest': (dx, dz, y) => y + 1.05 * cone(dx, dz, .95) ** 1.5 + .34 * cone(dx + .46, dz - .2, .42) + .28 * cone(dx - .48, dz - .08, .4),
-    'Mount Kilimanjaro': (dx, dz, y) => { const w = near01((1 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .8) + w * (.58 + Math.min(.82 * cone(dx, dz, .98), .58) - .3 * cone(dx, dz, .34)) },
-    Matterhorn: (dx, dz, y) => { const lean = .2 * cone(dx, dz, .7) ** 2, across = (dx - lean) * .9 + dz * .35, along = dz * .9 - (dx - lean) * .35, p = Math.max(0, 1 - (Math.abs(across) * (across > 0 ? 1.7 : .85) + Math.abs(along) * (along > 0 ? .8 : 1.35)) / .92), w = near01((.95 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .85) + w * .5 + 1.7 * p ** 1.5 },
-    'Torres del Paine': (dx, dz, y) => { const w = near01((1 - Math.hypot(dx, dz)) / .3); return y * (1 - w * .7) + w * .5 + Math.max(1.0 * cone(dx + .34, dz + .06, .27) ** .6, 1.3 * cone(dx, dz + .16, .29) ** .6, .9 * cone(dx - .33, dz - .01, .25) ** .6) },
-    Yosemite: (dx, dz, y) => { const side = Math.abs(dx + .12 * Math.sin(dz * 3.2)), w = near01((1.02 - Math.hypot(dx, dz)) / .25), wall = near01((side - .24) / .13); return y * (1 - w) + w * (.3 + wall * (dx < 0 ? 1.0 : .72) + .34 * cone(dx - .5, dz + .2, .3) ** .5 + (noise(dx * 7, dz * 7) - .5) * .12 * wall) },
-    'Crater Lake': (dx, dz, y) => { const r = Math.hypot(dx, dz), w = near01((.62 - r) / .14); return y * (1 - w) + w * .42 + .32 * Math.exp(-(((r - .58) / .15) ** 2)) * (.7 + .6 * noise(dx * 5, dz * 5)) },
-    'Piopiotahi': (dx, dz, y) => { const side = Math.abs(dx + .1 * Math.sin(dz * 2.6)), reach = near01((1.05 - Math.hypot(dx, dz)) / .25), w = near01((.36 - side) / .12) * reach; return y * (1 - w) + w * .1 + .7 * Math.max(0, 1 - Math.abs(side - .5) / .26) * reach },
-  }
+  const land = wonderLand({ X, Z, near, tiles, noise, lake })
   const sample = (x, z) => {
     const wx = x + (noise(x * 1.25 + 40, z * 1.25) - .5) * .5, wz = z + (noise(x * 1.25, z * 1.25 + 70) - .5) * .5, home = hexAt(wx, wz), found = []
     if (home < 0) return { found, sum: 0 }
@@ -73,7 +65,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (peak) { const n = 1 - Math.abs(2 * noise(x * 2.1, z * 2.1) - 1), m = 1 - Math.abs(2 * noise(x * 4.7 + 9, z * 4.7) - 1); y += peak ** 1.6 * (n * n * .8 + m * .3 - .42) }
     if (hill) y += hill ** 2 * ((1 - Math.abs(2 * noise(x * 1.5 + 5, z * 1.5) - 1)) ** 2 * .44 - .12) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .07
     if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
-    if (natural.size) for (const [t] of found) { const form = massif[natural.get(t.hex)]; if (form) y = form(x - X[t.hex], z - Z[t.hex], y) }
+    if (natural.size) y = land.shape(found, x, z, y)
     return y > 0 ? y + (noise(x * 1.6, z * 1.6 + 30) - .5) * .045 * Math.min(1, y * 10) : y
   }
 
@@ -298,6 +290,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     }
     const wet = t.terrain <= lake, city = cityAt.get(h)
     const heading = Math.floor(roll(0, 50) * 6) * Math.PI / 3, along = (x, z) => [X[h] + Math.cos(heading) * x + Math.sin(heading) * z, Z[h] - Math.sin(heading) * x + Math.cos(heading) * z]
+    land.furnish(h, { put, heightOf, roll })
     if (wet) {
       if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
       if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
@@ -387,8 +380,6 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     }
     const trees = (kinds, count, reach = .92, scale = 1) => { for (let i = 0; i < count; i++) { const a = i * 2.39996 + roll(0, 40) * 6, d = reach * Math.sqrt((i + .4) / count), x = X[h] + Math.cos(a) * d + (roll(i, 41) - .5) * .3, z = Z[h] + Math.sin(a) * d + (roll(i, 42) - .5) * .3; if (stream(h, x, z) > .13 && heightOf(x, z) > .03 && !(resource === 'Spices' && d < .6) && !((resource === 'Furs' || resource === 'Deer') && d < .48)) put(kinds[Math.floor(roll(i, 43) * kinds.length)], x, z, scale * (.7 + roll(i, 44) * .9), roll(i, 45) * 6) } }
     for (const { points, spring } of courses[h] ?? []) if (spring) for (let i = 0; i < 5; i++) { const a = i * 1.45 + roll(i, 48); put('rock', points[0][0] + Math.cos(a) * .09, points[0][1] + Math.sin(a) * .09, .55 + roll(i, 49) * .35, a) }
-    const marvel = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Cliffs of Dover': 'dover', 'Crater Lake': 'crater', 'Dead Sea': 'deadSea', Pantanal: 'pantanal', 'Mount Everest': 'everest', Yosemite: 'yosemite', 'Tsingy de Bemaraha': 'tsingy', Piopiotahi: 'piopiotahi', Uluru: 'uluru' }[natural.get(h)]
-    if (marvel) { const sea = near[h].findIndex((n) => n >= 0 && tiles[n] && tiles[n].terrain <= lake), a = sea * Math.PI / 3; put(marvel, X[h], Z[h], 1.05, massif[natural.get(h)] ? 0 : marvel === 'dover' && sea >= 0 ? Math.atan2(Math.cos(a), Math.sin(a)) : roll(0, 73) * 6); return out }
     const minor = !city && minors.get(h)
     if (minor) {
       const tint = pack({ Scientific: 0x3f8fd2, Cultural: 0x8a55b5, Trade: 0xe0ac2b, Industrial: 0xd9702a, Militaristic: 0xb5322c }[minor.type] ?? 0xcfc8ba)
@@ -580,7 +571,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (state.wonders) natural = new Map(state.wonders)
     if (state.cityStates) minors = new Map(state.cityStates.map((c) => [c.hex, c]))
     for (const sent of state.changed) {
-      const t = natural.has(sent.hex) && sent.terrain === mountains && !massif[natural.get(sent.hex)] ? { ...sent, terrain: grassland } : sent, before = tiles[t.hex]
+      const t = natural.has(sent.hex) && sent.terrain === mountains && !shaped.has(natural.get(sent.hex)) ? { ...sent, terrain: natural.get(sent.hex) === 'Uluru' ? desert : grassland } : sent, before = tiles[t.hex]
       tiles[t.hex] = t
       if (!before || before.visible !== t.visible) unveiled = true
       if (before ? before.river !== t.river : t.river >= 0 || near[t.hex].some((n) => n >= 0 && tiles[n]?.river >= 0)) flowed = true
@@ -588,6 +579,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (!before || before.feature !== t.feature) for (const h of [t.hex, ...near[t.hex]]) if (h >= 0) rebuilt.add(h)
       if (!before || ['improvement', 'owner', 'site', 'resource', 'feature'].some((k) => before[k] !== t[k])) touched.add(t.hex)
     }
+    if (natural.size) land.build(natural)
     for (const t of state.changed) if (!cityAt.has(t.hex)) { const code = razed.has(t.hex) ? 150 : { Farm: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
     for (const hex of oldCities.keys()) if (!cityAt.has(hex)) { hexData[hexSlot(hex) + 2] = 0; touched.add(hex) }
     for (const c of state.cities) {

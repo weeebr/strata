@@ -3,6 +3,7 @@ import { draw } from './hud.js'
 import { adopt, receive, request } from './link.js'
 import { soundOn } from './moments.js'
 import { $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor } from './page.js'
+import { whyNoWar } from './leader.js'
 import { drawNews, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
 
@@ -94,8 +95,9 @@ export const drawNations = () => {
     const from = ownCities()[0]?.hex ?? s.start
     const spot = (towns.length ? towns : s.units.filter((u) => u.owner === i)).toSorted((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
     const show = n.alive && spot ? fill('show', { hex: spot.hex }) : ''
-    const deal = i && n.alive && !s.ending && s.nations.length && !game.pair ? fill('deal-open', { nation: i }) : ''
-    return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${status}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: show + deal })
+    const deal = i && n.alive && !s.ending && !game.pair ? fill('deal-open', { nation: i, label: n.war ? 'Offer peace' : 'Make a deal' }) : ''
+    const war = !i || !n.alive || s.ending ? '' : !n.war ? fill('war-open', { nation: i, off: n.canWar ? '' : ' disabled', why: n.canWar ? '' : whyNoWar(i) }) : game.pair ? fill('peace-pair', { nation: i, label: n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace', off: n.canPeace ? '' : ' disabled' }) : ''
+    return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${status}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: war + deal + show })
   }).join('')
   const war = met || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
   const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: fill('show', { hex: c.hex }) })).join('')
@@ -194,7 +196,7 @@ export const openEnd = () => {
   $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} masters ${space.toLowerCase()}` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. You had ${game.rules.techs.length - 1 - s.techs.length} technologies to go. ` : ''
   $('end-line').textContent = `${told}You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}. Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`
-  $('end-world').textContent = `${nationName(0)} on a ${game.rules.worlds[s.world].name} world. Map ${s.seed}.`
+  $('end-world').textContent = `${nationName(0)} on ${/^[AEIOU]/.test(game.rules.worlds[s.world].name) ? 'an' : 'a'} ${game.rules.worlds[s.world].name} world. Map ${s.seed}.`
   $('end').classList.toggle('short', !s.moments && !s.history)
   if ($('home').open) $('home').close()
   if (!$('end').open) $('end').showModal()

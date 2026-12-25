@@ -105,6 +105,9 @@
         max-width: calc(100% - var(--s4));
         padding: var(--s2);
       }
+      body:has(#end[open]) #simbar {
+        display: none;
+      }
       #simbar[hidden] {
         display: none;
       }

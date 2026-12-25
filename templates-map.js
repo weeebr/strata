@@ -66,7 +66,7 @@ export const templatesMap = {
   'city-sheet': `{grip}{head}<div class="scroll">{pulse}{current}{list}<div class="body">{about}{built}</div>{focus}</div>`,
   'tile': `<p>{name}{site}</p>{yields}<p><small>{owner}{sight}</small></p>`,
   'fight': `<p class="fight">{text}</p>`,
-  'choice': `<button data-go="walk">{walk}</button><button data-go="look">{other}</button>`,
+  'choice': `<p>{why}</p><button data-go="walk"{off}>{walk}</button><button data-go="look">{other}</button>`,
   'again': `<p class="note">{text}</p>`,
   'hint': `<p>{text}</p>`,
   'news-line': `<li {mark}><button data-act="{act}" data-b="{hex}">{text}</button></li>`,

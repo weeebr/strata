@@ -244,27 +244,27 @@
         padding-bottom: 2px;
         border-bottom: 1px solid #c9a45c80;
       }
-      #nations-body article[data-nation] > button {
+      #nations-body article[data-nation] .acts > button {
         border: 1px solid #c9a45c;
         border-radius: 999px;
         background: #2b2014;
         color: #f9eed8;
         font: 400 16px var(--serif);
       }
-      #nations-body article[data-nation] > button:disabled {
+      #nations-body article[data-nation] .acts > button:disabled {
         border-color: #c9a45c40;
         color: #9d917c;
       }
-      #nations-body article[data-nation] > button[data-act="war"] {
+      #nations-body article[data-nation] .acts > button[data-act="war"] {
         background: radial-gradient(circle at 50% 0, #9a3138, #5c161c);
       }
-      #nations-body article[data-nation] > button[data-act="war"]:disabled {
+      #nations-body article[data-nation] .acts > button[data-act="war"]:disabled {
         background: #2b2014;
       }
       @media (min-width: 701px) {
         #nations-body article[data-nation] .dot {
           width: auto;
-          height: clamp(180px, 34dvh, 340px);
+          height: clamp(150px, calc(34dvh - 52px), 300px);
           aspect-ratio: 3 / 4;
         }
         #nations-body .roads > button.way::before {

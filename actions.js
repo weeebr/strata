@@ -83,6 +83,7 @@ export const actions = {
   deal: async ({ b }) => {
     await say([verbs.table, +b, 0])
     if (!game.state.table) return
+    if (game.state.nations[+b].war) await say([verbs.term, 500, 1])
     $('nations').close()
     $('deal').showModal()
     drawDeal()

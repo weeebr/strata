@@ -1,4 +1,4 @@
-import { $, fill, icon, game, nationName, paint } from './page.js'
+import { $, fill, fine, game, icon, nationName, paint } from './page.js'
 
 export const drawDeal = () => {
   const table = game.state.table
@@ -9,7 +9,7 @@ export const drawDeal = () => {
   const notes = ['Paid at once', `Every turn for ${game.rules.tuning.friendTurns} turns`, '', `Units may cross for ${game.rules.tuning.openTurns} turns`, `${game.rules.tuning.friendTurns} turns without war`, 'The war ends']
   const row = (side, kind, what, n, amount, chosen) => {
     const resource = kind === 2 ? game.rules.resources[what] : null, town = kind === 6 ? sides[side].towns.find(([k]) => k === what)?.[1] : ''
-    return fill('deal-row', { art: resource ? `--pic:url(r-${resource.name.toLowerCase().replaceAll(' ', '-')}.webp)` : '', code: side * 1000 + kind * 100 + what, n, chosen: String(chosen), icon: resource ? '' : icon(kind < 2 ? 'gold' : kind === 4 ? 'culture' : kind === 6 ? 'city' : 'nations'), name: resource ? resource.name : town || titles[kind] + (amount ? `: ${amount}` : ''), note: chosen ? 'Tap to take it off' : resource ? (resource.kind === 'luxury' ? 'Luxury' : 'Strategic resource') + `, ${game.rules.tuning.friendTurns} turns` : kind === 6 ? 'The town changes hands for good' : notes[kind] })
+    return fill('deal-row', { art: resource ? `--pic:url(r-${resource.name.toLowerCase().replaceAll(' ', '-')}.webp)` : '', code: side * 1000 + kind * 100 + what, n, chosen: String(chosen), icon: resource ? '' : icon(kind < 2 ? 'gold' : kind === 4 ? 'culture' : kind === 6 ? 'city' : 'nations'), name: resource ? resource.name : town || titles[kind] + (amount ? `: ${amount}` : ''), note: chosen ? `${fine.matches ? 'Click' : 'Tap'} to take it off` : resource ? (resource.kind === 'luxury' ? 'Luxury' : 'Strategic resource') + `, ${game.rules.tuning.friendTurns} turns` : kind === 6 ? 'The town changes hands for good' : notes[kind] })
   }
   const column = (side) => {
     const { gold, income, resources, borders, towns = [] } = sides[side]

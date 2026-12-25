@@ -91,4 +91,25 @@ export const modelsWorks = {
     p.paint(timber); p.box(.0, .034, .015, .17, .007, .02); p.tube([[.14, 0, .07, .008], [.155, .13, .08, .005]], 4)
     p.paint(0x4f8a3d); for (let i = 0; i < 5; i++) { const a = i * 1.26; p.ball(.155 + Math.cos(a) * .03, .135, .08 + Math.sin(a) * .03, .032, .006, .012, 6, 3) }
   }),
+  cliff: shape((p) => {
+    const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, last = 10
+    const column = Array.from({ length: last + 1 }, (_, i) => {
+      const joint = i === 0 || i === last, x = (i / last - .5) * 1.06, z = joint ? 0 : (i % 2 ? .045 : -.02) + (at(i, 2) - .5) * .03, h = joint ? .31 : .28 + .07 * at(i, 3)
+      return { foot: [x, -.06, z + .08], waist: [x, h * .45, z + .055], lip: [x, h, z], turf: [x, .31, z - .09], back: [x, .26, z - .24] }
+    })
+    const band = (from, to, i, hint) => { const a = column[i], b = column[i + 1]; p.face3(a[from], b[from], b[to], hint); p.face3(a[from], b[to], a[to], hint) }
+    for (let i = 0; i < last; i++) {
+      p.paint([0xf7f4ea, 0xe4dfcd, 0xfffcf2][i % 3]); band('foot', 'waist', i, [0, .3, 1])
+      p.paint([0xebe6d4, 0xfbf8ee, 0xd6d0bc][i % 3]); band('waist', 'lip', i, [0, .3, 1])
+      p.paint([0x93a556, 0x87994c, 0x9dab5e][i % 3]); band('lip', 'turf', i, [0, 1, .2])
+      p.paint(0x8d9c55); band('turf', 'back', i, [0, 1, -.3])
+    }
+    for (let i = 1; i < last; i += 3) { const [x, y, z] = column[i].lip; p.paint(0xb9b29c); p.tube([[x, -.02, column[i].foot[2] + .004, .009], [x + .006, y * .92, z + .012, .003]], 4) }
+    p.paint(0xeeeadc); for (let i = 1; i < last; i += 2) { const [x, , z] = column[i].foot; p.ball(x + .02, 0, z + .03, .026, .018, .022, 5, 3) }
+  }),
+  salt: shape((p) => {
+    for (let i = 0; i < 16; i++) { const x = (i / 15 - .5) * .96, z = .06 * Math.sin(i * 2.4), s = .016 + .022 * Math.abs(Math.sin(i * 7)); p.paint(i % 2 ? 0xffffff : 0xf0ece0, 'stone'); p.cone(x, -.02, z, s * 1.6, s * .5, s * 2.4, 6) }
+    p.paint(0xe9e0c4); for (let i = 0; i < 5; i++) p.cone((i / 4 - .5) * .9, -.03, .02, .15, .12, .038, 9)
+  }),
+  spray: shape((p) => { p.paint(0xeaf6fb, 'glow'); p.ball(0, .006, 0, .036, .02, .036, 6, 3); p.ball(.018, 0, .016, .022, .014, .018, 5, 3); p.ball(-.02, .002, -.014, .024, .014, .022, 5, 3) }),
 }

@@ -1,0 +1,19 @@
+#nations-body article[data-nation] > .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-self: stretch; margin-top: auto; }
+#nations-body article[data-nation] .acts > button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: var(--s1) var(--s2); }
+#nations-body article[data-nation] .acts > button > small { display: block; font: 400 12px/1.3 var(--sans, system-ui); }
+#nations-body article[data-nation] .acts > button > small:empty { display: none; }
+#nations-body article[data-nation] .acts > button[data-act="place"] { grid-column: 1 / -1; min-height: 36px; background: none; }
+#nations-body article[data-nation] .acts > button:only-child, #nations-body article[data-nation] .acts > button[data-act="peace"], #nations-body article[data-nation] .acts > button[data-act="deal"]:first-child { grid-column: 1 / -1; }
+#nations-body .talk { align-self: center; z-index: 1; margin: -30px 0 0; padding: 0 var(--s3); border: 1px solid #c9a45c; border-radius: 999px; background: #1c130cf2; color: #f4d791; font: 400 14px/24px var(--serif); }
+#nations-body button.name:is(:hover, :focus-visible) .dot { box-shadow: 0 0 0 2px #f4d791, 0 0 18px #f4d79180; }
+#nations-body button.name:is(:hover, :focus-visible) .talk { background: #f4d791; color: #1c130c; }
+@media (max-width: 700px) {
+  #nations-body article[data-nation] > button.name { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: start; justify-items: start; flex: 1 1 100%; }
+  #nations-body article[data-nation] > button.name > .dot { grid-column: 1; grid-row: 1 / span 4; }
+  #nations-body article[data-nation] > button.name > :not(.dot) { grid-column: 2; }
+  #nations-body button.name > .talk { order: 1; align-self: start; justify-self: start; margin: var(--s1) 0 0; }
+}
+#nations-body article[data-nation] .acts > button:has(small:not(:empty)) { border-radius: 14px; }
+#nations-body article[data-nation] > .name { justify-content: flex-start; }
+:is(#nations, #log) > header { box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+@media (min-width: 701px) { #nations-body article[data-nation] > button.name > .dot { margin-bottom: var(--s1); } }

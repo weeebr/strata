@@ -1,0 +1,87 @@
+const near01 = (v) => Math.max(0, Math.min(1, v)), cone = (dx, dz, reach) => Math.max(0, 1 - Math.hypot(dx, dz) / reach)
+const marvels = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Crater Lake': 'crater', Pantanal: 'pantanal', 'Mount Everest': 'everest', Yosemite: 'yosemite', 'Tsingy de Bemaraha': 'tsingy', Uluru: 'uluru' }
+export const shaped = new Set(['Great Barrier Reef', 'Pantanal', 'Mount Everest', 'Mount Kilimanjaro', 'Matterhorn', 'Torres del Paine', 'Yosemite', 'Crater Lake', 'Piopiotahi'])
+
+export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
+  let groups = new Map()
+  const wet = (h) => h >= 0 && tiles[h] && tiles[h].terrain <= lake
+  const nearest = (g, x, z) => Math.min(...g.hexes.map((h) => Math.hypot(x - X[h], z - Z[h])))
+  const axial = (g, x, z) => [(x - g.x) * g.ax + (z - g.z) * g.az, (z - g.z) * g.ax - (x - g.x) * g.az]
+  const off = (x, z, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, t = near01(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(x - ax - dx * t, z - az - dz * t) }
+  const build = (natural) => {
+    groups = new Map()
+    for (const [first, name] of natural) {
+      if (groups.has(first)) continue
+      const hexes = [first]
+      for (const h of hexes) for (const n of near[h]) if (n >= 0 && natural.get(n) === name && !hexes.includes(n)) hexes.push(n)
+      const mean = (list) => hexes.reduce((sum, h) => sum + list[h], 0) / hexes.length
+      let a = hexes[0], b = hexes[0], span = 0
+      for (const p of hexes) for (const q of hexes) if (Math.hypot(X[q] - X[p], Z[q] - Z[p]) > span) [a, b, span] = [p, q, Math.hypot(X[q] - X[p], Z[q] - Z[p])]
+      const mouth = hexes.find((h) => near[h].some((n) => wet(n) && !natural.has(n))) ?? a, chain = [mouth], lines = []
+      for (const h of chain) for (const n of near[h]) if (n >= 0 && hexes.includes(n) && !chain.includes(n)) { chain.push(n); lines.push([X[h], Z[h], X[n], Z[n]]) }
+      const head = chain.at(-1), sea = near[mouth].find((n) => wet(n) && !natural.has(n))
+      if (sea !== undefined) lines.push([X[mouth], Z[mouth], X[sea], Z[sea]])
+      if (!lines.length) lines.push([X[mouth] - .5, Z[mouth], X[mouth] + .5, Z[mouth]])
+      const g = { name, hexes, head, lines, x: mean(X), z: mean(Z), ax: span ? (X[b] - X[a]) / span : 1, az: span ? (Z[b] - Z[a]) / span : 0 }
+      for (const h of hexes) groups.set(h, g)
+    }
+  }
+  const forms = {
+    'Mount Everest': (g, x, z, y) => { const [u, v] = axial(g, x, z); return y + 1.3 * cone(u * .7, v, 1.2) ** 1.5 + .45 * cone(u + .95, v - .2, .55) + .36 * cone(u - 1, v + .12, .5) },
+    'Mount Kilimanjaro': (g, x, z, y) => { const dx = x - g.x, dz = z - g.z, w = near01((1 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .8) + w * (.58 + Math.min(.82 * cone(dx, dz, .98), .58) - .3 * cone(dx, dz, .34)) },
+    Matterhorn: (g, x, z, y) => { const dx = x - g.x, dz = z - g.z, lean = .2 * cone(dx, dz, .7) ** 2, across = (dx - lean) * .9 + dz * .35, along = dz * .9 - (dx - lean) * .35, p = Math.max(0, 1 - (Math.abs(across) * (across > 0 ? 1.7 : .85) + Math.abs(along) * (along > 0 ? .8 : 1.35)) / .92), w = near01((.95 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .85) + w * .5 + 1.7 * p ** 1.5 },
+    'Torres del Paine': (g, x, z, y) => { const [u, v] = axial(g, x, z), w = near01((1.2 - Math.hypot(u * .65, v)) / .3); return y * (1 - w * .7) + w * .5 + Math.max(1.05 * cone(u + .6, v + .05, .36) ** .6, 1.4 * cone(u, v - .14, .38) ** .6, .95 * cone(u - .6, v, .34) ** .6) },
+    Yosemite: (g, x, z, y) => {
+      const [u, v] = axial(g, x, z), side = Math.abs(v + .12 * Math.sin(u * 3.2)), w = near01((1.15 - Math.hypot(u * .6, v)) / .25), wall = near01((side - .24) / .13)
+      return y * (1 - w) + w * (-.09 + near01((side - .08) / .08) * .39 + wall * (v < 0 ? 1 : .72) + .34 * cone(u + .5, v - .5, .35) ** .5 + (noise(x * 7, z * 7) - .5) * .12 * wall)
+    },
+    'Crater Lake': (g, x, z, y) => { const r = Math.hypot(x - g.x, z - g.z), w = near01((.6 - r) / .12); return y * (1 - w) - w * .18 + .5 * Math.exp(-(((r - .7) / .14) ** 2)) * (.7 + .6 * noise(x * 5, z * 5)) + near01((r - .7) / .1) * near01((1.3 - r) / .2) * Math.max(0, .1 - y) },
+    'Great Barrier Reef': (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))) + (noise(x * 3.1, z * 3.1) - .5) * .7, w = near01((.62 - d) / .16); return y >= 0 ? y : y * (1 - w) - w * (.022 + .09 * noise(x * 6, z * 6) ** 2) },
+    Pantanal: (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))), w = near01((.8 - d) / .2) * near01((noise(x * 2.3 + 3, z * 2.3) - .46) / .14); return y * (1 - w) - w * .07 },
+    'Cliffs of Dover': (g, x, z, y) => { const w = near01((.9 - nearest(g, x, z)) / .08); return y * (1 - w) + w * Math.max(y, .3) },
+    Piopiotahi: (g, x, z, y) => {
+      const d = Math.min(...g.lines.map((line) => off(x, z, line))) + (noise(x * 2.3, z * 2.3) - .5) * .18, open = near01((.4 - d) / .12), band = Math.max(0, 1 - Math.abs(d - .68) / .32) * near01((1.35 - nearest(g, x, z)) / .35)
+      return y * (1 - open) - open * .2 + .46 * band * (1 - open)
+    },
+  }
+  const shape = (found, x, z, y) => {
+    const done = []
+    for (const [t] of found) { const g = groups.get(t.hex); if (g && forms[g.name] && !done.includes(g)) { done.push(g); y = forms[g.name](g, x, z, y) } }
+    return y
+  }
+  const furnish = (h, { put, heightOf, roll }) => {
+    const g = groups.get(h)
+    if (!g) return
+    const first = g.hexes[0] === h, level = wet(h) ? { y: -.02 } : {}
+    const edges = (keep, far, kind, size) => near[h].forEach((n, d) => {
+      if (n < 0 || !keep(n)) return
+      const a = d * Math.PI / 3, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
+      put(kind, x, z, size, Math.atan2(Math.cos(a), Math.sin(a)), { y: Math.max(-.02, kind === 'salt' ? heightOf(x, z) : -.02) })
+    })
+    if (g.name === 'Cliffs of Dover') return edges((n) => wet(n), .86, 'cliff', 1)
+    if (g.name === 'Dead Sea') return edges((n) => !wet(n), .93, 'salt', 1)
+    if (g.name === 'Piopiotahi') {
+      if (!first) return
+      for (const [i, [ax, az, bx, bz]] of g.lines.entries()) {
+        const long = Math.hypot(bx - ax, bz - az), px = -(bz - az) / long, pz = (bx - ax) / long
+        for (let k = 0; k < 34; k++) {
+          const t = (k % 17) / 16, s = k < 17 ? 1 : -1, far = .5 + .16 * roll(k + i * 40, 74), x = ax + (bx - ax) * t + px * s * far, z = az + (bz - az) * t + pz * s * far, y = heightOf(x, z)
+          if (y > .03 && y < .75) for (let j = 0; j < 3; j++) put('fir', x + (roll(k + i * 40, 76 + j) - .5) * .12, z + (roll(k + i * 40, 79 + j) - .5) * .12, .55 + .35 * roll(k + i * 40, 75 + j), k + j)
+        }
+      }
+      const score = ([, az, , bz]) => (az + bz) / 2 + Math.abs(bz - az), [ax, az, bx, bz] = g.lines.reduce((best, line) => score(line) < score(best) ? line : best), long = Math.hypot(bx - ax, bz - az), px = -(bz - az) / long, pz = (bx - ax) / long, side = pz > 0 ? -1 : 1
+      for (let k = 0; k < 96; k++) {
+        const far = .66 - k * .005, x = (ax + bx) / 2 + px * side * far + (roll(k, 82) - .5) * .02, z = (az + bz) / 2 + pz * side * far + (roll(k, 83) - .5) * .02
+        put('spray', x, z, k > 88 ? 2.2 : .8 + .5 * k / 96, Math.atan2(px, pz), { y: Math.max(0, heightOf(x, z)) + .02 })
+      }
+      return
+    }
+    const kind = marvels[g.name]
+    if (!kind) return
+    if (kind === 'everest') { if (first) put(kind, g.x, g.z, 1.05, 0); return }
+    if (kind === 'yosemite') return put(kind, X[h], Z[h], 1.05, Math.atan2(g.ax, g.az))
+    put(kind, X[h], Z[h], first ? 1.05 : .8, roll(0, 73) * 6, level)
+    if (kind === 'reef' && !first) put(kind, (X[h] + g.x) / 2, (Z[h] + g.z) / 2, .7, roll(1, 73) * 6, level)
+  }
+  return { build, shape, furnish }
+}

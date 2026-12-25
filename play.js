@@ -28,7 +28,7 @@ export const threatened = () => {
     ...ownCities().filter((c) => c.health < game.rules.tuning.cityHealth && close(c.hex)).map((c) => ({ key: `city${c.id}`, label: `${c.name} under attack`, sel: { kind: 'city', id: c.id }, hex: c.hex })),
     ...ownUnits().filter((u) => u.moves > 0 && u.goal < 0 && (game.rules.units[u.type].class === 'civil' && !ownCities().some((c) => c.hex === u.hex) || u.health < 50) && close(u.hex)).map((u) => ({ key: `unit${u.id}`, label: `${game.rules.units[u.type].name} in danger`, sel: { kind: 'unit', id: u.id, type: u.type, owner: 0 }, hex: u.hex })),
   ]
-  for (const key of game.warned) if (!key.includes(':') && !under.some((d) => d.key === key)) game.warned.delete(key)
+  for (const key of game.warned) if (!key.includes(':') && ![...ownCities().map((c) => [`city${c.id}`, c.hex]), ...ownUnits().map((u) => [`unit${u.id}`, u.hex])].some(([k, hex]) => k === key && close(hex))) game.warned.delete(key)
   return under.filter((d) => !game.warned.has(d.key) && !game.warned.has(`${d.key}:${game.state.turn}`))
 }
 
@@ -50,7 +50,7 @@ export const nextIdle = () => {
 export const nextStep = () => {
   const s = game.state
   if (s.ending) return { label: 'Show result', run: openEnd }
-  const alarm = threatened()[0]
+  const alarm = pending().find((p) => p.sel.of === 'town') ?? threatened()[0]
   if (alarm) return { label: alarm.label, sel: alarm.sel, hex: alarm.hex, run: () => {
     game.warned.add(alarm.key)
     choose(alarm.sel, alarm.hex)
@@ -356,7 +356,6 @@ export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   const tile = game.tiles[hex], kind = game.rules.units[unit.type]
   if (!tile) return refuse('You have not seen that tile yet.')
   if (kind.class === 'air') return refuse('Aircraft strike within their range or move to your city with room.')
-  const units = game.state.units.filter((u) => u.hex === hex)
   const foe = foeAt(hex)
   if (foe !== undefined) {
     if (kind.class === 'civil') return refuse(`A ${kind.name} cannot attack.`)
@@ -367,7 +366,7 @@ export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   }
   if (tile.terrain === 8) return refuse('Units cannot cross mountains.')
   if (water.includes(tile.terrain) && !canSea(tile.terrain)) return refuse(tile.terrain === 0 ? 'The open sea needs Astronomy' : 'Your people need Sailing to cross water')
-  if (gap(unit.hex, hex) < 1.8 && units.some((u) => (game.rules.units[u.type].class === 'civil') === (kind.class === 'civil'))) return refuse('Another of your units stands there.')
+  if (gap(unit.hex, hex) < 1.8 && game.state.units.filter((u) => u.hex === hex).some((u) => game.rules.units[u.type].class !== 'air' && kind.class !== 'air' && (game.rules.units[u.type].class === 'civil') === (kind.class === 'civil'))) return refuse('Another of your units stands there.')
   say(['go', unit.id, hex])
 }
 
@@ -437,7 +436,7 @@ export const tap = (hex, key) => {
   if (claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
   const civil = (type) => game.rules.units[type].class === 'civil'
   const mates = units.filter((u) => u.owner === 0 && u.id !== unit?.id)
-  const like = mine && mates.some((u) => civil(u.type) === civil(unit.type))
+  const like = mine && mates.find((u) => game.rules.units[u.type].class !== 'air' && game.rules.units[unit.type].class !== 'air' && civil(u.type) === civil(unit.type))
   if (mine && !key && known && hex !== unit.hex && (town?.owner === 0 || !like)) {
     const home = town?.owner === 0 ? town : null
     const mate = home ? null : mates[0]
@@ -451,6 +450,8 @@ export const tap = (hex, key) => {
       }
     }
     const other = home ? { kind: 'city', id: home.id } : mate ? { kind: 'unit', id: mate.id, type: mate.type, owner: 0 } : { kind: 'tile', hex }
+    const beside = taken && gap(unit.hex, hex) > 1.8 && freeNextTo(hex, unit.hex)
+    if (taken) return askAt(unit, hex, beside ? ['go', unit.id, beside.hex] : null, other, `Your ${game.rules.units[like.type].name} already holds ${home.name}.`)
     if (goal < 0) return choose(other, -1)
     const words = unit.reach?.includes(goal) ? [verbs.move, unit.id, goal] : ['go', unit.id, goal]
     if (home || mate || !unit.moves) return askAt(unit, hex, words, other)

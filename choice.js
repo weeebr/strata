@@ -12,12 +12,12 @@ export const closeChoice = () => {
   return true
 }
 
-export const askAt = (unit, hex, words, other) => {
-  const card = $('choice'), path = route(unit.hex, words[2])
-  const turns = words[0] === 'go' || !unit.moves ? turnsAlong(unit, path) : 0
-  const walk = { city: 'Move in', unit: 'Move here', tile: 'Go there' }[other.kind]
+export const askAt = (unit, hex, words, other, why = '') => {
+  const card = $('choice'), path = words ? route(unit.hex, words[2]) : []
+  const turns = words && (words[0] === 'go' || !unit.moves) ? turnsAlong(unit, path) : 0
+  const walk = why ? 'Move next to it' : { city: 'Move in', unit: 'Move here', tile: 'Go there' }[other.kind]
   const look = { city: 'Open city', unit: `Select ${game.rules.units[other.type]?.name}`, tile: 'Tile info' }[other.kind]
-  paint(card, fill('choice', { walk: turns ? `${walk}, ${inTurns(turns)}` : walk, other: look }))
+  paint(card, fill('choice', { why, walk: turns ? `${walk}, ${inTurns(turns)}` : walk, off: words ? '' : ' hidden', other: look }))
   card.hidden = false
   card.onclick = (e) => {
     const picked = e.target.closest('button')?.dataset.go
