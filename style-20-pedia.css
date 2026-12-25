@@ -176,6 +176,8 @@ gap: var(--s1);
 }
 #pedia-list .k-row {
 flex: none;
+content-visibility: auto;
+contain-intrinsic-size: auto 56px;
 }
 #pedia[data-fresh] #pedia-list .k-row:nth-child(n+17) {
 display: none;

@@ -45,7 +45,7 @@ const text = pick ? askedText(pick) : kind === 'offer' ? `${city.name} can take 
 const rows = pick ? pick.options.map((o, k) => {
 if (!o.name) return ''
 const why = !o.suggested && o.gold < 0 ? game.rules.techs.some((t, i) => game.state.techs.includes(i) && o.name.startsWith(`Learn ${t.name} (`)) ? 'Already known' : barred(-o.gold, ['nation', 'trade'].includes(pick.kind) ? pick.nation : -1) : ''
-const note = why || (pick.kind === 'village' ? o.science && study ? `Counts towards ${game.rules.techs[study[0]].name}` : 'Yours at once' : o.note ?? notes?.[k] ?? '')
+const note = why || (o.note ?? notes?.[k] ?? '')
 return fill(`${pick.kind === 'nation' ? 'meet-' : ''}answer${why ? '-off' : ''}`, { mood: k ? '' : 'act', pick: pick.id ?? id, option: k, name: o.name, suggested: o.suggested ? fill('suggested') : '', note: note ? fill('answer-note', { text: note }) : '' })
 })
 : city[kind === 'offer' ? 'offer' : 'buyable'].filter((hex) => game.tiles[hex]).map((hex) => fill('offered-tile', { act: kind === 'offer' ? 'border' : 'buytile', hex, verb: kind === 'offer' ? 'Take' : 'Buy', name: tileName(game.tiles[hex]), yields: yields(game.tiles[hex].yields) }))
@@ -139,6 +139,7 @@ if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to $
 if (!['civil', 'air'].includes(kind.class) && !u.fortified && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
 if (u.asleep || u.canSleep) orders.push(fill('order-on', { verb: 'sleep', sign: u.asleep ? 'wake' : u.health < 100 ? 'heal' : 'sleep', b: u.asleep ? 1 : 0, label: u.asleep ? 'Wake' : u.health < 100 ? 'Heal' : 'Sleep' }))
 else if (u.canAlert && !u.exploring) orders.push(fill('order-on', { verb: 'sleep', sign: 'wake', b: 2, label: 'Alert: sleep until an enemy comes near' }))
+else if (u.noSleep && !u.exploring) orders.push(fill('order-off', { verb: 'sleep', label: u.health < 100 ? 'Heal' : 'Sleep', why: u.noSleep }))
 if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'halt', sign: 'stop', b: u.hex, label: 'Stop' }))
 if (!['civil', 'air'].includes(kind.class) && !u.exploring) orders.push(fill(u.noExplore ? 'order-off' : 'order', { verb: 'explore', label: 'Explore', why: u.noExplore }))
 if (u.escort >= 0 || u.canLink) orders.push(fill('order', { verb: 'link', label: u.escort >= 0 ? 'Unlink escort' : 'Escort formation' }))
@@ -244,6 +245,7 @@ if (b.calms) parts.push(`war weariness falls by ${b.calms} more each turn`)
 b.convert?.forEach((v, i) => v && parts.push(`${v}% of this city's production becomes ${yieldNames[i]}, turn after turn`))
 if (b.housing) parts.push(`+${b.housing} housing`)
 if (b.defence) parts.push(`+${b.defence} city defence, the city can strike`)
+if (b.air) parts.push(`room for ${b.air}${b.after ? ' more' : ''} aircraft`)
 if (b.level) parts.push(`new units start at level ${b.level}`)
 if (b.waterFood) parts.push(`+${b.waterFood} food on water tiles`)
 if (b.builderCharges) parts.push(`builders work ${b.builderCharges} more tile`)

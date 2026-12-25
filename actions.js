@@ -272,7 +272,10 @@ $('menu').hidePopover()
 $('keys').showModal()
 },
 ages: () => showMoment(game.state, game.state, true),
-vow: (d, button) => takeVow(button),
+vow: (d, button) => {
+takeVow(button)
+$('moment').querySelector('.vow').focus()
+},
 dedicate: async (d, button) => {
 reward(button)
 await say([verbs.dedicate, +d.b, 0])

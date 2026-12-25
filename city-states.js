@@ -17,7 +17,7 @@ const need = [1, 3, 6][i], reached = minor.mine >= need
 return fill('minor-step', { need: need === 1 ? '1 envoy' : `${need} envoys`, text, art: `b-${(/every (.+?)(?: or |$)/.exec(text)?.[1] ?? 'monument').toLowerCase().replaceAll(' ', '-')}.webp`, reached: reached ? 'yes' : 'no', held: reached ? 'Yours' : '' })
 })
 if (minor.gift) rows.push(fill('minor-step', { need: 'Suzerain', text: minor.gift, art: `cs-${minor.type.toLowerCase()}.webp`, reached: minor.led === 0 ? 'yes' : 'no', held: minor.led === 0 ? 'Yours' : '' }))
-if (minor.quest) rows.push(fill('minor-step', { need: 'It asks, for one envoy', text: minor.quest, art: `cs-${minor.type.toLowerCase()}.webp`, reached: 'no', held: '' }))
+if (minor.quest) rows.push(fill('minor-step', { need: 'It asks, for one envoy', text: minor.quest, art: `cs-${minor.type.toLowerCase()}.webp`, reached: 'ask', held: '' }))
 const others = minor.sent.map(([n, sent]) => `, ${nationName(n)} ${sent}`).join('')
 const led = minor.led < 0 ? 'No nation leads it yet: that takes 3 envoys and more than anyone else.' : minor.led === 0 ? 'It follows you.' : `It follows ${article(minor.led)}${nationName(minor.led)}.`
 return fill('minor-panel', {

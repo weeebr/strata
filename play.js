@@ -16,6 +16,8 @@ import { turnsToLearn } from './tree.js'
 export const press = (force, keyed) => {
 if (game.sim || game.busy || performance.now() - game.since <= 300) return
 if (force === true && !game.state.ending) return say([verbs.end, 0, 0])
+if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('moment').querySelector('.picks button')?.focus()
+if (game.moment) endMoment()
 const step = pairWait() ?? nextStep()
 if (keyed && ['Skip turn', 'Fortify'].includes(step.label)) {
 choose(step.sel, step.hex)
@@ -26,6 +28,7 @@ const open = narrow.matches && ['Choose production', 'Send trade route'].include
 step.run()
 if (keyed && step.label === 'Send trade route') $('side').querySelector('[data-act=route]')?.focus()
 if (keyed && step.sel?.kind === 'pick') $('side').querySelector('[data-act=answer]')?.focus()
+if (keyed && step.label === 'Choose dedication') $('moment').querySelector('.picks button')?.focus()
 if (!open) return
 game.full = true
 draw()

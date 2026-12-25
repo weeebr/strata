@@ -64,7 +64,7 @@ border-radius: 50%;
 font-size: 0;
 }
 #status #stats button.age-mark::before {
-content: "\25C6";
+content: "\25C6"; margin: 0;
 font: 400 14px/1 var(--sans);
 }
 #status #stats button.age-mark::after {
@@ -383,6 +383,9 @@ border-color: #f0d8a0;
 box-shadow:
 0 0 0 2px #f0d8a0,
 0 0 16px #f0c25a80;
+}
+#side#side.city button.row[data-act="produce"] {
+position: relative;
 }
 #side#side.city button.row[data-act="produce"]:disabled {
 filter: saturate(0.3) brightness(0.65);

@@ -7,7 +7,7 @@ export const templatesMap = {
 'owner-head': `<div class="head" data-unit="{title}"><span class="swatch" {nation}>{icon}</span><span class="name"><h2>{shown}</h2>{under}</span>{extra}</div>`,
 'stats': `<span>{turn}</span><button class="yield y2{dry}" data-act="empire" title="{goldTitle}" aria-haspopup="dialog">{goldIcon}{gold} <small>{income}</small></button>{culture}`,
 'turn': `<b><span class="word">Turn </span>{turn}</b><span class="word"> / {turns}</span>{age}`,
-'age-mark': `<button class="age-mark" data-act="ages" data-rule="Ages" data-age="{age}">{age}</button>`,
+'age-mark': `<button class="age-mark" data-act="ages" data-rule="Ages" data-age="{age}">{name}</button>`,
 'dedication': `<button class="k-plate" data-act="vow" data-b="{i}" data-name="{name}" aria-pressed="{picked}"><i class="k-art" style="--art:url({art}.webp);--art-t:var(--t-{art}, none)"></i><b>{name}</b><small>{gift}</small></button>`,
 'turn-on': `<b><span class="word">Turn </span>{turn}</b>{age}`,
 'swap': `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,

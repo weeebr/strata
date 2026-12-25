@@ -46,10 +46,19 @@
 #nations-body h3 + div > article > .name > .talk { grid-area: talk; justify-self: start; margin: 2px 0 0; }
 #nations-body h3 + div > article[data-nation] > .name > .standing { grid-area: standing; align-self: end; margin: 0; }
 #nations-body h3 + div > article[data-nation] > .name > .detail { grid-area: detail; align-self: start; min-height: 0; font-size: 13px; line-height: 1.35; }
-#nations-body h3 + div > article > .name > small:not(.ruler, .detail) { grid-area: detail; }
+#nations-body h3 + div > article[data-nation] > .name > small:not(.ruler, .detail) { grid-area: detail; }
 #nations-body h3 + div > article > .name > .figures { grid-area: figures; justify-self: stretch; align-self: center; }
 #nations-body h3 + div > article[data-nation] > .acts { display: flex; align-self: center; justify-content: flex-end; margin: 0; }
 #nations-body h3 + div > article[data-nation] > .acts > button { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 8px; font-size: 15px; }
 #nations-body h3 + div > article[data-nation] > .acts > button:only-child { flex: 0 1 184px; }
 }
 @media (pointer: coarse) { #nations #nations-body [data-act="place"] { min-height: 44px; } }
+#nations-body h3 + div > article.emergency > .name { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--s2) var(--s4); text-align: left; }
+#nations-body h3 + div > article.emergency > .name > b { align-self: flex-start; }
+@media (min-width: 701px) {
+#nations-body h3 + div > article.heard { display: flex; flex-direction: row; align-items: center; gap: var(--s4); padding: var(--s2) var(--s3); }
+#nations-body h3 + div > article.heard > .dot { flex: none; width: 56px; height: 56px; aspect-ratio: 1; margin: 0; border: 2px solid #8a6a34; border-radius: 50%; }
+#nations-body h3 + div > article.heard > .name { display: flex; flex: 1; flex-direction: column; align-items: flex-start; text-align: left; }
+#nations-body h3 + div > article.heard > .name > b { align-self: flex-start; }
+#nations-body h3 + div > article.heard > .name > .talk.blank { display: none; }
+}

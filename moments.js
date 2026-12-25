@@ -60,8 +60,14 @@ found.push({ id: 17, stage: !!painting, scene: painting, symbol: 'scout', owner:
 }
 if (gift && localStorage.village !== String(state.run)) {
 localStorage.village = state.run
-const [, hex, prize] = gift
-found.push({ id: 2, scene: 'm-village', owner: 0, symbol: ['gold', 'science', 'culture', 'scout'][prize], headline: 'The village welcomes you', sentence: ['Its elders share their stores.', 'Its elders share what they know.', 'Its people teach you their songs.', 'Its hunters draw you the land around.'][prize], numbers: ['+80 gold', state.research >= 0 ? `+30 science towards ${game.rules.techs[state.research].name}` : '+30 science', '20 culture for the nearest city', 'Land within 5 tiles revealed'][prize], time: 4000, hex })
+const [, hex, prize, text] = gift
+const [symbol, sentence] = [
+['gold', 'Its elders share their stores.'], ['gold', 'Its elders share their stores.'], ['gold', 'Its elders share their stores.'],
+['science', 'Its elders share what they know.'], ['science', 'Its elders share what they know.'],
+['culture', 'Its people teach you their songs.'], ['culture', 'Its people teach you their songs.'],
+['science', 'Its wise ones teach you a whole craft.'], ['scout', 'One of its hunters follows you.'], ['civil', 'Some of its workers follow you.'],
+['food', 'Its families move to your city.'], ['envoy', 'Its elders speak well of you.'], ['melee', 'Its warriors teach yours.'], ['food', 'Its healers tend your wounded.']][prize]
+found.push({ id: 2, scene: 'm-village', owner: 0, symbol, headline: 'The village welcomes you', sentence, numbers: text.replace('A village gave you ', '').replace(/^./, (first) => first.toUpperCase()), time: 4000, hex })
 }
 if (city) {
 found.push({ id: 1, scene: 'm-first-city', owner: 0, symbol: 'city', headline: city.name, sentence: 'Your wanderers have a home.', numbers: [`Capital of ${nationName(0)}`, points].filter(Boolean).join(' \u00b7 '), time: 6000, hex: city.hex })

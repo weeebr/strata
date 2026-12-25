@@ -29,10 +29,11 @@ setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees()), 
 setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => {
 for (const sheet of [$("research"), $("government")]) {
 if (sheet.open) continue;
-sheet.style.cssText = "visibility: hidden; --painting: none; --painting-t: none";
+sheet.style.cssText = "visibility: hidden; transition: none; --painting: none; --painting-t: none";
 sheet.setAttribute("open", "");
 sheet.offsetWidth;
 sheet.removeAttribute("open");
+sheet.offsetWidth;
 sheet.style.cssText = "";
 }
 }), 1500);

@@ -20,6 +20,7 @@ b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).joi
 b.convert?.map((v, i) => v ? `${v}% of production becomes ${yieldNames[i]}, turn after turn` : '').filter(Boolean).join(', '),
 b.housing && `+${b.housing} room for citizens`,
 b.defence && `+${b.defence} city defence, the city can shoot`,
+b.air && `room for ${b.air}${b.after ? ' more' : ''} aircraft`,
 b.level && `new soldiers start at level ${b.level}`,
 b.waterFood && `+${b.waterFood} food on worked water`,
 b.builderCharges && `builders work ${b.builderCharges} more tile`,
@@ -155,7 +156,7 @@ const [, dealt, taken] = hit, sum = (side) => side?.length ? side.map(([name, va
 const falls = low(dealt) >= enemy.health, may = high(dealt) >= enemy.health
 const left = Math.max(1, enemy.health - dealt), rises = levelsUp(me, hex), keep = Math.min(100, me.health - taken + (rises ? 25 : 0))
 const end = hit[5] === 1 ? 'A fighter patrol meets you: the target is not reached.' : town === enemy
-? falls && !k.range ? 'You take the city.' : may ? k.range ? 'Breaks its defence; a melee unit must take it.' : 'You may take the city.' : `The city holds, about ${left} health left.`
+? may ? k.range ? 'Breaks its defence; a melee unit must take it.' : low(taken) >= me.health ? 'Breaks its defence, but you do not take it.' : falls && high(taken) < me.health ? 'You take the city.' : 'You may take the city.' : `The city holds, about ${left} health left.`
 : falls ? 'It dies.' : may ? 'It may die.' : `It survives with about ${left}.`
 const risk = low(taken) >= me.health ? bad(falls && town !== enemy ? 'You are left with 1 health.' : 'You will lose this unit.') : high(taken) >= me.health ? bad('You may lose this unit.') : rises ? `A new level heals 25: you keep about ${keep}.` : taken ? `You keep about ${keep}.` : 'You take no damage.'
 return { title: 'Attack ' + what, lines: [line(`${end} ${risk}`), line(`Deal ${low(dealt)}–${high(dealt)}${taken ? `, take ${low(taken)}–${high(taken)}` : ''}`), hit[3]?.length ? line(`You: ${sum(hit[3])}`) : '', hit[4]?.length ? line(`They: ${sum(hit[4])}`) : '', fine() ? line('Right-click to attack.') : ''], more: [] }

@@ -78,7 +78,8 @@
 @media (max-width: 900px) {
 #empire .money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #empire .money > .buy { grid-column: 1 / -1; }
-#empire :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 44px 48px repeat(5, minmax(30px, .6fr)) 60px minmax(110px, 1.4fr); gap: var(--s1); padding-inline: var(--s2); }
+#empire :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 56px 56px repeat(5, minmax(30px, .6fr)) 60px minmax(96px, 1.4fr); gap: var(--s1); padding-inline: var(--s2); }
+#empire .ledger-head { font-size: 11px; letter-spacing: 0; }
 #empire .ledger-row .work i[style] { display: none; }
 #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 72px 90px minmax(140px, 2fr) 52px 60px; }
 }
