@@ -11,7 +11,7 @@ return [
 ...units.map((u) => u.name),
 ...r.buildings.filter((b) => b.tech === name && (!b.nation || b.nation === mine)).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
 ...r.improvements.filter((i) => i.tech === name && (!i.nation || i.nation === mine)).map((i) => i.name),
-...r.improvements.filter((i) => i.better === name && (!i.nation || i.nation === mine)).map((i) => 'better ' + i.name.toLowerCase()),
+...r.improvements.filter((i) => i.upgrades?.some((u) => (u.tech ?? u.civic) === name) && (!i.nation || i.nation === mine)).map((i) => 'better ' + i.name.toLowerCase()),
 ...r.resources.filter((x) => x.revealedBy === name).map((x) => `reveals ${x.name}`),
 ...(name === 'Sailing' ? ['Land units can cross coasts and lakes'] : name === 'Astronomy' ? ['Land units can cross the open sea'] : []),
 ].join(', ') || noUnlocks

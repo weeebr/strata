@@ -88,6 +88,10 @@ d="M7.500 5.2C13 2.2 20.5 4.500 21.500 14c-2.500-4-5-6-7.900-6.400z"
 />
 <path d="M13 7.2l4 4" />
 </symbol>
+<symbol id="i-support" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M4 8.500h16v11H4z" />
+<path d="M8.500 8.500V5h7v3.500M12 11v6M9 14h6" />
+</symbol>
 <symbol id="i-scout" viewBox="0 0 24 24">
 <path fill="currentColor" fill-opacity=".3" d="M2.500 16.500l5-2.900 2.9 5-5 2.9z" />
 <path d="M7.500 13.600l6-3.500 2.9 5-6 3.500" />

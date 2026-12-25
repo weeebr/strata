@@ -18,7 +18,7 @@ paint($('empire-body'), { cities, gold, resources, relations }[tab]())
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-')
 
 const itemArt = (item) => {
-const file = `${item >= 100 ? 'b' : 'unit'}-${slug(itemName(item))}`
+const file = `${item >= 100 ? 'b' : 'unit'}-${slug(item >= 100 ? game.rules.buildings[item - 100].name : itemName(item))}`
 return `--pic:url(${standIns[file] ?? file}.webp)`
 }
 
@@ -58,7 +58,7 @@ const income = [
 ]
 const costs = [
 ...[...units].map(([type, [count, cost]]) => [`${game.rules.units[type].name}${count > 1 ? ` \u00d7${count}` : ''}`, `${cost} gold each a turn`, -count * cost, itemArt(type)]),
-...list.filter((c) => c.upkeep).map((c) => [`Buildings of ${c.name}`, c.built.filter((b) => game.rules.buildings[b].upkeep).map((b) => game.rules.buildings[b].name).join(', '), -c.upkeep, `--pic:url(b-${slug(game.rules.buildings[c.built.find((b) => game.rules.buildings[b].upkeep)].name)}.webp)`]),
+...list.filter((c) => c.upkeep).map((c) => [`Buildings of ${c.name}`, c.built.filter((b) => game.rules.buildings[b].upkeep).map((b) => itemName(100 + b)).join(', '), -c.upkeep, `--pic:url(b-${slug(game.rules.buildings[c.built.find((b) => game.rules.buildings[b].upkeep)].name)}.webp)`]),
 ...deals(0),
 ]
 return fill('empire-gold', { coin: icon('gold'), gold: s.gold, net: `${signed(s.income)} a turn`, trade: routes(), sides: column('Comes in', income) + column('Goes out', costs), spend: spendRows() || fill('empire-none', { text: 'Choose something for a city to build. Gold can then finish it at once.' }) })

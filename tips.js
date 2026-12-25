@@ -72,7 +72,8 @@ const selected = () => sel()?.kind === 'unit' ? state().units.find((u) => u.id =
 const unitAt = (hex) => state().units.filter((u) => u.hex === hex).sort((a, b) => (rules.units[a.type].class === 'civil') - (rules.units[b.type].class === 'civil'))[0]
 const cityAt = (hex) => state().cities.find((c) => c.hex === hex)
 const known = (name) => !name || state().techs.includes(rules.techs.findIndex((t) => t.name === name))
-const itemName = (i) => i >= 100 ? rules.buildings[i - 100].name : rules.units[i].name
+const ownName = (name) => rules.nations[state().nations[0].type].own === name ? rules.nations[state().nations[0].type].ownName : name
+const itemName = (i) => i >= 100 ? ownName(rules.buildings[i - 100].name) : rules.units[i].name
 
 const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvement && (t.resource >= 0 ? (water.includes(t.terrain) && rules.resources[t.resource].sea || rules.resources[t.resource].improvement) === i.name
 : i.name === 'Farm' ? !t.hills && (!t.feature || t.feature === 5) && (t.terrain === 3 || t.terrain === 4 || t.terrain === 5 && t.river >= 0)
@@ -129,7 +130,7 @@ const city = (id) => {
 const c = state().cities.find((x) => x.id === id), open = sel()
 if (!c || open?.kind === 'city' && open.id === id) return null
 const title = `${c.name}${c.capital ? ', capital' : ''}`
-const built = c.built.length ? 'Built: ' + c.built.map((b) => rules.buildings[b].name).join(', ') : ''
+const built = c.built.length ? 'Built: ' + c.built.map((b) => c.owner ? rules.buildings[b].name : itemName(100 + b)).join(', ') : ''
 const minor = minorOf(c.owner), rival = minor?.sent.find(([n]) => n === minor.led)
 if (c.owner) return { title, lines: [line(`${nationName(c.owner)}: ${c.people === 1 ? '1 citizen' : `${c.people} citizens`}`), line(`Defence ${c.power}, ${c.health} health`), minor && line(`Envoys of yours: ${minor.mine}${minor.led === 0 ? '. It follows you' : rival ? `. ${nationName(minor.led)} leads with ${rival[1]}` : ''}`)].filter(Boolean), more: [built] }
 const grows = c.surplus > 0 ? `Grows in ${soon(turns(c.need - c.food, c.surplus))} (${c.food} of ${c.need} food, ${signed(c.surplus)})` : c.surplus < 0 ? bad(`Starving: loses a citizen in ${soon(turns(c.food + 1, -c.surplus))}`) : bad('Not growing: no spare food')
@@ -150,7 +151,7 @@ const why = !atWar(enemy.owner) ? 'You are at peace with them.' : !me.moves ? 'N
 const theirs = town === enemy ? `Defence ${town.power}, ${town.health} health` : `Strength ${rules.units[them.type].strength ?? 0}, ${them.health} health`
 return { title: what, lines: [line(why), line(`${theirs}; yours ${k.ranged ?? k.strength}`), line(way(hex))], more: [] }
 }
-const [, dealt, taken] = hit, sum = (side) => side?.length ? side.map(([name, value], i) => i ? `${name} ${value > 0 ? '+' : '−'}${Math.abs(value)}` : `${name} ${value}`).join(', ') : '', low = (v) => v && Math.max(1, Math.floor(v * .85)), high = (v) => v && Math.max(1, Math.floor(v * 1.15))
+const [, dealt, taken] = hit, sum = (side) => side?.length ? side.map(([name, value], i) => i && !['Air defence', 'Fighter patrol'].includes(name) ? `${name} ${value > 0 ? '+' : '−'}${Math.abs(value)}` : `${name} ${value}`).join(', ') : '', low = (v) => v && Math.max(1, Math.floor(v * .85)), high = (v) => v && Math.max(1, Math.floor(v * 1.15))
 const falls = low(dealt) >= enemy.health, may = high(dealt) >= enemy.health
 const left = Math.max(1, enemy.health - dealt), rises = levelsUp(me, hex), keep = Math.min(100, me.health - taken + (rises ? 25 : 0))
 const end = hit[5] === 1 ? 'A fighter patrol meets you: the target is not reached.' : town === enemy
@@ -210,7 +211,7 @@ const option = c && c.options?.find(([n]) => n === i)
 const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
 if (i >= 100) {
 const b = rules.buildings[i - 100]
-return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
+return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
 }
 const u = rules.units[i]
 const facts = u.strength ? `Strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves` : `${u.move} moves`

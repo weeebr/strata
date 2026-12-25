@@ -13,7 +13,7 @@ if (game.drop?.id === unit.id) return dropAt(hex)
 const kind = game.rules.units[unit.type], minor = minorAt(hex) ?? minorOf(foeAt(hex))
 if (kind.class === 'civil') return false
 const land = game.state.cities.find((c) => c.id === game.tiles[hex]?.city)?.owner
-const foe = foeAt(hex) ?? minor?.seat ?? (land > 0 && game.state.nations[land].borders && !game.state.nations[land].open ? land : undefined)
+const foe = foeAt(hex) ?? minor?.seat ?? (land > 0 && game.state.nations[land]?.borders && !game.state.nations[land].open ? land : undefined)
 const them = game.state.nations[foe] ?? minorOf(foe)
 if (!them || foe === 0 || them.war) return false
 if (them === minorOf(foe) ? them.declare : !them.canWar) refuse(`You cannot declare war on ${nationName(foe)}. ${them.declare ?? whyNoWar(foe)}`)

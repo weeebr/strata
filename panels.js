@@ -27,7 +27,7 @@ export const spendRows = () => {
 const s = game.state
 const rows = ownCities().flatMap((c) => [
 (c.buyable.length || s.tilePrice > s.gold) && { act: 'spendland', b: c.id, price: s.tilePrice, can: s.tilePrice <= s.gold, text: `${c.name}: buy land (${s.tilePrice} gold)` },
-c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn (${c.price} gold)` : `${c.name}: finish ${itemName(c.item)} now (${c.price} gold)` },
+c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn (${c.price} gold)` : `${c.name}: buy ${itemName(c.item)} now (${c.price} gold)` },
 ]).filter(Boolean).sort((a, b) => a.price - b.price)
 return rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, text: r.text, note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) })).join('')
 }
@@ -94,7 +94,7 @@ return price > game.state.gold ? `You need ${price - game.state.gold} more gold`
 export const unitPanel = (u) => {
 const kind = game.rules.units[u.type]
 const key = `u${u.id}`, renames = u.owner === 0 && u.level > 0 && !game.state.ending
-const head = panelHead(u.owner, kind.name === 'Settler' ? 'settler' : kind.class, kind.name, u.title ? fill('rename-kind', { name: kind.name }) : '', renames && game.renaming !== key ? fill('rename-pencil', { key }) : '', renames && game.renaming === key ? fill('rename-field', { key, name: unitName(u) }) : unitName(u))
+const head = panelHead(u.owner, kind.name === 'Settler' ? 'settler' : kind.support && kind.name !== 'Military Engineer' ? 'support' : kind.class, kind.name, u.title ? fill('rename-kind', { name: kind.name }) : '', renames && game.renaming !== key ? fill('rename-pencil', { key }) : '', renames && game.renaming === key ? fill('rename-field', { key, name: unitName(u) }) : unitName(u))
 const facts = [['Health', u.health + '\u2009/\u2009100']]
 if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${u.move ?? kind.move}`])
 if (kind.strength) facts.push(['Strength', kind.strength])
@@ -147,7 +147,7 @@ if (kind.name !== 'Settler' || ownCities().length) orders.push(fill('disband'))
 const way = u.goal >= 0 ? turnsAlong(u, route(u.hex, u.goal)) : 0
 const stopped = { enemy: 'It stopped: it saw an enemy.', healed: 'It is healthy again.', blocked: 'It stopped exploring because the way is blocked.', explored: 'It has explored all it can reach.' }[u.woke]
 const press = fine.matches ? 'Right-click' : 'Tap'
-const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.class === 'scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
+const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.name === 'Scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
 const tip = narrow.matches && kind.name === 'Settler' && advice(u).find((s) => s.hex === game.advice)
 const hint = tip ? `${tip.words}.${tip.hex === u.hex ? '' : ' Tap it again to go there.'}` : u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped && u.noExplore ? u.noExplore : stopped || word
 const text = {
@@ -303,7 +303,7 @@ const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!
 const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
 const reach = c.nextTile > 0 ? fill('small', { text: `The border takes new land in ${inTurns(c.nextTile)}.` }) : ''
 const about = `${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
-const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => game.rules.buildings[b].name).join(', ')}` }) : ''
+const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => itemName(100 + b)).join(', ')}` }) : ''
 const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '', ownCities().length > 1 ? fill('city-steps') : '', game.state.ending ? c.name : fill(game.renaming === `c${c.id}` ? 'rename-field' : 'rename-name', { key: `c${c.id}`, name: c.name }))
 if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: trade.sends + list + trade.running, built, focus })
 return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: trade.sends + list + trade.running, about, built, focus })

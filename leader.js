@@ -52,7 +52,7 @@ n.theirPost > 0 && (n.theirPost > 1 ? 'Their embassy is at your court.' : 'Their
 const act = (verb, label, note, off, mood = '') => fill('leader-act', { act: verb, nation: i, name: label, note, mood, off: off ? ' disabled' : '' })
 const heard = [
 n.plans && [n.plans[0] >= 0 && `They study ${game.rules.techs[n.plans[0]].name}.`, n.plans[1] >= 0 && `Their people take up ${game.rules.civics[n.plans[1]].name}.`].filter(Boolean).join(' '),
-...(n.making ?? []).filter(([, item]) => item >= 0).map(([city, item]) => `${townName(city)} builds ${itemName(item)}.`),
+...(n.making ?? []).filter(([, item]) => item >= 0).map(([city, item]) => `${townName(city)} builds ${itemName(item, n.type)}.`),
 ...(s.gossip ?? []).filter(([, nation]) => nation === i).slice(-5).reverse().map(([turn, , text]) => `Turn ${turn}: ${text}`),
 ].filter(Boolean)
 const actions = !n.alive ? '' : [

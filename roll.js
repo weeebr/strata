@@ -17,7 +17,7 @@ $('log-body').scrollTop = held
 }
 
 const art = (item) => {
-const file = `${item >= 100 ? 'b' : 'unit'}-${itemName(item).toLowerCase().replaceAll(' ', '-')}`
+const file = `${item >= 100 ? 'b' : 'unit'}-${(item >= 100 ? game.rules.buildings[item - 100].name : itemName(item)).toLowerCase().replaceAll(' ', '-')}`
 return `--pic:url(${standIns[file] ?? file}.webp)`
 }
 

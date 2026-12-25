@@ -26,7 +26,7 @@ return [
 ...r.resources.filter((x) => x.revealedBy === name).map((x) => ['r', x]),
 ...r.units.filter((u) => u.tech === name && own(u) && !r.units.some((o) => o.nation === mine && o.replaces === u.name)).map((u) => ['unit', u]),
 ...r.buildings.filter((b) => b.tech === name && own(b)).map((b) => ['b', b]),
-...r.improvements.filter((i) => (i.tech === name || i.better === name) && own(i)).map((i) => ['i', i]),
+...r.improvements.filter((i) => (i.tech === name || i.upgrades?.some((u) => (u.tech ?? u.civic) === name)) && own(i)).map((i) => ['i', i]),
 ]
 }
 

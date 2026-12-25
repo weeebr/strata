@@ -19,12 +19,12 @@ return { title: civic.name, lines: [...s.advice?.civic[0] === id ? [line(`Your a
 }
 
 const row = ([prefix, x], spearEdge, study) => {
-const better = prefix === 'i' && x.better === study
+const better = prefix === 'i' && x.upgrades?.find((u) => (u.tech ?? u.civic) === study)
 const what = {
 gov: () => x.text,
 card: () => x.text,
 b: () => perks(x, game.rules.tuning),
-i: () => better ? x.extra.map((v, i) => v ? `+${v} ${yieldNames[i]}` : '').filter(Boolean).join(', ') : x.text,
+i: () => better ? better.yield.map((v, i) => v ? `+${v} ${yieldNames[i]}` : '').filter(Boolean).join(', ') : x.text,
 r: () => 'Now shows on the map.',
 unit: () => `${role(x, spearEdge)}${x.strength ? ` Strength ${x.strength}${x.ranged ? `, ranged ${x.ranged}` : ''}.` : ''}`,
 }[prefix]()
