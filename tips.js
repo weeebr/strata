@@ -262,7 +262,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   }
 
   const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
-  const order = (verb) => chores[verb] ? { title: chores[verb][0], lines: [line(chores[verb][1])], more: [] } : ({ title: { found: 'Found city', fortify: 'Fortify', skip: 'Skip turn', sleep: 'Sleep, heal or wake', explore: 'Explore', upgrade: 'Upgrade' }[verb], lines: [line(`Key: ${{ found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'R', upgrade: 'U' }[verb]}`)], more: [] })
+  const order = (verb) => chores[verb] ? { title: chores[verb][0], lines: [line(chores[verb][1])], more: [] } : ({ title: { found: 'Found city', fortify: 'Fortify', skip: 'Skip turn', sleep: 'Sleep, heal or wake', explore: 'Explore', upgrade: 'Upgrade' }[verb], lines: [line(`Key: ${{ found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'E', upgrade: 'U' }[verb]}`)], more: [] })
 
   const term = (code) => {
     const kind = Math.floor(code / 100) % 10, resource = kind === 2 ? rules.resources[code % 100] : null, span = rules.tuning.friendTurns

@@ -1,4 +1,5 @@
 import './input-panels.js'
 import './input-map.js'
+import './sheet.js'
 export { leaveSim, joinByLink, card } from './input-panels.js'
-export { pointers, drag, beyond, shut, pull, leaving, aimAt, aimable, aimStep } from './input-map.js'
+export { pointers, drag, beyond, shut, leaving } from './input-map.js'

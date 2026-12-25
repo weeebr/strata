@@ -1,4 +1,6 @@
 import { openPedia } from './pedia.js'
+import { aimable, aimAt, aimStep, dragEnd, dragOn, dragStart } from './aim.js'
+import './edge.js'
 import { actions, unitKey } from './actions.js'
 import { draw, drawLabels, drawMarks, drawSide, inSight } from './hud.js'
 import { spot } from './minimap.js'
@@ -63,6 +65,7 @@ $("map").addEventListener("pointerdown", (e) => {
       key: e.target.closest("[data-key]")?.dataset.key,
       moved: false,
     };
+  drag.aim = pointers.size > 1 ? undefined : dragStart(e, drag.key);
 });
 
 $("map").addEventListener("pointermove", (e) => {
@@ -93,7 +96,8 @@ $("map").addEventListener("pointermove", (e) => {
       after = Math.hypot(now[0] - other[0], now[1] - other[1]);
     if (before && after) game.world.zoom(before / after);
   } else if (drag.moved) {
-    if (drag.button === 2) game.world.spin((now[0] - was[0]) * 0.006);
+    if (drag.aim >= 0) dragOn(e);
+    else if (drag.button === 2) game.world.spin((now[0] - was[0]) * 0.006);
     else game.world.pan(now[0] - was[0], now[1] - was[1]);
   }
   pointers.set(e.pointerId, now);
@@ -104,7 +108,7 @@ $("map").addEventListener("pointerup", (e) => {
   if (
     !pointers.delete(e.pointerId) ||
     pointers.size ||
-    drag.moved ||
+    drag.moved && !(drag.aim >= 0) ||
     drag.early ||
     !game.state ||
     tips.held() ||
@@ -116,6 +120,7 @@ $("map").addEventListener("pointerup", (e) => {
     leave();
     if (!mouse) return;
   }
+  if (drag.moved) return dragEnd(e, drag.aim);
   const held = drag.key && labels.has(drag.key) ? drag.key : null;
   const key = held?.startsWith("advice") ? null : held;
   const hex = held ? labels.get(held).hex : game.world.pick(e.clientX, e.clientY);
@@ -160,8 +165,7 @@ $("map").addEventListener("pointerleave", () => {
 $("map").addEventListener("contextmenu", (e) => e.preventDefault());
 
 export let beyond = false,
-  shut = false,
-  pull = null;
+  shut = false;
 setInterval(() => drawHint(), 200);
 for (const move of ["pointermove", "pointerdown", "pointerup", "pointercancel"])
   addEventListener(
@@ -210,35 +214,6 @@ $("war").addEventListener("close", () => {
   )
     choose(null, -1);
 });
-$("side").addEventListener(
-  "touchstart",
-  (e) => {
-    const list = e.target.closest(".scroll");
-    pull = {
-      y: e.touches[0].clientY,
-      list: !!list,
-      top: !list?.scrollTop && !$("side").scrollTop,
-    };
-  },
-  { passive: true },
-);
-$("side").addEventListener(
-  "touchend",
-  (e) => {
-    const moved = e.changedTouches[0].clientY - pull.y;
-    if (moved > 60 && pull.top) leave();
-    else if (
-      moved < -40 &&
-      narrow.matches &&
-      !pull.list &&
-      $("side").classList.contains("city") &&
-      !game.full
-    )
-      actions.grow();
-  },
-  { passive: true },
-);
-
 $("map").addEventListener(
   "wheel",
   (e) => {
@@ -272,49 +247,6 @@ addEventListener("popstate", () => {
   if (history.state?.guard) history.go(-history.state.guard);
 });
 
-export const aimAt = (hex) => {
-  game.aim = game.hover = hex;
-  if (hex >= 0 && !inSight(hex)) game.world.focus(hex);
-  drawHover();
-  drawMarks();
-  plot();
-  trace();
-};
-
-export const aimable = () => {
-  const unit = selectedUnit();
-  if (game.state.ending || game.busy) return null;
-  if (unit)
-    return unit.owner === 0
-      ? { from: unit.hex, targets: game.drop?.hexes ?? (unit.targets ?? []).map(([hex]) => hex) }
-      : null;
-  const city = selectedCity();
-  return city?.strikes?.length
-    ? { from: city.hex, targets: city.strikes }
-    : game.drop ? { from: game.sel.hex, targets: game.drop.hexes } : null;
-};
-
-export const aimStep = (dx, dy) => {
-  const [x, y] = game.world.place(game.aim),
-    column = game.world.place(game.column)[0];
-  const next = neighbours(game.aim)
-    .map((hex) => {
-      const [a, b] = game.world.place(hex);
-      return {
-        hex,
-        ahead: Math.round(
-          (((a - x) * dx + (b - y) * dy) / Math.hypot(a - x, b - y)) * 10,
-        ),
-        off: Math.abs(a - column),
-      };
-    })
-    .filter((n) => n.ahead > 4)
-    .sort((a, b) => b.ahead - a.ahead || a.off - b.off)[0];
-  if (!next) return;
-  if (dx) game.column = next.hex;
-  aimAt(next.hex);
-};
-
 for (const type of ["error", "unhandledrejection"])
   addEventListener(type, (e) => {
     localStorage.pageErrors = JSON.stringify(
@@ -341,8 +273,11 @@ addEventListener("keydown", (e) => {
       culture()?.governments.length && (() => actions.tab({ b: "government" })),
     v: actions.nations,
     l: openLog, p: openRoll,
+    F1: actions.nations,
+    F7: culture()?.governments.length && (() => actions.tab({ b: "government" })),
     y: actions.yields, o: nextLens, ...lensKeys,
     i: () => openPedia(tips.entry()),
+    F9: () => openPedia(tips.entry()),
     "?": () => $("keys").showModal(),
   }[key];
   const id = {
@@ -350,6 +285,7 @@ addEventListener("keydown", (e) => {
     c: "research",
     g: "government",
     v: "nations",
+    F1: "nations", F7: "government", F9: "pedia",
     l: "log", p: "log",
     y: "lens", o: "lens", 4: "lens", 5: "lens", 6: "lens", i: "pedia",
     "?": "keys",
@@ -373,13 +309,13 @@ addEventListener("keydown", (e) => {
       return open.close();
     if (["research", "government"].includes(open?.id))
       return actions.tab({
-        b: { t: "techs", c: "civics", g: "government" }[key],
+        b: { t: "techs", c: "civics", g: "government", F7: "government" }[key],
       });
     open?.hidePopover();
     return screen();
   }
   if (open) return;
-  if (key === "m") {
+  if (key === "m" || key === "r") {
     const who = aimable();
     if (!who) return refuse("Select a unit first. N takes the next one.");
     game.column =
@@ -440,10 +376,7 @@ addEventListener("keydown", (e) => {
       game.world.pan(0, -60);
       break;
     case "q":
-      game.world.spin(-0.25);
-      break;
-    case "e":
-      game.world.spin(0.25);
+      game.world.spin(e.shiftKey ? 0.25 : -0.25);
       break;
     case "+":
     case "=":
@@ -461,7 +394,7 @@ addEventListener("keydown", (e) => {
     case "x":
     case "z":
     case "h":
-    case "r":
+    case "e":
     case "u":
     case "Delete":
       if (!e.repeat) unitKey(key);

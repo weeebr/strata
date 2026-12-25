@@ -413,4 +413,4 @@ export const actions = {
   pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'Units'),
 }
 
-export const unitKey = (key) => $('side').querySelector({ b: '[data-verb=found]', f: '[data-verb=fortify]', x: '[data-verb=skip]', z: '[data-verb=sleep]', h: '[data-verb=sleep]', r: '[data-verb=explore]', u: '[data-verb=upgrade]', Delete: '[data-act=disband]' }[key])?.click()
+export const unitKey = (key) => $('side').querySelector({ b: '[data-verb=found]', f: '[data-verb=fortify]', x: '[data-verb=skip]', z: '[data-verb=sleep]', h: '[data-verb=sleep]', e: '[data-verb=explore]', u: '[data-verb=upgrade]', Delete: '[data-act=disband]' }[key])?.click()
