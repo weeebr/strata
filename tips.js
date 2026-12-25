@@ -57,6 +57,7 @@ return left ? `Radioactive fallout for ${left} more ${left === 1 ? 'turn' : 'tur
 
 export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick, way, fine, word, levelsUp }) => {
 const line = (text) => fill('tip-line', { text })
+const advised = (pick, id) => pick?.[0] === id ? line(`Your adviser recommends this: ${pick[1]}.`) : ''
 const bad = (text) => fill('tip-bad', { text })
 const yields = (values) => values.map((v, i) => v ? fill('tip-yield', { i, icon: fill('icon', { name: yieldNames[i] }), sign: v > 0 ? '' : '−', value: Math.abs(v), name: yieldNames[i] }) : '').join('')
 const levels = [rules.tuning.level1, rules.tuning.level2, rules.tuning.level3]
@@ -199,7 +200,7 @@ return { title: x.name, lines: [line('The first nation to learn it wins the game
 const gives = techRows(x.name, spearEdge), after = rules.techs.filter((n) => n.needs.includes(x.name)).map((n) => n.name)
 const [have, need, done] = s.eurekas?.[t] ?? [], deed = x.eureka?.deed
 const eureka = done ? [line(`Eureka earned: ${deed}`)] : need && !s.techs.includes(t) ? [line(`Eureka: ${deed}${need > 1 ? ` (${have} of ${need})` : ''}, gives ${rules.tuning.boostPercent + (rules.nations[s.nations[0].type].boost ?? 0) + (s.nations[0].age > 0 && s.nations[0].vows >> 1 & 1 ? 10 : 0)}% at once`)] : []
-return { title: x.name, lines: [line(when), ...eureka, gives || line('Gives nothing by itself')], more: after.length ? ['Opens the way to ' + after.join(', ')] : [] }
+return { title: x.name, lines: [advised(s.advice?.tech, t), line(when), ...eureka, gives || line('Gives nothing by itself')], more: after.length ? ['Opens the way to ' + after.join(', ')] : [] }
 }
 
 const item = (i) => {
@@ -208,12 +209,12 @@ const option = c && c.options?.find(([n]) => n === i)
 const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
 if (i >= 100) {
 const b = rules.buildings[i - 100]
-return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
+return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
 }
 const u = rules.units[i]
 const facts = u.strength ? `Strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves` : `${u.move} moves`
 const next = rules.units.find((x) => x.nation === mine() && x.replaces === u.upgrade)?.name ?? u.upgrade
-return { title: u.name, lines: [time, line(role(u, spearEdge)), line(facts)], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && `Needs ${u.resource}`] }
+return { title: u.name, lines: [advised(c && state().advice?.works[c.id], i), time, line(role(u, spearEdge)), line(facts)], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && `Needs ${u.resource}`] }
 }
 
 const nation = (type) => {

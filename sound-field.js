@@ -57,7 +57,7 @@ const flight = shot(`fly:${gait}`, 1.2, side)
 flight?.start(now + wait)
 return { stop: () => flight?.source.stop() }
 }
-const [pace, gain] = { foot: [.058, .65], horse: [.042, .52], wheels: [.09, .56], tank: [.085, .56], rotor: [.07, .6] }[gait]
+const [pace, gain] = { foot: [.058, .85], horse: [.042, .62], wheels: [.09, .58], tank: [.085, 1.1], rotor: [.07, .6] }[gait]
 const steps = []
 for (let at = 0; at < long - .02; at += pace * (.85 + Math.random() * .3)) {
 const tile = tiles[Math.floor(at / long * tiles.length)]

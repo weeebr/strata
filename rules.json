@@ -291,10 +291,10 @@
     "influence": [1, 3, 5, 7], "envoyCost": [100, 100, 150, 200], "suzerain": 3, "quests": 1,
     "types": [
       {"name": "Scientific", "bonus": [0, 0, 0, 2, 0], "first": ["Library"], "second": ["University"]},
-      {"name": "Cultural", "bonus": [0, 0, 0, 0, 2], "first": ["Amphitheater"], "second": ["Temple"]},
+      {"name": "Cultural", "bonus": [0, 0, 0, 0, 2], "first": ["Amphitheater"], "second": ["Museum of Art", "Archaeological Museum"]},
       {"name": "Trade", "bonus": [0, 0, 4, 0, 0], "first": ["Market"], "second": ["Bank"]},
-      {"name": "Industrial", "bonus": [0, 2, 0, 0, 0], "first": ["Workshop"], "second": ["Factory"]},
-      {"name": "Militaristic", "bonus": [0, 2, 0, 0, 0], "first": ["Barracks", "Stable"], "second": ["Armory"], "soldiers": 1}
+      {"name": "Industrial", "bonus": [0, 2, 0, 0, 0], "first": ["Workshop"], "second": ["Factory"], "toward": "buildings"},
+      {"name": "Militaristic", "bonus": [0, 2, 0, 0, 0], "first": ["Barracks", "Stable"], "second": ["Armory"], "toward": "soldiers"}
     ],
     "names": [
       {"name": "Geneva", "type": "Scientific", "gift": "Science +15% in all your cities while you are at war with no nation.", "effects": [{"does": "percent", "yield": [0, 0, 0, 15, 0], "when": "peace"}]},
@@ -313,10 +313,10 @@
       {"name": "Auckland", "type": "Industrial", "gift": "Water tiles give +1 production, +2 after Industrialization.", "effects": [{"does": "water", "yield": [0, 1, 0, 0, 0]}, {"does": "water", "yield": [0, 1, 0, 0, 0], "tech": "Industrialization"}]},
       {"name": "Mexico City", "type": "Industrial", "gift": "+3 production in your cities with a Factory.", "effects": [{"does": "yield", "yield": [0, 3, 0, 0, 0], "with": "Factory"}]},
       {"name": "Buenos Aires", "type": "Industrial", "gift": "Your bonus resources please your people like luxuries.", "effects": [{"does": "bonusLuxury"}]},
-      {"name": "Kabul", "type": "Militaristic", "gift": "Your units gain double experience from fighting.", "effects": [{"does": "experience", "amount": 100}]},
+      {"name": "Kabul", "type": "Militaristic", "gift": "Your units gain double experience when they attack.", "effects": [{"does": "experience", "amount": 100, "when": "attacking"}]},
       {"name": "Valletta", "type": "Militaristic", "gift": "Walls are built twice as fast.", "effects": [{"does": "build", "amount": 100, "names": ["Walls", "Medieval Walls", "Renaissance Walls"]}]},
       {"name": "Preslav", "type": "Militaristic", "gift": "Mounted units fight with +5 strength on hills.", "effects": [{"does": "strength", "classes": ["mounted"], "when": "hills", "amount": 5}]},
-      {"name": "Ngazargamu", "type": "Militaristic", "gift": "Soldiers cost 20% less to buy.", "effects": [{"does": "buyCost", "amount": 20, "classes": ["melee", "spear", "mounted", "ranged", "siege"]}]}
+      {"name": "Ngazargamu", "type": "Militaristic", "gift": "Soldiers cost 20% less to buy for each Barracks, Stable or Armory in the city.", "effects": [{"does": "buyCost", "amount": 20, "classes": ["melee", "spear", "mounted", "ranged", "siege"], "with": "Barracks"}, {"does": "buyCost", "amount": 20, "classes": ["melee", "spear", "mounted", "ranged", "siege"], "with": "Stable"}, {"does": "buyCost", "amount": 20, "classes": ["melee", "spear", "mounted", "ranged", "siege"], "with": "Armory"}]}
     ]
   },
   "techs": [

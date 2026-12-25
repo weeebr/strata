@@ -271,6 +271,15 @@ pointer-events: none;
 #hover p {
 margin: var(--s1) 0;
 }
+@media (min-width: 701px) and (max-width: 1060px) {
+#hover {
+left: auto;
+right: 12px;
+bottom: 140px;
+transform: none;
+max-width: 220px;
+}
+}
 #main {
 position: fixed;
 right: 14px;

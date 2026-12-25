@@ -63,7 +63,7 @@ export const templatesMap = {
 'now': `<div class="now" data-b="{item}"><span><b>{name}</b><small>{time} · {stock} / {cost}</small>{meter}{launch}</span>{buy}</div>`,
 'buy': `<button class="price" data-act="buy" title="{why}" aria-label="Buy for {price} gold">{coin}{price}</button>`,
 'buy-off': `<button class="price" data-act="buy" title="{why}" data-why="{why}" aria-label="Buy for {price} gold" aria-disabled="true"><span>{coin}{price}</span></button>`,
-'produce': `<button data-name="{name}" class="row" data-act="produce" data-b="{item}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small></span><em>{effect}</em></button>`,
+'produce': `<button data-name="{name}" class="row" data-act="produce" data-b="{item}" data-advised="{advised}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small></span><em>{effect}</em></button>`,
 'produce-off': `<button data-name="{name}" class="row" data-act="produce" data-b="{item}" aria-pressed="{chosen}" disabled><span><b>{name}</b><small>{note}</small></span><em>{effect}</em></button>`,
 'option': `<div class="option">{row}<button class="price" data-act="buyrow" data-b="{item}" title="{why}" aria-label="Buy for {price} gold">{coin}{price}</button></div>`,
 'option-off': `<div class="option">{row}<button class="price" data-act="buyrow" data-b="{item}" title="{why}" data-why="{why}" aria-label="Buy for {price} gold" aria-disabled="true"><span>{coin}{price}</span></button></div>`,

@@ -403,6 +403,7 @@ const entry = open.get(i), node = nodes[i]
 const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
 return fill('civic-node', {
 civic: i, state, name: civic.name, gives: civicMarks(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
+advised: String(i === game.state.advice?.civic[0] && state === 'open'),
 needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(entry ? entry[2] / entry[1] * 100 : 0) }) : '',
@@ -441,7 +442,7 @@ const time = s.science && turnsToLearn(t, cost, study?.[1] ?? 0) ? inTurns(turns
 return fill('node', {
 tech: t, state, name: tech.name, opens: techMarks(tech.name), turns: state === 'known' ? 'Known' : time, deed: deedOf(t),
 mood: (t === goal && state !== 'known' ? ' goal' : path.has(t) && state !== 'studied' ? ' path' : '') + (t === final ? ' final' : ''),
-needs: node.left ? fill('node-needs', { text: node.left }) : '',
+needs: node.left ? fill('node-needs', { text: node.left }) : '', advised: String(t === s.advice?.tech[0] && (state === 'open' || state === 'later')),
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(study ? study[1] / study[0] * 100 : 0) }) : '',
 })

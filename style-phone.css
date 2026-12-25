@@ -190,7 +190,7 @@ padding: 0;
 }
 }
 
-@media (max-width: 700px) and (orientation: portrait) {
+@media (max-width: 959px) and (orientation: portrait) {
 body #feed #moment.stage img.scene[src*="bg-nation"] {
 object-position: 82% 0;
 height: 66%;

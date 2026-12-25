@@ -1,8 +1,7 @@
 import { moments, nations, units } from './sound-score.js'
 import { beats, harmony } from './sound-write.js'
 
-export const cueFor = (asked, { nation, era, winner, rival }) => {
-const name = { cut: 'route cut', burn: 'pillage', space1: 'space rival', space2: 'space begun', space3: 'space rival' }[asked] ?? asked
+export const cueFor = (name, { nation, era, winner, rival }) => {
 const picked = name?.match(/^select (.+)$/)?.[1], worked = name?.match(/^work (.+)$/)?.[1]
 const heard = name?.match(/^nation (\d+)$/)
 const chosen = name?.match(/^nation theme (\d+)$/)

@@ -15,7 +15,7 @@ const when = known.includes(id) ? 'Known' : entry?.[3] > 0 ? `${civic.cost} cult
 const deed = done ? [line(`Inspiration earned: ${civic.deed}`)] : need && !known.includes(id) ? [line(`Inspiration: ${civic.deed}${need > 1 ? ` (${have} of ${need})` : ''}`)] : []
 const { things, words } = civicGifts(civic)
 const after = game.rules.civics.filter((x) => x.needs.includes(civic.name)).map((x) => x.name)
-return { title: civic.name, lines: [line(when), ...deed, things.map((gift) => row(gift, spearEdge)).join(''), ...words.map(line)], more: after.length ? [`Opens the way to ${after.join(', ')}`] : [] }
+return { title: civic.name, lines: [...s.advice?.civic[0] === id ? [line(`Your adviser recommends this: ${s.advice.civic[1]}.`)] : [], line(when), ...deed, things.map((gift) => row(gift, spearEdge)).join(''), ...words.map(line)], more: after.length ? [`Opens the way to ${after.join(', ')}`] : [] }
 }
 
 const row = ([prefix, x], spearEdge, study) => {

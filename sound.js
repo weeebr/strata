@@ -138,7 +138,7 @@ setTimeout(() => [old.dry, old.wet].forEach((g) => g.disconnect()), (at - ctx.cu
 if (kind === 'relief') warred = false
 if (kind !== 'race') racing = 0
 const { beat, lines } = compose(kind, { n: nations[nation], count: turn++, weights, era, theirs: rival(), racing: kind === 'race' ? racing++ : 0 })
-piece = bus(music, { opening: 1.6, war: .7 }[kind] ?? 1)
+piece = bus(music, .63 * ({ opening: 1.6, war: .7 }[kind] ?? 1))
 piece.kind = kind
 queue = written(lines, at, beat)
 const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)
@@ -392,9 +392,9 @@ if (!ctx || !offline && ctx.state !== 'running') return
 const brief = !!cue?.endsWith(' short'), name = brief ? cue.slice(0, -6) : cue
 const now = ctx.currentTime + .03
 const picked = name?.match(/^select (.+)$/)?.[1], worked = name?.match(/^work (.+)$/)?.[1]
-if (picked) shot('ui:select', 2.2, side)?.start()
+if (picked) shot('ui:select', 4, side)?.start()
 else if (buffers.has(`ui:${name}:0`)) {
-shot(`ui:${name}`, { select: 2.2, done: 2.8, button: 1.8 }[name] ?? 2, side)?.start()
+shot(`ui:${name}`, { select: 4, done: 5.6, button: 4.4, card: 2.4, pin: 2.2, refuse: 2.2, 'end turn': 2.7, order: 3.4, culture: 2.6, built: 2.6, close: 2.3 }[name] ?? 2, side)?.start()
 if (name !== 'end turn') return
 }
 if (name?.startsWith('hit') && now - marks.foughtAt < 1.5 || name?.startsWith('march') && now - marks.movedAt < .8) return

@@ -281,7 +281,7 @@ const pulse = fill('growth', { people: c.people, housing: c.housing, growth: gro
 const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
 const shop = new Map(c.shop?.map(([i, ...deal]) => [i, deal]))
 const row = (i, note, off) => {
-const button = fill(off ? 'produce-off' : 'produce', { item: i, chosen: String(i === c.item), name: itemName(i), note, effect: effect(i) })
+const button = fill(off ? 'produce-off' : 'produce', { item: i, chosen: String(i === c.item), advised: String(i === game.state.advice?.works[c.id]?.[0]), name: itemName(i), note, effect: effect(i) })
 const [price, refusal] = shop.get(i) ?? []
 return price === undefined ? button : fill(refusal ? 'option-off' : 'option', { row: button, item: i, price, why: refusal || 'Buy now', coin: icon(yieldNames[2]) })
 }

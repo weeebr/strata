@@ -176,6 +176,11 @@ $("new-form").addEventListener(
 e.target.name === "nation" && sound.play("nation theme " + e.target.value),
 );
 
+$("new-form").addEventListener("pointerdown", (e) => {
+const more = $("new-form").querySelector("details.more");
+if (!more.contains(e.target)) more.open = false;
+});
+
 export const joinByLink = async () => {
 const code = new URLSearchParams(location.hash.slice(1)).get("join");
 history.replaceState(null, "", location.pathname);
