@@ -1,5 +1,5 @@
 import { shape } from './models-base.js'
-import { timber, plaster, stone, dark, thatch, tile, wood } from './models-shapes.js'
+import { timber, plaster, stone, dark, thatch, tile, wood, crag } from './models-shapes.js'
 
 const flag = (p, x, z, colour) => { p.paint(0xe8e4da); p.box(x, 0, z, .005, .085, .005); p.paint(colour); p.box(x + .02, .062, z, .036, .022, .003) }
 const hut = (p, x, z, w, d, h, wall, roof) => { p.paint(wall, 'stone'); p.box(x, -.02, z, w, h + .02, d); p.paint(roof, 'roof'); p.cone(x, h, z, Math.max(w, d) * .78, .002, h * .9, 4); p.paint(dark); p.box(x, 0, z + d / 2, w * .24, h * .6, .004) }
@@ -110,6 +110,54 @@ export const modelsWorks = {
   salt: shape((p) => {
     for (let i = 0; i < 16; i++) { const x = (i / 15 - .5) * .96, z = .06 * Math.sin(i * 2.4), s = .016 + .022 * Math.abs(Math.sin(i * 7)); p.paint(i % 2 ? 0xffffff : 0xf0ece0, 'stone'); p.cone(x, -.02, z, s * 1.6, s * .5, s * 2.4, 6) }
     p.paint(0xe9e0c4); for (let i = 0; i < 5; i++) p.cone((i / 4 - .5) * .9, -.03, .02, .15, .12, .038, 9)
+  }),
+  matterhorn: shape((p) => {
+    const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
+    const spine = [[0, -.08, 0, .86], [.01, .24, 0, .62], [.02, .55, 0, .43], [.04, .86, -.01, .3], [.08, 1.18, -.01, .2], [.13, 1.44, -.02, .14], [.23, 1.76, -.03, 0]]
+    const rows = spine.map(([x, y, z, r], k) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + .25, out = r * ([1, .74, .66][i % 3] + jolt(k * 17 + i) * .16); return [x + Math.cos(a) * out, y + (k && r ? jolt(k * 31 + i) * .09 : 0), z + Math.sin(a) * out] }))
+    for (let k = 0; k < 6; k++) for (let i = 0; i < 12; i++) {
+      const j = (i + 1) % 12, a = rows[k][i], b = rows[k][j], c = rows[k + 1][j], d = rows[k + 1][i], out = [a[0] + b[0], .5, a[2] + b[2]]
+      const snow = i > 0 && i < 4 && k > 0 && k < 5 || i > 6 && i < 10 && k > 2 || k === 5 && i % 3 === 0
+      p.paint(snow ? [0xf4f7fa, 0xe6edf3][i % 2] : [0x857a6e, 0x776e65, 0x8d8377][i % 3]); p.face3(a, b, c, out); p.face3(a, c, d, out)
+    }
+  }),
+  torres: shape((p) => {
+    const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
+    for (const [x, z, w, h, seed] of [[-.4, -.04, .3, .34, 3], [0, -.16, .4, .46, 11], [.42, -.02, .3, .32, 7], [-.16, .1, .24, .2, 19], [.22, .12, .22, .18, 23]]) crag(p, x, z, w, h, seed, [0x8d867c, 0x7d766d, 0x999187])
+    for (const [x, z, h, r, lean, seed] of [[-.34, .02, 1.2, .16, -.03, 1], [.01, -.1, 1.66, .2, .02, 5], [.36, .03, 1.38, .15, .05, 9]]) {
+      const rows = [[.16, 1.35], [.42, 1.02], [h * .62, .9], [h * .82, .8], [h * .93, .62], [h, .18]].map(([y, k], j) => Array.from({ length: 7 }, (_, i) => { const a = i / 7 * Math.PI * 2 + seed, out = r * k * (1 + jolt(seed * 13 + i) * .5 + jolt(j * 29 + i) * .14); return [x + lean * y + Math.cos(a) * out, y + (j > 3 ? jolt(seed * 7 + i) * .12 : 0), z + Math.sin(a) * out] }))
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) {
+        const n = (i + 1) % 7, a = rows[j][i], b = rows[j][n], c = rows[j + 1][n], d = rows[j + 1][i], out = [a[0] + b[0] - 2 * x, .2, a[2] + b[2] - 2 * z]
+        p.paint(j > 2 ? [0x64534a, 0x54463f][i % 2] : [0xd9ae85, 0xc99a74, 0xe2bc95][(i + j) % 3]); p.face3(a, b, c, out); p.face3(a, c, d, out)
+      }
+      for (let i = 0; i < 7; i++) { p.paint(0x54463f); p.face3(rows[5][i], rows[5][(i + 1) % 7], [x + lean * h, h + .04, z], [0, 1, 0]) }
+    }
+  }),
+  halfDome: shape((p) => {
+    const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
+    const at = (i, j) => { const a = Math.PI + i / 10 * Math.PI, b = j / 7 * Math.PI / 2, out = 1 + (i && i < 10 ? jolt(i * 11 + j) * .16 : 0); return [Math.cos(a) * .42 * Math.cos(b) ** .55 * out, -.08 + Math.sin(b) ** .8 * 1.28, Math.sin(a) * .36 * Math.cos(b) ** .55 * out] }
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 7; j++) {
+      const out = [at(i + .5, j)[0], .3, at(i + .5, j)[2]]
+      p.paint(j > 4 ? [0xece9e2, 0xdfdbd2][i % 2] : [0xc9c5bd, 0xb5b0a7, 0xd5d1c9][(i + j * 2) % 3]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out)
+    }
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) {
+      const cut = (u, v) => [at(0, v)[0] * (1 - u / 3), at(0, v)[1], u && u < 6 ? jolt(u * 5 + v) * .05 : 0]
+      p.paint([0xe4e0d7, 0xd6d2c9, 0xcbc6bc, 0xdad5cb][(i * 3 + (j >> 1)) % 4]); p.face3(cut(i, j), cut(i + 1, j), cut(i + 1, j + 1), [0, 0, 1]); p.face3(cut(i, j), cut(i + 1, j + 1), cut(i, j + 1), [0, 0, 1])
+    }
+    for (const [x, z, w, h, seed] of [[-.3, .05, .1, .12, 31], [.27, .07, .09, .1, 37], [.04, .1, .08, .07, 41]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
+  }),
+  capitan: shape((p) => {
+    const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
+    const foot = [[-.34, -.24], [-.3, .08], [-.12, .13], [.02, .08], [.18, .14], [.32, .06], [.34, -.24]]
+    const at = (i, j) => [foot[i][0] * (1 - j * .03) + jolt(i * 9 + j) * .035, -.08 + j * .225, foot[i][1] * (1 - j * .035) + jolt(i * 13 + j) * .035]
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) {
+      const out = [(foot[i][0] + foot[i + 1][0]) / 2, 0, (foot[i][1] + foot[i + 1][1]) / 2 + .1]
+      p.paint([0xdcd6ca, 0xc6bfb2, 0xd1cabd, 0xb4ada1][(i + (j >> 2)) % 4]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out)
+    }
+    for (let i = 1; i < 5; i++) { p.paint(0x5f7a3a); p.face3(at(0, 5), at(i, 5), at(i + 1, 5), [0, 1, 0]); p.face3(at(0, 5), at(i + 1, 5), at(6, 5), [0, 1, 0]) }
+    for (const [x, z] of [[-.19, -.08], [-.06, -.14], [.07, -.04], [.19, -.1], [-.12, .02]]) { p.paint(0x2f5a36); p.cone(x, 1.03, z, .045, 0, .14, 5) }
+    p.paint(0xf2fbff, 'glow'); for (let k = 0; k < 14; k++) p.ball(.1 + jolt(k) * .03, 1.04 - k * .077, .11 + k * .006, .02 + k * .0016, .06, .014, 5, 3)
+    for (const [x, z, w, h, seed] of [[-.28, .12, .1, .11, 43], [.29, .11, .09, .1, 47]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
   }),
   spray: shape((p) => { p.paint(0xeaf6fb, 'glow'); p.ball(0, .006, 0, .036, .02, .036, 6, 3); p.ball(.018, 0, .016, .022, .014, .018, 5, 3); p.ball(-.02, .002, -.014, .024, .014, .022, 5, 3) }),
 }

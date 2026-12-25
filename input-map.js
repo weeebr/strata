@@ -22,7 +22,6 @@ for (const type of ["pointerover", "focusin"])
 
 for (const type of ["pointerdown", "pointermove"])
   $("minimap").addEventListener(type, (e) => {
-    if (!game.world) return;
     const { hexes } = game.world;
     const map = e.currentTarget;
     const px = (e.offsetX * 220) / map.clientWidth,
@@ -67,8 +66,9 @@ $("map").addEventListener("pointerdown", (e) => {
 $("map").addEventListener("pointermove", (e) => {
   const was = pointers.get(e.pointerId);
   if (!was) {
+    if (!game.world) return;
     const hex =
-      e.pointerType === "mouse"
+      e.pointerType === "mouse" && game.world
         ? game.world.pick(e.clientX, e.clientY)
         : game.hover;
     tips.map(hex, e);

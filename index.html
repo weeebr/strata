@@ -52,6 +52,8 @@
     <link rel="stylesheet" href="./pictures.css" />
     <link rel="stylesheet" href="./pictures-2.css" />
     <link rel="stylesheet" href="./style-22-scroll.css" />
+    <link rel="stylesheet" href="./style-23-motion.css" />
+    <link rel="stylesheet" href="./style-24-newgame.css" />
     <link rel="preload" as="image" href="bg-menu.webp" />
     <link rel="modulepreload" href="./game.js" />
     <link rel="modulepreload" href="./tips.js" />
@@ -70,6 +72,7 @@
     <link rel="modulepreload" href="./nation-words.js" />
     <link rel="modulepreload" href="./tree.js" />
     <link rel="modulepreload" href="./pedia.js" />
+    <link rel="modulepreload" href="./pedia-rules.js" />
     <link rel="modulepreload" href="./world.js" />
     <link rel="modulepreload" href="./templates-map.js" />
     <link rel="modulepreload" href="./templates-screens.js" />
@@ -225,6 +228,9 @@
         <fieldset class="choice">
           <legend>World</legend>
           <div id="pick-world" class="choice"></div>
+          <p>Map size</p>
+          <div id="pick-size" class="choice"><label><input type="radio" name="rivals" value="2" checked /><span>Compact</span></label><label><input type="radio" name="rivals" value="1" /><span>Duel</span></label><label><input type="radio" name="rivals" value="3" /><span>Tiny</span></label><label><input type="radio" name="rivals" value="5" /><span>Small</span></label><label><input type="radio" name="rivals" value="7" /><span>Standard</span></label><label><input type="radio" name="rivals" value="9" /><span>Large</span></label><label><input type="radio" name="rivals" value="11" /><span>Huge</span></label></div>
+          <small class="size-line"><span data-r="2">3 nations and 4 city-states on a small, quick map.</span><span data-r="1">2 nations and 3 city-states.</span><span data-r="3">4 nations and 6 city-states.</span><span data-r="5">6 nations and 9 city-states.</span><span data-r="7">8 nations and 12 city-states.</span><span data-r="9">10 nations and 15 city-states.</span><span data-r="11">12 nations and 18 city-states.</span></small>
         </fieldset>
         <fieldset class="choice">
           <legend>Difficulty</legend>

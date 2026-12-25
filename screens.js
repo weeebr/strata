@@ -175,6 +175,7 @@ export const openNew = (mine = game.state.nations[0].type) => {
   const last = game.rules.techs.find((t) => t.victory)?.name
   $('new-ways').textContent = last ? `Three ways to win: learn ${last} first, hold every nation's capital, or have the most points when turn ${game.rules.tuning.turns} ends.` : ''
   $('new-form').elements.level.value = localStorage.level ?? '1'
+  $('new-form').elements.rivals.value = localStorage.rivals ?? '2'
   $('kept-here').hidden = window.browserOnly !== true
   $('new-error').hidden = true
   $('new').showModal()
@@ -192,7 +193,7 @@ export const openEnd = () => {
   const [rival, at] = ranked.filter(([n, i]) => i && n.alive).sort(([a], [b]) => b.score - a.score)[0] ?? []
   const sim = !!game.sim
   $('end').classList.toggle('sim', sim)
-  Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0 })
+  Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space && s.winner === 0 })
   $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} masters ${space.toLowerCase()}` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. You had ${game.rules.techs.length - 1 - s.techs.length} technologies to go. ` : ''
   $('end-line').textContent = `${told}You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}. Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`

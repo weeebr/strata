@@ -1,5 +1,5 @@
 const near01 = (v) => Math.max(0, Math.min(1, v)), cone = (dx, dz, reach) => Math.max(0, 1 - Math.hypot(dx, dz) / reach)
-const marvels = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Crater Lake': 'crater', Pantanal: 'pantanal', 'Mount Everest': 'everest', Yosemite: 'yosemite', 'Tsingy de Bemaraha': 'tsingy', Uluru: 'uluru' }
+const marvels = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Crater Lake': 'crater', Pantanal: 'pantanal', 'Mount Everest': 'everest', 'Tsingy de Bemaraha': 'tsingy', Uluru: 'uluru' }
 export const shaped = new Set(['Great Barrier Reef', 'Pantanal', 'Mount Everest', 'Mount Kilimanjaro', 'Matterhorn', 'Torres del Paine', 'Yosemite', 'Crater Lake', 'Piopiotahi'])
 
 export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
@@ -26,15 +26,13 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
       for (const h of hexes) groups.set(h, g)
     }
   }
+  const flat = (g, x, z, y, reach, floor) => { const w = near01((reach - Math.hypot(x - g.x, z - g.z)) / .3); return y * (1 - w) + w * floor }
   const forms = {
     'Mount Everest': (g, x, z, y) => { const [u, v] = axial(g, x, z); return y + 1.3 * cone(u * .7, v, 1.2) ** 1.5 + .45 * cone(u + .95, v - .2, .55) + .36 * cone(u - 1, v + .12, .5) },
     'Mount Kilimanjaro': (g, x, z, y) => { const dx = x - g.x, dz = z - g.z, w = near01((1 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .8) + w * (.58 + Math.min(.82 * cone(dx, dz, .98), .58) - .3 * cone(dx, dz, .34)) },
-    Matterhorn: (g, x, z, y) => { const dx = x - g.x, dz = z - g.z, lean = .2 * cone(dx, dz, .7) ** 2, across = (dx - lean) * .9 + dz * .35, along = dz * .9 - (dx - lean) * .35, p = Math.max(0, 1 - (Math.abs(across) * (across > 0 ? 1.7 : .85) + Math.abs(along) * (along > 0 ? .8 : 1.35)) / .92), w = near01((.95 - Math.hypot(dx, dz)) / .35); return y * (1 - w * .85) + w * .5 + 1.7 * p ** 1.5 },
-    'Torres del Paine': (g, x, z, y) => { const [u, v] = axial(g, x, z), w = near01((1.2 - Math.hypot(u * .65, v)) / .3); return y * (1 - w * .7) + w * .5 + Math.max(1.05 * cone(u + .6, v + .05, .36) ** .6, 1.4 * cone(u, v - .14, .38) ** .6, .95 * cone(u - .6, v, .34) ** .6) },
-    Yosemite: (g, x, z, y) => {
-      const [u, v] = axial(g, x, z), side = Math.abs(v + .12 * Math.sin(u * 3.2)), w = near01((1.15 - Math.hypot(u * .6, v)) / .25), wall = near01((side - .24) / .13)
-      return y * (1 - w) + w * (-.09 + near01((side - .08) / .08) * .39 + wall * (v < 0 ? 1 : .72) + .34 * cone(u + .5, v - .5, .35) ** .5 + (noise(x * 7, z * 7) - .5) * .12 * wall)
-    },
+    Matterhorn: (g, x, z, y) => flat(g, x, z, y, 1.05, .12),
+    'Torres del Paine': (g, x, z, y) => flat(g, x, z, y, 1.15, Math.hypot((x - g.x) * .7, z - g.z - .62) < .34 ? -.07 : .12),
+    Yosemite: (g, x, z, y) => { const [u, v] = axial(g, x, z); return flat(g, x, z, y, 1.45, Math.abs(u + .08 * Math.sin(v * 5)) < .1 && Math.abs(v) < 1 ? -.07 : .1) },
     'Crater Lake': (g, x, z, y) => { const r = Math.hypot(x - g.x, z - g.z), w = near01((.6 - r) / .12); return y * (1 - w) - w * .18 + .5 * Math.exp(-(((r - .7) / .14) ** 2)) * (.7 + .6 * noise(x * 5, z * 5)) + near01((r - .7) / .1) * near01((1.3 - r) / .2) * Math.max(0, .1 - y) },
     'Great Barrier Reef': (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))) + (noise(x * 3.1, z * 3.1) - .5) * .7, w = near01((.62 - d) / .16); return y >= 0 ? y : y * (1 - w) - w * (.022 + .09 * noise(x * 6, z * 6) ** 2) },
     Pantanal: (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))), w = near01((.8 - d) / .2) * near01((noise(x * 2.3 + 3, z * 2.3) - .46) / .14); return y * (1 - w) - w * .07 },
@@ -76,10 +74,16 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake }) => {
       }
       return
     }
+    const peak = { Matterhorn: [['matterhorn', 0, 0]], 'Torres del Paine': [['torres', 0, -.12]], Yosemite: [['halfDome', -.62, -.1], ['capitan', .62, -.1]] }[g.name]
+    if (peak) {
+      if (!first) return
+      for (const [kind, along, back] of peak) put(kind, g.x + g.ax * along, g.z + g.az * along + back, 1, 0)
+      for (let k = 0; k < 40; k++) { const a = k * 2.4, d = .72 + .34 * roll(k, 85), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d; if (heightOf(x, z) > .02 && heightOf(x, z) < .3) put('fir', x, z, .4 + .25 * roll(k, 86), k) }
+      return
+    }
     const kind = marvels[g.name]
     if (!kind) return
     if (kind === 'everest') { if (first) put(kind, g.x, g.z, 1.05, 0); return }
-    if (kind === 'yosemite') return put(kind, X[h], Z[h], 1.05, Math.atan2(g.ax, g.az))
     put(kind, X[h], Z[h], first ? 1.05 : .8, roll(0, 73) * 6, level)
     if (kind === 'reef' && !first) put(kind, (X[h] + g.x) / 2, (Z[h] + g.z) / 2, .7, roll(1, 73) * 6, level)
   }

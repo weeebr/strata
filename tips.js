@@ -1,4 +1,5 @@
 import { openPedia } from './pedia.js'
+import { ruleNames } from './pedia-rules.js'
 
 const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
 
@@ -54,9 +55,9 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   const unlocks = (name) => [
     ...rules.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine()) && !rules.units.some((o) => o.nation === mine() && o.replaces === u.name)).map((u) => u.name),
-    ...rules.buildings.filter((b) => b.tech === name).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
+    ...rules.buildings.filter((b) => b.tech === name && (!b.nation || b.nation === mine())).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
     ...rules.improvements.filter((i) => i.tech === name && (!i.nation || i.nation === mine())).map((i) => i.name),
-    ...rules.improvements.filter((i) => i.better === name).map((i) => `better ${i.name} (${plus(i.extra)})`),
+    ...rules.improvements.filter((i) => i.better === name && (!i.nation || i.nation === mine())).map((i) => `better ${i.name} (${plus(i.extra)})`),
   ]
 
   const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvement && (t.resource >= 0 ? rules.resources[t.resource].improvement === i.name
@@ -322,7 +323,11 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   const entry = ({ kind, id }) => {
     const building = (i) => `${rules.buildings[i].wonder ? 'Wonders' : 'Buildings'}:${i}`
     const land = (t) => t.resource >= 0 ? `Resources:${t.resource}` : `Land:${t.improvement >= 0 ? t.improvement : rules.improvements.length + (t.feature ? t.feature : rules.features.length + t.terrain)}`
+    const how = (name) => `Rules:${ruleNames.indexOf(name)}`
     const of = {
+      stat: () => how({ gold: 'Gold', culture: 'Borders and land', science: 'Eurekas and inspirations', turn: 'Winning' }[id]),
+      foe: () => how('Battle'),
+      city: () => how('Cities under attack'),
       tech: () => `Technologies:${id}`,
       item: () => id >= 100 ? building(id - 100) : `Units:${id}`,
       unit: () => `Units:${state().units.find((u) => u.id === id)?.type}`,

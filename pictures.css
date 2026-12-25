@@ -140,30 +140,30 @@ button.row[data-act=study][data-name="Lasers"]::before { background: url(t-print
 #tree i.art[data-tech="Lasers"] { background-image: url(t-printing.webp); }
 button.row[data-act=study][data-name="Composites"]::before { background: url(t-metal-casting.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Composites"] { background-image: url(t-metal-casting.webp); }
-button.row[data-act=study][data-name="Stealth Technology"]::before { background: url(t-rocketry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Stealth Technology"] { background-image: url(t-rocketry.webp); }
-button.row[data-act=study][data-name="Robotics"]::before { background: url(t-machinery.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Robotics"] { background-image: url(t-machinery.webp); }
-button.row[data-act=study][data-name="Nanotechnology"]::before { background: url(t-astronomy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Nanotechnology"] { background-image: url(t-astronomy.webp); }
-button.row[data-act=study][data-name="Nuclear Fusion"]::before { background: url(t-steam-power.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Nuclear Fusion"] { background-image: url(t-steam-power.webp); }
-button.row[data-act=study][data-name="Seasteads"]::before { background: url(t-shipbuilding.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Seasteads"] { background-image: url(t-shipbuilding.webp); }
+button.row[data-act=study][data-name="Stealth Technology"]::before { background: url(unit-jet-bomber.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Stealth Technology"] { background-image: url(unit-jet-bomber.webp); }
+button.row[data-act=study][data-name="Robotics"]::before { background: url(b-cybernetics-lab.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Robotics"] { background-image: url(b-cybernetics-lab.webp); }
+button.row[data-act=study][data-name="Nanotechnology"]::before { background: url(b-cell-works.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Nanotechnology"] { background-image: url(b-cell-works.webp); }
+button.row[data-act=study][data-name="Nuclear Fusion"]::before { background: url(b-fusion-plant.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Nuclear Fusion"] { background-image: url(b-fusion-plant.webp); }
+button.row[data-act=study][data-name="Seasteads"]::before { background: url(b-floating-farm.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Seasteads"] { background-image: url(b-floating-farm.webp); }
 button.row[data-act=study][data-name="Advanced AI"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Advanced AI"] { background-image: url(t-spaceflight.webp); }
-button.row[data-act=study][data-name="Advanced Power Cells"]::before { background: url(t-rifling.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Advanced Power Cells"] { background-image: url(t-rifling.webp); }
-button.row[data-act=study][data-name="Cybernetics"]::before { background: url(t-metallurgy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Cybernetics"] { background-image: url(t-metallurgy.webp); }
+button.row[data-act=study][data-name="Advanced Power Cells"]::before { background: url(t-astronomy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Advanced Power Cells"] { background-image: url(t-astronomy.webp); }
+button.row[data-act=study][data-name="Cybernetics"]::before { background: url(t-steam-power.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Cybernetics"] { background-image: url(t-steam-power.webp); }
 button.row[data-act=study][data-name="Smart Materials"]::before { background: url(t-metal-casting.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Smart Materials"] { background-image: url(t-metal-casting.webp); }
-button.row[data-act=study][data-name="Predictive Systems"]::before { background: url(t-square-rigging.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Predictive Systems"] { background-image: url(t-square-rigging.webp); }
-button.row[data-act=study][data-name="Offworld Mission"]::before { background: url(t-cartography.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Offworld Mission"] { background-image: url(t-cartography.webp); }
-button.row[data-act=study][data-name="Future Technology"]::before { background: url(t-gunpowder.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-#tree i.art[data-tech="Future Technology"] { background-image: url(t-gunpowder.webp); }
+button.row[data-act=study][data-name="Predictive Systems"]::before { background: url(b-data-centre.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Predictive Systems"] { background-image: url(b-data-centre.webp); }
+button.row[data-act=study][data-name="Offworld Mission"]::before { background: url(t-rifling.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Offworld Mission"] { background-image: url(t-rifling.webp); }
+button.row[data-act=study][data-name="Future Technology"]::before { background: url(b-arcology.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+#tree i.art[data-tech="Future Technology"] { background-image: url(b-arcology.webp); }
 button.row[data-act=study][data-name="Spaceflight"]::before { background: url(t-spaceflight.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 #tree i.art[data-tech="Spaceflight"] { background-image: url(t-spaceflight.webp); }
 button.row[data-act=produce][data-name="Settler"]::before { background: url(unit-settler.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }

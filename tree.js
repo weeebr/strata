@@ -9,9 +9,9 @@ export const unlocks = (name) => {
   const units = r.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine) && !r.units.some((o) => o.nation === mine && o.replaces === u.name))
   return [
     ...units.map((u) => u.name),
-    ...r.buildings.filter((b) => b.tech === name).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
-    ...r.improvements.filter((i) => i.tech === name).map((i) => i.name),
-    ...r.improvements.filter((i) => i.better === name).map((i) => 'better ' + i.name.toLowerCase()),
+    ...r.buildings.filter((b) => b.tech === name && (!b.nation || b.nation === mine)).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
+    ...r.improvements.filter((i) => i.tech === name && (!i.nation || i.nation === mine)).map((i) => i.name),
+    ...r.improvements.filter((i) => i.better === name && (!i.nation || i.nation === mine)).map((i) => 'better ' + i.name.toLowerCase()),
     ...(name === 'Sailing' ? ['Land units can cross coasts and lakes'] : name === 'Astronomy' ? ['Land units can cross the open sea'] : []),
   ].join(', ') || noUnlocks
 }
@@ -376,7 +376,8 @@ export const drawCivics = () => {
   const cards = r.civics.map((civic, i) => {
     const entry = open.get(i), node = nodes[i]
     const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
-    const gives = [...r.governments.filter((x) => x.civic === civic.name), ...r.buildings.filter((x) => x.civic === civic.name), ...r.improvements.filter((x) => x.civic === civic.name), ...r.units.filter((x) => x.civic === civic.name), ...r.cards.filter((x) => x.civic === civic.name)].map((x) => x.name).concat(civic.name === r.bordersCivic ? ['Closed borders'] : []).join(', ')
+    const mine = r.nations[game.state.nations[0].type].name
+    const gives = [...r.governments, ...r.buildings, ...r.improvements, ...r.units, ...r.cards].filter((x) => x.civic === civic.name && (!x.nation || x.nation === mine)).map((x) => x.name).concat(civic.name === r.bordersCivic ? ['Closed borders'] : []).join(', ')
     return fill('civic-node', {
       civic: i, state, name: civic.name, gives, icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
       needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
@@ -415,8 +416,8 @@ export const drawResearch = () => {
   }
   const marks = (name) => [
     ...game.rules.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine) && !game.rules.units.some((o) => o.nation === mine && o.replaces === u.name)).map((u) => [u.name === 'Settler' ? 'settler' : u.class, picture('unit', u.name), u.name]),
-    ...game.rules.buildings.filter((b) => b.tech === name).map((b) => [b.wonder ? 'capital' : 'city', picture('b', b.name), b.name]),
-    ...game.rules.improvements.filter((i) => i.tech === name || i.better === name).map((i) => ['civil', '', i.name]),
+    ...game.rules.buildings.filter((b) => b.tech === name && (!b.nation || b.nation === mine)).map((b) => [b.wonder ? 'capital' : 'city', picture('b', b.name), b.name]),
+    ...game.rules.improvements.filter((i) => (i.tech === name || i.better === name) && (!i.nation || i.nation === mine)).map((i) => ['civil', '', i.name]),
   ].slice(0, 4).map(([mark, pic, title]) => fill(pic ? 'node-medal' : 'node-mark', { icon: icon(mark), pic, title })).join('')
   const lines = edges.map((e) => fill('edge', { ...e, mood: (known.has(e.from) && known.has(e.to) ? ' done' : path.has(e.to) && (known.has(e.from) || path.has(e.from)) ? ' lit' : '') + (e.off ? ' off' : '') })).join('')
   const cards = game.rules.techs.map((tech, t) => {

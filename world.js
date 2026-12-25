@@ -2,7 +2,7 @@ import { models, squads, stride } from './models.js'
 import * as shaders from './shaders.js'
 import { offsetOnHex } from './placing.js'
 import { meshes } from './forms.js'
-import { workModels } from './works.js'
+import { workModels, townStyles } from './works.js'
 import { shaped, wonderLand } from './wonders.js'
 
 const root3 = Math.sqrt(3), detail = 6, patch = 3 * detail * (detail + 1) + 1, fastGap = 10, frameGap = 31, calmGap = 48, lateMs = 25, stirFor = 4, idleGap = 500, restAfter = 60000, burst = 2000, budgetMs = 10, slotFloats = 13, blocks = 7, farAway = 15, midAway = 7.5, many = 40
@@ -306,8 +306,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       const free = (x, z, s) => !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < s + o) && stream(h, x, z) > .09 + s && heightOf(x, z) > .02
       const spoke = (x, z) => { const dx = x - X[h], dz = z - Z[h], a = Math.atan2(dz, dx); return Math.hypot(dx, dz) * Math.abs(Math.sin(((a + Math.PI / 6 + Math.PI * 4) % (Math.PI / 3)) - Math.PI / 6)) }
       const build = (kind, distance, angle, scale, facing = [0, 0]) => { const x = X[h] + Math.cos(angle) * distance, z = Z[h] + Math.sin(angle) * distance; put(kind, x, z, scale, Math.atan2(facing[0] - Math.cos(angle) * distance, facing[1] - Math.sin(angle) * distance), { tint }); taken.push([x, z, scale * .12]) }
-      const court = city.capital && size >= 2
-      put(court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.1, 1.25][size - 2] : size ? [1, 1.15, 1.3][size - 1] : city.capital ? 1.3 : 1.1, 0, { tint }); taken.push([X[h], Z[h], court ? .19 : .1 + size * .02])
+      const court = city.capital && size >= 2, look = townStyles[kin[city.owner]], tier = Math.min(2, era)
+      put(look && era < 3 ? size ? `${look}Seat${tier}` : `${look}${tier}a` : court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.1, 1.25][size - 2] : size ? [1, 1.15, 1.3][size - 1] : city.capital ? 1.3 : 1.1, 0, { tint }); taken.push([X[h], Z[h], court ? .19 : .1 + size * .02])
       if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
       const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
       for (let k = 0; k < guards; k++) { const a = [5, 4, 1, 2][k] * Math.PI / 3 + Math.PI / 6, d = .36 + size * .05, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14 && heightOf(x, z) > .02) { put('watch', x, z, .85 + size * .1, 0, { tint }); taken.push([x, z, .07]) } }
@@ -352,7 +352,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         const far = d + (roll(i, 36) - .5) * .08, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
         if (d < (Math.sin(a) < .25 ? .24 : .34) || street(x, z) || !free(x, z, .056) || spoke(x, z) < .075) continue
         const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
-        const kind = size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
+        const kind = look && (era < 3 || i % 4 === 0) ? `${look}${tier}${'ab'[(i + n) % 2]}` : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
         put(burnt && n % 3 ? 'ruin' : kind === 'tenement' && d > .5 ? 'brickhouse' : kind === 'tower' && d > .5 ? 'slab' : kind, x, z, (size ? d < .42 ? 1.12 : .95 : .93) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .05]); n++
       }
       for (let k = 0; k < (grand ? 34 : 12); k++) {

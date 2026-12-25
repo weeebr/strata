@@ -230,6 +230,10 @@
       #pedia-page section button {
         min-height: var(--tap);
       }
+      #pedia-page > [data-act="pediaback"] {
+        min-height: var(--tap);
+        margin: 0 var(--s2) var(--s2) 0;
+      }
       .pedia-back {
         display: none;
       }

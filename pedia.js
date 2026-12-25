@@ -1,10 +1,14 @@
+import { rulePages } from './pedia-rules.js'
 import standIns from './pictures.js'
 import { $, eras, fill, game, narrow, paint, yieldNames } from './page.js'
 import { perks, role } from './tips.js'
 
-const kinds = ['Units', 'Buildings', 'Wonders', 'Technologies', 'Civics', 'Governments', 'Cards', 'Nations', 'Resources', 'Land', 'City-states', 'Great deeds', 'Ages', 'Worlds']
+const kinds = ['Units', 'Buildings', 'Wonders', 'Technologies', 'Civics', 'Governments', 'Cards', 'Nations', 'Resources', 'Land', 'City-states', 'Great deeds', 'Ages', 'Worlds', 'Rules']
+
+const trail = []
 
 export const openPedia = (at) => {
+  trail.length = 0
   $('pedia-find').value = ''
   delete $('pedia').dataset.entry
   if (at) Object.assign($('pedia').dataset, { kind: at.split(':')[0], entry: at })
@@ -14,6 +18,14 @@ export const openPedia = (at) => {
   if (matchMedia('(pointer: coarse)').matches) $('pedia-kinds').firstElementChild.focus({ focusVisible: false })
 }
 
+export const followPedia = (id) => {
+  if ($('pedia').dataset.entry) trail.push($('pedia').dataset.entry)
+  else trail.push($('pedia-page').dataset.shown)
+  pickPedia(id)
+}
+
+export const backPedia = () => pickPedia(trail.pop())
+
 export const pickPedia = (id) => {
   $('pedia').dataset.entry = id
   drawPedia()
@@ -21,6 +33,7 @@ export const pickPedia = (id) => {
 }
 
 export const pickKind = (kind) => {
+  trail.length = 0
   $('pedia').dataset.kind = kind
   delete $('pedia').dataset.entry
   $('pedia-find').value = ''
@@ -41,7 +54,8 @@ export const drawPedia = () => {
     const found = [...new Set(names)].flatMap((name) => byName.has(name) ? [fill('pedia-link', { id: byName.get(name).id, name })] : [])
     return found.length ? fill('pedia-links', { label, links: found.join('') }) : ''
   }).join('')
-  paint($('pedia-page'), shown ? fill('pedia-entry', { art: shown.art, name: shown.name, note: shown.note, text: shown.text, facts, links }) : '')
+  $('pedia-page').dataset.shown = shown?.id ?? ''
+  paint($('pedia-page'), shown ? fill('pedia-entry', { back: trail.length ? fill('pedia-follow-back') : '', art: shown.art, name: shown.name, note: shown.note, text: shown.text, facts, links }) : '')
 }
 
 const entries = () => {
@@ -57,11 +71,12 @@ const entries = () => {
     ...r.units.map((u, i) => entry('Units', u, i, {
       art: slug('unit', u.name), text: role(u, r.tuning.spearEdge ?? 8), note: [word(u.class), u.nation].filter(Boolean).join(' \u00b7 '),
       facts: [['Cost', `${u.cost} production`], ['Strength', u.strength], ['Ranged strength', u.ranged], ['Range', u.range], ['Moves', u.move], ['Upkeep', u.upkeep && `${u.upkeep} gold`], ['Only for', u.nation], ['In battle', [u.shield && `+${u.shield} defending against shooting`, u.assault && `+${u.assault} storming a city`, u.steady && 'fights at full strength when wounded', u.dread && `enemies beside it lose ${u.dread} strength`, u.still && 'cannot move and shoot in one turn', u.heals && 'heals every turn', u.slaver && 'may take builders from the beaten', u.rested && `+${u.rested} attacking for each move not yet used`, u.comrade && `+${u.comrade} for every friend you have`].filter(Boolean).join('; ')]],
-      links: [['Needs', [u.tech, u.civic, u.resource]], ['Replaces', [u.replaces]], ['Upgrades to', [u.upgrade]], ['Upgraded from', named(r.units, (x) => x.upgrade === u.name)]],
+      links: [['How it works', u.class === 'civil' ? [] : ['Battle', 'Healing and levels']], ['Needs', [u.tech, u.civic, u.resource]], ['Replaces', [u.replaces]], ['Upgrades to', [u.upgrade]], ['Upgraded from', named(r.units, (x) => x.upgrade === u.name)]],
     })),
     ...r.buildings.map((b, i) => entry(b.wonder ? 'Wonders' : 'Buildings', b, i, {
-      art: slug('b', b.name), text: [b.text, perks(b, r.tuning)].filter(Boolean).join(' '), note: b.wonder ? 'Wonder, one in the world' : 'Building',
-      facts: [['Cost', `${b.cost} production`], ['Per citizen', gain([0, 0, 0, b.peopleScience, b.peopleCulture])], ['Growth', b.noRoom && 'Goes on without room'], ['Card slot', b.slot && `+${b.slot} wildcard`], ['Soldiers', b.promote && 'All you have rise one level'], ['Citizens', b.people && `+${b.people} in every city`], ['Room everywhere', b.allHousing && `+${b.allHousing} in every city`], ['Free civics', b.freeCivics], ['Inspirations', b.boostCivics && `for ${b.boostCivics} civics`], ['Worked tiles', b.tiles && `${gain(b.tileYield)} from each ${b.tiles.replace('|', ' or ').toLowerCase()} tile ${b.empire ? 'in every city' : 'of this city'}`], ['All your cities', gain(b.empirePercent) && `${gain(b.empirePercent)} percent`], ['Far cities', b.far && `${gain(b.farPercent)} percent more than ${b.far} tiles from here`], ['Routes from here', b.routeBonus && `+${b.routeBonus} gold for each bonus resource here, per route`], ['Routes to others', b.routeLuxury && `+${b.routeLuxury} gold for each luxury at the far end`], ['Routes arriving', b.routeIn && `+${b.routeIn} science each`], ['Trade routes', b.routes && `+${b.routes}`], ['Envoys', b.envoys && `+${b.envoys}`], ['Builds on', b.site && `a city by ${b.site === 'coast' ? 'the sea' : `a ${b.site}`}`], ['Upkeep', b.upkeep && `${b.upkeep} gold`], ['Wins the game', b.victory && 'Yes'], ['Only for', b.nation]],
+      art: slug('b', b.name), note: b.convert ? 'City project' : b.wonder ? 'Wonder, one in the world' : 'Building',
+      text: [b.text, perks(b, r.tuning), b.repairs && 'The city\'s production mends its walls until they are whole.', b.calms && `War weariness falls by ${b.calms} more each turn.`, b.convert && !b.repairs && 'It never finishes: the city works on it until you choose something else.'].filter(Boolean).map((t) => word(/[.!?]$/.test(t) ? t : `${t}.`)).join(' '),
+      facts: [['Cost', !b.convert && `${b.cost} production`], ['Per citizen', gain([0, 0, 0, b.peopleScience, b.peopleCulture])], ['Growth', b.noRoom && 'Goes on without room'], ['Card slot', b.slot && `+${b.slot} wildcard`], ['Soldiers', b.promote && 'All you have rise one level'], ['Citizens', b.people && `+${b.people} in every city`], ['Room everywhere', b.allHousing && `+${b.allHousing} in every city`], ['Free civics', b.freeCivics], ['Inspirations', b.boostCivics && `for ${b.boostCivics} civics`], ['Worked tiles', b.tiles && `${gain(b.tileYield)} from each ${b.tiles.replace('|', ' or ').toLowerCase()} tile ${b.empire ? 'in every city' : 'of this city'}`], ['All your cities', gain(b.empirePercent) && `${gain(b.empirePercent)} percent`], ['Far cities', b.far && `${gain(b.farPercent)} percent more than ${b.far} tiles from here`], ['Routes from here', b.routeBonus && `+${b.routeBonus} gold for each bonus resource here, per route`], ['Routes to others', b.routeLuxury && `+${b.routeLuxury} gold for each luxury at the far end`], ['Routes arriving', b.routeIn && `+${b.routeIn} science each`], ['Trade routes', b.routes && `+${b.routes}`], ['Envoys', b.envoys && `+${b.envoys}`], ['Builds on', b.site && `a city by ${b.site === 'coast' ? 'the sea' : `a ${b.site}`}`], ['Upkeep', b.upkeep && `${b.upkeep} gold`], ['Wins the game', b.victory && 'Yes'], ['Only for', b.nation]],
       links: [['Needs', [b.tech, b.civic, b.after]], ['Then', named(r.buildings, (x) => x.after === b.name)]],
     })),
     ...r.techs.map((t, i) => entry('Technologies', t, i, {
@@ -83,10 +98,11 @@ const entries = () => {
       art: slug('card', c.name), note: `${word(c.kind)} card`,
       links: [['Needs', [c.civic]], ['Replaced by', [c.next]], ['Replaces', named(r.cards, (x) => x.next === c.name)]],
     })),
+    ...rulePages(r.tuning).map((x, i) => entry('Rules', x, i, { note: 'How it works', links: [['See also', x.links]] })),
     ...r.nations.map((n, i) => entry('Nations', n, i, {
       art: art(`portrait-${i}`), note: 'Nation',
-      facts: [['Cities', n.cities.slice(0, 4).join(', ')]],
-      links: [['Own units', named(r.units, (x) => x.nation === n.name)], ['Own buildings', named(r.buildings, (x) => x.nation === n.name)], ['Own tile works', named(r.improvements, (x) => x.nation === n.name)], ['Starts knowing', [n.startTech]]],
+      facts: [['Cities', n.cities.slice(0, 4).join(', ')], ['Agenda', n.agenda && `${n.agenda.name}: ${n.agenda.text}`]],
+      links: [['Own units', named(r.units, (x) => x.nation === n.name)], ['Own buildings', named(r.buildings, (x) => x.nation === n.name)], ['Own tile works', named(r.improvements, (x) => x.nation === n.name)], ['Starts knowing', [n.startTech]], ['How it works', ['Rival agendas']]],
     })),
     ...r.resources.map((x, i) => entry('Resources', x, i, {
       art: slug('r', x.name), note: `${word(x.kind)} resource`,

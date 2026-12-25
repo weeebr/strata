@@ -12,6 +12,7 @@
 }
 :is(#nations-body, #log-body, #saves-body) {
   flex: 1 1 0;
+  grid-auto-rows: max-content;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

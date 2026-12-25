@@ -320,10 +320,6 @@ export const modelsTown = {
     p.paint(0x5c4a38); p.box(0, -.08, 0, .012, .24, .012)
     for (let i = 0; i < 7; i++) for (const side of [-1, 1]) { p.paint([0x3f6fb8, 0xf4f2ea, 0xc8493a, 0x4c8c4a, 0xeab23a][i % 5]); p.box(side * (.022 + i * .027), .128 - i * .027, 0, .02, .026, .004) }
   }),
-  yosemite: shape((p) => {
-    for (let i = 0; i < 22; i++) { const z = -.62 + (i % 11) * .12, x = -.12 * Math.sin(z * 3.2) + (i < 11 ? -.12 : .13) + Math.sin(i * 5) * .03, s = .8 + .4 * Math.abs(Math.sin(i * 3)); p.paint(i % 2 ? 0x2f5236 : 0x3f6440); p.cone(x, -.03, z, .048 * s, 0, .19 * s, 6) }
-    p.paint(0xf4fbff); p.box(-.21, .02, .1, .018, .52, .05)
-  }),
   tsingy: shape((p) => {
     for (let i = 0; i < 74; i++) { const a = i * 2.39996, d = .74 * Math.sqrt((i + .5) / 74), x = Math.cos(a) * d, z = Math.sin(a) * d, h = (.2 + .34 * Math.abs(Math.sin(i * 4.7))) * (1.15 - d * .7), w = .028 + .026 * Math.abs(Math.sin(i * 2.9))
       if (i % 9 === 4) { p.paint(i % 2 ? 0x4f8040 : 0x66944a); p.ball(x, .08, z, .07, .08, .07, 7, 4); continue }

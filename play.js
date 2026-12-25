@@ -408,7 +408,7 @@ export const tap = (hex, key) => {
     trace()
   }
   if (target || strike) return arm(target ? [verbs.attack, unit.id, hex] : [verbs.strike, city.id, hex])
-  if (unit?.owner === 0 && !game.state.ending && !key && hex !== unit.hex && !minorAt(hex) && warAsk(hex, unit)) return
+  if (unit?.owner === 0 && !game.state.ending && (!key || key[0] === 'u' && game.state.nations[foeAt(hex)]?.canWar) && hex !== unit.hex && !minorAt(hex) && warAsk(hex, unit)) return
   const units = game.state.units.filter((u) => u.hex === hex)
   const town = game.state.cities.find((c) => c.hex === hex)
   if (mine && key?.[0] === 'u' && unit.reach?.includes(hex) && units.length && units.every((u) => u.owner !== 0)) key = null

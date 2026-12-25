@@ -1,10 +1,11 @@
 export const templatesScreens = {
   'pedia-kind': `<button data-act="pediakind" data-b="{name}" aria-pressed="{pressed}">{name}</button>`,
   'pedia-row': `<button class="k-row" data-act="pediaentry" data-b="{id}" aria-pressed="{pressed}"><i style="--pic:{art}"></i><span><b>{name}</b><small>{note}</small></span></button>`,
-  'pedia-entry': `<button class="pedia-back" data-act="pediaentry">Back to the list</button><i class="pedia-art" style="--pic:{art}"></i><h2>{name}</h2><small>{note}</small><p>{text}</p><dl>{facts}</dl>{links}`,
+  'pedia-entry': `<button class="pedia-back" data-act="pediaentry">Back to the list</button>{back}<i class="pedia-art" style="--pic:{art}"></i><h2>{name}</h2><small>{note}</small><p>{text}</p><dl>{facts}</dl>{links}`,
+  'pedia-follow-back': `<button data-act="pediaback">Back</button>`,
   'pedia-fact': `<dt>{label}</dt><dd>{value}</dd>`,
   'pedia-links': `<section><h3>{label}</h3><div>{links}</div></section>`,
-  'pedia-link': `<button data-act="pediaentry" data-b="{id}">{name}</button>`,
+  'pedia-link': `<button data-act="pedialink" data-b="{id}">{name}</button>`,
   'nation': `style="--nation:{colour}"`,
   'dot': `<span class="dot" {nation} data-nation="{type}"></span>`,
   'yield': `<span class="yield y{i}" title="{name}">{icon}{value}</span>`,

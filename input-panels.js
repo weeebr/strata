@@ -141,13 +141,14 @@ $("new-form").addEventListener("submit", (e) => {
   const form = new FormData(e.target);
   $("new").close();
   localStorage.level = form.get("level");
+  localStorage.rivals = form.get("rivals");
   const start = () =>
     load("/new", {
       seed: +form.get("seed") || 0,
       nation: +form.get("nation"),
       world: +form.get("world"),
       level: +form.get("level"),
-      rivals: game.state.nations.length - 1,
+      rivals: +form.get("rivals"),
     });
   if (["playing", "lost"].includes(game.pair?.phase))
     return confirmThen(

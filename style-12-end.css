@@ -393,6 +393,7 @@
       #end[data-won="true"] > header::before {
         background-image: url(bg-end-won.webp);
       }
+      #end[data-space="true"] > header::before { background-image: url(m-space.webp); }
       @media (max-width: 700px) {
         #end > header {
           padding-top: 0;
@@ -429,7 +430,6 @@
           opacity: 1;
           font-size: var(--t1);
         }
-
         #side:has(.body.unit) .body > .orders:not(:has(button:nth-of-type(4))) {
           margin-left: -92px;
           flex-wrap: wrap;

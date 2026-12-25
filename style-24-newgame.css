@@ -1,0 +1,12 @@
+fieldset:has(#pick-size [value="2"]:checked) .size-line [data-r]:not([data-r="2"]),
+fieldset:has(#pick-size [value="1"]:checked) .size-line [data-r]:not([data-r="1"]),
+fieldset:has(#pick-size [value="3"]:checked) .size-line [data-r]:not([data-r="3"]),
+fieldset:has(#pick-size [value="5"]:checked) .size-line [data-r]:not([data-r="5"]),
+fieldset:has(#pick-size [value="7"]:checked) .size-line [data-r]:not([data-r="7"]),
+fieldset:has(#pick-size [value="9"]:checked) .size-line [data-r]:not([data-r="9"]),
+fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="11"]) {
+  display: none;
+}
+#new fieldset.choice p {
+  margin: var(--s2) 0 var(--s1);
+}

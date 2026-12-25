@@ -1,4 +1,4 @@
-import { openPedia, pickKind, pickPedia } from './pedia.js'
+import { backPedia, followPedia, openPedia, pickKind, pickPedia } from './pedia.js'
 import { float, draw, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
@@ -154,7 +154,10 @@ export const actions = {
     $('keys').showModal()
   },
   ages: () => showMoment(game.state, game.state, true),
-  dedicate: (d) => say([verbs.dedicate, +d.b, 0]),
+  dedicate: async (d) => {
+    await say([verbs.dedicate, +d.b, 0])
+    if (game.state.nations[0].vowed) showMoment(game.state, game.state, true)
+  },
   gomoment: () => {
     const { hex, open } = game.moment
     endMoment()
@@ -326,6 +329,8 @@ export const actions = {
     $('menu').hidePopover()
     openPedia()
   },
+  pedialink: ({ b }) => followPedia(b),
+  pediaback: () => backPedia(),
   pediakind: ({ b }) => pickKind(b),
   pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'Units'),
 }
