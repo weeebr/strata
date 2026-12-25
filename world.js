@@ -1,5 +1,7 @@
 import { models, squads, stride } from './models.js'
 import * as shaders from './shaders.js'
+import { offsetOnHex } from './placing.js'
+import { meshes } from './forms.js'
 
 const root3 = Math.sqrt(3), detail = 6, patch = 3 * detail * (detail + 1) + 1, fastGap = 10, frameGap = 31, calmGap = 48, lateMs = 25, stirFor = 4, idleGap = 500, restAfter = 60000, burst = 2000, budgetMs = 10, slotFloats = 13, blocks = 7, farAway = 15, midAway = 7.5, many = 40
 const sides = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]
@@ -152,7 +154,9 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const wooded = (t) => !!t && (t.feature === forest || t.feature === rainforest)
   const glade = (x, z) => clamp((noise(x * .9 + 61, z * .9) - .3) * 7, 0, 1)
   const surface = (t) => t.terrain === mountains ? 5 : t.terrain === snow ? 4 : t.terrain === tundra ? 3 : t.terrain === desert ? 2 : t.terrain === plains ? 1 : 0
-  const climate = (h) => {
+  const climates = []
+  const climate = (h) => climates[h] ??= zone(h)
+  const zone = (h) => {
     const around = [...new Set(near[h].flatMap((n) => n >= 0 ? [n, ...near[n]] : []))].map((n) => tiles[n]?.terrain), count = (...kinds) => around.filter((k) => kinds.includes(k)).length
     return count(desert) > 1 ? 2 : count(tundra, snow) > 1 || (!count(grassland, plains) && Math.abs(r[h]) > radius * .62) ? 3 : 0
   }
@@ -260,7 +264,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const scenery = new Array(hexes).fill(null), dirty = new Set()
   let troops = new Map(), cityAt = new Map(), crowd = new Map(), army = [], play = null, drifting = null, markedAt = -9, markedKey = '', markedHex = 0, held = null, shakeAt = 0
   const flying = new Set(), busy = new Set()
-  const mounts = new Set(['batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
+  const mounts = new Set(['fighter', 'propBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
   const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
   const sacked = new Set()
   let razed = new Set(), kin = [], minors = new Map()
@@ -295,7 +299,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const heading = Math.floor(roll(0, 50) * 6) * Math.PI / 3, along = (x, z) => [X[h] + Math.cos(heading) * x + Math.sin(heading) * z, Z[h] - Math.sin(heading) * x + Math.cos(heading) * z]
     if (wet) {
       if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
-      if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, 2.2, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
+      if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
       if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.34, .18, .5, 1], [.3, -.22, -2.2, .85], [.16, .36, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size, heading + turn, { mode: 8, y: .01, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .5, turn) }
       else if (t.owner >= 0 && t.terrain === coast && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
       if (roll(0, 22) < .16) for (let i = 0; i < 3; i++) put('bird', X[h] + i * .09, Z[h] + i * .05, .9, 0, { mode: 4, range: .5 + i * .06, y: .55 + i * .05, phase: roll(1, 22) + i * .004 })
@@ -313,13 +317,13 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
       const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
       for (let k = 0; k < guards; k++) { const a = [5, 4, 1, 2][k] * Math.PI / 3 + Math.PI / 6, d = .36 + size * .05, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14 && heightOf(x, z) > .02) { put('watch', x, z, .85 + size * .1, 0, { tint }); taken.push([x, z, .07]) } }
-      const special = [['Monument', 'obelisk'], ['Granary', 'storehouse'], ['Library', 'hall'], ['Market', 'market'], ['Water Mill', 'windmill'], ['Workshop', 'brickhouse'], ['University', 'college'], ['Factory', 'works'], ['Power Plant', 'works'], ['Barracks', 'barracks'], ['Aqueduct', 'aqueduct'], ['Bank', 'bank'], ['Public School', 'college'], ['Shrine', 'shrine'], ['Stable', 'stable'], ['Armory', 'armory'], ['Military Academy', 'academy'], ['Customs House', 'bank'], ['Stock Exchange', 'exchange'], ['Pumping Works', 'waterTower'], ['Sewer', 'waterTower'], ['Research Lab', 'lab'], ['Aerodrome', 'hangar'], ['Refinery', 'refinery'], ['Food Market', 'market'], ['Broadcast Centre', 'mast'], ['Airfield', 'airfield'], ['War College', 'warCollege'], ['Data Centre', 'dataCentre'], ['Nuclear Plant', 'nuclear'], ['Network Hub', 'networkHub'], ['Laser Defence', 'laser'], ['Fusion Plant', 'fusion'], ['Floating Farm', 'floatingFarm'], ['AI Institute', 'aiInstitute'], ['Cell Works', 'cellWorks'], ['Cybernetics Lab', 'cyberLab'], ['Arcology', 'arcology'], ['Forecasting Office', 'forecast'], ['Arena', 'fightHall'], ['Amphitheater', 'odeon'], ['Museum of Art', 'museum'], ['Stadium', 'stadium'], ['Archaeological Museum', 'museum'], ['Zoo', 'zoo'], ['Hangar', 'flightShed'], ['Airport', 'airport'], ['Shopping Mall', 'mall'], ['Water Park', 'slides'], ['Ferris Wheel', 'ferris'], ['Aquatics Center', 'pools'], ['Hydroelectric Dam', 'dam']].filter(([name]) => has(name))
+      const special = [['Monument', 'obelisk'], ['Granary', 'storehouse'], ['Library', 'hall'], ['Market', 'market'], ['Water Mill', 'watermill'], ['Tlachtli', 'ballcourt'], ['Workshop', 'workshop'], ['University', 'college'], ['Factory', 'works'], ['Power Plant', 'powerPlant'], ['Barracks', 'barracks'], ['Aqueduct', 'aqueduct'], ['Bank', 'bank'], ['Public School', 'school'], ['Shrine', 'shrine'], ['Stable', 'stable'], ['Armory', 'armory'], ['Military Academy', 'academy'], ['Customs House', 'customsHouse'], ['Stock Exchange', 'exchange'], ['Pumping Works', 'waterTower'], ['Sewer', 'outfall'], ['Research Lab', 'lab'], ['Aerodrome', 'hangar'], ['Refinery', 'refinery'], ['Food Market', 'foodMarket'], ['Broadcast Centre', 'mast'], ['Airfield', 'airfield'], ['War College', 'warCollege'], ['Data Centre', 'dataCentre'], ['Nuclear Plant', 'nuclear'], ['Network Hub', 'networkHub'], ['Laser Defence', 'laser'], ['Fusion Plant', 'fusion'], ['Floating Farm', 'floatingFarm'], ['AI Institute', 'aiInstitute'], ['Cell Works', 'cellWorks'], ['Cybernetics Lab', 'cyberLab'], ['Arcology', 'arcology'], ['Forecasting Office', 'forecast'], ['Arena', 'fightHall'], ['Amphitheater', 'odeon'], ['Museum of Art', 'museum'], ['Stadium', 'stadium'], ['Archaeological Museum', 'archaeology'], ['Zoo', 'zoo'], ['Hangar', 'flightShed'], ['Airport', 'airport'], ['Shopping Mall', 'mall'], ['Water Park', 'slides'], ['Ferris Wheel', 'ferris'], ['Aquatics Center', 'pools'], ['Hydroelectric Dam', 'dam']].filter(([name]) => has(name))
       if (has('Temple')) special.push(['Temple', 'temple'])
       const own = { Rome: ['Aqueduct', 'bath'], Greece: ['Monument', 'acropolis'], Mongolia: ['Stable', 'ordu'], Norway: ['Temple', 'staveChurch'], Ottomans: ['Bank', 'bazaar'] }[kin[city.owner]]
       for (const entry of special) if (entry[0] === own?.[0]) entry[1] = own[1]
       const sites = [[.44, 1], [.44, 5], [.44, 7], [.44, 11], [.44, 9], [.55, 0], [.55, 6], [.55, 8], [.55, 10], [.55, 2], [.55, 4], [.69, 7], [.69, 11], [.69, 9], [.69, 1], [.69, 5]], site = (kind, i, scale) => build(kind, sites[i % sites.length][0], sites[i % sites.length][1] * Math.PI / 6, scale)
-      const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'rampart', 'Oxford University': 'college', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket', 'Great Lighthouse': 'pharos', Colossus: 'colossus', Petra: 'petra', 'Hagia Sophia': 'sophia', 'Potala Palace': 'potala', 'Forbidden City': 'forbidden', 'Big Ben': 'bigBen', 'Golden Gate Bridge': 'goldenGate', 'Satellite Launch': 'satellite', Biosphere: 'biosphere', 'Mars Colony': 'marsColony', 'Deep Space Array': 'spaceArray', 'Monument to Tomorrow': 'tomorrow', Etemenanki: 'ziggurat', 'Great Bath': 'greatBath', 'Temple of Artemis': 'artemis', Oracle: 'oracle', Apadana: 'apadana', 'Mausoleum at Halicarnassus': 'mausoleum', 'Jebel Barkal': 'barkal', 'Machu Picchu': 'machu', Hermitage: 'hermitage', 'Estadio do Maracana': 'maracana', 'Terracotta Army': 'terracotta', Alhambra: 'alhambra', 'Chichen Itza': 'chichen', 'Mont St Michel': 'montStMichel', 'Huey Teocalli': 'teocalli', 'Angkor Wat': 'angkor', 'Great Zimbabwe': 'zimbabwe', 'Ruhr Valley': 'ruhr', 'Bolshoi Theatre': 'bolshoi', 'Broadway': 'broadway', 'Cristo Redentor': 'redentor', 'Sydney Opera House': 'opera', 'Kotoku-in': 'buddha', 'Meenakshi Temple': 'gopuram', 'University of Sankore': 'sankore', 'Kilwa Kisiwani': 'kilwa', 'Casa de Contratacion': 'contratacion', "St. Basil's Cathedral": 'basil', 'Torre de Belem': 'belem', 'Orszaghaz': 'orszaghaz', 'Statue of Liberty': 'liberty', 'Amundsen-Scott Research Station': 'amundsen' })[b.name]).filter(Boolean)
-      const tall = ['zimbabwe', 'ruhr', 'bolshoi', 'broadway', 'redentor', 'opera', 'buddha', 'gopuram', 'sankore', 'kilwa', 'contratacion', 'basil', 'belem', 'orszaghaz', 'liberty', 'amundsen', 'angkor', 'chichen', 'montStMichel', 'teocalli', 'hermitage', 'maracana', 'alhambra', 'terracotta', 'ziggurat', 'machu', 'mausoleum', 'apadana', 'barkal', 'artemis', 'oracle', 'greatBath', 'spire', 'tomorrow', 'rocket', 'satellite', 'spaceArray', 'marsColony', 'biosphere', 'bigBen', 'dome', 'potala', 'sophia', 'pharos', 'colossus', 'college', 'library', 'forbidden', 'goldenGate', 'pyramid', 'petra', 'rampart', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
+      const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'rampart', 'Oxford University': 'oxford', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket', 'Great Lighthouse': 'pharos', Colossus: 'colossus', Petra: 'petra', 'Hagia Sophia': 'sophia', 'Potala Palace': 'potala', 'Forbidden City': 'forbidden', 'Big Ben': 'bigBen', 'Golden Gate Bridge': 'goldenGate', 'Satellite Launch': 'satellite', Biosphere: 'biosphere', 'Mars Colony': 'marsColony', 'Deep Space Array': 'spaceArray', 'Monument to Tomorrow': 'tomorrow', Etemenanki: 'ziggurat', 'Great Bath': 'greatBath', 'Temple of Artemis': 'artemis', Oracle: 'oracle', Apadana: 'apadana', 'Mausoleum at Halicarnassus': 'mausoleum', 'Jebel Barkal': 'barkal', 'Machu Picchu': 'machu', Hermitage: 'hermitage', 'Estadio do Maracana': 'maracana', 'Terracotta Army': 'terracotta', Alhambra: 'alhambra', 'Chichen Itza': 'chichen', 'Mont St Michel': 'montStMichel', 'Huey Teocalli': 'teocalli', 'Angkor Wat': 'angkor', 'Great Zimbabwe': 'zimbabwe', 'Ruhr Valley': 'ruhr', 'Bolshoi Theatre': 'bolshoi', 'Broadway': 'broadway', 'Cristo Redentor': 'redentor', 'Sydney Opera House': 'opera', 'Kotoku-in': 'buddha', 'Meenakshi Temple': 'gopuram', 'University of Sankore': 'sankore', 'Kilwa Kisiwani': 'kilwa', 'Casa de Contratacion': 'contratacion', "St. Basil's Cathedral": 'basil', 'Torre de Belem': 'belem', 'Orszaghaz': 'orszaghaz', 'Statue of Liberty': 'liberty', 'Amundsen-Scott Research Station': 'amundsen' })[b.name]).filter(Boolean)
+      const tall = ['zimbabwe', 'ruhr', 'bolshoi', 'broadway', 'redentor', 'opera', 'buddha', 'gopuram', 'sankore', 'kilwa', 'contratacion', 'basil', 'belem', 'orszaghaz', 'liberty', 'amundsen', 'angkor', 'chichen', 'montStMichel', 'teocalli', 'hermitage', 'maracana', 'alhambra', 'terracotta', 'ziggurat', 'machu', 'mausoleum', 'apadana', 'barkal', 'artemis', 'oracle', 'greatBath', 'spire', 'tomorrow', 'rocket', 'satellite', 'spaceArray', 'marsColony', 'biosphere', 'bigBen', 'dome', 'potala', 'sophia', 'pharos', 'colossus', 'oxford', 'college', 'library', 'forbidden', 'goldenGate', 'pyramid', 'petra', 'rampart', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
       wonders.sort((p, q) => tall.indexOf(p) - tall.indexOf(q))
       if (grand) wonders.forEach((kind, i) => build(kind, i < 10 ? .57 : .8, (9 + [0, -1, 1, -2, 2, -3, 3, -4, 4, 5][i % 10] * 1.12) * Math.PI / 6, wonders.length > 7 ? .84 : .95))
       const minor = special.filter(([, kind], i) => special.findIndex((other) => other[1] === kind) === i && !(grand && (kind === 'obelisk' || kind === 'hall')))
@@ -336,7 +340,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
           if (size) { const [kx, kz] = place(.7, .3); if (heightOf(kx, kz) > .02) put('barrels', kx, kz, 1, a) }
         }
         if (has('Lighthouse')) { const a = water[water.length - 1] * Math.PI / 3 - .3; put('lighthouse', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, 1.1); taken.push([X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, .08]) }
-        for (const [kind, turn, list] of [['dockCrane', .36, ['Harbour', 'Seaport']], ['shipway', -.36, ['Slipway', 'Shipyard', 'Admiralty']]]) if (list.some(has)) { const a = water[0] * Math.PI / 3 + turn, x = X[h] + Math.cos(a) * .74, z = Z[h] + Math.sin(a) * .74; put(kind, x, z, 1.15, Math.atan2(Math.cos(a), Math.sin(a)), { y: .01 }); taken.push([x, z, .1]) }
+        for (const [kind, turn, list] of [[has('Seaport') ? 'dockCrane' : 'quay', .36, ['Harbour', 'Seaport']], ['shipway', -.36, ['Slipway', 'Shipyard', 'Admiralty']]]) if (list.some(has)) { const a = water[0] * Math.PI / 3 + turn, x = X[h] + Math.cos(a) * .74, z = Z[h] + Math.sin(a) * .74; put(kind, x, z, 1.15, Math.atan2(Math.cos(a), Math.sin(a)), { y: .01 }); taken.push([x, z, .1]) }
       }
       const styles = [['hut', 'roundhouse', 'longhouse', 'cottage', 'hut'], ['villa', 'court', 'wing', 'townhouse', 'villa'], ['timber', 'gabled', 'narrow', 'timber', 'wing'], ['tenement', 'flats', 'brickhouse', 'narrow', 'flats'], ['tower', 'slab', 'office', 'flats', 'office']][era]
       const lots = []
@@ -371,9 +375,9 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         if (!street(x, z) && !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < .022 + o * .8) && heightOf(x, z) > 0) { put(k % 3 ? 'oak' : 'linden', x, z, .3 + roll(k, 66) * .12, k); taken.push([x, z, .022]) }
       }
       if (era >= 2) for (let k = 0; k < 6; k++) for (const d of era > 2 ? [.3, .52] : [.24]) { const a = k * Math.PI / 3 + .065 / d, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (d < reach && free(x, z, .012)) put('lamp', x, z, 1) }
-      if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1), 0, { tint }) }
+      if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put(has('Renaissance Walls') ? 'bastion' : 'turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1), has('Renaissance Walls') ? -c + Math.PI / 2 : 0, { tint }) }
       if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h] - .12, .6, 1) }
-      if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 2); for (let j = 0; k < 2 && j < 5; j++) put('plume', x, z, 4.4 - j * .3, 0, { y: heightOf(x, z) + .22 + j * .1, phase: j / 5 + k * .43 }) }
+      if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 1.5); for (let j = 0; k < 2 && j < 5; j++) put('plume', x, z, 2.6 - j * .2, 0, { y: heightOf(x, z) + .22 + j * .1, phase: j / 5 + k * .43 }) }
       if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
       for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * .2, z = Z[h] + .2; put('banner', x, z, city.capital ? 1.3 + size * .2 : .8 + size * .2, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
       for (const flag of out.get('banner')) flag[10] = flag[1]
@@ -417,6 +421,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (t.feature === rainforest) { stands(['jungle', 'kapok', 'jungle', 'palm'], work ? 5 : 11); if (roll(0, 48) < .5) for (let i = 0; i < 2; i++) put('bird', X[h], Z[h], .8, 0, { mode: 4, range: .45, y: .85, tint: white, phase: roll(2, 48) + i * .01 }) }
     if (t.feature === marsh) { trees(['reeds', 'reeds', 'reeds', 'bush', 'lily'], 34, .95, 1.15); if (roll(0, 49) < .5) put('bird', X[h], Z[h], .9, 0, { mode: 4, range: .4, y: .5 }) }
     if (t.feature === oasis) { trees(['palm'], 9, .55, .75); trees(['bush'], 7, .6, .6) }
+    if (t.feature === 5) { trees(['reeds', 'bush', 'lily', 'bush'], work ? 6 : 16, .55, .8) }
     if (work === 'Farm' || work === 'Plantation') {
       const lay = Math.floor(roll(1, 50) * 3), [home, stack, idle] = [[[.55, .02], [.05, .05], [-.4, -.3]], [[-.5, .2], [.2, -.25], [.3, .35]], [[.1, -.55], [-.25, .15], [.35, .2]]][lay]
       const [bx, bz] = along(...home); if (stream(h, bx, bz) > .15) { put(roll(2, 50) < .25 ? 'windmill' : 'gabled', bx, bz, 1.05, heading, { tint: ink(t.owner) }); const [sx, sz] = along(home[0] - .17, home[1] + .14); put('storehouse', sx, sz, .7, heading) }
@@ -444,11 +449,26 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       const [rx, rz] = along(.16, .14); put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
     }
     if (work === 'Quarry') { put('crane', X[h] + .1, Z[h] - .05, 1.6, heading); for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 51, .6); put('block', x, z, 1.2, roll(i, 52) * 6) } const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2) }
+    if (work === 'Oil Well') for (const [dx, dz, size] of [[-.22, -.12, 1.15], [.28, .2, .9]]) { const [x, z] = along(dx, dz); put('derrick', x, z, size, heading + dx) }
+    if (work === 'Wind Farm') for (const [dx, dz] of [[-.4, .08], [.02, -.34], [.38, .14]]) put('turbine', X[h] + dx, Z[h] + dz, 1, -1.25, { phase: roll(dx > 0 ? 2 : 1, 62) })
+    if (work === 'Solar Farm') for (let i = 0; i < 6; i++) put('solarPanel', X[h] + (i % 2 ? .24 : -.24), Z[h] + (Math.floor(i / 2) - 1) * .26, 1.2, 0)
     if (work === 'Fort') put('fort', X[h], Z[h], 1.2, 0, { tint: ink(t.owner) })
     if (['Nubian Pyramid', 'Château', 'Hacienda'].includes(work)) { put({ 'Nubian Pyramid': 'nubianPyramid', 'Château': 'chateau', Hacienda: 'hacienda' }[work], X[h], Z[h], 1.5, 0, { tint: ink(t.owner) }) }
     if (work === 'Sphinx') { put('sphinx', X[h], Z[h], 1.25, -Math.PI / 2 + .35); for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 51, .65); if (Math.hypot(x - X[h], z - Z[h]) > .42) put('rock', x, z, .5, i) } }
     if (work === 'Nubian Pyramid') put('sphinx', X[h], Z[h], 1, 0)
     if (work === 'Château') put('hall', X[h], Z[h], 1, 0)
+    if (work === 'Golf Course') put('walledGarden', X[h], Z[h], 1.2, 0)
+    if (work === 'Open-Air Museum') put('walledGarden', X[h], Z[h], 1.1, 0)
+    if (work === 'Chemamull') put('spoil', X[h], Z[h], 1.2, 0)
+    if (work === 'Outback Station') put('walledGarden', X[h], Z[h], .9, 0)
+    if (work === 'Polder') put('walledGarden', X[h], Z[h], 1.1, 0)
+    if (work === 'Kampung') put('walledGarden', X[h], Z[h], 1, 0)
+    if (work === 'Hockey Rink') put('walledGarden', X[h], Z[h], .9, 0)
+    if (work === 'Mission') put('walledGarden', X[h], Z[h], .8, 0)
+    if (work === 'Mekewap') put('walledGarden', X[h], Z[h], .8, 0)
+    if (work === 'Kurgan') put('spoil', X[h], Z[h], 2.4, 0)
+    if (work === 'Terrace Farm') put('stepTemple', X[h], Z[h], .8, 0)
+    if (work === 'Stepwell') put('walledGarden', X[h], Z[h], 1, 0)
     if (work === 'Ziggurat') put('stepTemple', X[h], Z[h], 1.5, 0)
     if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
     if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)
@@ -462,11 +482,11 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     if (resource === 'Wheat') for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 55, .6); if (stream(h, x, z) > .14) put('sheaf', x, z, 1.5, roll(i, 57) * 6) }
     if (resource === 'Wheat' && !work) trees(['grain'], 11, .7, 1)
     if (fruit[resource]) for (let i = 0; i < 7; i++) { const a = i * 2.39996, d = .62 * Math.sqrt((i + .4) / 7), x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14) put(fruit[resource], x, z, resource === 'Spices' ? (i % 2 ? .6 : .85) : 1.35, resource === 'Grapes' ? heading : roll(i, 57) * 6) }
-    if (resource === 'Dyes' || resource === 'Honey' || resource === 'Truffles') put({ Dyes: 'dyeVats', Honey: 'beeSkeps', Truffles: 'truffles' }[resource], X[h] + .22, Z[h] + .2, 2, roll(0, 58) * 6)
+    if (resource === 'Dyes' || resource === 'Honey' || resource === 'Truffles') put({ Dyes: 'dyeVats', Honey: 'beeSkeps', Truffles: 'truffles' }[resource], X[h] + .22, Z[h] + .2, 1.5, roll(0, 58) * 6)
     if (resource === 'Stone') for (let i = 0; i < 3; i++) { const a = i * 2.1 + heading, x = X[h] + Math.cos(a) * .36, z = Z[h] + Math.sin(a) * .36; if (stream(h, x, z) > .14) put('ashlar', x, z, 1.05, roll(i, 59) * 6) }
     if (ores[resource]) for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(ores[resource], x, z, 1.35, roll(i, 61) * 6) }
     if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }
-    if (work || t.site || t.feature) return out
+    if (work || t.site || (t.feature && t.feature !== 5)) return out
     if (t.terrain === desert) { for (let i = 0; i < 8; i++) { const [x, z] = spot(i, 62); if (stream(h, x, z) > .15) put(i < 2 ? (roll(i, 63) < .55 ? 'cactus' : 'rock') : i < 5 ? 'stones' : 'tuft', x, z, .9 + roll(i, 64) * .4, roll(i, 65) * 6) } if (roll(0, 66) < .13) for (let i = 0; i < 2; i++) roam('camel', X[h] + i * .2, Z[h], .82, .3) }
     else if (t.terrain === snow) trees(['rock', 'snowFir', 'drift', 'stones', 'drift', 'snowSpruce'], 9, .85, .7)
     else {
@@ -562,6 +582,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     stirred = clock
     const touched = new Set(), rebuilt = new Set(), oldCities = cityAt
     let flowed = false, unveiled = false
+    climates.length = 0
     const scorched = new Set(state.burnt ?? []), relit = [...scorched, ...razed].filter((h) => scorched.has(h) !== razed.has(h) && tiles[h])
     razed = scorched
     if (state.nations) kin = state.nations.map((n) => rules.nations[n.type]?.name)
@@ -608,7 +629,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
 
     const seen = new Map(), prior = spots
     for (const u of state.units) {
-      const was = prior.get(u.id), same = was && was.type === u.type && was.owner === u.owner, home = cityAt.has(u.hex), civil = rules.units[u.type].class === 'civil', shared = state.units.some((o) => o.hex === u.hex && (rules.units[o.type].class === 'civil') !== civil), x = X[u.hex] + (home ? civil ? -.26 : .03 : shared ? civil ? .24 : -.22 : 0), z = Z[u.hex] + (home ? civil ? .26 : .4 : civil ? .3 : shared ? -.2 : 0)
+      const was = prior.get(u.id), same = was && was.type === u.type && was.owner === u.owner, [dx, dz] = offsetOnHex(u, state.units, rules.units, cityAt.has(u.hex)), x = X[u.hex] + dx, z = Z[u.hex] + dz
       const moved = same && was.hex !== u.hex && Math.hypot(was.x - x, was.z - z) < 9, turn = moved ? heading(was.x, was.z, x, z) : same ? was.turn : u.owner * 1.3 + .4
       seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.health, moves: u.moves, x, z, turn, done: u.owner === 0 && u.moves === 0, rest: u.owner === 0 && !!u.rest && !u.exploring, sleeps: u.owner === 0 && !!u.asleep, goes: u.owner === 0 && u.goal >= 0 })
     }
@@ -638,8 +659,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const armed = (type) => rules.units[type].class !== 'civil'
   const lift = (x, z) => Math.max(.01, heightOf(x, z))
   const figures = (u, health = u.health) => {
-    const sail = rules.techs.find((t) => t.name === rules.units[u.type].tech)?.era ?? 0
-    const squad = tiles[u.hex]?.terrain <= lake ? [[sail > 3 ? 'steamer' : sail > 2 ? 'caravel' : 'galley', 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
+    const squad = tiles[u.hex]?.terrain <= lake ? [['galley', 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
     const out = [], town = cityAt.has(u.hex) ? .5 : 1
     const rank = (kind, dx, dz, size, at) => {
       const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0
@@ -856,9 +876,11 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         flying.add(act.hex); dirty.add('banner'); urgent.add('banner')
         const from = Math.max(when, t + clashed)
         ring(act.hex, from + .2 * pace)
+        for (let i = 0; i < 5; i++) { const a = i * 1.2566 + .4, bx = X[act.hex] + Math.cos(a) * .62, bz = Z[act.hex] + Math.sin(a) * .62, at = from + i * .07 * pace; puff('blast', bx, bz, 1.7, at, .3 * pace, .12); puff('dust', bx, bz, 2.3, at + .05 * pace, .55 * pace, .05); for (let j = 0; j < 3; j++) puff('plume', X[act.hex] + Math.cos(a) * .36, Z[act.hex] + Math.sin(a) * .36, 2.2 + j * .5, at + (.1 + j * .16) * pace, .9 * pace, .22 + j * .2) }
         banners(act.hex, act.from, 0, from, .32 * pace)
         banners(act.hex, act.owner, 1, from + .32 * pace, .38 * pace)
         end = Math.max(end, from - t + .7 * pace)
+        tail = Math.max(tail, from - t + 1.7 * pace)
         continue
       }
       if (act.k !== 'hit') continue
@@ -867,7 +889,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       const name = attacker ? rules.units[attacker.type].name : '', siege = !!attacker && rules.units[attacker.type].class === 'siege', gun = /Cannon|Bombard|Artillery|Anti-Tank|Tank/.test(name), heavy = siege || name === 'Tank'
       const pole = /Spearman|Pikeman|Hoplite|Knight|Horseman|Llanero|Impi/.test(name)
       const rifle = /Musketman|Infantry|Ranger|Machine Gun|Special Forces|Anti-Tank/.test(name), aims = shooting || rifle
-      const contact = (aims ? siege || gun ? .34 : .3 : heavy ? .27 : .2) * pace, hold = .06 * pace
+      const air = !!attacker && rules.units[attacker.type].class === 'air'
+      const contact = (air ? .4 : aims ? siege || gun ? .34 : .3 : heavy ? .27 : .2) * pace, hold = .06 * pace
       const vx = victim ? victim.x : X[act.at], vz = victim ? victim.z : Z[act.at]
       const source = attacker ? [attacker.x, attacker.z] : act.from >= 0 ? [X[act.from], Z[act.from]] : [vx + 1.7, vz - .4]
       const [ax, az] = source, face = heading(ax, az, vx, vz), strike = when + contact
@@ -903,7 +926,13 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
         segment = null
         if (aims) {
           const from = [ax, lift(ax, az) + .2, az], y = lift(vx, vz) + (town ? .3 : .1)
-          if (siege || gun) {
+          if (air) {
+            const plane = squads[name]?.[0][0] ?? 'fighter', over = [vx, y + .45, vz], up = [ax, from[1] + .3, az]
+            flight(plane, up, over, 1.3, when, contact, .35)
+            flight(plane, over, up, 1.3, strike, contact, .35)
+            puff('blast', vx, vz, 2.6, strike, .34, .2)
+            puff('dust', vx, vz, 2, strike + .04, .4, .05)
+          } else if (siege || gun) {
             for (let i = 0; i < 2; i++) flight('shot', from, [vx + (i - .5) * .12, y, vz], 1.5, when + (contact - .22 * pace) + i * .03, .22 * pace, gun ? .08 : .6, i)
             if (gun) puff('muzzle', ax + (vx - ax) * .14, az + (vz - az) * .14, 2.4, strike - .22 * pace, .35, .05)
             if (gun) puff('blast', ax + (vx - ax) * .12, az + (vz - az) * .12, 1.1, strike - .22 * pace, .14, .06)
@@ -975,7 +1004,6 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     for (const [act, at] of cues) timers.push(setTimeout(() => { const i = play.hits.indexOf(act); if (i >= 0) play.hits.splice(i, 1); if (!phone) shakeAt = performance.now(); play.onHit?.(act) }, at))
     timers.push(setTimeout(() => { resolve(); if (held) { glide(...held); held = null } }, ms), setTimeout(quiet, lasts))
     muster()
-    allowed = 1e9
     for (const [name, list] of motions) {
       const k = kinds[name], data = new Float32Array(list.length * slotFloats), raw = new Uint32Array(data.buffer)
       list.forEach((i, at) => { data.set(i, at * slotFloats); raw[at * slotFloats + 8] = i[8] })
@@ -1098,7 +1126,6 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   const act = (k, form) => { if (!k.acting) return; gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); aimSlots(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, k.acting); stats.triangles += form.vertices / 3 * k.acting }
 
   let mistArray, timer, query = null, frames = 0, samples = 0, heavy = false
-  let shadowsOwed = false
   const stats = { gpuMs: null, cpuMs: 0, frames: 0, triangles: 0, quality: 1, error: 0 }
   const measure = () => {
     if (!timer || !query || !gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return
@@ -1127,7 +1154,6 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     const begun = performance.now()
     if (hexDirty) { sendHexes(); hexDirty = false }
     aim(); measure(); cull()
-    spent = 0; allowed = stats.frames ? 8 : 30; owed = false
     const timed = timer && !query && ++frames % 20 === 0
     if (timed) { query = gl.createQuery(); gl.beginQuery(timer.TIME_ELAPSED_EXT, query) }
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND)
@@ -1136,7 +1162,6 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
       gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, null)
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame); gl.viewport(0, 0, shadowSize, shadowSize); gl.clear(gl.DEPTH_BUFFER_BIT)
       use(programs.terrainDepth); ground(true); use(programs.modelDepth); things(true)
-      shadowsOwed ||= owed
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, shadowMap)
     }
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.77, .81, .85, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
@@ -1149,8 +1174,6 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     use(programs.mist); gl.bindVertexArray(mistArray); gl.drawArrays(gl.TRIANGLES, 0, 6)
     gl.depthMask(true); gl.bindVertexArray(null)
     if (timed) gl.endQuery(timer.TIME_ELAPSED_EXT)
-    if (!owed && shadowsOwed) { shadowsOwed = false; sceneChanged = owed = true }
-    else if (!owed && !unlaid.size && !bare.size) { const name = Object.keys(kinds).find((n) => !kinds[n][levelOf(1)] && kinds[n].still + kinds[n].moving); if (name) { allowed = 1e9; formOf(name, levelOf(1)) } }
     if (!stats.frames++) document.getElementById('splash')?.remove(); stats.cpuMs = stats.cpuMs * .9 + (performance.now() - begun) * .1
   }
   let programs, masks, shadowMap, shadowFrame, groundBuffer, groundArray
@@ -1177,7 +1200,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     texture(5, gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, riverSize, riverSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, riverData)
     digRivers()
     for (const name in models) {
-      const k = kinds[name] ??= { still: 0, moving: 0, acting: 0, starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
+      const k = kinds[name] ??= { still: 0, moving: 0, acting: 0, lacks: new Set(), starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
       k.close = k.mid = k.far = null; k.instances = gl.createBuffer(); k.actor = gl.createBuffer(); k.acting = 0
       if (k.raw) { gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); gl.bufferData(gl.ARRAY_BUFFER, k.raw, gl.DYNAMIC_DRAW) }
     }
@@ -1187,24 +1210,8 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
   }
   allocate()
 
-  let spent = 0, allowed = 30, owed = false
   const levelOf = (reach) => camera.away > farAway * reach ? 'far' : camera.away > midAway * reach ? 'mid' : 'close'
-  const formOf = (name, level = 'close') => {
-    const k = kinds[name]
-    if (k[level]) return k[level]
-    if (spent > allowed) { owed = true; return null }
-    const begun = performance.now(), mesh = level === 'close' ? models[name] : models[name][level]
-    if (mesh) {
-      const array = gl.createVertexArray(), geometry = buffer(mesh.bytes)
-      gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, geometry)
-      attribute(0, 4, gl.FLOAT, false, stride, 0); attribute(1, 4, gl.BYTE, true, stride, 16); attribute(2, 4, gl.UNSIGNED_BYTE, true, stride, 20)
-      gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); aimSlots(0)
-      gl.bindVertexArray(null)
-      k[level] = { array, vertices: mesh.count }
-    } else k[level] = formOf(name, level === 'far' && models[name].mid ? 'mid' : 'close')
-    spent += performance.now() - begun
-    return k[level]
-  }
+  const { formOf, waiting, stop: stopBaking } = meshes({ gl, kinds, stride, buffer, attribute, aimSlots, arrived: () => { sceneChanged = true; wake() } })
 
   const seenView = new Float32Array(16), axes = Object.keys(camera)
   let seenWidth = 0, prior = 0, quick = false, tour = null
@@ -1217,7 +1224,7 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     let moving = false
     for (const k of axes) moving ||= Math.abs(goal[k] - camera[k]) > .002
     const fast = moving || !!tour || !!play || clock - markedAt < .5, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
-    const gap = fast && active ? fastGap : loading || owed || drifting ? frameGap : !active ? idleGap : clock - stirred < stirFor ? frameGap : calmGap
+    const gap = fast && active ? fastGap : loading || drifting ? frameGap : !active ? idleGap : clock - stirred < stirFor ? frameGap : calmGap
     if (document.hidden || gl.isContextLost() || now - last < gap || (still && !awake)) return
     const passed = Math.min(.1, (now - last) / 1000); last = now
     clock += still ? 0 : passed
@@ -1234,11 +1241,11 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     }
     if (unlaid.size || bare.size || dirty.size) {
       settle(loading ? 22 : 6)
-      stats.pending = unlaid.size + bare.size + dirty.size
+      stats.pending = unlaid.size + bare.size + dirty.size + waiting()
       busy = true
     }
     render()
-    awake = busy || owed
+    awake = busy
     quick = fast && active && !loading
     let changed = seenWidth !== canvas.clientWidth
     for (let i = 0; i < 16; i++) changed ||= seenView[i] !== view[i]
@@ -1290,6 +1297,6 @@ export const createWorld = (canvas, { radius, seed, colours, rules, onView }) =>
     zoom: (factor) => { held = null; goal.away = clamp(goal.away * factor, 4, 34); goal.tilt = clamp(.62 + (goal.away - 4) * .03, .62, 1.12); wake() },
     spin: (angle) => { held = null; goal.turn += angle; wake() },
     memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(kinds).reduce((n, k) => n + (k.close?.vertices ?? 0) + (k.far && k.far !== k.close ? k.far.vertices : 0), 0) * stride / 1024), instances: Object.values(kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(kinds).reduce((n, k) => n + (k.still + k.moving) * (k.close?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),
-    stop: () => { stopped = true; listening.abort(); gl.getExtension('WEBGL_lose_context')?.loseContext() },
+    stop: () => { stopped = true; stopBaking(); listening.abort(); gl.getExtension('WEBGL_lose_context')?.loseContext() },
   }
 }

@@ -12,15 +12,17 @@ export const unlocks = (name) => {
     ...r.buildings.filter((b) => b.tech === name).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
     ...r.improvements.filter((i) => i.tech === name).map((i) => i.name),
     ...r.improvements.filter((i) => i.better === name).map((i) => 'better ' + i.name.toLowerCase()),
+    ...(name === 'Sailing' ? ['Land units can cross coasts and lakes'] : name === 'Astronomy' ? ['Land units can cross the open sea'] : []),
   ].join(', ') || noUnlocks
 }
 
-export const deedOf = (t) => {
-  const e = game.state.eurekas?.[t]
-  if (!e || !e[2] && game.state.techs.includes(t)) return ''
-  const { deed } = game.rules.techs[t].eureka, percent = game.rules.tuning.boostPercent + (game.rules.nations[game.state.nations[0].type].boost ?? 0) + (game.state.nations[0].age > 0 && game.state.nations[0].vows >> 1 & 1 ? 10 : 0)
+export const deedOf = (t, civic) => {
+  const e = (civic ? culture().inspirations : game.state.eurekas)?.[t]
+  if (!e || !e[2] && (civic ? culture().known : game.state.techs).includes(t)) return ''
+  const rule = game.rules[civic ? 'civics' : 'techs'][t], deed = civic ? rule.deed : rule.eureka.deed, word = civic ? 'Inspiration' : 'Eureka'
+  const percent = game.rules.tuning.boostPercent + (game.rules.nations[game.state.nations[0].type].boost ?? 0) + (game.state.nations[0].age > 0 && game.state.nations[0].vows >> (civic ? 2 : 1) & 1 ? 10 : 0)
   return fill('node-deed', {
-    lit: e[2] ? 'data-lit' : '', title: e[2] ? `Eureka earned: ${deed}` : `Eureka: ${deed} to get ${percent}% of ${game.rules.techs[t].name} at once`,
+    lit: e[2] ? 'data-lit' : '', title: e[2] ? `${word} earned: ${deed}` : `${word}: ${deed} to get ${percent}% of ${rule.name} at once`,
     text: e[2] || e[1] < 2 ? deed : `${deed} (${e[0]} of ${e[1]})`,
   })
 }
@@ -83,7 +85,8 @@ export const drawGovernment = () => {
   const draft = game.draft, kind = c.slots[game.slot]?.[0] ?? 2, cities = game.state.cities.filter((x) => x.owner === 0).length
   const signs = (gov) => ['military', 'economic', 'wildcard'].map((key, i) => fill('sign', { kind: ['m', 'e', 'w'][i], icon: slotSigns[i] }).repeat(gov[key])).join('')
   $('government-name').textContent = game.governing ? 'Choose a government' : 'Government'
-  $('government-free').textContent = `${c.free ? 'Changes are free this turn.' : `Changes cost ${c.price} gold.`}${c.unrest ? ` Unrest: ${inTurns(c.unrest)}.` : ''}${!c.free && short ? ` ${short}.` : ''}`
+  const first = c.government < 0 && !game.governing && r.governments[0]
+  $('government-free').textContent = first ? '' : `${c.free ? 'Changes are free this turn.' : `Changes cost ${c.price} gold.`}${c.unrest ? ` Unrest: ${inTurns(c.unrest)}.` : ''}${!c.free && short ? ` ${short}.` : ''}`
   const card = (i, values) => {
     const total = cardYields([i]).flatMap((n, y) => n ? [`+${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
     return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind === 'economic' ? 'e' : 'm', name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values })
@@ -107,6 +110,8 @@ export const drawGovernment = () => {
   }).join('') })).join('')
   const seen = draft[game.slot] >= 0 ? r.cards[draft[game.slot]] : null
   const said = seen ? fill('laidsay', { name: seen.name, text: seen.text }) : ''
+  if (first) return paint($('government-body'), fill('first-government', { gov: first.name, text: first.text, signs: signs(first), civic: first.civic,
+    cards: r.cards.map((x, i) => x.civic === first.civic ? card(i, { pressed: 'false', mood: '', off: true }) : '').join('') }))
   paint($('government-body'), game.governing ? fill('ladder', { tiers, back: fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: held ? signs(held) : '', change, rows, said, sum, unlock, off: String(draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
   const confirm = $('government-body').querySelector('[data-act=seat]')
   if (confirm) confirm.disabled = confirm.dataset.off === 'true'
@@ -367,10 +372,10 @@ export const drawCivics = () => {
   const cards = r.civics.map((civic, i) => {
     const entry = open.get(i), node = nodes[i]
     const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
-    const gives = [...r.governments.filter((x) => x.civic === civic.name), ...r.buildings.filter((x) => x.civic === civic.name), ...r.improvements.filter((x) => x.civic === civic.name), ...r.cards.filter((x) => x.civic === civic.name)].map((x) => x.name).concat(civic.name === r.bordersCivic ? ['Closed borders'] : []).join(', ')
+    const gives = [...r.governments.filter((x) => x.civic === civic.name), ...r.buildings.filter((x) => x.civic === civic.name), ...r.improvements.filter((x) => x.civic === civic.name), ...r.units.filter((x) => x.civic === civic.name), ...r.cards.filter((x) => x.civic === civic.name)].map((x) => x.name).concat(civic.name === r.bordersCivic ? ['Closed borders'] : []).join(', ')
     return fill('civic-node', {
       civic: i, state, name: civic.name, gives, icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
-      needs: node.left ? fill('node-needs', { text: node.left }) : '',
+      needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
       x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
       ring: state === 'studied' ? fill('node-ring', { done: Math.round(entry ? entry[2] / entry[1] * 100 : 0) }) : '',
     })

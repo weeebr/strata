@@ -22,7 +22,8 @@ export const showMoment = (state, before, asked) => {
     moment = { id: 10, owner: 0, symbol: 'culture', headline: 'Ten turns remain', sentence: rival ? `10 turns remain. ${lead >= 0 ? 'You lead' : nationName(rival) + ' leads you'} by ${Math.abs(lead)} points.` : '', numbers: '', time: 8000, open: openNations, cue: 'score' }
   } else if (dawn) {
     const age = state.nations[0].age, deeds = before.nations[0].deeds, short = game.rules.tuning.ageGolden - deeds
-    const [headline, sentence] = [['Hard times', 'A dark age. Your dedication earns deeds, the way back up.'], ['A new age begins', 'Your dedication earns deeds towards a golden one.'], ['A golden age begins', 'Your dedication pays its bonus for the whole age.'], ['Your people rise again', 'A heroic age: two dedications, both pay their bonus.']][age + 1]
+    const headline = `${eras[Math.min(ageNumber(state), eras.length) - 1]} ${['Dark', 'Normal', 'Golden', 'Heroic'][age + 1]} Age`
+    const sentence = ['Hard times. Your dedication earns deeds, the way back up.', 'Your dedication earns deeds towards a golden age.', 'Your dedication pays its bonus for the whole age.', 'Your people rise again: two dedications, both pay their bonus.'][age + 1]
     const gifts = { Monumentality: ['a deed for each building finished', 'Builders move 2 further; Builders and Settlers bought 30% cheaper'], 'Free Inquiry': ['a deed for each eureka', 'eurekas give 10% more; Library and University +1 science'], 'Pen, Brush and Voice': ['a deed for each inspiration', 'inspirations give 10% more; every city +2 culture'], 'Reform the Coinage': ['a deed for each trade route sent', 'routes cannot be cut; every route +3 gold'], 'Heartbeat of Steam': ['2 deeds for each late building', '10% production towards wonders of the age'], 'To Arms!': ['a deed for each unit beaten', 'soldiers built 15% faster'], 'Sky and Stars': ['a deed for each technology of the latest era', 'technologies of the latest era 10% cheaper'] }
     const picks = (state.turn - 1) % span >= 5 ? '' : (game.rules.dedications ?? []).map((d, i) => ageNumber(state) >= d.from && ageNumber(state) <= d.to ? fill('dedication', { i, picked: !!(state.nations[0].vows >> i & 1), art: `ded-${d.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}`, name: d.name, gift: gifts[d.name]?.[age > 0 ? 1 : 0] ?? '' }) : '').join('')
     moment = { id: 16, age: ['dark', 'normal', 'golden', 'heroic'][age + 1], scene: `m-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-age`, owner: 0, symbol: 'culture', headline, sentence, numbers: asked || !(deeds >= 0) ? '' : `Your deeds: ${deeds}.${short > 0 ? ` ${short} more would have made it golden.` : ''}`, picks, time: picks ? 60000 : 8000, cue: age > 0 ? 'golden age' : age < 0 ? 'dark age' : 'era' }
@@ -62,7 +63,12 @@ export const showMoment = (state, before, asked) => {
   el.style.translate = ''
   if (moment.hex >= 0) {
     const [x, y, depth] = game.world.place(moment.hex), box = el.getBoundingClientRect()
-    if (depth > 0 && x > box.left - 40 && x < box.right + 40 && y > box.top - 40 && y < box.bottom + 60) el.style.translate = narrow.matches ? `0 ${Math.min(innerHeight - 90, y + 60) - box.top}px` : `${x < innerWidth / 2 ? x + 60 - box.left : x - 60 - box.right}px 0`
+    if (depth > 0 && x > box.left - 40 && x < box.right + 40 && y > box.top - 40 && y < box.bottom + 60) {
+      const panel = $('side').getBoundingClientRect(), min = panel.width && panel.left < innerWidth / 2 ? panel.right + 8 : 8, max = innerWidth - 8 - box.width
+      const [near, far] = x < innerWidth / 2 ? [x + 60, x - 60 - box.width] : [x - 60 - box.width, x + 60]
+      const left = near >= min && near <= max ? near : Math.max(min, Math.min(far, max))
+      el.style.translate = narrow.matches ? `0 ${Math.min(innerHeight - 90, y + 60) - box.top}px` : `${left - box.left}px 0`
+    }
   }
   if (moment.cue) sound.play(moment.cue + (short ? ' short' : ''))
   game.ticker = setInterval(() => {

@@ -1,0 +1,491 @@
+      @media (max-height: 500px) {
+        #legend {
+          bottom: auto;
+          top: 58px;
+        }
+        #new[open] {
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          padding-bottom: 0;
+        }
+        #new header {
+          padding: 2px 0;
+          min-height: 34px;
+        }
+        #new header h1 {
+          font-size: 24px;
+        }
+        #new #new-form {
+          flex: 1;
+          min-height: 0;
+          overflow: clip;
+          grid-template-columns: minmax(148px, 220px) minmax(0, 1fr);
+          grid-template-rows: auto auto auto auto;
+          align-content: start;
+          row-gap: 4px;
+        }
+        #new-ways {
+          display: none;
+        }
+        #new #new-form > header {
+          grid-column: 1 / -1;
+          grid-row: 1;
+        }
+        #new #new-form > div:has(#new-ways) {
+          display: none;
+        }
+        #new h3 {
+          margin: 0;
+        }
+        #new #pick-nation {
+          grid-column: 1;
+          grid-row: 2 / 4;
+          width: auto;
+          max-height: none;
+          min-height: 0;
+          overflow: auto;
+          align-self: stretch;
+          grid-template-columns: minmax(0, 1fr);
+          grid-auto-rows: 40px;
+          gap: 4px;
+          margin: 0;
+          padding-bottom: 0;
+        }
+        #new #pick-nation > label {
+          flex-direction: row;
+          justify-content: flex-start;
+          gap: 8px;
+          min-height: 40px;
+          padding: 0 8px;
+        }
+        #new #pick-nation b {
+          font-size: 16px;
+          text-align: left;
+        }
+        #new #pick-nation::before,
+        #new #pick-nation > label:has(:checked)::before {
+          display: none;
+        }
+        #new #new-form > fieldset:nth-of-type(1) {
+          grid-column: 2;
+          grid-row: 2;
+          align-self: start;
+          margin: 112px 0 0;
+        }
+        #new #new-form > fieldset:nth-of-type(2) {
+          grid-column: 2;
+          grid-row: 3;
+          align-self: start;
+          margin: 0;
+        }
+        #new .level-line {
+          display: none;
+        }
+        #new #new-form > details {
+          display: block;
+          grid-column: 2;
+          grid-row: 3;
+          justify-self: end;
+          align-self: center;
+          margin: 0;
+        }
+        #new #new-form > details[open] {
+          align-self: end;
+        }
+        #new #kept-here,
+        #new #new-error {
+          grid-column: 2;
+        }
+        #new #new-form > .actions {
+          grid-column: 1 / -1;
+          grid-row: 4;
+          position: static;
+          z-index: 3;
+          background: #120d09;
+          margin: 0;
+          padding: 2px 0;
+        }
+        #new #pick-world {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 4px;
+        }
+        #new #pick-world > label {
+          min-height: 40px;
+          padding: 3px 4px;
+          flex-direction: row;
+          justify-content: flex-start;
+          gap: 4px;
+          font-size: 11px;
+          line-height: 1.15;
+          text-align: left;
+        }
+        #new #pick-world > label span {
+          white-space: normal;
+        }
+        #new #pick-world .land {
+          width: 20px;
+          height: 20px;
+          margin: 0;
+        }
+        #new #pick-nation > label:has(:checked) em {
+          display: block;
+          position: fixed;
+          left: calc(min(220px, 34vw) + 28px);
+          top: 40px;
+          right: 16px;
+          width: auto;
+          max-width: none;
+          height: 104px;
+          max-height: 104px;
+          overflow: auto;
+          translate: none;
+          pointer-events: auto;
+          z-index: 2;
+          padding: 6px 12px;
+          border-radius: var(--r2);
+          background: #19130ed1;
+          box-shadow: inset 0 0 0 1px var(--edge);
+        }
+        #new #pick-nation > label:has(:checked) em::before {
+          font-size: 22px;
+          margin-bottom: 4px;
+          padding-bottom: 3px;
+        }
+        #new #pick-nation em > span {
+          font-size: 12px;
+          margin-bottom: 2px;
+          line-height: 1.3;
+        }
+        #new #pick-nation em > span > strong {
+          display: inline;
+          font-size: 12px;
+          margin-right: 4px;
+        }
+      }
+      @media (max-height: 500px) and (max-width: 760px) {
+        #new header {
+          min-height: 32px;
+        }
+        #new #new-form > fieldset:nth-of-type(1) {
+          margin-top: 108px;
+        }
+        #new #pick-world {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        #new #pick-world > label {
+          min-height: 36px;
+        }
+        #new #pick-nation > label:has(:checked) em {
+          top: 36px;
+          height: 104px;
+          max-height: 104px;
+        }
+        #new #new-form > .actions {
+          padding: 0;
+        }
+        #new #pick-nation em > span {
+          font-size: 11px;
+        }
+      }
+
+      #status.panel {
+        anchor-name: --status;
+      }
+      @supports (left: anchor(right)) {
+        #crest {
+          position-anchor: --status;
+          left: max(calc(anchor(right) + 8px), calc(50% - 56px));
+          translate: none;
+        }
+      }
+
+      #saves-body article::before {
+        background-position: 50% 24%;
+      }
+      #nations {
+        --painting: url(bg-era-1.webp);
+      }
+      #saves {
+        --painting: url(bg-era-2.webp);
+      }
+      @media (min-width: 701px) {
+        #nations-body .roads > button.way[data-b="science"] {
+          --road: url(bg-era-5.webp);
+        }
+        #nations-body .roads > button.way[data-b="conquest"] {
+          --road: url(m-war.webp);
+        }
+        #nations-body .roads > button.way[data-b="score"] {
+          --road: url(bg-end-won.webp);
+        }
+      }
+      #nations[open],
+      #saves[open] {
+        background:
+          linear-gradient(#120d09e6, #120d0999 45%, #120d09b3),
+          var(--painting) center / cover,
+          #19130e;
+      }
+
+      #splash::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url(bg-menu.webp) 70% center / cover;
+      }
+      #splash div {
+        position: relative;
+      }
+      #log {
+        --painting: url(bg-era-3.webp);
+      }
+      #log[open] {
+        background:
+          linear-gradient(#120d09e6, #120d09b3 45%, #120d09cc),
+          var(--painting) center / cover,
+          #19130e;
+      }
+      #keys[open] {
+        background:
+          linear-gradient(#120d09e6, #120d09c7),
+          url(bg-era-4.webp) center / cover,
+          #19130e;
+      }
+      @media (pointer: coarse) and (max-width: 700px),
+        (pointer: coarse) and (max-height: 500px) {
+        #side .orders button:has(> .icon):has(> span) {
+          flex: none;
+          flex-direction: row;
+          justify-content: center;
+          width: 48px;
+          min-width: 48px;
+          height: 48px;
+          min-height: 48px;
+          padding: 0;
+          border-radius: 50%;
+        }
+        #side .orders button:has(> .icon):has(> span) > span {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        #side .orders button:has(> .icon):has(> span) > .icon {
+          width: 24px;
+          height: 24px;
+        }
+        #side .orders:has(button > .icon) {
+          gap: var(--s2);
+        }
+      }
+      #feed {
+        z-index: 1;
+      }
+      #side .orders button[data-verb="goto"]:has(> .icon) {
+        flex: none;
+      }
+      @media (max-width: 700px) {
+        #main {
+          bottom: calc(anchor(--side top, 0px) + 8px);
+          transition:
+            bottom 150ms ease-out,
+            --share 250ms ease-out,
+            background-color var(--move);
+        }
+        #main small {
+          right: calc(100% + 8px);
+          bottom: 20px;
+          max-width: calc(100vw - 124px);
+        }
+        :is(
+            body:has(#side.full:not([hidden])),
+            body:has(#side:not([hidden], .city) button.row)
+          )
+          :is(#main, #still) {
+          bottom: 8px;
+        }
+        :is(
+            body:has(#side.full:not([hidden])),
+            body:has(#side:not([hidden], .city) button.row)
+          )
+          #still {
+          bottom: 108px;
+        }
+        #side:is(.full, :not(.city):has(button.row)) {
+          bottom: 8px;
+        }
+        nav button,
+        nav button.square {
+          min-height: 44px;
+        }
+        #end td:has(> small) {
+          white-space: nowrap;
+        }
+        dialog#war {
+          width: calc(100% - 16px);
+          max-width: 560px;
+          max-height: calc(100% - 16px);
+        }
+        #side {
+          background: #19130e;
+          backdrop-filter: none;
+        }
+      }
+      @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+        #menu,
+        #tip,
+        #hint {
+          background: #19130e;
+          backdrop-filter: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #main {
+          transition: none;
+        }
+      }
+      @supports not (bottom: anchor(--side top)) {
+        @media (max-width: 700px) {
+          #side:not(.full, :not(.city):has(button.row)) {
+            bottom: 100px;
+          }
+        }
+      }
+      #tree-search {
+        display: none;
+      }
+      #research {
+        --known: var(--card);
+        --on-known: var(--text);
+        --bronze: #a8864a;
+      }
+      #research #tree path.edge {
+        stroke: var(--bronze);
+        stroke-width: 2;
+        opacity: 0.75;
+        marker-start: url(#stud);
+        marker-end: url(#stud);
+        transition:
+          stroke 0.25s,
+          opacity 0.25s;
+      }
+      #research #tree path.edge.done {
+        stroke: #d9b669;
+        opacity: 1;
+      }
+      #research #tree path.edge:is(.lit, .point) {
+        stroke: #efbf4f;
+        opacity: 1;
+      }
+      #research #tree-tabs button[aria-pressed="true"] {
+        background: linear-gradient(#f4eddf1f, #f4eddf0a);
+        color: var(--text);
+        box-shadow:
+          inset 0 -3px 0 #efbf4f,
+          inset 0 0 0 1px var(--bronze);
+      }
+      #research #tree button.node {
+        border-radius: 5px;
+        box-shadow:
+          0 0 0 1px var(--bronze),
+          inset 0 0 0 1px #ffecbe40,
+          0 4px 14px #0007;
+      }
+      #research #tree button.node[data-state="known"] {
+        background: var(--card);
+        color: var(--text);
+        box-shadow:
+          0 0 0 1.5px #d9b669,
+          inset 0 0 0 1px #ffecbe59,
+          0 4px 14px #0007;
+      }
+      #research
+        #tree
+        button.node[data-state="known"]
+        :is(.node-turns, .icon, em.node-needs) {
+        color: #d9b669;
+      }
+      #tree .node-opens > i.medal {
+        position: relative;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        overflow: hidden;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 0 1px #c9a45c;
+        background: #00000080;
+      }
+      #tree .node-opens > i.medal b {
+        position: absolute;
+        inset: 0;
+        background-position: 50% 30%;
+        background-size: cover;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #tree button.node {
+          transition: transform 0.12s;
+        }
+        #tree button.node:active {
+          transform: scale(0.97);
+        }
+        #research #tree button.node[data-state="studied"] {
+          animation: breathe 2.6s ease-in-out infinite;
+        }
+      }
+      @keyframes breathe {
+        50% {
+          box-shadow:
+            0 0 0 3px #efbf4f,
+            0 0 26px #efbf4fb3;
+        }
+      }
+      #research #tree button.node {
+        content-visibility: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 0 8px 7px;
+        overflow: hidden;
+        text-align: left;
+      }
+      #research #tree button.node i.art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        box-shadow: none;
+        opacity: 1;
+        filter: none;
+        z-index: 0;
+      }
+      #research #tree button.node::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(
+          transparent 32%,
+          color-mix(in srgb, var(--veil) 70%, transparent) 62%,
+          color-mix(in srgb, var(--veil) 92%, transparent)
+        );
+      }
+      #research #tree button.node::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        z-index: 3;
+        pointer-events: none;
+        border: 1px solid #a8864a73;
+        border-radius: 3px;
+      }
+      #research #tree button.node > :not(i.art) {
+        position: relative;
+        z-index: 2;
+      }

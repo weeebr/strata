@@ -1,0 +1,454 @@
+      #war button.act em {
+        color: #f0c9bd;
+      }
+      #stats button.age-mark {
+        min-height: 0;
+        margin-left: var(--s2);
+      }
+      #stats button.age-mark:not([data-age="heroic"]) {
+        background: none;
+      }
+      #moment .picks {
+        display: flex;
+        gap: var(--s3);
+        padding: 0 var(--s4) var(--s4);
+      }
+      #moment .picks:empty {
+        display: none;
+      }
+      #moment[data-id="16"] {
+        --age: #c9a45c;
+        position: fixed;
+        z-index: 6;
+        left: 50%;
+        top: 56px;
+        translate: -50% 0;
+        width: min(660px, 100vw - 16px);
+        max-height: calc(100dvh - 64px);
+        overflow-y: auto;
+        color: #f4eddf;
+        --quiet: #d8ccb4;
+        background: radial-gradient(120% 70% at 50% 40%, #3a2a1c, #140e0a 75%);
+        border-radius: 14px;
+        box-shadow:
+          inset 0 0 0 1px #000,
+          inset 0 0 0 3px var(--age),
+          inset 0 0 0 5px #000,
+          inset 0 0 0 6px color-mix(in srgb, var(--age) 45%, transparent),
+          0 0 60px color-mix(in srgb, var(--age) 35%, transparent),
+          0 24px 70px #000c;
+        animation: agein 0.22s ease-out;
+      }
+      @keyframes agein {
+        from {
+          opacity: 0;
+          scale: 0.96;
+        }
+      }
+      body:has(#moment[data-id="16"]:not([hidden])) #side {
+        display: none;
+      }
+      #moment[data-id="16"][data-age="golden"] {
+        --age: #efbf4f;
+      }
+      #moment[data-id="16"][data-age="heroic"] {
+        --age: #ffd66b;
+        background: radial-gradient(120% 70% at 50% 40%, #5a1f1a, #170907 75%);
+      }
+      #moment[data-id="16"][data-age="dark"] {
+        --age: #9d93b5;
+        background: radial-gradient(120% 70% at 50% 40%, #251f33, #0b0910 75%);
+      }
+      #moment[data-id="16"] .go {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 6px 6px var(--s3);
+        text-align: center;
+        color: inherit;
+      }
+      #moment[data-id="16"] .scene {
+        display: block;
+        aspect-ratio: 3 / 1;
+        border-radius: 9px 9px 0 0;
+        -webkit-mask-image: linear-gradient(#000 60%, transparent);
+        mask-image: linear-gradient(#000 60%, transparent);
+      }
+      #moment[data-id="16"][data-age="dark"] .scene {
+        filter: grayscale(0.7) brightness(0.7);
+      }
+      #moment[data-id="16"] .picture {
+        display: grid;
+        align-self: center;
+        position: relative;
+        margin-top: -46px;
+        width: 76px;
+        height: 76px;
+        color: var(--age);
+        background: radial-gradient(circle at 50% 35%, #4a3725, #120c08);
+        box-shadow:
+          0 0 0 2px var(--age),
+          0 0 0 5px #120c08,
+          0 0 0 6px color-mix(in srgb, var(--age) 60%, transparent),
+          0 6px 18px #000a;
+      }
+      #moment[data-id="16"] .picture .icon {
+        width: 40px;
+        height: 40px;
+      }
+      #moment[data-id="16"] .words {
+        gap: 4px;
+        align-items: center;
+        padding: var(--s3) var(--s4) 0;
+      }
+      #moment[data-id="16"] .headline {
+        font: 400 clamp(26px, 5vw, 38px)/1.1 var(--serif);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--age);
+        text-shadow: 0 2px 8px #000;
+      }
+      #moment[data-id="16"] .sentence {
+        display: block;
+        font: italic 18px/1.35 var(--serif);
+      }
+      #moment[data-id="16"] .numbers {
+        color: var(--quiet);
+        font: 15px var(--serif);
+      }
+      #moment[data-id="16"] .end {
+        z-index: 2;
+        top: 8px;
+        right: 8px;
+        border-radius: 50%;
+        background: #000a;
+        color: #f4eddf;
+        box-shadow: 0 0 0 1px var(--age);
+      }
+      #feed:has(#moment[data-id="16"]:not([hidden])) {
+        z-index: 7;
+      }
+      #moment .picks > .k-plate {
+        flex: 1 1 0;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        height: auto;
+        white-space: normal;
+        transition: translate 0.15s;
+      }
+      #moment .picks > .k-plate:hover {
+        translate: 0 -2px;
+      }
+      #moment .picks .k-art {
+        display: block;
+        flex: none;
+      }
+      #moment .picks small {
+        color: #d8ccb4;
+        font-size: 13px;
+        line-height: 1.3;
+      }
+      @media (max-width: 700px) {
+        #moment[data-id="16"] {
+          top: 62px;
+          max-height: calc(100dvh - 70px);
+        }
+        #stats button.age-mark {
+          margin: 0;
+          padding: 0 6px;
+          font-size: 11px;
+          line-height: 13px;
+        }
+        #moment[data-id="16"] .picks {
+          flex-direction: column;
+          gap: var(--s2);
+          padding: 0 var(--s3) var(--s3);
+        }
+        #moment[data-id="16"] .picks > .k-plate {
+          display: grid;
+          grid-template-columns: 72px 1fr;
+          column-gap: var(--s3);
+          align-content: center;
+          flex: none;
+          text-align: left;
+        }
+        #moment[data-id="16"] .picks .k-art {
+          grid-row: span 2;
+          height: 64px;
+        }
+      }
+      .age-mark {
+        display: inline-block;
+        padding: 0 8px;
+        border-radius: 999px;
+        font: italic 400 14px/20px var(--serif);
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      .age-mark[data-age="golden"] {
+        color: #efbf4f;
+      }
+      .age-mark[data-age="heroic"] {
+        color: #21180e;
+        background: #efbf4f;
+        box-shadow: 0 0 12px #efbf4f80;
+      }
+      .age-mark[data-age="dark"] {
+        color: #a9a0b8;
+      }
+      .state-mark {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #19130e;
+        box-shadow: 0 0 0 2px var(--kind, #c9a45c);
+      }
+      .state-mark[data-type="Scientific"] {
+        --kind: #84c7e0;
+      }
+      .state-mark[data-type="Cultural"] {
+        --kind: #d6aadd;
+      }
+      .state-mark[data-type="Trade"] {
+        --kind: #e9c35b;
+      }
+      .state-mark[data-type="Industrial"] {
+        --kind: #eda36c;
+      }
+      .state-mark[data-type="Military"] {
+        --kind: #e2705f;
+      }
+      #tree-tabs,
+      #government-tabs {
+        display: flex;
+        gap: var(--s1);
+        justify-content: center;
+        padding: var(--s1);
+      }
+      #tree-tabs[hidden] {
+        display: none;
+      }
+      #tree-tabs button,
+      #government-tabs button {
+        min-height: 44px;
+        min-width: 140px;
+      }
+      #tree-tabs button[hidden] {
+        display: none;
+      }
+      #stats button.y4 small {
+        color: var(--quiet);
+      }
+      @media (max-width: 700px) {
+        #tree-tabs,
+        #government-tabs {
+          order: 1;
+        }
+        #tree-tabs button,
+        #government-tabs button {
+          flex: 1;
+          min-width: 0;
+          min-height: 48px;
+        }
+        #stats button.y4 small {
+          display: none;
+        }
+      }
+      [data-nation="Rome"] {
+        --art: url(portrait-0.webp);
+        --banner: #b5322c;
+      }
+      [data-nation="Egypt"] {
+        --art: url(portrait-1.webp);
+        --banner: #c8951c;
+      }
+      [data-nation="Mongolia"] {
+        --art: url(portrait-2.webp);
+        --banner: #7a4ea3;
+      }
+      [data-nation="Greece"] {
+        --art: url(portrait-3.webp);
+        --banner: #3f8fd2;
+      }
+      [data-nation="Norway"] {
+        --art: url(portrait-4.webp);
+        --banner: #24796b;
+      }
+      [data-nation="China"] {
+        --art: url(portrait-5.webp);
+        --banner: #e8702a;
+      }
+      [data-nation="France"] {
+        --art: url(portrait-6.webp);
+        --banner: #3a4a9f;
+      }
+      [data-nation="Ottomans"] {
+        --art: url(portrait-7.webp);
+        --banner: #8c1f4a;
+      }
+      [data-nation="Nubia"] {
+        --art: url(portrait-8.webp);
+        --banner: #6b4a2b;
+      }
+      [data-nation="Gran Colombia"] {
+        --art: url(portrait-9.webp);
+        --banner: #c9b23a;
+      }
+      [data-nation="Sumeria"] {
+        --art: url(portrait-10.webp);
+        --banner: #8a8f3a;
+      }
+      [data-nation="Aztec"] {
+        --art: url(portrait-11.webp);
+        --banner: #2f9e5b;
+      }
+      [data-nation="Persia"] {
+        --art: url(portrait-12.webp);
+        --banner: #b8468c;
+      }
+      [data-nation="Japan"] {
+        --art: url(portrait-13.webp);
+        --banner: #d9d3c2;
+      }
+      #saves-body {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+        gap: var(--s3);
+        align-content: start;
+        padding-top: var(--s3);
+      }
+      #saves-body > p {
+        grid-column: 1 / -1;
+      }
+      #saves-body article {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: var(--s2);
+        margin: 0;
+        padding: 0 var(--s3) var(--s3);
+        overflow: hidden;
+        background: #241a12f2;
+        box-shadow:
+          inset 0 0 0 1px #c9a45c59,
+          0 8px 22px #0007;
+      }
+      #saves-body article::before {
+        content: "";
+        height: 132px;
+        margin: 0 calc(-1 * var(--s3));
+        background: var(--art, linear-gradient(#4a3927, #241a12)) 50% 12% /
+          cover;
+        box-shadow:
+          inset 0 -4px 0 var(--banner, #c9a45c),
+          inset 0 -44px 40px -20px #241a12;
+      }
+      #saves-body article > .dot {
+        display: none;
+      }
+      #saves-body .world {
+        position: absolute;
+        top: 58px;
+        right: 8px;
+        width: 94px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: var(--r2);
+        border: 2px solid #c9a45c;
+        background: #2b2018;
+        box-shadow: 0 4px 12px #000a;
+      }
+      #saves-body article > .name {
+        flex: 1;
+        min-width: 0;
+      }
+      #saves-body article > .name h2 {
+        font-size: 20px;
+      }
+      #saves-body article > .name ~ small {
+        margin: 0;
+        min-height: var(--tap);
+        display: flex;
+        align-items: center;
+        color: var(--brass);
+      }
+      #saves-body article > [data-act="resume"] {
+        margin: 0;
+        background: var(--ox);
+        color: #faf6ec;
+        box-shadow: inset 0 0 0 1px var(--brass);
+      }
+      #saves-body article > [data-act="fromturn"] {
+        margin: 0;
+      }
+      #saves-body article > .rewind {
+        margin: 0;
+        flex-wrap: wrap;
+      }
+      .roads {
+        display: grid;
+        gap: 0 var(--s3);
+      }
+      #nations-body article[data-nation] .dot {
+        background: var(--art) 50% 8% / cover;
+        box-shadow: none;
+        border-bottom: 4px solid var(--nation);
+        clip-path: none;
+        border-radius: var(--r1);
+        width: 64px;
+        height: 80px;
+      }
+      @media (min-width: 701px) {
+        .roads {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          align-items: stretch;
+        }
+        .roads > .why-way {
+          grid-column: 1 / -1;
+          order: 1;
+        }
+        #nations-body .roads > button.way {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          justify-content: flex-start;
+          gap: var(--s2);
+          margin: 0 0 var(--s3);
+          padding: 0 var(--s4) var(--s3);
+          overflow: hidden;
+          background: #241a12f2;
+        }
+        #nations-body .roads > button.way::before {
+          content: "";
+          flex: none;
+          height: min(170px, 24dvh);
+          margin: 0 calc(-1 * var(--s4));
+          background:
+            var(--road) center / cover,
+            linear-gradient(#4a3927, #241a12);
+          box-shadow:
+            inset 0 -3px 0 #c9a45c,
+            inset 0 -50px 44px -22px #241a12;
+        }
+        #nations-body .roads > button.way .what b {
+          font: 400 24px/1.2 var(--serif);
+        }
+        #nations-body .roads > button.way[data-b="science"] {
+          --road: url(t-rocketry.webp);
+        }
+        #nations-body .roads > button.way[data-b="conquest"] {
+          --road: url(unit-legionary.webp);
+        }
+        #nations-body .roads > button.way[data-b="score"] {
+          --road: url(b-great-library.webp);
+        }
+        #nations-body article[data-nation] .dot {
+          width: 132px;
+          height: 148px;
+          border-bottom-width: 5px;
+        }
+      }

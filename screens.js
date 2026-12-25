@@ -1,8 +1,9 @@
+import { words } from './nation-words.js'
 import { draw } from './hud.js'
 import { adopt, receive, request } from './link.js'
 import { soundOn } from './moments.js'
 import { $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor } from './page.js'
-import { barred, drawNews, meter } from './panels.js'
+import { drawNews, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
 
 export const otherName = () => game.rules.nations[game.pair.nations[1 - game.pair.me]]?.name ?? 'the other player'
@@ -93,16 +94,8 @@ export const drawNations = () => {
     const from = ownCities()[0]?.hex ?? s.start
     const spot = (towns.length ? towns : s.units.filter((u) => u.owner === i)).toSorted((a, b) => gap(a.hex, from) - gap(b.hex, from))[0]
     const show = i && n.alive && spot ? fill('show', { hex: spot.hex }) : ''
-    const peace = game.log.findLast(([, , text]) => text.startsWith(`Peace with ${nationName(i)}`))?.[0]
-    const actions = !i || !n.alive ? '' : n.war
-      ? fill(n.canPeace ? 'peace' : 'peace-off', { nation: i, label: n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace' })
-      : fill(n.canWar ? 'war' : 'war-off', { nation: i })
-    const short = i && n.alive && n.giftPrice > 0 ? barred(n.giftPrice, i) : ''
-    const gift = i && n.alive && n.giftPrice > 0 ? fill(short ? 'gift-off' : 'gift', { nation: i, price: n.giftPrice }) : ''
-    const met = i && n.alive && !n.war && n.friendWhy !== undefined
-    const friend = met && !n.friend ? fill(n.canFriend ? 'friend' : 'friend-off', { nation: i }) : ''
-    const borders = met && n.openWhy !== undefined && !n.open ? fill(n.canOpen ? 'open' : 'open-off', { nation: i }) : ''
-    return fill('nation-row', { dot: dotOf(i), name: nationName(i), status: `${status}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, refusal: (actions.includes('disabled') ? fill('small', { text: n.asked ? 'Waiting for their answer.' : n.war ? 'They will not talk about peace yet.' : s.turn < 10 ? 'War is possible from turn 10.' : peace + 10 > s.turn ? `Peace holds until turn ${peace + 10}.` : 'A peace treaty holds for 10 turns.' }) : '') + (short ? fill('small', { text: `Gift: ${short}.` }) : '') + (friend && !n.canFriend && n.friendWhy ? fill('small', { text: `Friendship: ${n.friendWhy.replace(/\.$/, '')}.` }) : '') + (borders && !n.canOpen && n.openWhy ? fill('small', { text: `Open borders: ${n.openWhy.replace(/\.$/, '')}.` }) : ''), actions: show + gift + friend + borders + actions })
+    const deal = i && n.alive && !s.ending && s.nations.length && !game.pair ? fill('deal-open', { nation: i }) : ''
+    return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), status: `${status}${n.offered && n.alive && !s.ending ? ', offers peace' : ''}${n.truce ? `, will not attack for ${inTurns(n.truce)}` : ''}${n.friend ? `, friends for ${inTurns(n.friend)}` : ''}${n.open ? `, borders open for ${inTurns(n.open)}` : n.borders ? ', borders closed to you' : ''}${n.holds >= 100 ? ', angry with you' : n.holds ? ', wary of you' : ''}`, score: n.score, might: n.might, techs: `${n.techs} ${n.techs === 1 ? 'technology' : 'technologies'}`, actions: show + deal })
   }).join('')
   const war = met || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
   paint($('nations-body'), fill('nations', { unmet: (s.condition ? fill('small', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : '') + (met ? '' : fill('nations-unmet')), ways: rows, war }))
@@ -172,28 +165,9 @@ export const openNations = () => {
 }
 
 export const openNew = (mine = game.state.nations[0].type) => {
-  const words = {
-    Rome: [['All Roads Lead to Rome', 'A Monument in every new city, routes home pay +1 gold, foot soldiers +3 strength and can work one tile each.'], ['Legionary', 'A stronger Swordsman.'], ['Bath', 'An Aqueduct at half price with 2 more room.']],
-    Egypt: [['Gift of the River', 'Wonders cost 15% less, builders help raise them, traders from abroad pay you 2 gold.'], ['War Chariot', 'A cheap early chariot that needs no horses.'], ['Sphinx', 'Builders raise it for culture, more beside a wonder.']],
-    Mongolia: [['Horse Lords', 'Riders +6 strength and may take over a beaten rider, soldiers move 1 further, pastures +2 production.'], ['Horse Archer', 'A rider who shoots, earlier and cheaper than the knight\'s charge.'], ['Ordu', 'A Stable whose riders move 1 further.']],
-    Greece: [['Plato\'s Republic', 'One more free card slot, every city +1 science, any technology of your era in any order.'], ['Hoplite', 'A stronger Spearman.'], ['Acropolis', 'A Monument at half price with culture from the hills.']],
-    Norway: [['Knarr', 'Coast tiles +1 production, coast cities start with a Lighthouse, foot soldiers +1 strength.'], ['Berserker', 'A faster, stronger Swordsman.'], ['Stave Church', 'A Temple that draws work from forests.']],
-    China: [['Dynastic Cycle', 'Deeds give half a study, builders work 2 times more, cities grow faster, settlers cost no citizen.'], ['Repeating Crossbow', 'A Crossbowman that shoots harder.'], ['Great Wall', 'Builders raise it on your land: gold, and strength for its guard.']],
-    France: [['Grand Tour', 'Medieval, Renaissance and Industrial wonders are built 20% faster.'], ['Garde Impériale', 'A stronger Line Infantry.'], ['Château', 'Builders raise it for culture and gold.']],
-    Ottomans: [['Great Turkish Bombard', 'Siege units are built 50% faster.'], ['Janissary', 'A stronger, cheaper Musketman.'], ['Grand Bazaar', 'A cheaper Bank with 2 more gold.']],
-    Nubia: [['Ta-Seti', 'Ranged units are built 50% faster.'], ['Pítati Archer', 'A stronger Archer that moves 3.'], ['Nubian Pyramid', 'Builders raise it on desert for food and culture.']],
-    'Gran Colombia': [['Ejército Patriota', 'All units move 1 further.'], ['Llanero', 'A Cavalry that costs less to keep.'], ['Hacienda', 'Builders raise it for gold and production.']],
-    Sumeria: [['Epic Quests', 'A cleared raider camp also gives a village reward.'], ['War-Cart', 'An early, strong chariot.'], ['Ziggurat', 'Builders raise it on flat land for science.']],
-    Aztec: [['Gifts for the Tlatoani', 'Each luxury gives your units +1 strength; builders work on buildings.'], ['Eagle Warrior', 'A stronger Warrior that can take Builders.'], ['Tlachtli', 'A ball court for culture.']],
-    Persia: [['Satrapies', 'One more trade route, richer routes home.'], ['Immortal', 'A swordsman that also shoots.'], ['Pairidaeza', 'Builders raise the garden for gold and culture.']],
-    Russia: [['Mother Russia', 'Tundra gives production and culture; new cities claim 8 more tiles.'], ['Cossack', 'Fast cavalry, stronger at home.'], ['Lavra', 'A cheap Shrine with more culture.']],
-    Zulu: [['Amabutho', 'Spear and melee units +3 strength and faster experience.'], ['Impi', 'A cheap pikeman with low upkeep.'], ['Ikanda', 'A cheap Barracks with housing.']],
-    England: [['Workshop of the World', 'Workshops, Factories and Power Plants go up 20% faster.'], ['Redcoat', 'Far stronger away from home.'], ['Royal Navy Dockyard', 'A cheap Harbour with more gold.']],
-    Korea: [['Three Kingdoms', 'With a Seowon, worked Mines give science and Farms food.'], ['Hwacha', 'Very strong shot, but not after moving.'], ['Seowon', 'A cheap Library with more science.']],
-    Japan: [['Divine Wind', 'Units on the coast +5 strength; temples and barracks go up twice as fast.'], ['Samurai', 'Fights at full strength while wounded.'], ['Electronics Factory', 'A Factory with more production and culture.']],
-  }
   $('pick-nation').innerHTML = game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, text: words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text })).join('')
   $('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === game.state.world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
+  for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
   $('pick-seed').value = ''
   const last = game.rules.techs.find((t) => t.victory)?.name
   $('new-ways').textContent = last ? `Three ways to win: learn ${last} first, hold every nation's capital, or have the most points when turn ${game.rules.tuning.turns} ends.` : ''
@@ -372,7 +346,8 @@ export const openSaves = async () => {
   }
 }
 
-export const confirmThen = (text, yes, run) => {
+export const confirmThen = (text, yes, run, nation) => {
+  $('confirm').dataset.nation = nation ?? ''
   $('confirm-text').textContent = text
   $('confirm-yes').textContent = yes
   $('confirm').onclose = () => $('confirm').returnValue === 'yes' && run()
@@ -403,6 +378,7 @@ export const drawSound = () => {
 }
 
 export const openHome = async () => {
+  delete sessionStorage.playing
   if (window.browserOnly) {
     $('home-multi').hidden = false
     await pairAsk({ do: 'peek' })
@@ -413,7 +389,10 @@ export const openHome = async () => {
   ;[$('home-together'), $('home-continue'), $('home-new')].find((button) => !button.hidden).focus()
 }
 
-$('home').addEventListener('close', () => sound.bed())
+$('home').addEventListener('close', () => {
+  sessionStorage.playing = 1
+  sound.bed()
+})
 export const drawHome = async () => {
   const s = game.state, paired = ['playing', 'lost'].includes(game.pair?.phase)
   const own = paired ? (await request('/runs').catch(() => [])).find((r) => !r.two && !r.current && r.result.startsWith('running')) : null

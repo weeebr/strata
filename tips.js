@@ -1,3 +1,5 @@
+import { openPedia } from './pedia.js'
+
 const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
 
 const look = { delay: 150, rest: 900, press: 450, gap: 8 }
@@ -7,12 +9,36 @@ const turns = (left, rate) => rate > 0 ? Math.max(1, Math.ceil(left / rate)) : 0
 const soon = (n) => !n ? 'no progress' : n === 1 ? '1 turn' : n + ' turns'
 const signed = (v) => (v < 0 ? '−' : '+') + Math.abs(v)
 
+export const perks = (b, tuning) => [
+  b.victory && tuning.moonPoints && `Worth ${tuning.moonPoints + tuning.scorePerWonder} points`,
+  b.yield && plus(b.yield),
+  b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).join(', '),
+  b.convert?.map((v, i) => v ? `${v}% of production becomes ${yieldNames[i]}, turn after turn` : '').filter(Boolean).join(', '),
+  b.housing && `+${b.housing} room for citizens`,
+  b.defence && `+${b.defence} city defence, the city can shoot`,
+  b.level && `new soldiers start at level ${b.level}`,
+  b.waterFood && `+${b.waterFood} food on worked water`,
+  b.builderCharges && `builders work ${b.builderCharges} more tile`,
+  b.growth && `cities grow ${b.growth}% faster`,
+  b.homeDefence && `+${b.homeDefence} defence in your land`,
+].filter(Boolean).join('; ')
+
+export const role = (u, spearEdge) => ({
+  civil: u.name === 'Settler' ? 'Founds a city. Costs the city 1 citizen.' : 'Improves your tiles.',
+  scout: 'Sees far. Walks past enemy soldiers.',
+  melee: 'Front line: takes ground and cities.',
+  spear: `+${spearEdge} strength against mounted.`,
+  mounted: 'Fast, slips past enemies, can move on after attacking.',
+  ranged: `Shoots ${u.range} tiles, takes no return damage. Weaker against cities; walls halve the damage.`,
+  siege: 'City breaker: full damage to walls, weak against units.',
+})[u.class]
+
 export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick, way, fine, word, levelsUp }) => {
   const line = (text) => fill('tip-line', { text })
   const bad = (text) => fill('tip-bad', { text })
   const yields = (values) => values.map((v, i) => v ? fill('tip-yield', { i, icon: fill('icon', { name: yieldNames[i] }), sign: v > 0 ? '' : '−', value: Math.abs(v), name: yieldNames[i] }) : '').join('')
-  const levels = [rules.tuning.level1 ?? 15, rules.tuning.level2 ?? 45, rules.tuning.level3 ?? 90]
-  const spearEdge = rules.tuning.spearEdge ?? 8
+  const levels = [rules.tuning.level1, rules.tuning.level2, rules.tuning.level3]
+  const spearEdge = rules.tuning.spearEdge
   const card = document.getElementById('tip')
 
   let now = null, wait = 0, rest = 0, press = 0, held = false, deep = false, keys = false, from = null
@@ -25,30 +51,6 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   const known = (name) => !name || state().techs.includes(rules.techs.findIndex((t) => t.name === name))
   const itemName = (i) => i >= 100 ? rules.buildings[i - 100].name : rules.units[i].name
 
-  const perks = (b) => [
-    b.victory && rules.tuning.moonPoints && `Worth ${rules.tuning.moonPoints + rules.tuning.scorePerWonder} points`,
-    b.yield && plus(b.yield),
-    b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).join(', '),
-    b.convert?.map((v, i) => v ? `${v}% of production becomes ${yieldNames[i]}, turn after turn` : '').filter(Boolean).join(', '),
-    b.housing && `+${b.housing} room for citizens`,
-    b.defence && `+${b.defence} city defence, the city can shoot`,
-    b.level && `new soldiers start at level ${b.level}`,
-    b.waterFood && `+${b.waterFood} food on worked water`,
-    b.builderCharges && `builders work ${b.builderCharges} more tile`,
-    b.growth && `cities grow ${b.growth}% faster`,
-    b.homeDefence && `+${b.homeDefence} defence in your land`,
-  ].filter(Boolean).join('; ')
-
-  const role = (u) => ({
-    civil: u.name === 'Settler' ? 'Founds a city. Costs the city 1 citizen.' : 'Improves your tiles.',
-    scout: 'Sees far. Walks past enemy soldiers.',
-    melee: 'Front line: takes ground and cities.',
-    spear: `+${spearEdge} strength against mounted.`,
-    mounted: 'Fast, slips past enemies, can move on after attacking.',
-    ranged: `Shoots ${u.range} tiles, takes no return damage. Half damage to cities.`,
-    siege: 'City breaker: most damage to cities.',
-  })[u.class]
-
   const unlocks = (name) => [
     ...rules.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine()) && !rules.units.some((o) => o.nation === mine() && o.replaces === u.name)).map((u) => u.name),
     ...rules.buildings.filter((b) => b.tech === name).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
@@ -57,7 +59,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   ]
 
   const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvement && (t.resource >= 0 ? rules.resources[t.resource].improvement === i.name
-    : i.name === 'Farm' ? !t.hills && !t.feature && (t.terrain === 3 || t.terrain === 4 || t.terrain === 5 && t.river >= 0)
+    : i.name === 'Farm' ? !t.hills && (!t.feature || t.feature === 5) && (t.terrain === 3 || t.terrain === 4 || t.terrain === 5 && t.river >= 0)
       : i.nation ? i.nation === mine() && !t.feature && (i.border || !t.hills)
       : i.name === 'Mine' ? t.hills && !t.feature : i.name === 'Lumber Mill' && t.feature === 1))
 
@@ -95,7 +97,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const k = rules.units[u.type], own = u.owner === 0
     const strength = k.strength ? k.ranged ? `strength ${k.strength}, ranged ${k.ranged}` : `strength ${k.strength}` : 'defenceless'
     const lines = [line(`${u.health < 100 ? bad(`${u.health} health`) + ', ' : ''}${strength}${own && word(u) !== `${u.moves} of ${u.move ?? k.move} moves left` ? `, ${u.moves} of ${u.move ?? k.move} moves` : ''}`)]
-    if (own) lines.push(line(`${word(u)}${k.name === 'Builder' ? `, ${u.charges} jobs left` : ''}`))
+    if (own) lines.push(line(`${word(u)}${k.name === 'Builder' ? `, ${u.charges} ${u.charges === 1 ? 'job' : 'jobs'} left` : ''}`))
     if (u.owner === state().nations.length) lines.push(line('Raiders belong to no nation and attack anyone they meet.'))
     const more = [role(k)]
     if (k.class !== 'civil' && u.level) more.push(`Level ${u.level} (+${u.level * rules.tuning.levelStrength} strength)${own && u.level < 3 ? `, next at ${levels[u.level]} experience (has ${u.xp})` : ''}`)
@@ -150,10 +152,10 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     if (!cities.length) lines.push(line('No city yet. Found one with your Settler.'))
     if (s.weary) lines.push(bad(`War weariness: −${s.weary}% in every city`))
     if (kind === 'gold') {
-      const units = s.units.filter((u) => u.owner === 0).length, free = rules.tuning.freeUnits + rules.tuning.freeUnitsPerCity * cities.length
+      const units = s.units.filter((u) => u.owner === 0).length
       const off = (s.civics?.slots ?? []).flatMap(([, card]) => rules.cards[card]?.effects ?? []).reduce((sum, e) => sum + (e.does === 'freeUnits' ? e.amount : 0), 0)
-      const cost = rules.tuning.civRules ? s.units.filter((u) => u.owner === 0).reduce((sum, u) => sum + Math.max(0, (rules.units[u.type].upkeep ?? 0) - off), 0) : Math.max(0, units - free)
-      lines.push(fill(cost ? 'tip-bad-line' : 'tip-line', { text: `${cost ? '−' + cost : 'No'} unit pay (${units} unit${units === 1 ? '' : 's'}${rules.tuning.civRules ? '' : `, ${free} free`})` }))
+      const cost = s.units.filter((u) => u.owner === 0).reduce((sum, u) => sum + Math.max(0, (rules.units[u.type].upkeep ?? 0) - off), 0)
+      lines.push(fill(cost ? 'tip-bad-line' : 'tip-line', { text: `${cost ? '−' + cost : 'No'} unit pay (${units} unit${units === 1 ? '' : 's'})` }))
       return { title: `Gold ${s.gold}, ${signed(s.income)} a turn`, lines, more: ['Each city shows its gold after paying for buildings. Gold buys production and upgrades.'] }
     }
     if (kind === 'culture') return { title: `Culture +${s.culture} a turn`, lines, more: [`Grows city borders. ${rules.tuning.culturePerPoint} culture = 1 point.`] }
@@ -182,20 +184,20 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   const item = (i) => {
     const c = sel()?.kind === 'city' && state().cities.find((x) => x.id === sel().id)
     const option = c && c.options?.find(([n]) => n === i)
-    const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - c.stock, c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
+    const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
     if (i >= 100) {
       const b = rules.buildings[i - 100]
-      return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [time, line(perks(b))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`] }
+      return { title: `${rules.nations[state().nations[0].type].own === b.name ? rules.nations[state().nations[0].type].ownName : b.name}${b.wonder ? ', wonder' : ''}`, lines: [time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`] }
     }
     const u = rules.units[i]
     const facts = u.strength ? `Strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves` : `${u.move} moves`
     const next = rules.units.find((x) => x.nation === mine() && x.replaces === u.upgrade)?.name ?? u.upgrade
-    return { title: u.name, lines: [time, line(role(u)), line(facts)], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && `Needs ${u.resource}`] }
+    return { title: u.name, lines: [time, line(role(u, spearEdge)), line(facts)], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && `Needs ${u.resource}`] }
   }
 
   const nation = (type) => {
     const n = rules.nations[type]
-    const own = rules.units.filter((u) => u.nation === n.name).map((u) => line(`${u.name} replaces ${u.replaces} (${u.tech})`))
+    const own = rules.units.filter((u) => u.nation === n.name).map((u) => line(`${u.replaces ? `${u.name} replaces ${u.replaces}` : `Only they build the ${u.name}`} (${u.tech ?? 'from the start'})`))
     return { title: n.name, lines: [line(n.text), ...own], more: [] }
   }
 
@@ -232,8 +234,22 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'] }
   const order = (verb) => chores[verb] ? { title: chores[verb][0], lines: [line(chores[verb][1])], more: [] } : ({ title: { found: 'Found city', fortify: 'Fortify', skip: 'Skip turn', sleep: 'Sleep, heal or wake', explore: 'Explore', upgrade: 'Upgrade' }[verb], lines: [line(`Key: ${{ found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'R', upgrade: 'U' }[verb]}`)], more: [] })
 
+  const term = (code) => {
+    const kind = Math.floor(code / 100) % 10, resource = kind === 2 ? rules.resources[code % 100] : null, span = rules.tuning.friendTurns
+    const [title, text] = [
+      ['Gold', 'Moves from one treasury to the other when the deal is agreed.'],
+      ['Gold a turn', `Paid every turn for ${span} turns. It ends early if the payer cannot pay.`],
+      [resource?.name, `${resource?.kind === 'luxury' ? 'A luxury: it pleases the cities of the side that gets it.' : 'A strategic resource: the side that gets it can build what needs it.'} It lasts ${span} turns.`],
+      ['Open borders', `The other side's units may cross this land for ${rules.tuning.openTurns} turns.`],
+      ['Friendship', `${span} turns in which neither side goes to war with the other.`],
+      ['Peace', 'The war ends at once and a truce holds.'],
+      ['A town', 'The town passes to the other side as part of the peace.'],
+    ][kind]
+    return { title, lines: [line(text)], more: [] }
+  }
+
   const label = (el) => ({ title: el.querySelector('span').innerHTML, lines: el.dataset.why ? [bad(el.dataset.why)] : [], more: [] })
-  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label }
+  const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label, term }
 
   const area = (hex) => {
     const [x, y] = place(hex, .2), next = place(hex + 1, .2)
@@ -302,7 +318,21 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     show(kind, fight || kind === 'tile' ? hex : (town ?? them).id, x, y, area(hex), delay)
   }
 
-  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon)'
+  const entry = ({ kind, id }) => {
+    const building = (i) => `${rules.buildings[i].wonder ? 'Wonders' : 'Buildings'}:${i}`
+    const land = (t) => t.resource >= 0 ? `Resources:${t.resource}` : `Land:${t.improvement >= 0 ? t.improvement : rules.improvements.length + (t.feature ? t.feature : rules.features.length + t.terrain)}`
+    const of = {
+      tech: () => `Technologies:${id}`,
+      item: () => id >= 100 ? building(id - 100) : `Units:${id}`,
+      unit: () => `Units:${state().units.find((u) => u.id === id)?.type}`,
+      nation: () => `Nations:${id}`,
+      rival: () => `Nations:${state().nations[id]?.type}`,
+      tile: () => land(tiles()[id]),
+    }
+    return of[kind]?.()
+  }
+
+  const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term]'
 
   const read = (el) => {
     const d = el.dataset
@@ -313,6 +343,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       return [c ? 'city' : 'unit', id]
     }
     if (el.id === 'sound') return ['speaker', 0]
+    if (d.act === 'term') return ['term', +d.b]
     if (el.id === 'main') return el.querySelector('small') ? ['next', 0] : fine() ? ['main', 0] : null
     if (el.matches('.orders button')) return !fine() ? ['label', el] : ['found', 'fortify', 'skip', 'sleep', 'explore', 'upgrade', 'clear', 'harvest', 'plant'].includes(d.verb) ? ['order', d.verb] : null
     if (el.id === 'nations-button') return ['winning', el.querySelector('.near') ? 1 : 0]
@@ -357,6 +388,12 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       }
       deep = true
       if (now) put()
+      press = setTimeout(() => {
+        const at = now && entry(now)
+        if (!at) return
+        hide()
+        openPedia(at)
+      }, look.press * 2)
     }, look.press)
     const drop = () => {
       clearTimeout(press)
@@ -397,6 +434,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     hide,
     moved: () => { if (!from || from.dataset.key) hide() },
     held: () => held,
+    entry: () => card.matches(':popover-open') && now ? entry(now) : undefined,
     map: (hex, e) => {
       if (e.pointerType !== 'mouse' || e.target.closest?.('[data-key]')) return
       if (hex < 0) return hide()

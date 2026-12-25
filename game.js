@@ -86,8 +86,9 @@ else {
     $("home-multi").hidden = false;
     pairing(alive.pair);
   }
-  await openHome();
-  if (state.turn === 1 && !state.cities.length) {
+  const fresh = state.turn === 1 && !state.cities.length;
+  if (!sessionStorage.playing || fresh) await openHome();
+  if (fresh) {
     game.hint = null;
     draw();
   }

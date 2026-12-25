@@ -1,7 +1,8 @@
-import { drawMarks, drawPick, drawSide } from './hud.js'
+import { draw, drawMarks, drawPick, drawSide } from './hud.js'
 import { queue, say } from './link.js'
 import { endMoment } from './moments.js'
 import { $, fill, fine, game, idle, inTurns, itemName, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
+import { afloat, canSea, openTile } from './sea.js'
 import { barsCity, buildSites, drawHover, drawNews, errand, freeTiles, minorAt, pending } from './panels.js'
 import { hasEnded, openEnd, otherName, pairWait } from './screens.js'
 import { culture, fits, openGovernment, openResearch, turnsToLearn } from './tree.js'
@@ -23,7 +24,7 @@ export const threatened = () => {
   return under.filter((d) => !game.warned.has(d.key) && !game.warned.has(`${d.key}:${game.state.turn}`))
 }
 
-export const asks = (u) => idle(u) && !useless(u) && !game.passed.has(`next${u.id}:${game.state.turn}`) && (!game.passed.has(`moved${u.id}:${game.state.turn}`) || !!u.targets?.length || !!u.improve?.length)
+export const asks = (u) => idle(u) && !useless(u) && !u.exploring && !!(u.reach?.length || u.targets?.length || u.improve?.length || u.found) && !game.passed.has(`next${u.id}:${game.state.turn}`) && (!game.passed.has(`moved${u.id}:${game.state.turn}`) || !!u.targets?.length || !!u.improve?.length)
 
 export const useless = (u) => {
   const { name } = game.rules.units[u.type]
@@ -71,21 +72,22 @@ export const nextStep = () => {
     const sel = { kind: 'unit', id: unit.id, type: unit.type, owner: 0 }
     const kind = game.rules.units[unit.type]
     if (unit.id !== selectedUnit()?.id) return { label: unit.improve?.length || !['civil', 'scout'].includes(kind.class) ? 'Unit needs orders' : unit.found ? 'Settle or move' : errand(unit) >= 0 ? kind.name === 'Builder' ? 'Go to build' : 'Go to a city place' : `Move ${kind.name}`, sel, hex: unit.hex, run: () => choose(sel, unit.hex) }
-    if (unit.found) return { label: 'Found city', sel, hex: unit.hex, run: () => say([verbs.found, unit.id, 0]) }
+    if (unit.found && !afloat(unit.hex)) return { label: 'Found city', sel, hex: unit.hex, run: () => say([verbs.found, unit.id, 0]) }
     if (kind.name === 'Builder' && unit.improve?.length === 1) return { label: `Build ${game.rules.improvements[unit.improve[0]].name.toLowerCase()}`, sel, hex: unit.hex, run: () => say([verbs.improve, unit.id, unit.improve[0]]) }
     const site = errand(unit)
-    if (site >= 0 && !game.passed.has(`sent${unit.id}:${s.turn}`)) return { label: kind.name === 'Builder' ? 'Go to build' : 'Go to a city place', sel, hex: unit.hex, run: () => {
-      game.passed.add(`sent${unit.id}:${s.turn}`)
+    if (site >= 0 && !game.passed.has(`sent${unit.id}:${s.turn}:${site}`)) return { label: kind.name === 'Builder' ? 'Go to build' : 'Go to a city place', sel, hex: unit.hex, run: () => {
+      game.passed.add(`sent${unit.id}:${s.turn}:${site}`)
       say(['go', unit.id, site])
     } }
     if (!unit.targets?.length && !['civil', 'scout'].includes(kind.class)) {
       if (unit.health < 100 && unit.canSleep) return { label: 'Rest until healed', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
-      if (game.tiles[unit.hex]?.owner === 0) return { label: 'Fortify', sel, hex: unit.hex, run: () => say([verbs.fortify, unit.id, 0]) }
+      if (!afloat(unit.hex) && game.tiles[unit.hex]?.owner === 0) return { label: 'Fortify', sel, hex: unit.hex, run: () => say([verbs.fortify, unit.id, 0]) }
     }
     const other = waiting[(waiting.indexOf(unit) + 1) % waiting.length]
+    if (other === unit) return { label: 'Skip turn', sel, hex: unit.hex, run: () => say([verbs.skip, unit.id, 0]) }
     return { label: 'Next unit', sel, hex: unit.hex, run: () => {
       game.passed.add(`next${unit.id}:${s.turn}`)
-      choose(other === unit ? null : { kind: 'unit', id: other.id, type: other.type, owner: 0 }, other === unit ? -1 : other.hex)
+      choose({ kind: 'unit', id: other.id, type: other.type, owner: 0 }, other.hex)
     } }
   }
   const gun = striking()[0]
@@ -168,9 +170,10 @@ export const coming = () => {
 
 export const neighbours = (hex) => game.world.adjacent[hex] ?? []
 
-export const stepCost = (hex) => {
+export const stepCost = (hex, from = -1) => {
   const t = game.tiles[hex]
-  return t && (t.hills || t.feature > 0 && t.feature < 4) ? 2 : 1
+  if (from >= 0 && afloat(from) !== afloat(hex)) return 99
+  return t && !afloat(hex) && (t.hills || t.feature > 0 && t.feature < 4) ? 2 : 1
 }
 
 export const foeAt = (hex) => {
@@ -181,20 +184,20 @@ export const foeAt = (hex) => {
 export const goalOf = (unit, hex) => {
   const tile = game.tiles[hex], foe = foeAt(hex)
   if (!tile || hex === unit.hex) return -1
-  if (foe === undefined) return water.includes(tile.terrain) ? -1 : hex
+  if (foe === undefined) return openTile(tile.terrain) ? hex : -1
   const open = game.rules.units[unit.type].class !== 'civil' && (foe === game.state.nations.length || game.state.nations[foe].war)
   return open ? freeNextTo(hex, unit.hex)?.hex ?? -1 : -1
 }
 
 export const turnsAlong = (unit, path) => {
-  const move = unit.move ?? game.rules.units[unit.type].move
+  const move = afloat(unit.hex) ? game.rules.tuning.seaMove ?? 3 : unit.move ?? game.rules.units[unit.type].move
   let turns = unit.moves ? 0 : 1, left = unit.moves || move
-  for (const hex of path.slice(1)) {
+  for (let i = 1; i < path.length; ++i) {
     if (!left) {
       turns++
-      left = move
+      left = afloat(path[i - 1]) ? game.rules.tuning.seaMove ?? 3 : move
     }
-    left = Math.max(0, left - stepCost(hex))
+    left = Math.max(0, left - stepCost(path[i], path[i - 1]))
   }
   return turns
 }
@@ -207,7 +210,8 @@ export const wayTo = (hex) => {
   const goal = goalOf(unit, hex)
   const path = goal < 0 ? [] : route(unit.hex, goal)
   if (path.length < 2) return ''
-  return `${game.aim >= 0 ? 'Enter' : fine.matches ? 'Right-click' : 'Tap'} to move: ${arrival(turnsAlong(unit, path))}.`
+  const shore = afloat(path[0]) !== afloat(path[1])
+  return `${game.aim >= 0 ? 'Enter' : fine.matches ? 'Right-click' : 'Tap'} to move: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
 }
 
 export const plot = () => {
@@ -254,10 +258,9 @@ export const route = (from, to) => {
     const at = open.pop()
     if (at === undefined) break
     for (const hex of neighbours(at)) {
-      if (back.has(hex) || water.includes(game.tiles[hex]?.terrain)) continue
+      if (back.has(hex) || !openTile(game.tiles[hex]?.terrain)) continue
       back.set(hex, at)
-      // A blocked cell can be the destination, never an intermediate step.
-      if (!barred.has(hex)) open.push(hex)
+      if (!barred.has(hex) || hex === to) open.push(hex)
     }
   }
   const path = [to]
@@ -286,6 +289,7 @@ export const leave = () => {
 
 export const choose = (sel, hex) => {
   game.queuing = undefined
+  if (sel?.kind !== 'city' || sel.id !== game.manage) game.manage = -1
   if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? `select ${game.rules.units[game.state.units.find((u) => u.id === sel.id)?.type]?.name}` : 'select')
   const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
   if (left && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
@@ -300,8 +304,15 @@ export const choose = (sel, hex) => {
   drawPick()
 }
 
+const keepCitizen = (hex) => {
+  if (!game.state.ending && game.tiles[hex]?.city === game.sel.id && selectedCity()?.hex !== hex) return say([verbs.citizen, game.sel.id, hex])
+  game.manage = -1
+  draw()
+}
+
 export const select = (hex, key) => {
   if (hex < 0) return choose(null, -1)
+  if (!key && game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   const here = [
     ...game.state.units.filter((u) => u.hex === hex).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: u.owner })),
     ...game.state.cities.filter((c) => c.hex === hex).map((c) => ({ kind: 'city', id: c.id, owner: c.owner })),
@@ -337,7 +348,8 @@ export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
     const goal = freeNextTo(hex, unit.hex)
     return goal ? say(['go', unit.id, goal.hex]) : refuse('No free tile next to it.')
   }
-  if (water.includes(tile.terrain)) return refuse(game.rules.terrains[tile.terrain].name === 'Mountains' ? 'Units cannot cross mountains.' : 'Units cannot cross water.')
+  if (tile.terrain === 8) return refuse('Units cannot cross mountains.')
+  if (water.includes(tile.terrain) && !canSea(tile.terrain)) return refuse(tile.terrain === 0 ? 'The open sea needs Astronomy' : 'Your people need Sailing to cross water')
   if (gap(unit.hex, hex) < 1.8 && units.some((u) => (game.rules.units[u.type].class === 'civil') === (kind.class === 'civil'))) return refuse('Another of your units stands there.')
   say(['go', unit.id, hex])
 }
@@ -396,6 +408,7 @@ export const tap = (hex, key) => {
     const u = key[0] === 'u' && game.state.units.find((x) => x.id === id)
     return choose(u ? { kind: 'unit', id, type: u.type, owner: u.owner } : { kind: 'city', id }, -1)
   }
+  if (game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? leave() : choose({ kind: 'tile', hex }, -1)
   if (['offer', 'land'].includes(game.sel?.kind) && !game.state.ending) {
     const land = game.sel.kind === 'land'
@@ -412,7 +425,8 @@ export const tap = (hex, key) => {
     const goal = freeNextTo(hex, unit.hex)
     if (goal && gap(unit.hex, hex) > 1.8) return walk(['go', unit.id, goal.hex])
   }
-  if (mine && !units.length && !town && !water.includes(known?.terrain) && hex !== unit.hex) return walk(['go', unit.id, hex])
+  if (mine && !units.length && !town && known && hex !== unit.hex && (!water.includes(known.terrain) || canSea(known.terrain))) return walk(['go', unit.id, hex])
+  if (mine && known && hex !== unit.hex && water.includes(known.terrain)) return order(hex)
   if (game.sel) return leave()
   choose(known ? { kind: 'tile', hex } : null, -1)
 }

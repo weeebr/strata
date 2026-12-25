@@ -1,0 +1,99 @@
+import { orchestra, scenes, theme, war } from './sound-score.js'
+
+export const beats = (line) => line.split(' ').reduce((sum, word) => sum + +(word.split(':')[1] ?? 1), 0)
+
+export const written = (lines, t, beat) => {
+  const events = []
+  for (const name in lines) {
+    const inst = name.split('.')[0]
+    let at = 0, vel = .6, usual = 1, last = null
+    for (const word of lines[name].split(' ')) {
+      if (word[0] === '@') vel = +word.slice(1)
+      else if (word[0] === '%') usual = +word.slice(1)
+      else {
+        const [, notes, roll, given, swell] = word.match(/^([^:~^]+)(?:~([\d.]+))?(?::([\d.]+))?(\^)?$/)
+        const length = +(roll ?? given ?? usual)
+        const slurs = orchestra[inst].shape && !roll && !notes.includes('+') && notes !== 'r'
+        let held = null
+        if (notes !== 'r') for (const pitch of notes.split('+')) {
+          const midi = pitch === 'x' ? 0 : 12 * (+pitch.slice(-1) + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[pitch[0]] + (pitch[1] === '#' ? 1 : 0)
+          if (roll) for (let s = 0; s < length * beat; s += .085) events.push([t + at * beat + s + Math.random() * .012, inst, midi, .1, vel * (.25 + .5 * s / length / beat) * (.85 + Math.random() * .3)])
+          else {
+            const from = slurs && last && last[2] !== midi ? last[2] : undefined
+            if (from !== undefined) last[7] = true
+            events.push(held = [t + at * beat + Math.random() * .012, inst, midi, length * beat, vel, !!swell, from])
+          }
+        }
+        at += length
+        last = slurs ? held : null
+      }
+    }
+  }
+  return events.sort((a, b) => a[0] - b[0])
+}
+
+export const harmony = (n, total) => {
+  const bar = total / n.chords.length
+  return [0, 1].map((voice) => n.chords.map((chord) => `${chord.split(' ')[voice]}:${bar}`).join(' '))
+}
+
+export const compose = (kind, { n, count, weights, era, theirs, racing }) => {
+  const scene = scenes[kind.slice(4)]
+  if (kind.startsWith('bed ') && scene) return { beat: scene.beat, lines: [scene.lines, ...scene.else ?? []][count % (1 + (scene.else?.length ?? 0))] }
+  if (kind === 'theme') return theme
+  if (kind === 'war') {
+    const lines = { ...war.lines, ...[
+      {},
+      { brass: 'r', choir: 'r', horns: '@.65 D4:1.5 E4:.5 F4:2 r:4 A#3:1.5 C4:.5 D4:2 r:4 G4:2 F4:2 E4:2 D4:2 r:2 C#4:2 E4:4^', cellos: '@.5 r:16 D3:4 D#3:4 D3:4 C#3:4' },
+      { horns: 'r', trumpets: 'r:6 @.55 A4:.5 A4:.5 D5:3 r:6 @.6 A#4:.5 A#4:.5 D#5:3 r:6 @.65 A4:.5 A4:.5 C#5:3', timpani: '@.55 D2 r:7 D2 r:7 A1 r:7 @.7 D2~2' },
+      { horns: 'r', violins: '@.4 D5:4^ D#5:4 D5:4^ C#5:4 D5:4^ F5:4 E5:4^ C#5:4' },
+    ][count % 4] }
+    return { beat: war.beat, lines: weights.war > .8 ? lines : { ...lines, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
+  }
+  const phrase = count % 2 ? n.answer : n.motif
+  const total = beats(phrase), bar = total / n.chords.length
+  const [floor, pad] = harmony(n, total)
+  if (kind === 'after') return { beat: 2, lines: { basses: `@.18 ${floor}`, cellos: `@.22 ${pad}` } }
+  if (kind === 'relief') {
+    const low = Math.min(...n.motif.match(/\d(?=[:+ ]|$)/g))
+    return { beat: 19 / beats(n.motif), lines: { basses: `@.35 ${floor}`, reed: `@.95 ${n.motif.replace(/([A-G]#?)(\d)/g, (_, name, octave) => name + (+octave - low + 3))}` } }
+  }
+  if (kind === 'rivalry') return { beat: .75, lines: {
+    spicc: `@.4 ${'D2 D2 A2 D2 '.repeat(2)}${'D#2 D#2 A#2 D#2 '.repeat(1)}C#2 C#2 A2 C#2`,
+    basses: '@.3 D2:8 D#2:4 C#2:4',
+    muted: count % 2 ? 'r:2 @.55 A3:3^ A#3:1 A3:2 r:2 D#3+A#3:3^ C#3+A3:3' : 'r:4 @.55 D3+F3:4^ D#3+G3:4^ C#3+E3:4',
+    ...count % 3 === 1 && { timpani: 'r:8 @.3 D2~2 r:4 @.45 A1:2' },
+    ...count % 3 === 2 && { cellos: 'r:4 @.35 D3:2 F3:2 D#3:4^ E3:4' },
+  } }
+  if (kind === 'race') {
+    const mine = beats(n.motif), long = mine + beats(theirs.motif), step = long / 4
+    return { beat: Math.max(.5, .55 - .01 * racing), lines: {
+      spicc: `@.5 %.5 ${Array.from({ length: Math.ceil(long * 2) }, (_, i) => ['D3', 'E3', 'F3', 'G3', 'A3'][Math.min(4, Math.floor(i / long / 2 * 5))]).join(' ')}`,
+      basses: `@.4 D2:${step} D#2:${step} F2:${step} G2:${step}`,
+      choir: `@.3 D3+A3:${step}^ @.4 D#3+A#3:${step}^ @.5 F3+C4:${step}^ @.6 G3+D4:${step}^`,
+      violins: `@.55 ${n.motif}`,
+      horns: `r:${mine} @.65 ${theirs.motif}`,
+      timpani: Array.from({ length: Math.floor(long / 2) }, (_, i) => `@${(.25 + .25 * i / long * 2).toFixed(2)} D2 A2`).join(' '),
+    } }
+  }
+  if (kind === 'opening') return { beat: n.beat * 1.25, lines: { basses: `@.35 ${floor}`, cellos: `@.3 ${pad}`, [count % 4 < 2 ? n.lead : n.second]: `@.5 ${phrase}`, harp: `r:${total - 3} %.33 @.35 D3 A3 D4 F#4:2` } }
+  const lead = [n.lead, 'violins', n.second][count % 3]
+  const harp = n.chords.map((chord) => {
+    const [low, high] = chord.split(' ')
+    const tones = [low.replace(/\d/, (o) => +o + 1), ...high.split('+')]
+    return Array.from({ length: Math.round(bar * 2) }, (_, i) => `${tones[[0, 1, 2, 1][i % 4] % tones.length]}:.5`).join(' ')
+  }).join(' ')
+  const stage = Math.min(3, era >> 1)
+  const pulse = n.pulse && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') }
+  const run = harp.replace(/:\.5/g, ':.25')
+  const late = era > 6 && [
+    { basses: `@.4 ${floor}`, cellos: `@.35 ${pad}`, [lead]: `@.55 ${phrase}`, [`${n.second}.2`]: `r:${bar} @.35 ${phrase}`, harp: `@.3 ${run} ${run}`, ...pulse },
+    { basses: `@.35 ${floor}`, choir: `@.35 ${pad}`, 'violins.3': `@.25 ${pad}`, [lead]: `r:${bar} @.5 ${phrase}`, harp: `@.25 ${harp}`, metal: `@.15 r:${total - 1} x` },
+  ][era - 7]
+  return { beat: n.beat, lines: late ? { ...late, ...count % 4 === 3 && { [lead]: 'r' } } : [
+    { basses: `@.2 ${floor}`, [lead]: `@.6 ${phrase}` },
+    { basses: `@.4 ${floor}`, cellos: `@.38 ${pad}`, [lead]: `@.6 ${phrase}`, ...count % 2 && { harp: `@.35 ${harp}` } },
+    { basses: `@.4 ${floor}`, cellos: `@.4 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.4 ${phrase}`, 'horns.4': `@.3 ${pad}`, harp: `@.35 ${harp}`, ...pulse },
+    { basses: `@.45 ${floor}`, cellos: `@.45 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.45 ${phrase}`, 'violins.3': `@.5 ${phrase}`, 'horns.4': `@.35 ${pad}`, brass: `@.3 ${floor}`, choir: `@.25 ${pad}`, harp: `@.35 ${harp}`, timpani: `@.3 D2 r:${total - 3} @.2 A2~2`, ...pulse },
+  ][stage] }
+}

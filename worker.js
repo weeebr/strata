@@ -2,12 +2,12 @@ import { boot } from './engine.js'
 import { createHost } from './host.js'
 
 const openStore = (name) => new Promise((done, fail) => {
-  const request = indexedDB.open(name, 2)
+  const request = indexedDB.open(name, 1)
   request.onupgradeneeded = () => {
     const database = request.result
-    if (!database.objectStoreNames.contains('runs')) database.createObjectStore('runs')
-    if (!database.objectStoreNames.contains('files')) database.createObjectStore('files')
-    if (!database.objectStoreNames.contains('commands')) database.createObjectStore('commands')
+    database.createObjectStore('runs')
+    database.createObjectStore('files')
+    database.createObjectStore('commands')
   }
   request.onerror = () => fail(request.error)
   request.onsuccess = () => {
@@ -41,7 +41,7 @@ const fetched = async (name) => {
 const host = (async () => {
   const [data, rules] = await Promise.all([fetched('strata.wasm').then((r) => r.arrayBuffer()), fetched('rules.json').then((r) => r.text())])
   const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
-  const store = await openStore(`strata-v2-${program}-${digest}`)
+  const store = await openStore(`strata-3-${program}-${digest}`)
   return createHost({ store, open: () => boot(module), program, rules, digest })
 })()
 

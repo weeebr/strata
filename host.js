@@ -16,10 +16,10 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
   let current = null, unheard = []
   const compatible = (setup) => setup?.format === format && setup.program === program && setup.rules === digest
+  const updated = 'The game was updated. Your last game belongs to the older version and cannot be continued, so this is a new one.'
   const runs = async () => (await store.all('runs')).filter((run) => compatible(run.setup)).sort((a, b) => b.used - a.used)
   const hydrate = async (run) => {
     if (!run) return run
-    if (Array.isArray(run.commands)) return { ...run, saved: run.commands.length }
     const commands = []
     for (let i = 0; i < (run.count ?? 0); i++) {
       const command = await store.get('commands', `${run.id}:${i}`)
@@ -57,7 +57,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     const { id, setup, commands } = run
     run.used = Date.now()
     const row = run.saved == null ? await store.get('runs', id) : null
-    const from = run.saved ?? (Array.isArray(row?.commands) ? 0 : row?.count ?? 0)
+    const from = run.saved ?? row?.count ?? 0
     for (let i = from; i < commands.length; i++) await store.put('commands', `${id}:${i}`, commands[i])
     run.saved = commands.length
     return store.put('runs', id, { id, setup, used: run.used, count: commands.length, last: commands.at(-1) ?? null })
@@ -95,6 +95,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
 
   const resumeLast = async (alone) => {
     const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !(alone && setup.two))
+    if (last && !saved.some((entry) => entry.id === last) && !compatible((await store.get('runs', last))?.setup ?? { format, program, rules: digest })) missed.push([16, -1, 0, updated])
     const run = await hydrate(saved.find((entry) => entry.id === last) ?? saved[0])
     if (run) {
       await replay(run)
@@ -145,7 +146,9 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     }
     unheard = []
     if ((body.run ?? current.id) !== current.id) {
-      missed.push([16, -1, 0, 'Another window switched to a different run. Your command was not applied.'])
+      const old = (await store.get('runs', String(body.run)))?.setup
+      if (!old || compatible(old)) missed.push([16, -1, 0, 'Another window switched to a different run. Your command was not applied.'])
+      else if (!missed.some((entry) => entry[3] === updated)) missed.push([16, -1, 0, updated])
       return look()
     }
     if (body.rev != null && body.rev !== revOf(current)) {

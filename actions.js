@@ -6,7 +6,9 @@ import { endMoment, showMoment, soundOn, wake } from './moments.js'
 import { $, beside, game, inTurns, nationName, selectedCity, selectedUnit, sound, still, tips, verbs } from './page.js'
 import { drawHint, drawNews } from './panels.js'
 import { choose, nextIdle, note } from './play.js'
+import { drawLeader, openLeader } from './leader.js'
 import { confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
+import { drawDeal } from './deal.js'
 import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch } from './tree.js'
 
 export const actions = {
@@ -78,6 +80,30 @@ export const actions = {
   },
   offer: () => choose({ kind: 'offer', id: selectedCity().id }, -1),
   land: () => choose({ kind: 'land', id: selectedCity().id }, -1),
+  deal: async ({ b }) => {
+    await say([verbs.table, +b, 0])
+    if (!game.state.table) return
+    $('nations').close()
+    $('deal').showModal()
+    drawDeal()
+  },
+  counter: async ({ b }) => {
+    const { nation, terms } = game.state.picks[+b]
+    await say([verbs.answer, +b, terms ? 1 : 0])
+    await say([verbs.table, nation, 0])
+    for (const [side, kind, what, amount] of terms ?? [[0, 5, 0, 1]]) if (game.state.table) await say([verbs.term, side * 1000 + kind * 100 + what, amount])
+    if (!game.state.table) return
+    $('deal').showModal()
+    drawDeal()
+  },
+  term: ({ b, n }) => say([verbs.term, +b, +n]),
+  dealask: () => say([verbs.deal, 0, 1]),
+  dealdo: () => say([verbs.deal, 0, 0]),
+  citizens: () => {
+    game.manage = game.manage === selectedCity().id ? -1 : selectedCity().id
+    game.full = false
+    draw()
+  },
   border: ({ b }) => say([verbs.border, game.sel.id, +b]),
   buytile: ({ b }) => say([verbs.buytile, game.sel.id, +b]),
   answer: ({ b, verb }) => say([verbs.answer, +b, +verb]),
@@ -125,7 +151,7 @@ export const actions = {
     openLog()
   },
   place: ({ b }, button) => {
-    button.closest('dialog').close()
+    for (const open of document.querySelectorAll('dialog[open]')) open.close()
     game.world.focus(+b)
   },
   research: () => openResearch(),
@@ -163,6 +189,8 @@ export const actions = {
     drawSwitches()
     drawHint()
   },
+  leader: ({ b }) => openLeader(+b),
+  denounce: ({ b }) => say([verbs.denounce, +b, 0]),
   nations: () => {
     game.way = ''
     openNations()
@@ -270,7 +298,7 @@ export const actions = {
     for (const [i, card] of had.entries()) if (card >= 0 && want[i] !== card && !await say([verbs.card, i, -1])) return
     for (const [i, card] of want.entries()) if (card >= 0 && had[i] !== card && !await say([verbs.card, i, card])) return
     game.draft = undefined
-    drawGovernment()
+    $('government').close()
   },
   cardkind: ({ b }) => {
     game.cardKind = b
@@ -292,7 +320,7 @@ export const actions = {
     if (turns) return confirmThen(`Going back to ${game.rules.governments[+b].name} means unrest for ${inTurns(turns)}.`, 'Change anyway', change)
     change()
   },
-  war: ({ b }) => confirmThen(`Declare war on ${nationName(+b)}?`, 'Declare war', () => say([verbs.war, +b, 0])),
+  war: ({ b }) => confirmThen(`Declare war on ${nationName(+b)}?`, 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b)),
   peace: ({ b }) => say([verbs.peace, +b, 0]),
   gift: ({ b }) => confirmThen(`Send ${nationName(+b)} a gift of ${game.state.nations[+b].giftPrice} gold?`, 'Send gift', () => say([verbs.give, +b, 0])),
   again: ({ b }) => {

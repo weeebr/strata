@@ -210,12 +210,12 @@ export const say = async (words, carried) => {
       try { await game.motion } finally { game.walking = false }
     }
     if (verb === 'go' && words[2] >= 0 && unit?.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex) refuse('There is no way there.')
-    const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.friend ? '' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
+    const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.friend || verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refuse' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
     sound.play(eurekas(state) > earned ? 'boost' : cue)
     const founded = verb === verbs.found && state.cities.find((c) => c.hex === unit.hex)
     if (founded) {
       game.sel = { kind: 'city', id: founded.id }
-      game.full = narrow.matches
+      game.full = false
     }
     if (verb === verbs.produce) game.full = false
     if (verb === verbs.buy || verb === verbs.buytile) {

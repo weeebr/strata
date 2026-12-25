@@ -1,0 +1,495 @@
+      #research #tree button.node .node-name {
+        font-size: 16px;
+        line-height: 1.15;
+        color: #fff8e8;
+        text-shadow: 0 1px 3px #000;
+      }
+      #research #tree button.node .node-turns {
+        font-size: 13px;
+        color: #e7dcc2;
+        text-shadow: 0 1px 3px #000;
+      }
+      #research #tree button.node .node-opens {
+        min-height: 26px;
+        gap: 5px;
+      }
+      #research #tree button.node em.node-needs {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        left: auto;
+        bottom: auto;
+        font-size: 11px;
+        color: #e7dcc2;
+        text-shadow:
+          0 1px 3px #000,
+          0 0 4px #000;
+        opacity: 1;
+      }
+      #research #tree button.node[data-state="later"] i.art {
+        filter: brightness(0.6) saturate(0.45);
+      }
+      #research #tree button.node[data-state="later"] .node-name,
+      #research #tree button.node[data-state="later"] .node-turns {
+        color: #b9bfd0;
+      }
+      #research #tree button.node[data-state="open"] {
+        box-shadow:
+          0 0 0 2px #efbf4f,
+          inset 0 0 0 1px #ffecbe59,
+          0 4px 14px #0007;
+      }
+      #research #tree button.node[data-state="studied"] {
+        box-shadow:
+          0 0 0 3px #efbf4f,
+          0 0 18px #efbf4f80;
+      }
+      #research #tree button.node[data-state="studied"] .node-turns {
+        color: #ffd778;
+      }
+      #research #tree button.node svg.node-ring {
+        display: none;
+      }
+      #research #tree button.node i.node-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 4;
+        height: 6px;
+        background: #000000b0;
+      }
+      #research #tree button.node i.node-bar i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #c99a3a, #ffd778);
+        box-shadow: 0 0 8px #efbf4f;
+      }
+      #research #tree button.node[data-state="known"] .node-turns::before {
+        content: "\2714  ";
+      }
+      #research #tree .node-opens > i:not(.medal) {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 0 1px #c9a45c;
+        background: #000000a6;
+      }
+      @media (min-width: 701px) {
+        #research #tree button.node .node-name {
+          font-size: 17px;
+        }
+        #research #tree button.node i.art {
+          background-position: center;
+        }
+      }
+      @media (max-width: 700px) {
+        #research:has(#tree) > header {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          gap: var(--s1);
+          min-height: 52px;
+          max-height: 52px;
+          padding: 0 var(--s2) 0 var(--s3);
+        }
+        #research:has(#tree) > header h2 {
+          flex: 1;
+          font-size: 20px;
+        }
+        #tree-search {
+          display: inline-grid;
+          place-items: center;
+        }
+        #research:has(#tree) > header #tree-find {
+          display: none;
+        }
+        #research.finding:has(#tree) > header #tree-find {
+          display: block;
+          flex: 1;
+          min-width: 0;
+        }
+        #research.finding:has(#tree) > header h2 {
+          display: none;
+        }
+        #research:has(#tree) > header [data-act="studying"] {
+          width: var(--tap);
+          min-width: var(--tap);
+          padding: 0;
+          font-size: 0;
+          background: var(--fill)
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23efbf4f' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.500 15h9'/%3E%3C/svg%3E")
+            center / 24px no-repeat;
+        }
+        #research #tree-tabs {
+          gap: 0;
+          padding: 0;
+          min-height: 48px;
+          background: linear-gradient(#f4eddf12, #00000040);
+          border-top: 1px solid var(--bronze);
+        }
+        #research #tree-tabs button {
+          min-height: 48px;
+          border-radius: 0;
+          font: 400 16px var(--serif);
+          background: none;
+          border-left: 1px solid #a8864a66;
+        }
+        #research #tree-eras {
+          display: none !important;
+        }
+        #research.eras #tree-eras {
+          display: flex !important;
+          flex-direction: column;
+          position: absolute;
+          left: var(--s3);
+          right: var(--s3);
+          top: 104px;
+          z-index: 5;
+          padding: var(--s2) !important;
+          background: var(--paper);
+          border: 1px solid var(--bronze);
+          border-radius: 5px;
+          box-shadow: 0 16px 40px #000a;
+        }
+        #research.eras #tree-eras button {
+          min-height: 44px;
+          border-radius: 4px;
+          font: 400 18px var(--serif);
+        }
+        #research #tree .band {
+          border: 0;
+          pointer-events: none;
+        }
+        #research #tree .band > span {
+          position: sticky;
+          display: block;
+          left: 0;
+          top: 0;
+          z-index: 3;
+          height: 52px;
+          padding: 4px 0 0;
+          border-radius: 0;
+          text-align: center;
+          font: 400 20px/1.1 var(--serif);
+          color: var(--text);
+          background: linear-gradient(var(--veil) 70%, transparent);
+          pointer-events: auto;
+          cursor: pointer;
+        }
+        #research #tree .band > span::after {
+          display: block;
+          font: italic 400 13px/1.4 var(--serif);
+          color: #d9b669;
+          background: linear-gradient(90deg, transparent, #a8864a, transparent)
+            bottom / 70% 1px no-repeat;
+          padding-bottom: 4px;
+        }
+        #research #tree .band[data-era="0"] > span::after {
+          content: "4000 to 1000 BC";
+        }
+        #research #tree .band[data-era="1"] > span::after {
+          content: "1000 BC to 500";
+        }
+        #research #tree .band[data-era="2"] > span::after {
+          content: "500 to 1400";
+        }
+        #research #tree .band[data-era="3"] > span::after {
+          content: "1400 to 1750";
+        }
+        #research #tree .band[data-era="4"] > span::after {
+          content: "1750 to 1900";
+        }
+        #research #tree .band[data-era="5"] > span::after {
+          content: "1900 to 1945";
+        }
+        #research #tree .band[data-era="6"] > span::after {
+          content: "1945 to 1990";
+        }
+        #research #tree .band[data-era="7"] > span::after {
+          content: "1990 to 2030";
+        }
+        #research #tree .band[data-era="8"] > span::after {
+          content: "2030 and on";
+        }
+      }
+      #side:has(.body.tile) {
+        right: auto;
+        width: max-content;
+        min-width: 200px;
+        max-width: min(280px, calc(100vw - 16px));
+      }
+      #nations-body article[data-nation] {
+        border: 1px solid #c9a45c;
+        border-radius: 10px;
+        background: linear-gradient(#3a2a1cf2, #1c130cf2);
+        box-shadow:
+          inset 0 0 0 3px #1c130c,
+          inset 0 0 0 4px #c9a45c4d,
+          0 6px 16px #0009;
+      }
+      #nations-body article[data-nation] .dot {
+        border: 4px solid #8a6a34;
+        border-bottom: 5px solid var(--nation);
+        border-radius: 8px;
+        box-shadow:
+          0 0 0 1px #2a1d0c,
+          0 6px 14px #000a,
+          inset 0 0 18px #000b;
+      }
+      #nations-body article[data-nation] .name b {
+        align-self: stretch;
+        padding-bottom: 2px;
+        border-bottom: 1px solid #c9a45c80;
+      }
+      #nations-body article[data-nation] > button {
+        border: 1px solid #c9a45c;
+        border-radius: 999px;
+        background: #2b2014;
+        color: #f9eed8;
+        font: 400 16px var(--serif);
+      }
+      #nations-body article[data-nation] > button:disabled {
+        border-color: #c9a45c40;
+        color: #9d917c;
+      }
+      #nations-body article[data-nation] > button[data-act="war"] {
+        background: radial-gradient(circle at 50% 0, #9a3138, #5c161c);
+      }
+      #nations-body article[data-nation] > button[data-act="war"]:disabled {
+        background: #2b2014;
+      }
+      @media (min-width: 701px) {
+        #nations-body article[data-nation] .dot {
+          width: auto;
+          height: clamp(180px, 34dvh, 340px);
+          aspect-ratio: 3 / 4;
+        }
+        #nations-body .roads > button.way::before {
+          height: min(110px, 15dvh);
+        }
+        #nations-body h3 + div {
+          margin-bottom: var(--s4);
+        }
+      }
+      #open-research .dot {
+        display: none;
+      }
+      @media (max-width: 700px) {
+        #status.panel {
+          padding: 0 var(--s2);
+        }
+        #stats {
+          gap: 8px;
+        }
+        #stats > *,
+        #stats > button.yield,
+        #stats > span:first-child,
+        #stats > button.y2 {
+          display: inline-flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 3px;
+          min-height: 44px;
+          padding: 0;
+          font-size: 16px;
+          white-space: nowrap;
+        }
+        #stats > button.y2 small {
+          display: inline;
+          align-self: center;
+          font-size: 12px;
+          line-height: 1;
+          padding-top: 3px;
+          color: var(--quiet);
+        }
+        #stats b {
+          font-size: 16px;
+          font-weight: 400;
+        }
+        #stats > span:first-child > b {
+          font-weight: 600;
+        }
+        #stats > span:first-child b > .word {
+          display: inline;
+          font-size: 16px;
+          color: inherit;
+          white-space: pre;
+        }
+        #stats > span:first-child > .word {
+          display: none;
+        }
+        #stats button.y4 small {
+          display: none;
+        }
+        #stats .icon,
+        #status #open-research > span:first-child .icon {
+          width: 17px;
+          height: 17px;
+        }
+        #status #open-research {
+          flex: 1;
+          min-width: 0;
+          height: 48px;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+          padding: 0 0 0 8px;
+        }
+        #status #open-research > span:first-child:not(:only-child) {
+          position: static;
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          font-size: 16px;
+          font-weight: 400;
+        }
+        #status #open-research > span:last-child {
+          display: flex;
+          flex: none;
+          padding: 0;
+        }
+        #open-research > span:last-child :is(.word, small) {
+          display: none;
+        }
+        #open-research .dot {
+          display: grid;
+          place-items: center;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          border: 3px solid #0000;
+          background:
+            linear-gradient(#0008, #0008) padding-box,
+            var(--art, none) center / cover padding-box,
+            conic-gradient(
+                var(--brass) calc(var(--done, 0) * 1turn),
+                #f4eddf33 0
+              )
+              border-box;
+          color: #fff;
+          font: 600 14px var(--sans);
+          font-style: normal;
+          text-shadow: 0 1px 2px #000;
+        }
+        #open-research .dot .icon {
+          width: 20px;
+          height: 20px;
+        }
+        #nations-button {
+          flex-direction: row;
+          height: 44px;
+          width: 44px;
+          min-width: 44px;
+        }
+        #nations-button .word {
+          display: none;
+        }
+      }
+      @media (max-width: 380px) {
+        #status.panel {
+          padding: 0 4px;
+        }
+        #stats {
+          gap: 5px;
+        }
+        #stats > span:first-child b > .word {
+          font-size: 12px;
+        }
+        #status #open-research {
+          padding-left: 5px;
+          gap: 2px;
+        }
+      }
+      @media (max-width: 700px) {
+        #side:has(.body.unit) .body > .facts {
+          flex-wrap: nowrap;
+          column-gap: 10px;
+          white-space: nowrap;
+        }
+        #side:has(.body.unit) .state > :is(.mark, b) {
+          display: none;
+        }
+        #side:has(.body.unit) .body > .orders {
+          justify-content: flex-start;
+          gap: 6px;
+        }
+        #side:has(.body.unit)
+          .body
+          > .orders
+          button:not([data-verb="goto"]):has(> .icon) {
+          flex: none;
+          width: 44px;
+          min-width: 44px;
+          height: 44px;
+          min-height: 44px;
+          margin: 0;
+        }
+        #side:has(.body.unit) .body > .orders button.danger:has(> .icon) {
+          margin-left: 8px;
+        }
+      }
+      @media (max-width: 380px) {
+        #side:has(.body.unit) .body > .orders {
+          gap: 2px;
+        }
+        #side:has(.body.unit) .body > .orders button.danger:has(> .icon) {
+          margin-left: 4px;
+        }
+        #side:has(.body.unit) .body > .facts {
+          column-gap: 7px;
+        }
+      }
+      @media (max-width: 700px) {
+        #side.city > .head,
+        #side.city .scroll {
+          padding-inline: 12px;
+        }
+        #side.city
+          .scroll
+          :is(.body, .pulse, .now:has(> small:only-child), h3) {
+          margin-inline: 0;
+          padding-inline: 0;
+        }
+        #side.city .scroll button.row {
+          margin-inline: 0;
+          padding-right: 0;
+        }
+        #side.city .scroll button.row:not([data-act="produce"]) {
+          padding-left: 0;
+        }
+        #side.city .scroll button.row[data-act="produce"]::before {
+          left: 0;
+        }
+        #side.city .head .yields {
+          justify-content: space-between;
+        }
+        #side.city .scroll .foot,
+        #side.city > .foot {
+          margin: 4px 12px 8px;
+        }
+        #side.city .foot button {
+          flex: 1 1 0;
+          min-width: 0;
+          min-height: 44px;
+          padding: 0;
+          font-size: 12px;
+        }
+        #side.city .option > button.price {
+          flex: none;
+          width: 64px;
+          min-width: 64px;
+          height: 48px;
+          min-height: 48px;
+          padding: 0;
+          font-size: 14px;
+        }
+      }
+      .body.minor > .k-frame {
+        flex: none;
+        height: 140px;
+      }
