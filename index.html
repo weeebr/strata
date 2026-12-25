@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <head>
+  <head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Strata</title>
@@ -63,7 +63,7 @@
     <link rel="stylesheet" href="./style-29-site.css" />
     <link rel="stylesheet" href="./style-28-end-footer.css" />
     <link rel="stylesheet" href="./style-30-menu.css" />
-    <link rel="stylesheet" href="./style-31-naturals.css" />
+    <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./style-32-roll.css" />
     <link rel="stylesheet" href="./style-scene.css" />
     <link rel="preload" as="image" href="bg-menu.webp" />
     <link rel="modulepreload" href="./game.js" />
@@ -482,20 +482,8 @@
         </div>
       </form>
     </dialog>
+    <script src="./failed.js"></script>
     <script src="web.js"></script>
-<script
-      type="module"
-      src="./game.js"
-      onerror="
-        document.getElementById('news').hidden = false;
-        document.getElementById('news').innerHTML =
-          '<li class=bad><button disabled>The game did not load. Reload the page.</button></li>';
-        Object.assign(document.getElementById('main'), {
-          textContent: 'Try again',
-          disabled: false,
-          onclick: () => location.reload(),
-        });
-      "
-    ></script>
+<script type="module" src="./game.js"></script>
   </body>
 </html>

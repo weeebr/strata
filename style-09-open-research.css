@@ -168,26 +168,28 @@
         transition: opacity var(--move);
       }
       @media (hover: hover) and (pointer: fine) {
-        .orders:has(button:nth-of-type(4)) button:is([data-verb="found"], [data-verb="fortify"], [data-verb="skip"], [data-verb="sleep"], [data-verb="explore"], [data-verb="upgrade"], [data-verb="clear"], [data-verb="harvest"], [data-verb="plant"], [data-verb="link"], [data-verb="halt"], [data-verb="pave"]):has(> .icon) > span {
-          visibility: hidden;
+        #side .orders button:has(> .icon):is(:hover, :focus-visible) > span {
+          opacity: 0;
         }
       }
-      #side .orders button[data-verb="goto"]:has(> .icon) {
-        flex-direction: row;
-        gap: 6px;
-        width: auto;
-        height: var(--tap);
-        padding: 0 var(--s3) 0 10px;
-        border-radius: 999px;
-      }
-      #side .orders button[data-verb="goto"]:has(> .icon) > span {
-        position: static;
-        translate: none;
-        padding: 0;
-        background: none;
-        box-shadow: none;
-        opacity: 1;
-        font-size: var(--t1);
+      @media (pointer: coarse) {
+        #side .orders button[data-verb="goto"]:has(> .icon) {
+          flex-direction: row;
+          gap: 6px;
+          width: auto;
+          height: var(--tap);
+          padding: 0 var(--s3) 0 10px;
+          border-radius: 999px;
+        }
+        #side .orders button[data-verb="goto"]:has(> .icon) > span {
+          position: static;
+          translate: none;
+          padding: 0;
+          background: none;
+          box-shadow: none;
+          opacity: 1;
+          font-size: var(--t1);
+        }
       }
       @media (max-width: 700px) {
         #status .word,

@@ -1,0 +1,32 @@
+#log .roll { display: flex; flex-direction: column; gap: var(--s1); }
+#log .roll-row { display: grid; grid-template-columns: 36px minmax(110px, 1.5fr) 52px minmax(90px, 1.2fr) minmax(90px, 1.2fr); align-items: center; gap: var(--s2); width: 100%; padding: var(--s1) var(--s2); text-align: left; }
+#log .roll[data-kind="c"] .roll-row { grid-template-columns: 36px minmax(110px, 1.5fr) 52px minmax(90px, 1.1fr) minmax(100px, 1.2fr) repeat(5, 34px); }
+#log #log-body .roll button.roll-row { min-height: 48px; margin: 0; border: 1px solid #c9a45c59; border-radius: 10px; background: linear-gradient(90deg, #3a2a1ce6, #1c130ce6); color: inherit; box-shadow: none; }
+#log #log-body .roll button.roll-row:hover { border-color: #c9a45c; }
+#log .roll-row i { display: block; width: 36px; height: 36px; border-radius: 6px; background: var(--pic) center / cover; }
+#log .roll-row b { display: block; font-weight: 400; }
+#log .roll-row small { display: block; font-size: 12px; line-height: 1.25; opacity: .8; }
+#log .roll-row .where, #log .roll-row .doing { font-size: 13px; line-height: 1.25; }
+#log .roll-row .health.low { color: #ff9a7a; }
+#log .roll-row.head { padding-block: 0; }
+#log .roll-row.head i { height: 0; }
+#log #log-body .roll-row.head button { min-height: 28px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font-size: 12px; text-align: left; }
+#log #log-body .roll-row.head button[aria-pressed="true"] { text-decoration: underline; }
+#log .roll-row .icon { width: 16px; height: 16px; }
+@media (min-width: 1024px) and (min-height: 600px) {
+  body dialog#log#log[open]:has(.roll) { width: 860px; }
+}
+@media (max-width: 767px) {
+  #log .roll-row, #log .roll[data-kind="c"] .roll-row { grid-template-columns: 36px minmax(0, 1.4fr) 44px minmax(0, 1fr) minmax(0, 1fr); }
+  #log .roll-row > :nth-child(n + 6) { display: none; }
+}
+#labels .pin { display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; color: #f9eed8; text-shadow: 0 1px 3px #000; }
+#labels .pin .icon { width: 22px; height: 22px; padding: 3px; border: 1px solid #c9a45c; border-radius: 50%; background: #1c130ce6; }
+#labels .pin b { font-weight: 400; font-size: 13px; white-space: nowrap; }
+#labels .pin b:empty { display: none; }
+#side .pinning { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+#side .pinning input { flex: 1 1 100%; min-width: 0; }
+#side .pinning [role="group"] { display: flex; flex-wrap: wrap; gap: var(--s1); }
+#side .pinning button[aria-pressed="true"] { outline: 2px solid #c9a45c; }
+#log #log-body .roll-row.head button { justify-self: start; }
+#log #log-body .roll-row.head button:nth-child(n + 6) { justify-self: center; }

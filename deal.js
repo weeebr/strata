@@ -1,4 +1,4 @@
-import { $, fill, fine, game, icon, nationName, paint, leaderOf } from './page.js'
+import { agree, $, fill, fine, game, icon, nationName, paint, leaderOf } from './page.js'
 
 export const drawDeal = () => {
   const table = game.state.table
@@ -27,7 +27,7 @@ export const drawDeal = () => {
       const step = kind ? 1 : 25, most = kind ? income : gold
       return fill('deal-amount', { icon: icon('gold'), name: titles[kind], note: kind ? `${notes[kind]}, worth ${amount * sides[side].worth[1]}` : notes[kind], code: side * 1000 + kind * 100 + what, amount, less: Math.max(0, amount - step), more: Math.min(most, amount + step), off: amount < most ? '' : 'disabled' })
     })
-    return fill('deal-side', { head: side ? `${name} gives` : 'You give', put: put.join('') || fill('deal-nothing'), have: have.join('') || fill('deal-bare') })
+    return fill('deal-side', { head: side ? `${name} ${agree(name, 'gives', 'give')}` : 'You give', put: put.join('') || fill('deal-nothing'), have: have.join('') || fill('deal-bare') })
   }
   const mutual = [...(table.war ? [[5, 0]] : table.friends ? [] : [[4, 0]]), ...sides[0].wars.map(([target, why]) => [7, target, why]), ...sides[0].allies.map((ally) => [8, ally])].map(([kind, what, why]) => row(0, kind, what, terms.some((t) => t[1] === kind && t[2] === what) ? 0 : 1, 0, terms.some((t) => t[1] === kind && t[2] === what), why)).join('')
   const line = table.offer ? { 8: 'Our friendship is proven. Let us stand as allies.', 5: 'Enough blood has been spilled. We ask for peace.', 4: 'Our peoples have grown close. Let us be friends.', 3: 'Open your borders to us, and ours are open to you.' }[Math.max(...terms.map((t) => t[1]))] ?? 'We have goods to trade. Look at what we lay before you.' : reply === 1 ? `Agreed. We have a deal${game.agreed?.length ? `: ${game.agreed.join(', ')}` : ''}.` : !terms.length ? table.war ? 'You come to talk while our armies fight. What do you offer?' : 'What do you propose?' : why ? `${why}.` : reply === 2 ? 'That is not enough for us.' : reply === 3 ? 'With that, we would agree.' : reply === 4 ? 'Nothing you have would make that work.' : 'We are listening.'

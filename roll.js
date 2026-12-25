@@ -1,13 +1,53 @@
-import { $, fill, game, idle, inTurns, itemName, ownCities, ownUnits, turnsFor, unitState, unitWord, yields } from './page.js'
+import { placeFrom } from './emergency.js'
+import { $, fill, game, icon, idle, inTurns, itemName, ownCities, ownUnits, turnsFor, unitName, unitState, unitWord, yieldNames } from './page.js'
 import { growth } from './panels.js'
+import { gap } from './play.js'
 
 export const openRoll = () => {
-  const work = (c) => c.item < 0 ? 'nothing in production' : game.rules.buildings[c.item - 100]?.convert || c.stock >= c.cost ? itemName(c.item) : `${itemName(c.item)}, ${inTurns(turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]))}`
-  const rows = (list) => list.map(([key, name, text]) => fill('turn-go', { mood: '', act: 'visit', hex: key, mark: fill('small', { text: name }), text })).join('')
-  const cities = ownCities().map((c) => [`c${c.id}`, c.name, `${c.people === 1 ? '1 citizen' : `${c.people} citizens`}, ${work(c)}<small>${growth(c)}</small>${fill('yields', { list: yields(c.yield, true) })}`])
-  const civil = (u) => game.rules.units[u.type].class === 'civil'
-  const units = ownUnits().toSorted((a, b) => idle(b) - idle(a) || civil(a) - civil(b)).map((u) => [`u${u.id}`, game.rules.units[u.type].name, [unitWord(u), unitState(u) === 'can' && `${u.moves} ${u.moves === 1 ? 'move' : 'moves'}`, u.health < 100 && `health ${u.health}`].filter(Boolean).join(', ')])
-  $('log').querySelector('h1').textContent = 'Cities and units'
-  $('log-body').innerHTML = [['Cities', cities], ['Units', units]].filter(([, list]) => list.length).map(([turn, list]) => `<h3>${turn}</h3>${fill('turns', { list: rows(list) })}`).join('')
+  drawRoll()
   $('log').showModal()
+}
+
+export const drawRoll = () => {
+  const held = $('log-body').scrollTop
+  $('log').querySelector('h1').textContent = 'Cities and units'
+  $('log-body').innerHTML = table('c', 'Cities', ['City', 'Health', 'Place', 'Building', ...yieldNames.map(icon)], cityRows()) + table('u', 'Units', ['Unit', 'Health', 'Place', 'State'], unitRows())
+  $('log-body').scrollTop = held
+}
+
+const art = (item) => `--pic:url(${item >= 100 ? 'b' : 'unit'}-${itemName(item).toLowerCase().replaceAll(' ', '-')}.webp)`
+
+const cityRows = () => {
+  const capital = ownCities().find((c) => c.capital) ?? ownCities()[0]
+  return ownCities().map((c) => {
+    const health = Math.round(c.health / game.rules.tuning.cityHealth * 100)
+    const work = c.item < 0 ? 'Nothing' : game.rules.buildings[c.item - 100]?.convert || c.stock >= c.cost ? itemName(c.item) : `${itemName(c.item)}, ${inTurns(turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]))}`
+    return {
+      key: `c${c.id}`, name: c.name, sub: `${c.people === 1 ? '1 citizen' : `${c.people} citizens`}. ${growth(c)}`, art: c.item < 0 ? '' : art(c.item), health,
+      place: c === capital ? 'Capital' : placeFrom(c.hex, capital), far: gap(c.hex, capital.hex), state: work, rank: c.item < 0 ? 0 : 1, yields: c.yield,
+    }
+  })
+}
+
+const unitRows = () => ownUnits().toSorted((a, b) => idle(b) - idle(a)).map((u) => {
+  const nearest = ownCities().toSorted((a, b) => gap(a.hex, u.hex) - gap(b.hex, u.hex))[0]
+  const kind = game.rules.units[u.type].name
+  return {
+    key: `u${u.id}`, name: unitName(u), sub: [u.title && kind, u.level && `Level ${u.level}`].filter(Boolean).join(', '), art: art(u.type), health: u.health,
+    place: !nearest ? '' : nearest.hex === u.hex ? `In ${nearest.name}` : placeFrom(u.hex, nearest), far: nearest ? gap(u.hex, nearest.hex) : 0,
+    state: unitState(u) === 'can' ? `${u.moves} ${u.moves === 1 ? 'move' : 'moves'} left` : unitWord(u), rank: idle(u) ? 0 : 1, yields: [],
+  }
+})
+
+const table = (kind, title, labels, rows) => {
+  if (!rows.length) return ''
+  const [by, way] = game.sorts?.[kind] ?? ['', 1]
+  const value = { name: (r) => r.name, health: (r) => r.health, place: (r) => r.far, state: (r) => r.rank, ...Object.fromEntries(yieldNames.map((name, i) => [name, (r) => -r.yields[i]])) }[by]
+  const sorted = value ? rows.toSorted((a, b) => way * (by === 'name' ? value(a).localeCompare(value(b)) : value(a) - value(b))) : rows
+  const keys = ['name', 'health', 'place', 'state', ...yieldNames]
+  return fill('roll', {
+    kind, title,
+    heads: labels.map((label, i) => fill('roll-head', { key: kind + keys[i], title: keys[i], pressed: String(by === keys[i]), label })).join(''),
+    rows: sorted.map((r) => fill('roll-row', { ...r, low: r.health < 100 ? ' low' : '', health: `${r.health}%`, extra: r.yields.map((v, i) => fill('empire-number', { i, value: v })).join('') })).join(''),
+  })
 }

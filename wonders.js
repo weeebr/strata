@@ -103,10 +103,10 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake, mountains }) => {
       for (let k = 0; k < 150; k++) { const a = k * 2.4, d = .92 * Math.sqrt((k + .5) / 150), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d, y = heightOf(x, z); if (y > .03 && y < .3 && (d > .8 || gorge(g, x, z) > .6)) put('fir', x, z, .32 + .22 * roll(k, 87), k) }
       return
     }
-    const peak = { Matterhorn: [['matterhorn', 0, 0]], 'Torres del Paine': [['torres', 0, -.12]], Yosemite: [['halfDome', -.62, -.1, 1.2], ['capitan', .62, -.1]] }[g.name]
+    const peak = { Matterhorn: [['matterhorn', 0, 0]], 'Torres del Paine': [['torres', 0, -.12]], Yosemite: [['halfDome', -.62, -.1, -.6], ['capitan', .62, -.1]] }[g.name]
     if (peak) {
       if (!first) return
-      for (const [kind, along, back, turn = 0] of peak) put(kind, g.x + g.ax * along, g.z + g.az * along + back, 1, turn)
+      for (const [kind, along, back, turn = 0] of peak) put(kind, g.x + g.ax * along, g.z + g.az * along + back, kind === 'matterhorn' || kind === 'torres' ? .82 : 1, turn)
       for (let k = 0; k < 40; k++) { const a = k * 2.4, d = .72 + .34 * roll(k, 85), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d; if (heightOf(x, z) > .02 && heightOf(x, z) < .3) put('fir', x, z, .4 + .25 * roll(k, 86), k) }
       return
     }
@@ -117,10 +117,21 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake, mountains }) => {
     const kind = marvels[g.name]
     if (!kind) return
     if (kind === 'everest') { if (first) put(kind, g.x, g.z, 1.05, 0); return }
-    put(kind, X[h], Z[h], first ? 1.05 : .8, kind === 'reef' ? (first ? 0 : .35) : roll(0, 73) * 6, level)
-    if (kind === 'reef' && !first) put(kind, (X[h] + g.x) / 2, (Z[h] + g.z) / 2, .7, roll(1, 73) * 6, level)
+    if (kind !== 'reef' || first) put(kind, X[h], Z[h], first ? 1.05 : .8, kind === 'reef' ? 0 : roll(0, 73) * 6, level)
   }
   const karst = () => { const g = [...groups.values()].find((each) => each.name === 'Tsingy de Bemaraha'); return g ? [g.x, g.z, .92] : [0, 0, 0] }
   const span = (name) => { const g = [...groups.values()].find((each) => each.name === name); return g ? [X[g.hexes[0]], Z[g.hexes[0]], X[g.head], Z[g.head]] : [1e4, 1e4, 1e4, 1e4] }
-  return { build, shape, furnish, karst, span }
+  const ocean = () => {
+    const g = [...groups.values()].find((each) => each.name === 'Great Barrier Reef')
+    if (!g) return [0, 0]
+    let x = 0, z = 0
+    for (const h of g.hexes) near[h].forEach((n, d) => {
+      if (n < 0 || g.hexes.includes(n)) return
+      const weight = wet(n) ? tiles[n].terrain < 1 ? 2 : 1 : -2
+      x += Math.cos(d * Math.PI / 3) * weight; z += Math.sin(d * Math.PI / 3) * weight
+    })
+    const long = Math.hypot(x, z)
+    return long > .1 ? [x / long, z / long] : [-g.az, g.ax]
+  }
+  return { build, shape, furnish, karst, span, ocean }
 }

@@ -97,7 +97,7 @@ const entries = () => {
     })),
     ...r.cards.map((c, i) => entry('Cards', c, i, {
       art: slug('card', c.name), note: `${word(c.kind)} card`,
-      links: [['Needs', [c.civic]], ['Replaced by', [c.next]], ['Replaces', named(r.cards, (x) => x.next === c.name)]],
+      links: [['Needs', c.civic ? [c.civic] : []], ['Replaced by', [c.next]], ['Replaces', named(r.cards, (x) => x.next === c.name)]],
     })),
     ...rulePages(r.tuning).map((x, i) => entry('Rules', x, i, { note: 'How it works', links: [['See also', x.links]] })),
     ...r.nations.map((n, i) => entry('Nations', n, i, {

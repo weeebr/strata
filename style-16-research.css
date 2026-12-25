@@ -74,6 +74,7 @@
       }
       #home button.act {
         min-height: 56px;
+        margin-bottom: var(--s2);
         font-size: 22px;
         box-shadow:
           inset 0 0 0 1px var(--brass),

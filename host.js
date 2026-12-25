@@ -3,7 +3,7 @@ import { createSnapshots } from './snapshot.js'
 const endings = ['running', 'by conquest', 'by science', 'on score']
 const kept = 50
 const format = 2
-const order = /^(@[01] (back|away|here)|(@[01] )?(go|-?\d+) -?\d+ -?\d+) \d+ \w+ -?\d+ -?\d+$/
+const order = /^(@[01] (back|away|here)|(@[01] )?((go|-?\d+) -?\d+ -?\d+|name [cup] \d+( [^\s<>&"\\]+)*)) \d+ \w+ -?\d+ -?\d+$/
 
 const countOf = (run) => run.commands?.length ?? run.count ?? 0
 const lastOf = (run) => run.commands?.at(-1) ?? run.last ?? null
@@ -52,23 +52,29 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     return { engine, opening }
   }
 
-  const replay = async (run, whole) => {
+  const begin = async (setup) => {
+    const begun = await launch(setup)
+    if (begun.opening.hash !== setup.start) throw new Unstartable('The saved starting position does not match.')
+    return begun
+  }
+
+  const replay = async (run, carried) => {
     if (!compatible(run.setup)) throw new Unstartable('This save requires a different game build.')
-    const found = !whole && await snapshots.restore(run)
-    const { engine, opening } = found || await launch(run.setup)
-    if (!found && opening.hash !== run.setup.start) throw new Unstartable('The saved starting position does not match.')
+    const found = carried ? await snapshots.load(carried) : await snapshots.restore(run)
+    if (carried && !found) throw new Unstartable('The saved game does not match this build.')
+    const { engine } = found || await begin(run.setup)
     const begun = performance.now()
     for (let count = found ? found.count : 0; count < run.commands.length;) {
       const command = run.commands[count++]
       const words = command.split(' ')
       const state = JSON.parse(await engine.line('quiet ' + words.slice(0, -4).join(' ')))
       if (state.turn !== +words.at(-4) || state.hash !== words.at(-3)) throw new Unstartable('The saved game does not match this build.')
-      if (!whole) await snapshots.mark(run, engine, count)
+      if (!carried) await snapshots.mark(run, engine, count)
     }
     run.engine = engine
     run.fresh = true
     run.spent = performance.now() - begun
-    if (!whole) snapshots.keep(run)
+    if (!carried) snapshots.keep(run)
   }
 
   const save = async (run) => {
@@ -152,9 +158,10 @@ export const createHost = ({ store, open, program, rules, digest }) => {
 
   const play = async (body) => {
     const say = body.say
-    if (!Array.isArray(say) || !say.length || say.length > 3) throw new RangeError('say needs one to three values')
-    const words = [...say.map((word, i) => !i && word === 'go' ? word : Math.trunc(+word)), 0, 0].slice(0, 3)
-    if (words.some((word) => word !== 'go' && !(Math.abs(word) <= 100000))) throw new RangeError('number out of range')
+    const naming = say?.[0] === 'name'
+    if (!Array.isArray(say) || !say.length || say.length > (naming ? 4 : 3)) throw new RangeError('say needs one to three values')
+    const words = naming ? ['name', ['c', 'p'].includes(say[1]) ? say[1] : 'u', Math.trunc(+say[2]), ...String(say[3] ?? '').split(/\s+/).filter(Boolean)] : [...say.map((word, i) => !i && word === 'go' ? word : Math.trunc(+word)), 0, 0].slice(0, 3)
+    if (!naming && words.some((word) => word !== 'go' && !(Math.abs(word) <= 100000))) throw new RangeError('number out of range')
     await recover()
     const command = current.setup.two ? [`@${current.setup.seat}`, ...words].join(' ') : words.join(' ')
     if (body.again && body.run === current.id && current.commands.length && revOf({ setup: current.setup, commands: current.commands.slice(0, -1) }) === body.rev && current.commands.at(-1).split(' ').slice(0, -4).join(' ') === command) {
@@ -294,7 +301,9 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     const saved = []
     for (const row of await runs()) {
       const run = await hydrate(row)
-      if (run.commands.length && (!run.setup.two || taken(run))) saved.push({ id: run.id, setup: run.setup, commands: run.commands, used: run.used })
+      if (!run.commands.length || run.setup.two && !taken(run)) continue
+      const state = await snapshots.pack(run, run.id === current.id && current.engine)
+      saved.push({ id: run.id, setup: run.setup, commands: run.commands, used: run.used, ...state && { state } })
     }
     return { strata: format, runs: saved }
   }
@@ -304,13 +313,14 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     try { data = JSON.parse(file) } catch { throw new RangeError('Invalid save file.') }
     if (data?.strata !== format || !Array.isArray(data.runs) || Object.keys(data).length !== 2) throw new RangeError('Unsupported save format.')
     const found = []
-    for (const { id, setup, commands, used } of data.runs) {
+    for (const { id, setup, commands, used, state } of data.runs) {
       if (!compatible(setup)) throw new Unstartable('This file requires a different game build.')
       const { seed, nation, world, rivals, level, start, from, guest, seat, two } = setup
       if (![seed, nation, world, rivals, level].every(Number.isInteger) || seed < 1 || seed > 2147483647 ||
           !table.nations[nation] || !table.worlds[world] || rivals < 0 || rivals > 100 || ![0, 1].includes(level) ||
           !Array.isArray(commands) || !commands.length || !commands.every((line) => typeof line === 'string' && order.test(line)) ||
-          !/^\d+$/.test(id) || !Number.isFinite(used)) throw new RangeError('Invalid save.')
+          !/^\d+$/.test(id) || !Number.isFinite(used) ||
+          state && !(Number.isInteger(state.count) && state.count >= 1 && state.count <= commands.length && typeof state.data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(state.data))) throw new RangeError('Invalid save.')
       const clean = { format, seed, nation, world, rivals, level, name: table.nations[nation].name, start, rules: digest, program }
       if (two) {
         if (![0, 1].includes(seat) || !Number.isInteger(guest) || !table.nations[guest]) throw new RangeError('Invalid seats.')
@@ -321,11 +331,13 @@ export const createHost = ({ store, open, program, rules, digest }) => {
         clean.from = { run: from.run, turn: from.turn }
       }
       const run = { id: String(id), setup: clean, commands, used }
-      await replay({ ...run }, true)
-      found.push(run)
+      const carried = state && { count: state.count, last: commands[state.count - 1], data: Uint8Array.from(atob(state.data), (char) => char.charCodeAt(0)) }
+      if (carried) await replay({ ...run }, carried)
+      else await begin(clean)
+      found.push({ run, carried })
     }
     let added = 0
-    for (const run of found) {
+    for (const { run, carried } of found.sort((a, b) => a.run.used - b.run.used)) {
       let same = false
       for (const row of await runs()) {
         const other = await hydrate(row)
@@ -334,6 +346,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
       if (same) continue
       if (await store.get('runs', run.id)) run.id = await freeId()
       await save(run)
+      if (carried) await snapshots.place(run.id, carried)
       added++
     }
     return { added, text: added ? `Games imported: ${added}.` : 'These games are already here. Nothing was changed.' }

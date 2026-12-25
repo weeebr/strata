@@ -479,3 +479,7 @@
     padding-inline: 6px;
   }
 }
+
+#side#side .head h2 .renamer { font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; color: inherit; background: none; border: 0; box-shadow: none; min-height: 0; padding: 0; cursor: text; }
+#side#side .head h2 .renamer:hover { text-decoration: underline dotted; }
+#side#side .head h2 .renaming { font: inherit; color: inherit; width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid; border-radius: 0; padding: 0; }

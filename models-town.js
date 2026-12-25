@@ -303,9 +303,9 @@ export const modelsTown = {
     p.paint(0xb9b2a2, 'stone'); for (const x of [-.36, .36]) p.box(x, -.04, 0, .045, .1, .075)
   }),
   reef: shape((p) => {
-    p.paint(0xe6d6a6); for (const [x, z, wide, deep] of [[-.34, .2, .09, .05], [-.27, .24, .05, .035], [.02, .4, .055, .03]]) p.ball(x, -.006, z, wide, .024, deep, 10, 4)
-    p.paint(0xeeddaa); p.ball(.3, -.012, -.24, .15, .032, .1, 12, 5); p.ball(.38, -.014, -.18, .09, .026, .08, 10, 4)
-    for (const [x, z, lean] of [[.27, -.24, -.035], [.37, -.21, .04]]) { p.paint(0x8a6a48); p.tube([[x, 0, z, .009], [x + lean * .5, .07, z, .007], [x + lean, .13, z, .005]], 5); p.paint(0x3f7a38, 'leaf'); for (let k = 0; k < 6; k++) { const b = k * 1.05; p.tube([[x + lean, .13, z, .007], [x + lean + Math.cos(b) * .04, .145, z + Math.sin(b) * .04, .012], [x + lean + Math.cos(b) * .078, .112, z + Math.sin(b) * .078, .001]], 4) } }
+    p.paint(0xf2e2b0); p.ball(.31, -.012, -.22, .2, .044, .14, 14, 5); p.ball(.45, -.012, -.13, .1, .034, .08, 10, 4)
+    p.paint(0x5d8f45, 'leaf'); p.ball(.32, .022, -.22, .1, .03, .07, 10, 4)
+    for (const [x, z, lean] of [[.27, -.24, -.035], [.37, -.21, .04]]) { p.paint(0x8a6a48); p.tube([[x, .03, z, .009], [x + lean * .5, .085, z, .007], [x + lean, .14, z, .005]], 5); p.paint(0x3f7a38, 'leaf'); for (let k = 0; k < 6; k++) { const b = k * 1.05; p.tube([[x + lean, .14, z, .007], [x + lean + Math.cos(b) * .04, .155, z + Math.sin(b) * .04, .012], [x + lean + Math.cos(b) * .078, .122, z + Math.sin(b) * .078, .001]], 4) } }
   }),
   galapagos: shape((p) => {
     const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1

@@ -403,6 +403,14 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .card[data-name="Aerospace Contractors"] { --pic: url(c-recorded-history.webp); }
 .card[data-name="Strategic Air Force"] { --pic: url(c-military-tradition.webp); }
 .card[data-name="International Space Agency"] { --pic: url(t-mass-production.webp); }
+.card[data-name="Twilight Valor"] { --pic: url(t-education.webp); }
+.card[data-name="Isolationism"] { --pic: url(b-factory.webp); }
+.card[data-name="Elite Forces"] { --pic: url(b-public-school.webp); }
+.card[data-name="Robber Barons"] { --pic: url(card-urban-planning.webp); }
+.card[data-name="Collectivism"] { --pic: url(card-corvee.webp); }
+.card[data-name="Rogue State"] { --pic: url(card-ilkum.webp); }
+.card[data-name="Automated Workforce"] { --pic: url(card-inspiration.webp); }
+.card[data-name="Cyber Warfare"] { --pic: url(card-insulae.webp); }
 .card[data-name="Police State"] { --pic: url(card-bastions.webp); }
 .card[data-name="Defence of the Motherland"] { --pic: url(card-bastions.webp); }
 .card[data-name="Collectivisation"] { --pic: url(card-corvee.webp); }

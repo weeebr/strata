@@ -2,7 +2,7 @@ import { askAt, closeChoice, eaten, inTown } from './choice.js'
 import { draw, drawMarks, drawPick, drawSide } from './hud.js'
 import { queue, say } from './link.js'
 import { dedicationDue, endMoment, showMoment } from './moments.js'
-import { $, fill, fine, game, idle, inTurns, itemName, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
+import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign } from './way.js'
 import { barsCity, buildSites, drawHover, drawNews, errand, minorAt, pending } from './panels.js'
@@ -22,7 +22,7 @@ export const press = (force) => {
   draw()
 }
 
-export const hostile = (u) => u.owner !== 0 && game.rules.units[u.type].class !== 'civil' && (u.owner === game.state.nations.length || game.state.nations[u.owner].war)
+export const hostile = (u) => u.owner !== 0 && game.rules.units[u.type].class !== 'civil' && atWar(u.owner)
 
 export const threatened = () => {
   const foes = game.state.units.filter(hostile)
@@ -73,8 +73,9 @@ export const nextStep = () => {
   const trader = routeStep()
   if (trader) return { label: 'Send trade route', sel: { kind: 'city', id: trader.id }, hex: trader.hex, run: () => {
     game.routesAsked = s.freeRoutes
-    game.sending = true
     choose({ kind: 'city', id: trader.id }, trader.hex)
+    game.sending = `${trader.id}:${s.turn}`
+    drawPick()
   } }
   const ask = pending()[0]
   if (ask) return { label: ask.label, sel: ask.sel, hex: ask.hex, run: () => ask.open ? ask.open() : choose(ask.sel, ask.hex) }
@@ -111,7 +112,7 @@ export const nextStep = () => {
       choose(sel, gun.hex)
     } }
   }
-  const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
+  const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine && !c.war).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
   if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, hex: court.hex, run: () => {
     game.passed.add(`envoy:${s.turn}`)
     choose({ kind: 'tile', hex: court.hex }, court.hex)
@@ -177,7 +178,7 @@ export const coming = () => {
   const gap = rival ? s.nations[rival].score - s.nations[0].score : 0
   return {
     rows,
-    notes: [deed && `Deed, ${deed.points} points: ${deed.text} (so far ${deed.own} of ${deed.target})`, rival && (gap > 0 ? `${nationName(rival)} leads you by ${gap} points` : gap ? `You lead by ${-gap} points` : `Level with ${nationName(rival)} on score`)].filter(Boolean),
+    notes: [deed && `Deed, ${deed.points} points: ${deed.text} (so far ${deed.own} of ${deed.target})`, rival && (gap > 0 ? `${nationName(rival)} ${agree(nationName(rival), 'leads', 'lead')} you by ${gap} points` : gap ? `You lead by ${-gap} points` : `Level with ${nationName(rival)} on score`)].filter(Boolean),
   }
 }
 
@@ -198,7 +199,7 @@ export const goalOf = (unit, hex) => {
   const tile = game.tiles[hex], foe = foeAt(hex)
   if (!tile || hex === unit.hex) return -1
   if (foe === undefined) return openTile(tile.terrain) ? hex : -1
-  const open = game.rules.units[unit.type].class !== 'civil' && (foe === game.state.nations.length || game.state.nations[foe].war)
+  const open = game.rules.units[unit.type].class !== 'civil' && atWar(foe)
   return open ? freeNextTo(hex, unit.hex)?.hex ?? -1 : -1
 }
 
@@ -283,6 +284,7 @@ export const choose = (sel, hex) => {
   game.queuing = undefined
   if (sel?.kind === 'city') localStorage.lens = ''
   if (sel?.kind !== 'city' || sel.id !== game.manage) game.manage = -1
+  if (sel?.kind !== 'city' || sel.id !== game.sel?.id) game.sending = ''
   if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? `select ${game.rules.units[game.state.units.find((u) => u.id === sel.id)?.type]?.name}` : 'select')
   const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
   if (left && !['pick', 'deal'].includes(left.sel.kind) && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
@@ -314,6 +316,7 @@ export const select = (hex, key) => {
   if (!key && game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
   const pressed = key?.[0] === 'u' && game.state.units.find((u) => u.id === +key.slice(1))
   if (pressed) return game.sel?.kind === 'unit' && game.sel.id === pressed.id ? undefined : choose({ kind: 'unit', id: pressed.id, type: pressed.type, owner: pressed.owner }, -1)
+  if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? leave() : choose({ kind: 'tile', hex }, -1)
   if (!key && inTown(hex).length > 1) return askAt(null, hex, null, inTown(hex))
   const here = [
     ...game.state.units.filter((u) => u.hex === hex).map((u) => ({ kind: 'unit', id: u.id, type: u.type, owner: u.owner })),
@@ -332,7 +335,7 @@ const claims = (hex) => ['offer', 'land'].includes(game.sel?.kind) && !game.stat
 
 export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   if (game.state.ending || hex < 0) return
-  if (game.drop?.id < 0) return dropAt(hex)
+  if (game.drop?.id < 0 || game.drop?.verb === 'patrol') return dropAt(hex)
   if (game.busy) {
     if (city?.strikes?.includes(hex)) queue('city', city.id, hex)
     else if (unit?.owner === 0 && hex !== unit.hex) queue('unit', unit.id, hex)
@@ -341,7 +344,7 @@ export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   if (city?.strikes?.includes(hex)) return say([verbs.strike, city.id, hex])
   if (!unit && (city || game.sel?.kind === 'tile')) return refuse('Select a unit to move it.')
   if (unit?.owner === 0 && hex === unit.hex && unit.goal >= 0) return say(['go', unit.id, hex])
-  if (unit?.owner !== 0 || hex === unit.hex) return
+  if (unit?.owner !== 0 || hex === unit.hex && !unit.targets?.some(([h]) => h === hex)) return
   if (warAsk(hex, unit)) return
   if (unit.targets?.some(([h]) => h === hex)) return say([verbs.attack, unit.id, hex])
   if (unit.reach?.includes(hex) || swapMate(unit, hex)) return say([verbs.move, unit.id, hex])
@@ -351,7 +354,7 @@ export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   const foe = foeAt(hex)
   if (foe !== undefined) {
     if (kind.class === 'civil') return refuse(`A ${kind.name} cannot attack.`)
-    if (foe < game.state.nations.length && !game.state.nations[foe].war) return refuse(`You are at peace with ${nationName(foe)}.`)
+    if (!atWar(foe)) return refuse(`You are at peace with ${nationName(foe)}.`)
     if (gap(unit.hex, hex) < 1.8) return refuse(unit.moves ? 'This unit cannot attack that now.' : 'No moves left this turn.')
     const goal = freeNextTo(hex, unit.hex)
     return goal ? say(['go', unit.id, goal.hex]) : refuse('No free tile next to it.')
@@ -400,7 +403,7 @@ export const tap = (hex, key) => {
     trace()
   }
   if (target || strike) return arm(target ? [verbs.attack, unit.id, hex] : [verbs.strike, city.id, hex])
-  if (unit?.owner === 0 && !game.state.ending && (!key || key[0] === 'u' && game.state.nations[foeAt(hex)]?.canWar) && hex !== unit.hex && !minorAt(hex) && warAsk(hex, unit)) return
+  if (unit?.owner === 0 && !game.state.ending && (!key || key[0] === 'u' && (game.state.nations[foeAt(hex)]?.canWar || minorOf(foeAt(hex))?.declare === '')) && hex !== unit.hex && warAsk(hex, unit)) return
   const units = game.state.units.filter((u) => u.hex === hex)
   const town = game.state.cities.find((c) => c.hex === hex)
   if (mine && key?.[0] === 'u' && unit.reach?.includes(hex) && units.length && units.every((u) => u.owner !== 0)) key = null
@@ -417,7 +420,7 @@ export const tap = (hex, key) => {
     trace()
   }
   if (mine && unit.goal >= 0 && (key ? key === `u${unit.id}` : hex === unit.hex && town?.owner !== 0)) return say(['go', unit.id, unit.hex])
-  if (key) {
+  if (key && !(key[0] === 'c' && minorAt(hex))) {
     const id = +key.slice(1), held = game.sel?.kind[0] === key[0] && game.sel.id === id
     const u = key[0] === 'u' && game.state.units.find((x) => x.id === id)
     if (held) return u ? undefined : leave()

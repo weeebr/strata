@@ -247,7 +247,7 @@
     flex: none;
     margin-inline: var(--s3);
   }
-  body #side#side.city > .body > :is(button.yields, .sources) {
+  body #side#side.city > .body > :is(button.yields, .sources, .pulse) {
     order: 0;
   }
   body #side#side.city > .body > button.yields {

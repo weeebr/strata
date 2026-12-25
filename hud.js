@@ -3,6 +3,7 @@ import { blastAt } from './war.js'
 import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yields } from './page.js'
 import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, naturalAt, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
+import { pinParts, pinRow } from './rename.js'
 import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route, trace } from './play.js'
 import { adviser } from './sites.js'
 import { turnsAlong } from './way.js'
@@ -36,6 +37,11 @@ export const draw = () => {
   drawWaits()
 }
 
+export const drawFirst = (steps = [drawTop, drawSide, drawHint, draw]) => requestAnimationFrame(() => setTimeout(() => {
+  steps[0]()
+  if (steps.length > 1) drawFirst(steps.slice(1))
+}))
+
 export const drawPick = () => {
   if (game.sel) game.warned.add(`${game.sel.kind}${game.sel.id}:${game.state.turn}`)
   tips.hide()
@@ -58,7 +64,7 @@ export const drawTop = () => {
   const civic = c && (c.current >= 0 ? `${game.rules.civics[c.current].name}${c.open.find(([id]) => id === c.current)?.[3] > 0 ? `: ${inTurns(c.open.find(([id]) => id === c.current)[3])}` : ''}` : c.open.length ? 'Choose civic' : 'All civics known')
   paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: s.beyond ? fill('turn-on', { turn: s.turn, age }) : left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), gold: s.gold, income: `${s.income < 0 ? '' : '+'}${s.income}` }))
   const { near, mine } = standings()
-  const wars = s.nations.filter((n) => n.war && n.alive).length
+  const wars = [...s.nations.filter((n) => n.alive), ...s.cityStates ?? []].filter((n) => n.war).length
   paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { wars }) : '', near: s.ending ? '' : near && fill('near', { mine: mine ? ' mine' : '', near }) }))
   document.body.style.setProperty('--nations', $('nations-button').offsetWidth + 'px')
   paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: `t-${game.rules.techs[s.research].name.toLowerCase().replace(/ /g, '-')}.webp`, done: Math.min(1, study[2] / study[1]).toFixed(2) }) : fill('study-none', { icon: icon('science') }) }))
@@ -118,7 +124,7 @@ export const drawSide = () => {
   }
   if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
   const managing = city?.owner === 0 && game.manage === city.id
-  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) }) : ''
+  const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} science${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
   document.body.classList.toggle('selected', !!html)
   $('side').hidden = !html
   $('side').classList.toggle('city', city?.owner === 0 && !managing)
@@ -161,12 +167,13 @@ export const drawMarks = () => {
   if (game.drop) {
     for (const h of game.drop.hexes) add(h, 65)
     const aim = game.drop.hexes.includes(game.hover) ? game.hover : game.drop.at
-    if (aim !== undefined) for (const h of blastAt(aim, game.drop.verb)) add(h, 2)
+    if (aim !== undefined) for (const h of blastAt(aim, game.drop.verb)) add(h, game.drop.verb === 'patrol' ? 4 : 2)
   }
   if (unit) {
     for (const h of game.drop ? [] : unit.reach ?? []) add(h, 1)
     for (const h of game.drop ? [] : (unit.targets ?? []).map(([at]) => at)) add(h, 2)
     add(unit.hex, 4)
+    if (unit.post >= 0 && !game.drop) for (const h of blastAt(unit.post, 'patrol')) add(h, 4)
     if (unit.goal >= 0) add(unit.goal, 4)
     for (const h of goldDots(unit)) add(h, 36)
   }
@@ -204,11 +211,12 @@ export const drawLabels = () => {
   const units = game.state.units.toSorted((a, b) => !!a.owner - !!b.owner || a.id - b.id)
   const foes = game.state.units.filter(hostile)
   const behind = (u) => u.escort >= 0 && game.rules.units[u.type].class === 'civil'
+  const town = fine.matches ? 1 : 1.45
   const inside = Map.groupBy(units.filter((u) => cityHexes.has(u.hex) && !behind(u)), (u) => u.hex)
   for (const [order, u] of units.entries()) {
     const kind = game.rules.units[u.type], row = inside.get(u.hex)
     const picked = game.sel?.kind === 'unit' && game.sel.id === u.id
-    label('u' + u.id, u.hex, row ? 1 : .55, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
+    label('u' + u.id, u.hex, row ? town : .55, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.class), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
   }
   if (['offer', 'land'].includes(game.sel?.kind)) {
     const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id)
@@ -228,8 +236,9 @@ export const drawLabels = () => {
     const turns = turnsAlong(walker, route(walker.hex, walker.goal))
     label('goal', walker.goal, .4, 'goal', fill('goal', { text: turns ? inTurns(turns) : 'this turn' }))
   }
-  for (const c of game.state.cities) label('c' + c.id, c.hex, 1, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: nationStyle(c.owner), people: c.people, name: c.name, capital: c.capital ? icon('capital') : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
-  for (const c of game.state.cityStates ?? []) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.mine, name: `${c.name} · ${c.type}`, capital: c.led === 0 ? icon('capital') : '', meter: '' }))
+  for (const [c, minor] of game.state.cities.map((c) => [c, minorAt(c.hex)])) label('c' + c.id, c.hex, town, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: minor ? stateStyle(minor.type) : nationStyle(c.owner), people: minor ? minor.mine : c.people, name: minor ? `${c.name} · ${minor.type}` : c.name, capital: (minor ? minor.led === 0 : c.capital) ? icon('capital') : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
+  for (const c of game.state.cityStates ?? []) if (!game.state.cities.some((x) => x.hex === c.hex)) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.mine, name: `${c.name} · ${c.type}`, capital: c.led === 0 ? icon('capital') : '', meter: '' }))
+  for (const [hex, text] of game.state.pins ?? []) label(`pin${hex}`, hex, .3, 'pin', fill('pin-mark', pinParts(text)), { under: true })
   drawNaturals()
   for (const [key, item] of labels) if (!item.live) {
     item.el.remove()

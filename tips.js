@@ -1,3 +1,4 @@
+import { atWar, minorOf } from './page.js'
 import { openPedia } from './pedia.js'
 import { ruleNames, rulePages } from './pedia-rules.js'
 import { sourceLines } from './why.js'
@@ -45,7 +46,7 @@ export const role = (u, spearEdge) => ({
   mounted: 'Fast, slips past enemies, can move on after attacking.',
   ranged: `Shoots ${u.range} tiles, takes no return damage. Weaker against cities; walls halve the damage.`,
   siege: 'City breaker: full damage to walls, weak against units.',
-  air: 'Flies from your city: strikes within its range or moves to another city with room. Only anti-air answers.',
+  air: 'Flies from your city: strikes within its range or moves to another city with room. Anti-air and patrolling fighters answer.',
 })[u.class]
 
 export const poison = (state, hex) => {
@@ -63,7 +64,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   let now = null, wait = 0, rest = 0, press = 0, held = false, deep = false, keys = false, from = null
 
-  const nationName = (n) => n === state().nations.length ? 'Raiders' : rules.nations[state().nations[n].type]?.name ?? 'Unknown nation'
+  const nationName = (n) => n === state().nations.length ? 'Raiders' : minorOf(n)?.name ?? rules.nations[state().nations[n]?.type]?.name ?? 'Unknown nation'
   const mine = () => rules.nations[state().nations[0].type].name
   const selected = () => sel()?.kind === 'unit' ? state().units.find((u) => u.id === sel().id && u.owner === 0) : null
   const unitAt = (hex) => state().units.filter((u) => u.hex === hex).sort((a, b) => (rules.units[a.type].class === 'civil') - (rules.units[b.type].class === 'civil'))[0]
@@ -146,16 +147,16 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     if (!me || !enemy || rules.units[me.type].class === 'civil') return null
     const hit = me.targets?.find(([h]) => h === hex)
     const what = town === enemy ? town.name : `${nationName(enemy.owner)} ${rules.units[enemy.type].name}`
-    const nation = state().nations[enemy.owner], k = rules.units[me.type]
+    const k = rules.units[me.type]
     if (!hit) {
-      const why = nation && !nation.war ? 'You are at peace with them.' : !me.moves ? 'No moves left this turn.' : 'Out of reach this turn.'
+      const why = !atWar(enemy.owner) ? 'You are at peace with them.' : !me.moves ? 'No moves left this turn.' : 'Out of reach this turn.'
       const theirs = town === enemy ? `Defence ${town.power}, ${town.health} health` : `Strength ${rules.units[them.type].strength ?? 0}, ${them.health} health`
       return { title: what, lines: [line(why), line(`${theirs}; yours ${k.ranged ?? k.strength}`), line(way(hex))], more: [] }
     }
     const [, dealt, taken] = hit, sum = (side) => side?.length ? side.map(([name, value], i) => i ? `${name} ${value > 0 ? '+' : '−'}${Math.abs(value)}` : `${name} ${value}`).join(', ') : '', low = (v) => v && Math.max(1, Math.floor(v * .85)), high = (v) => v && Math.max(1, Math.floor(v * 1.15))
     const falls = low(dealt) >= enemy.health, may = high(dealt) >= enemy.health
     const left = Math.max(1, enemy.health - dealt), rises = levelsUp(me, hex), keep = Math.min(100, me.health - taken + (rises ? 25 : 0))
-    const end = town === enemy
+    const end = hit[5] === 1 ? 'A fighter patrol meets you: the target is not reached.' : town === enemy
       ? falls && !k.range ? 'You take the city.' : may ? k.range ? 'Breaks its defence; a melee unit must take it.' : 'You may take the city.' : `The city holds, about ${left} health left.`
       : falls ? 'It dies.' : may ? 'It may die.' : `It survives with about ${left}.`
     const risk = low(taken) >= me.health ? bad(falls && town !== enemy ? 'You are left with 1 health.' : 'You will lose this unit.') : high(taken) >= me.health ? bad('You may lose this unit.') : rises ? `A new level heals 25: you keep about ${keep}.` : taken ? `You keep about ${keep}.` : 'You take no damage.'
@@ -262,7 +263,12 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   }
 
   const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
-  const order = (verb) => chores[verb] ? { title: chores[verb][0], lines: [line(chores[verb][1])], more: [] } : ({ title: { found: 'Found city', fortify: 'Fortify', skip: 'Skip turn', sleep: 'Sleep, heal or wake', explore: 'Explore', upgrade: 'Upgrade' }[verb], lines: [line(`Key: ${{ found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'E', upgrade: 'U' }[verb]}`)], more: [] })
+  const order = (el) => {
+    const { verb = 'disband', why } = el.dataset
+    const does = { found: 'A new city on this tile. Uses the Settler.', fortify: 'Digs in and defends better until given a new order.', skip: 'Does nothing this turn.', explore: 'Walks into unknown land by itself.', disband: 'The unit is gone for good.', clear: 'The city gets the food or production at once. Uses one charge of the Builder.', harvest: 'The city gets it at once. The resource is gone for good. Uses one charge.', plant: 'New woods on open flat or hill land. Uses one charge.', link: 'Soldier and civilian move as one: ordering either moves both. Press again to part them.', halt: 'The unit stays where it is and waits for orders.' }[verb]
+    const key = { found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'E', upgrade: 'U' }[verb]
+    return { title: el.querySelector('span').innerHTML, lines: [why ? bad(why) : does ? line(does) : '', key ? line(`Key: ${key}`) : ''], more: [] }
+  }
 
   const term = (code) => {
     const kind = Math.floor(code / 100) % 10, resource = kind === 2 ? rules.resources[code % 100] : null, span = rules.tuning.friendTurns
@@ -386,7 +392,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     if (el.matches('#side .yields .yield')) return ['source', [...el.parentElement.children].indexOf(el)]
     if (d.act === 'term') return ['term', +d.b]
     if (el.id === 'main') return el.querySelector('small') ? ['next', 0] : fine() ? ['main', 0] : null
-    if (el.matches('.orders button')) return !fine() ? ['label', el] : ['found', 'fortify', 'skip', 'sleep', 'explore', 'upgrade', 'clear', 'harvest', 'plant', 'link', 'halt'].includes(d.verb) ? ['order', d.verb] : null
+    if (el.matches('.orders button')) return [fine() ? 'order' : 'label', el]
     if (el.id === 'nations-button') return ['winning', el.querySelector('.near') ? 1 : 0]
     if (d.act === 'study') return ['tech', +d.b]
     if (d.act === 'produce') return ['item', +d.b]

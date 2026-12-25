@@ -1,6 +1,6 @@
 import { drawMarks } from './hud.js'
 import { say } from './link.js'
-import { game, nationName, verbs, warQuestion, warReasons } from './page.js'
+import { atWar, game, minorOf, nationName, verbs, warPick, warQuestion, warReasons } from './page.js'
 import { drawNews, minorAt } from './panels.js'
 import { foeAt, neighbours, order, refuse } from './play.js'
 import { confirmThen } from './screens.js'
@@ -8,29 +8,30 @@ import { whyNoWar } from './leader.js'
 
 export const warAsk = (hex, unit) => {
   if (game.drop?.id === unit.id) return dropAt(hex)
-  const kind = game.rules.units[unit.type], minor = minorAt(hex)
+  const kind = game.rules.units[unit.type], minor = minorAt(hex) ?? minorOf(foeAt(hex))
   if (kind.class === 'civil') return false
-  if (minor && foeAt(hex) === undefined) {
-    refuse(`${minor.name} is a city-state. No war can be declared on it.`)
-    return true
-  }
   const land = game.state.cities.find((c) => c.id === game.tiles[hex]?.city)?.owner
-  const foe = foeAt(hex) ?? (land > 0 && game.state.nations[land].borders && !game.state.nations[land].open ? land : undefined)
-  const them = game.state.nations[foe]
+  const foe = foeAt(hex) ?? minor?.seat ?? (land > 0 && game.state.nations[land].borders && !game.state.nations[land].open ? land : undefined)
+  const them = game.state.nations[foe] ?? minorOf(foe)
   if (!them || foe === 0 || them.war) return false
-  if (!them.canWar) refuse(`You cannot declare war on ${nationName(foe)}. ${whyNoWar(foe)}`)
+  if (them === minorOf(foe) ? them.declare : !them.canWar) refuse(`You cannot declare war on ${nationName(foe)}. ${them.declare ?? whyNoWar(foe)}`)
   else confirmThen(warQuestion(foe), 'Declare war', async () => {
-    await say([verbs.war, foe, 0])
+    await say([verbs.war, foe, warPick()])
     const now = game.state.units.find((u) => u.id === unit.id)
-    if (game.state.nations[foe].war && now) order(hex, null, now)
-  }, nationName(foe), warReasons(foe))
+    if (atWar(foe) && now) order(hex, null, now)
+  }, minorOf(foe) ? undefined : nationName(foe), warReasons(foe))
   return true
 }
 
 export const dropAt = (hex) => {
   const { id, verb, hexes } = game.drop
   if (!hexes.includes(hex)) {
-    refuse('It cannot strike there.')
+    refuse(verb === 'patrol' ? 'It cannot patrol there.' : 'It cannot strike there.')
+    return true
+  }
+  if (verb === 'patrol') {
+    game.drop = null
+    say([verbs.patrol, id, hex])
     return true
   }
   const [what, reach] = verb === 'fusion' ? ['thermonuclear device', 2] : ['atomic bomb', 1]

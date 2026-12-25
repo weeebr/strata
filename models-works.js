@@ -187,14 +187,14 @@ export const modelsWorks = {
   }),
   halfDome: shape((p) => {
     const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
-    const at = (i, j) => { const a = Math.PI + i / 10 * Math.PI, b = j / 7 * Math.PI / 2, out = 1 + (i && i < 10 ? jolt(i * 11 + j) * .22 + (j % 2 ? .05 : -.02) : 0); return [Math.cos(a) * .42 * Math.cos(b) ** .55 * out, -.08 + Math.sin(b) ** .8 * 1.28, Math.sin(a) * .36 * Math.cos(b) ** .55 * out] }
+    const at = (i, j) => { const a = Math.PI / 2 + i / 10 * Math.PI, b = j / 7 * Math.PI / 2, out = 1 + (i && i < 10 ? jolt(i * 11 + j) * .22 + (j % 2 ? .05 : -.02) : 0); return [.16 + Math.cos(a) * .6 * Math.cos(b) ** .55 * out, -.08 + Math.sin(b) ** .8 * 1.2, Math.sin(a) * .38 * Math.cos(b) ** .55 * out] }
     for (let i = 0; i < 10; i++) for (let j = 0; j < 7; j++) {
       const out = [at(i + .5, j)[0], .3, at(i + .5, j)[2]]
       p.paint(jolt(i * 3 + 40) > .18 ? [0x8f8a81, 0x7d786f][j % 2] : j > 4 ? [0xece9e2, 0xdfdbd2][i % 2] : [0xc9c5bd, 0xb5b0a7, 0xd5d1c9][(i + j * 2) % 3]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.paint(jolt(i * 7 + j * 19) > .3 ? 0x928d84 : [0xd5d1c9, 0xc3bfb6][(i + j) % 2]); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out)
     }
     for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) {
-      const cut = (u, v) => [at(0, v)[0] * (1 - u / 3), at(0, v)[1], u && u < 6 ? jolt(u * 5 + v) * .1 + jolt(u * 29) * .16 : 0]
-      p.paint([0xd8d4cb, 0xbdb8ae, 0xd2cec5, 0xc6c1b7, 0xb3aea4, 0xdcd7cd][(i + (jolt(i * 13 + j * 5) > .2 ? 1 : 0)) % 6]); p.face3(cut(i, j), cut(i + 1, j), cut(i + 1, j + 1), [0, 0, 1]); p.face3(cut(i, j), cut(i + 1, j + 1), cut(i, j + 1), [0, 0, 1])
+      const cut = (u, v) => [.16 + (u && u < 6 ? jolt(u * 5 + v) * .1 + jolt(u * 29) * .16 : 0), at(0, v)[1], at(0, v)[2] * (1 - u / 3)]
+      p.paint([0xd8d4cb, 0xbdb8ae, 0xd2cec5, 0xc6c1b7, 0xb3aea4, 0xdcd7cd][(i + (jolt(i * 13 + j * 5) > .2 ? 1 : 0)) % 6]); p.face3(cut(i, j), cut(i + 1, j), cut(i + 1, j + 1), [1, 0, 0]); p.face3(cut(i, j), cut(i + 1, j + 1), cut(i, j + 1), [1, 0, 0])
     }
     for (const [x, z, w, h, seed] of [[-.34, .05, .2, .2, 31], [.3, .07, .18, .16, 37], [.04, .1, .12, .09, 41], [-.46, -.14, .22, .34, 61], [.42, -.18, .2, .3, 67], [-.1, .14, .09, .06, 71]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
   }),

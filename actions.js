@@ -2,13 +2,14 @@ import { backPedia, followPedia, openPedia, pickKind, pickPedia } from './pedia.
 import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
+import { pinicon, rename, unpin } from './rename.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
-import { $, beside, game, inTurns, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warQuestion, warReasons } from './page.js'
+import { $, beside, game, inTurns, minorOf, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warPick, warQuestion, warReasons } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note, select } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
-import { openRoll } from './roll.js'
-import { confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
+import { drawRoll, openRoll } from './roll.js'
+import { chart, confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
 import { drawDeal } from './deal.js'
 import './find.js'
 import { setLens } from './lens.js'
@@ -18,6 +19,9 @@ import { culture, drawGovernment, drawResearch, layCard, openGovernment, openRes
 import { reward } from './reward.js'
 
 export const actions = {
+  rename,
+  pinicon,
+  unpin,
   reload: () => location.reload(),
   home: () => {
     $('menu').hidePopover()
@@ -117,8 +121,14 @@ export const actions = {
     $('deal').close()
   },
   sends: () => {
-    game.sending = !game.sending
+    const key = `${selectedCity().id}:${game.state.turn}`
+    game.sending = game.sending === key ? '' : key
     draw()
+  },
+  measure: ({ b }) => {
+    game.measure = +b
+    for (const button of document.querySelectorAll('#end [data-act=measure]')) button.setAttribute('aria-pressed', button.dataset.b === b)
+    $('end-chart').innerHTML = chart($('end-chart').clientWidth)
   },
   why: () => {
     game.why = !game.why
@@ -163,6 +173,10 @@ export const actions = {
     game.empire = 'gold'
     openEmpire()
   },
+  rollsort: ({ b }) => {
+    game.sorts = { ...game.sorts, [b[0]]: [b.slice(1), game.sorts?.[b[0]]?.[0] === b.slice(1) ? -game.sorts[b[0]][1] : 1] }
+    drawRoll()
+  },
   empiretab: ({ b }) => {
     game.empire = b
     drawEmpire()
@@ -189,7 +203,10 @@ export const actions = {
   buyrow: ({ b }) => say([verbs.shop, selectedCity().id, +b]),
   focus: ({ b }) => say([verbs.focus, selectedCity().id, +b]),
   then: () => toggleQueue(),
-  route: ({ b }) => say([verbs.route, selectedCity().id, +b]),
+  route: ({ b }) => {
+    game.sending = ''
+    return say([verbs.route, selectedCity().id, +b])
+  },
   envoy: ({ b }) => say([verbs.envoy, +b, 0]),
   news: ({ b }) => game.world.focus(+b),
   roll: () => {
@@ -396,7 +413,7 @@ export const actions = {
     if (turns) return confirmThen(`Going back to ${game.rules.governments[+b].name} means unrest for ${inTurns(turns)}.`, 'Change anyway', change)
     change()
   },
-  war: ({ b }) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, 0]), nationName(+b), warReasons(+b)),
+  war: ({ b }) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, warPick()]), minorOf(+b) ? undefined : nationName(+b), warReasons(+b)),
   peace: ({ b }) => say([verbs.peace, +b, 0]),
   onward: () => {
     $('end').close()

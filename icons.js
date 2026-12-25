@@ -203,6 +203,10 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path fill="currentColor" fill-opacity=".3" d="M2.5 21V12l6-5 6 5v9z" />
         <path d="M7 21v-5h3v5M18 3v9M13.500 7.500h9" />
       </symbol>
+      <symbol id="i-o-patrol" viewBox="0 0 24 24">
+        <circle fill="currentColor" fill-opacity=".3" cx="12" cy="12" r="9" />
+        <path d="M12 6.5v11M7 11h10M9.5 16h5M21 12l-2.5-2M21 12l2-2.5" />
+      </symbol>
       <symbol id="i-o-goto" viewBox="0 0 24 24">
         <path
           fill="currentColor"

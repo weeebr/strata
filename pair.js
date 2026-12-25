@@ -487,7 +487,7 @@ export const createPair = (engine) => {
       if (!two) return null
       if (state.elsewhere) throw new Error('This game is open in another window. Your order was not given.')
       if (state.left && state.phase !== 'alone') throw new Error('The other player has left. Press Computer takes over to go on.')
-      const done = await send([`@${two.seat}`, ...say, 0, 0].slice(0, 4).join(' '))
+      const done = await send((say[0] === 'name' ? [`@${two.seat}`, ...say] : [`@${two.seat}`, ...say, 0, 0].slice(0, 4)).join(' '))
       if (done) return done
       throw new Error(done === null ? 'The other device is not connected. Your order was not given.' : 'No answer from the other device yet. Your order is unconfirmed.')
     },

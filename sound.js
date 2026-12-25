@@ -142,8 +142,8 @@ export const createSound = () => {
     piece.kind = kind
     queue = written(lines, at, beat)
     const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)
-    const resting = (kind === 'opening' || kind === 'growth') && turn % 4 === 0 ? 30 + Math.random() * 40 : 0
-    musicAt = tail + (kind.startsWith('bed leader ') ? 0 : kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? (kind === 'growth' ? 8 : 4) + Math.random() * 14) + resting
+    const calm = kind === 'opening' || kind === 'growth'
+    musicAt = tail + (kind.startsWith('bed leader ') ? 0 : kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? (calm && turn % 4 ? 0 : 30 + Math.random() * 40))
   }
 
   const { critters, layer } = createLand({ get ctx() { return ctx }, get land() { return land }, get era() { return era }, weights, running, buffers, note })

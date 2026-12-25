@@ -1,5 +1,5 @@
 import { place } from './hud.js'
-import { $, game, nationName, sound } from './page.js'
+import { $, game, nationName, sound, unitName } from './page.js'
 import { tileName } from './panels.js'
 import { gap } from './play.js'
 
@@ -11,7 +11,7 @@ const names = () => {
   const add = (hex, name) => game.tiles[hex] && text.set(hex, `${text.get(hex) ?? tileName(game.tiles[hex])}, ${name}`)
   for (const tile of game.tiles) if (tile) add(tile.hex, tile.site ? tile.site === 1 ? 'Village' : 'Raider camp' : '')
   for (const city of game.state.cities) add(city.hex, `City, ${city.name}, ${city.owner ? nationName(city.owner) : 'Yours'}`)
-  for (const unit of game.state.units) add(unit.hex, `${game.rules.units[unit.type].name}, ${unit.owner ? nationName(unit.owner) : 'Yours'}`)
+  for (const unit of game.state.units) add(unit.hex, `${unitName(unit)}, ${unit.owner ? nationName(unit.owner) : 'Yours'}`)
   for (const state of game.state.cityStates ?? []) add(state.hex, `City-state, ${state.name}`)
   return text
 }

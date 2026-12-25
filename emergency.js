@@ -21,7 +21,7 @@ export const emergencyMoments = (state, before) => (state.emergencies ?? [])
 
 export const askedHead = (pick, title) => {
   const nation = pick.kind === 'emergency' ? game.state.emergencies?.find((e) => !e.open && !e.member)?.target : pick.nation
-  const type = nation > 0 ? game.state.nations[nation].type : -1
+  const type = nation > 0 ? game.state.nations[nation]?.type ?? -1 : -1
   return type >= 0 ? fill('face-head', { art: standIns[`figure-${type}`] ?? `figure-${type}`, title }) : fill('head', { title })
 }
 
@@ -38,8 +38,11 @@ export const lapsed = (state, before) => {
 
 const whereIs = (hex) => {
   const home = game.state.cities.find((c) => c.owner === 0 && c.capital) ?? game.state.cities.find((c) => c.owner === 0)
-  if (!home) return ''
+  return home ? `The town lies about ${placeFrom(hex, home)}. ` : ''
+}
+
+export const placeFrom = (hex, home) => {
   const [x, y] = spot(hex), [a, b] = spot(home.hex), tiles = Math.round(gap(hex, home.hex) / 1.73)
   const way = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][Math.round(Math.atan2(y - b, x - a) / (Math.PI / 4) + 8) % 8]
-  return `The town lies about ${tiles} tiles ${way} of ${home.name}. `
+  return `${tiles} ${tiles === 1 ? 'tile' : 'tiles'} ${way} of ${home.name}`
 }

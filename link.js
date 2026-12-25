@@ -1,10 +1,10 @@
 import { createWorld } from './world.js'
 import { lapsed } from './emergency.js'
-import { draw, drawLabels, float, inSight, place, strike } from './hud.js'
+import { draw, drawFirst, drawLabels, float, inSight, place, strike } from './hud.js'
 import { drawFrame } from './minimap.js'
 import { pointers } from './input.js'
 import { endMoment, hear, showMoment } from './moments.js'
-import { $, bad, fill, floats, game, idle, itemName, keep, labels, logged, narrow, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, nationColours, sound, tips, verbs } from './page.js'
+import { $, bad, fill, floats, game, idle, itemName, keep, labels, logged, minorColours, narrow, nationColours, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, sound, tips, verbs } from './page.js'
 import { hideHint, learn } from './panels.js'
 import { drawMain, order, refuse } from './play.js'
 import { hasEnded, openEnd, otherName, pairing } from './screens.js'
@@ -57,6 +57,8 @@ export const beat = async () => {
   setTimeout(beat, link.pending.size || !$('link').hidden || game.following || game.pair ? 1000 : 3000)
 }
 
+const seats = (state) => Array.from({ length: 22 }, (_, i) => Number.parseInt((minorColours[state.cityStates?.find((c) => c.seat === state.nations.length + 1 + i)?.type] ?? '#8d877a').slice(1), 16))
+
 export const receive = (state) => {
   const before = game.state
   game.state = state
@@ -69,7 +71,9 @@ export const receive = (state) => {
     game.colours[i] = colour
     sound.play('nation ' + state.nations[i].type)
   }
-  if (met.length) game.world.recolour(game.colours)
+  const minors = seats(state).filter((colour, i) => game.colours[state.nations.length + 1 + i] !== colour)
+  if (minors.length) game.colours.splice(state.nations.length + 1, 22, ...seats(state))
+  if (met.length || minors.length) game.world.recolour(game.colours)
   const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, out]) => ({ hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, yields: out }))
   for (const t of changed) game.tiles[t.hex] = t
   if (changed.length || before?.cities.length !== state.cities.length || state.cities.some((c, i) => c.hex !== before.cities[i]?.hex || c.owner !== before.cities[i]?.owner || c.capital !== before.cities[i]?.capital)) game.mapRev = (game.mapRev ?? 0) + 1
@@ -103,6 +107,11 @@ export const receive = (state) => {
     fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.find((x) => x.nation === mine && x.replaces === upgrade)?.name ?? upgrade} for ${u.upgrade} gold.`])
   }
   game.news.push(...fresh)
+  const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
+  if (struck) {
+    game.world.focus(struck[1])
+    game.struck = true
+  }
   const lines = fresh.map((entry) => [state.turn, entry[1], entry[3], bad(entry)]).filter(([turn, , text]) => before?.run === state.run || !game.log.some(([t, , s]) => t === turn && s === text))
   if (lines.length) {
     game.log = [...game.log, ...lines].slice(-400)
@@ -237,7 +246,8 @@ export const say = async (words, carried) => {
     if (verb === verbs.buytile && !moved) game.sel = { kind: 'city', id: a }
     game.at = unit?.hex ?? state.cities.find((c) => c.id === a)?.hex ?? game.at
     game.worked = [verbs.move, verbs.attack, verbs.improve, verbs.upgrade, 'go'].includes(verb) ? a : -1
-    if (!moved && ![verbs.focus, verbs.queue, verbs.reorder, verbs.buy, verbs.shop, verbs.buytile, verbs.citizen, verbs.swap].includes(verb)) game.due = performance.now() + ([verbs.nuke, verbs.fusion].includes(verb) ? 3500 : 250)
+    if (!moved && !['name', verbs.focus, verbs.queue, verbs.reorder, verbs.buy, verbs.shop, verbs.buytile, verbs.citizen, verbs.swap].includes(verb)) game.due = performance.now() + (game.struck || [verbs.nuke, verbs.fusion].includes(verb) ? 3500 : 250)
+    game.struck = false
   } catch (error) {
     game.error = error.message
     game.queued.clear()
@@ -265,8 +275,9 @@ export const sendQueued = () => {
 }
 
 export const begin = async (state) => {
-  const canvas = document.createElement('canvas'), colours = [...nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)), raiderColour]
+  const canvas = document.createElement('canvas'), colours = [...nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)), raiderColour, ...seats(state)]
   const world = await createWorld(canvas, { radius: state.radius, seed: state.seed, colours, rules: game.rules, onView: () => { game.heard = false; drawFrame(); place(); tips.moved() } })
+  await new Promise((done) => setTimeout(done))
   document.body.classList.remove('loading')
   game.world?.stop()
   $('world').replaceWith(canvas)
@@ -288,5 +299,5 @@ export const begin = async (state) => {
   const settler = !ownCities().length && ownUnits().find((u) => u.found && idle(u))
   if (settler && !game.sim) game.sel = { kind: 'unit', id: settler.id, type: settler.type, owner: 0 }
   else if (!game.sim) game.due = performance.now()
-  requestAnimationFrame(() => setTimeout(draw))
+  drawFirst()
 }

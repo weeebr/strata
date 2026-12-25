@@ -1,5 +1,5 @@
 import { say } from './link.js'
-import { $, fill, game, inTurns, paint } from './page.js'
+import { $, fill, game, inTurns, paint, unitName } from './page.js'
 import { choose, route } from './play.js'
 import { swapMate, turnsAlong } from './way.js'
 
@@ -23,7 +23,7 @@ export const askAt = (unit, hex, words, others, why = '') => {
   const turns = words && (words[0] === 'go' || !unit.moves) ? turnsAlong(unit, path) : 0
   const { kind } = others.at(-1)
   const walk = words && swapMate(unit, hex) ? 'Swap places' : why ? 'Move next to it' : { city: 'Move in', unit: 'Move here', tile: 'Go there' }[kind]
-  const looks = others.map((o, i) => fill('choice-look', { i, label: { city: 'Open city', unit: `Select ${game.rules.units[o.type]?.name}`, tile: 'Tile info' }[o.kind] })).join('')
+  const looks = others.map((o, i) => fill('choice-look', { i, label: { city: 'Open city', unit: o.kind === 'unit' && `Select ${unitName(game.state.units.find((u) => u.id === o.id))}`, tile: 'Tile info' }[o.kind] })).join('')
   paint(card, fill('choice', { why, walk: turns ? `${walk}, ${inTurns(turns)}` : walk, off: words ? '' : ' hidden', looks }))
   card.hidden = false
   card.onclick = (e) => {

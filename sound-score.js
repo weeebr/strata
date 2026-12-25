@@ -257,6 +257,7 @@ export const moments = {
   disband: { length: 1.6, weight: .9, beat: .25, lines: { leather: '@.55 x x', drum: 'r:2 @.3 x', cellos: '@.45 A3 F3 D3:3' } },
   upgrade: { length: 1.4, weight: 1, beat: .2, lines: { metal: '@.55 x r:.5 @.45 x', wood: '@.4 x', horns: 'r:2 @.45 A3:.5 D4:3' } },
   chosen: { length: 1.2, weight: .8, beat: .2, lines: { paper: '@.45 x', harp: 'r:.5 @.45 D4 A4:3' } },
+  'work lumber mill': { length: 1.4, weight: .9, beat: .22, lines: { wood: '@.8 x r @.7 x r @.85 x', leather: 'r:2 @.35 x r x', paper: 'r:4 @.35 x:.5 x:.5' } },
   'work field': { length: 1.4, weight: .9, beat: .22, lines: { leather: '@.6 x r @.5 x', paper: 'r:.5 @.5 x r @.4 x', wood: 'r:4 @.45 x' } },
   'work stone': { length: 1.4, weight: .9, beat: .22, lines: { metal: '@.55 x r @.45 x r @.55 x', wood: 'r:1 @.3 x' } },
   'work herd': { length: 1.4, weight: .9, beat: .22, lines: { wood: '@.65 x x:.5 x:.5 r @.5 x', leather: 'r:2 @.45 x r x' } },

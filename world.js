@@ -218,8 +218,8 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     return best
   }
 
-  const palette = new Float32Array(51)
-  live.tint = () => { palette.fill(.1); palette.set(live.colours.flatMap((c) => [c >> 16, c >> 8 & 255, c & 255].map((v) => (v / 255) ** 2.2)).slice(0, 51)) }
+  const palette = new Float32Array(120)
+  live.tint = () => { palette.fill(.1); palette.set(live.colours.flatMap((c) => [c >> 16, c >> 8 & 255, c & 255].map((v) => (v / 255) ** 2.2)).slice(0, 120)) }
   live.tint()
   const use = ({ p, places }) => {
     gl.useProgram(p)
@@ -227,7 +227,7 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     set('u_view', 'uniformMatrix4fv', false, live.view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
     set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
     set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5)
-    set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', clamp(1.5 - live.camera.away / 16, .12, .42))
+    set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', clamp(1.5 - live.camera.away / 16, .12, .42))
   }
   const tiny = { tuft: 17, meadow: 30, flower: 20, stones: 26, grain: 22, lamp: 20, barrels: 22, bird: 26 }
   const ground = (all) => {

@@ -66,7 +66,7 @@
       #end .cols > section:first-child:not(:last-child) {
         order: 2;
       }
-      @media (max-width: 700px) {
+      @media (max-width: 700px), (max-width: 959px) and (min-height: 700px) {
         #end[open] {
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: auto minmax(0, 1fr) auto;
@@ -394,7 +394,7 @@
         background-image: url(bg-end-won.webp), var(--t-bg-end-won, none);
       }
       #end[data-space="true"] > header::before { background-image: url(m-space.webp), var(--t-m-space, none); }
-      @media (max-width: 700px) {
+      @media (max-width: 700px), (max-width: 959px) and (min-height: 700px) {
         #end > header {
           padding-top: 0;
         }
@@ -409,37 +409,27 @@
         font-size: var(--t1);
         color: var(--quiet);
       }
-      @media (min-width: 701px) and (min-height: 501px) and (pointer: fine) {
-        #side .orders:not(:has(button:nth-of-type(4))) button:has(> .icon) {
-          flex-direction: row;
-          gap: 6px;
-          width: auto;
-          height: var(--tap);
-          padding: 0 var(--s3) 0 10px;
-          border-radius: 999px;
-        }
-        #side
-          .orders:not(:has(button:nth-of-type(4)))
-          button:has(> .icon)
-          > span {
-          position: static;
-          translate: none;
-          padding: 0;
-          background: none;
-          box-shadow: none;
-          opacity: 1;
-          font-size: var(--t1);
-        }
-        #side:has(.body.unit) .body > .orders:not(:has(button:nth-of-type(4))) {
+      @media (min-width: 701px) and (min-height: 501px) and (pointer: coarse) {
+        #side:has(.body.unit) .body > .orders {
           margin-left: -92px;
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
         }
-        #side:has(.body.unit)
-          .body
-          > .orders:not(:has(button:nth-of-type(4)))
-          button[data-verb="goto"] {
-          width: 100%;
+        #side .orders:has(button:nth-of-type(5)) button:has(> .icon) {
+          flex: 0 1 48px;
+          flex-direction: row;
           justify-content: center;
+          width: 48px;
+          min-width: 40px;
+          height: 48px;
+          padding: 0;
+          border-radius: 50%;
+        }
+        #side .orders:has(button:nth-of-type(5)) button:has(> .icon) > span {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
         }
       }
       #moment[data-id="14"] {

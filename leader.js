@@ -1,4 +1,4 @@
-import { $, fill, game, inTurns, nationName, ownCities, paint, leaderOf, sound, warTerms } from './page.js'
+import { agree, $, fill, game, inTurns, nationName, ownCities, paint, leaderOf, sound, warTerms } from './page.js'
 import { gap } from './play.js'
 import standIns from './pictures.js'
 
@@ -65,7 +65,7 @@ export const drawLeader = () => {
   $('leader').style.setProperty('--scene-t', `var(--t-bg-nation-${n.type}, none)`)
   paint($('leader-body'), fill('leader', {
     art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || (denounced && tone !== 'bad' ? 'You named me before the world. Say what you want.' : said), ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
-    agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${n.wants}. ` : ''}${name} ${n.habit}.` }) : '',
+    agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${agree(name, n.wants, n.wants?.replace(/^(\w+)s /, '$1 '))}. ` : ''}${name} ${n.habit}.` }) : '',
     facts: facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '',
     reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: value > 0 ? `+${value}` : value })).join('') }) : '',
     realm, actions,

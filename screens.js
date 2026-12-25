@@ -2,7 +2,7 @@ import { words } from './nation-words.js'
 import { draw } from './hud.js'
 import { adopt, receive, request } from './link.js'
 import { soundOn } from './moments.js'
-import { $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
+import { agree, $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
 import { whyNoWar } from './leader.js'
 import { drawNews, drawWaits, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
@@ -106,7 +106,7 @@ export const drawNations = () => {
     const city = s.cities.find((c) => c.id === e.city)
     return fill('emergency-row', { name: e.name, who: `${e.target ? `${nationName(e.target)} took it` : 'You took it'} from ${called(e.victim)}. Against ${called(e.target)}: ${members || 'nobody yet'}.`, time: e.open ? `${inTurns(e.left)} left to free it.` : `Fighting starts next turn and lasts ${inTurns(e.left)}.`, stakes: `If freed, the members share ${e.gold} gold and heal 5 more in ${e.target ? 'their' : 'your'} land. If not, ${e.target ? `${nationName(e.target)}'s` : 'your'} city strikes hit members 2 harder.`, show: city ? fill('show', { hex: city.hex }) : '' })
   }).join('')
-  const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: fill('show', { hex: c.hex }) })).join('')
+  const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.war ? 'At war. ' : ''}${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: fill('show', { hex: c.hex }) })).join('')
   paint($('nations-body'), fill('nations', { emergencies: emergencies ? fill('emergencies', { rows: emergencies }) : '', states: states ? fill('states', { rows: states }) : '', unmet: met ? '' : fill('nations-unmet'), ways: rows, war }))
 }
 
@@ -144,7 +144,7 @@ export const standings = () => {
     { key: 'conquest', name: 'Domination', short: 'Hold every capital', you: capitalText(0), rival: met.length && [capitalLead, ...capitalText(capitalLead)], alert: !s.beyond && met.some((i) => held(i) > 1 && held(i) === count - 1), take: 'Hold the capital of every nation at the same time.', stop: 'Keep your capital: walls and a soldier inside.' },
     { key: 'score', name: 'Points', short: s.beyond ? 'The game is decided, you play on' : `Most when turn ${s.turns} ends, ${Math.max(0, s.turns - s.turn)} turns left`, you: [met.length ? `${s.nations[0].score}, ${gap < 0 ? -gap + ' behind' : gap ? 'ahead by ' + gap : 'level'}` : `${s.nations[0].score}`, -1], rival: met.length && [scoreLead, `${s.nations[scoreLead].score}`, -1], take: `Have the most points when turn ${s.turns} ends.`, stop: 'Grow, research, raise culture and do great deeds.', moonLine },
   ]
-  const soon = s.beyond ? '' : flying ? `${nationName(flying)} wins in ${inTurns(s.nations[flying].study)}` : met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} needs 1 more capital` : ''
+  const soon = s.beyond ? '' : flying ? `${nationName(flying)} ${agree(nationName(flying), 'wins', 'win')} in ${inTurns(s.nations[flying].study)}` : met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} ${agree(nationName(capitalLead), 'needs', 'need')} 1 more capital` : ''
   const mine = s.beyond ? '' : s.nations[0].study >= 0 && !tooLate ? `You win in ${inTurns(s.nations[0].study)}` : held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
   return { ways, met: met.length, near: soon || mine, mine: !soon && !!mine }
 }
@@ -204,7 +204,7 @@ export const openEnd = () => {
   $('end').classList.toggle('sim', sim)
   $('end-onward').hidden = sim || gone || !!s.beyond
   Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space, conquest: s.ending === 1 })
-  $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} masters ${space.toLowerCase()}` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
+  $('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : space ? s.winner === 0 ? `${space} is yours` : `${winner} reached ${space.toLowerCase()} first` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
   const toGo = game.rules.techs.length - 1 - s.techs.length
   const told = space ? s.winner === 0 ? 'Your people learned all there was to learn. History will remember them. ' : `They learned everything first. ${toGo > 0 ? `You had ${toGo} ${toGo === 1 ? 'technology' : 'technologies'} to go` : `You had only ${space} left to learn`}. ` : ''
   $('end-line').textContent = `${told}You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}. Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`
@@ -213,7 +213,7 @@ export const openEnd = () => {
   if ($('home').open) $('home').close()
   if (!$('end').open) $('end').showModal()
   const turns = s.moments ? fill('end-turns', { title: s.moments.length === 5 ? 'Five turns' : 'Turns', list: turnList(s.moments.map(([turn, text, hex], i) => [i + 1, `Turn ${turn}. ${text}`, hex])) }) : ''
-  $('end-body').innerHTML = fill('end', { turns, chart: s.history ? fill('end-chart') : '', table: scoreTable(ranked.map(([, i]) => i)) })
+  $('end-body').innerHTML = fill('end', { turns, chart: s.history ? fill('end-chart', { tabs: ['Points', 'Science', 'Culture', 'Gold', 'Strength'].map((name, i) => fill('measure', { i, name, on: String(i === (game.measure ?? 0)) })).join('') }) : '', table: scoreTable(ranked.map(([, i]) => i)) })
   if (s.history) $('end-chart').innerHTML = chart($('end-chart').clientWidth)
   if (sim) $('end-line').textContent = `Turn ${s.turn}. The next simulation starts by itself.`
   $('end-how').hidden = sim || !gone
@@ -231,7 +231,7 @@ export const advise = async () => {
   game.suggest = null
   if (game.sim) return tell('')
   if (!s.nations[0].alive) return tell('Next time keep a soldier in every city and raise Walls when strangers come near.')
-  if (s.winner > 0 && s.ending === 2) return tell(`Next time take ${game.rules.nations[s.nations[s.winner].type].cities[0]} while ${nationName(s.winner)} studies ${game.rules.techs.find((t) => t.victory).name}.`)
+  if (s.winner > 0 && s.ending === 2) return tell(`Next time take ${game.rules.nations[s.nations[s.winner].type].cities[0]} while ${nationName(s.winner)} ${agree(nationName(s.winner), 'studies', 'study')} ${game.rules.techs.find((t) => t.victory).name}.`)
   if (s.winner > 0 && s.ending === 1) return tell(`${nationName(s.winner)} took the capitals. Next time raise Walls when you first see their soldiers.`)
     const suggest = (name) => game.suggest = game.rules.nations.findIndex((n) => n.name === name)
   if (s.winner > 0) {
@@ -291,7 +291,8 @@ export const scoreTable = (order) => {
 }
 
 export const chart = (width) => {
-  const { history, moments = [], turn } = game.state
+  const { history: all, moments = [], turn } = game.state
+  const history = all.map((nations) => nations.map((row) => row[game.measure ?? 0]))
   const height = Math.round(width * (width < 500 ? .6 : .45))
   const top = Math.max(1, ...history.flat())
   const left = Math.max(32, 12 + String(top).length * 8)
@@ -371,6 +372,7 @@ export const confirmThen = (text, yes, run, nation, more = '') => {
   $('confirm').dataset.nation = nation ?? ''
   $('confirm-text').textContent = text
   paint($('confirm-more'), more)
+  if (more) $('confirm-more').querySelector('input')?.click()
   $('confirm-yes').textContent = yes
   $('confirm').onclose = () => $('confirm').returnValue === 'yes' && run()
   $('confirm').returnValue = ''
@@ -422,7 +424,7 @@ export const drawHome = async () => {
   $('home-continue').hidden = fresh
   $('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn}` : s.ending ? 'See the result' : `Continue: ${nationName(0)}, turn ${s.turn}`
   $('home-continue').classList.toggle('act', !paired)
-  $('home-new').classList.toggle('act', fresh && !paired)
+  $('home-new').classList.toggle('act', !!fresh && !paired)
 }
 
 export const simulate = async (body) => {

@@ -1,5 +1,5 @@
 import { label, place } from './hud.js'
-import { fill, fine, game, inTurns, labels, selectedUnit } from './page.js'
+import { fill, fine, game, inTurns, labels, selectedUnit, unitName } from './page.js'
 import { gap, goalOf, route, stepCost } from './play.js'
 import { afloat, openTile } from './sea.js'
 
@@ -26,7 +26,7 @@ export const wayTo = (hex) => {
   if (path.length < 2) return ''
   const shore = afloat(path[0]) !== afloat(path[1])
   const mate = swapMate(unit, hex)
-  if (mate) return `${game.aim >= 0 ? 'Enter' : fine.matches ? 'Right-click' : 'Tap'} to swap places with your ${game.rules.units[mate.type].name}.`
+  if (mate) return `${game.aim >= 0 ? 'Enter' : fine.matches ? 'Right-click' : 'Tap'} to swap places with your ${unitName(mate)}.`
   return `${game.aim >= 0 ? 'Enter to move' : fine.matches ? 'Right-click to move' : unit.moves ? 'Tap to move' : 'Tap to send it there'}: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
 }
 

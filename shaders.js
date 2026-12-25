@@ -37,9 +37,10 @@ layout(location=0) in vec3 a_pos; layout(location=1) in vec4 a_norm; layout(loca
 out vec3 v_pos; out vec3 v_norm; out vec4 v_ground, v_other;
 void main() { v_pos = a_pos; v_norm = a_norm.xyz; v_ground = a_ground; v_other = a_other; float y = max(a_pos.y, 0.) * smoothstep(.5, .92, known(a_pos.xz).r); gl_Position = u_view * vec4(a_pos.x, y, a_pos.z, 1.); }`,
 head + light + water + `
-uniform usampler2D u_hexes; uniform sampler2D u_river; uniform vec3 u_colours[17]; uniform float u_radius, u_grid; uniform vec3 u_mark, u_karst; uniform vec4 u_reef, u_brine; uniform float u_shimmer;
+uniform usampler2D u_hexes; uniform sampler2D u_river; uniform vec3 u_colours[40]; uniform float u_radius, u_grid; uniform vec3 u_mark, u_karst; uniform vec4 u_reef, u_brine; uniform vec2 u_ocean; uniform float u_shimmer;
 in vec3 v_pos; in vec3 v_norm; in vec4 v_ground, v_other; out vec4 o;
 uvec4 hexData(vec2 h) { return texelFetch(u_hexes, ivec2(h + u_radius + 1.), 0); }
+float hexGap(vec2 q) { return max(abs(q.x), max(abs(q.x * .5 + q.y * .866), abs(q.y * .866 - q.x * .5))) - .866; }
 void main() {
   vec3 p = v_pos; vec2 mask = known(p.xz); float accent = 0.;
   if (mask.r < .02) discard;
@@ -59,30 +60,26 @@ void main() {
     float crest = smoothstep(.82, 1., sin(depth * 75. + u_time * 1.7 + mid.r * 5.)) * smoothstep(.2, .07, depth) * smoothstep(.015, .04, depth) * smoothstep(.35, .6, soft.g + .2 * sin(u_time * .37 + p.x * .8));
     float cap = .0 * smoothstep(.84, .93, texture(u_noise, p.xz * 2.1 + u_time * vec2(.06, .03)).r) * smoothstep(.68, .8, texture(u_noise, p.xz * .31 - u_time * vec2(.013, .009)).g);
     c = seaColour(at, depth, max(max(smoothstep(-.012, -.002, p.y) * .8, smoothstep(-.05, -.035, p.y) * smoothstep(-.02, -.034, p.y) * edge * .55), max(crest * .16, cap) * (.25 + .75 * close)), shadow, vec2(0.));
-    vec2 along = u_reef.zw - u_reef.xy;
-    float spine = length(p.xz - u_reef.xy - along * clamp(dot(p.xz - u_reef.xy, along) / max(dot(along, along), .001), 0., 1.)) + (soft.g - .5) * .5 + (mid.g - .5) * .24;
-    float barrier = 1. - smoothstep(.72, .98, spine), patchy = here.a == 4u ? 1. - smoothstep(.3, .66, length(l) + (mid.r - .5) * .4 + (soft.b - .5) * .3) : 0.;
-    float reefed = max(barrier, patchy);
+    float reefD = min(hexGap(p.xz - u_reef.xy), hexGap(p.xz - u_reef.zw)) + (soft.g - .5) * .3 + (mid.g - .5) * .1;
+    float barrier = 1. - smoothstep(-.08, .34, reefD), patchy = here.a == 4u ? 1. - smoothstep(.2, .7, length(l) + (soft.b - .5) * .35) : 0.;
+    float reefed = max(barrier, patchy * .5);
     if (reefed > 0.) {
       vec2 q = p.xz + (texture(u_noise, p.xz * .9 + u_time * vec2(.006, .004)).rg - .5) * .07;
-      vec3 bed = texture(u_noise, q * .75).rgb, head = texture(u_noise, q * 1.9).rgb;
-      float ridge = barrier > patchy ? smoothstep(.25, .55, spine) : smoothstep(.0, .5, length(l));
-      vec3 sand = mix(vec3(.035, .26, .29), vec3(.30, .46, .33), smoothstep(.42, .66, bed.g) * (1. - .55 * ridge));
-      vec3 coral = mix(mix(vec3(.17, .085, .07), vec3(.22, .17, .05), smoothstep(.47, .53, bed.b)), mix(vec3(.08, .06, .13), vec3(.025, .12, .08), smoothstep(.47, .53, bed.r)), smoothstep(.47, .53, head.g));
-      float clump = smoothstep(.56 - .1 * ridge, .62 - .1 * ridge, head.r);
-      sand = mix(sand, vec3(.014, .13, .17), smoothstep(.58 - .1 * ridge, .66 - .1 * ridge, texture(u_noise, q * 1.9 + .012).r) * .6);
-      sand = mix(sand, coral, clump * .62);
-      c = mix(c, vec3(.008, .060, .095), smoothstep(0., .3, reefed) * .9);
-      c = mix(c, sand * (.6 + .55 * shadow), smoothstep(.25, .75, reefed) * (barrier > .01 ? 1. : .68));
-      float surf = (1. - smoothstep(.012, .05, abs(spine - .74 + .03 * sin(u_time * .7 + p.x * 9.)))) * smoothstep(.46, .6, texture(u_noise, p.xz * 1.1 + u_time * vec2(.004, .002)).g);
-      c = mix(c, vec3(.82, .90, .90) * (.5 + .5 * shadow), surf * .85);
+      float deep = barrier > 0. ? smoothstep(-.62, -.1, reefD + (soft.b - .5) * .3) : .6;
+      vec3 bed = mix(vec3(.27, .49, .42), vec3(.085, .33, .35), deep);
+      bed = mix(bed, vec3(.075, .24, .22), smoothstep(.56, .76, texture(u_noise, q * .85).r) * (.45 + .5 * deep));
+      c = mix(c, vec3(.03, .17, .22), smoothstep(0., .5, reefed) * .85);
+      c = mix(c, bed * (.62 + .52 * shadow), smoothstep(.3, .95, reefed));
+      float seaward = smoothstep(.05, .45, dot(p.xz - (u_reef.xy + u_reef.zw) * .5, u_ocean));
+      float surf = (1. - smoothstep(.028, .07, abs(reefD - .09 + (soft.r - .5) * .12 + .018 * sin(u_time * .7 + p.x * 7. + p.z * 5.)))) * seaward * (.75 + .25 * smoothstep(.35, .6, mid.g));
+      c = mix(c, vec3(.88, .95, .94) * (.55 + .48 * shadow), surf);
     }
     vec2 pan = u_brine.zw - u_brine.xy;
     float brine = 1. - smoothstep(1., 1.3, length(p.xz - u_brine.xy - pan * clamp(dot(p.xz - u_brine.xy, pan) / max(dot(pan, pan), .001), 0., 1.)));
     if (brine > 0.) {
       float cloudy = texture(u_noise, p.xz * .8 + u_time * vec2(.003, .002)).g, floe = texture(u_noise, p.xz * 2.6).r;
-      c = mix(c, mix(vec3(.07, .33, .33), vec3(.30, .55, .47), smoothstep(.4, .66, cloudy)) * (.6 + .55 * shadow), brine * .85);
-      c = mix(c, vec3(.83, .82, .75) * (.55 + .5 * shadow), brine * max(smoothstep(.68, .74, floe + .24 * smoothstep(.16, .02, depth)), smoothstep(.03, .012, depth)));
+      c = mix(c, mix(vec3(.13, .42, .40), vec3(.25, .52, .45), smoothstep(.25, .82, cloudy)) * (.6 + .55 * shadow), brine * .85);
+      c = mix(c, vec3(.83, .82, .75) * (.55 + .5 * shadow), brine * smoothstep(.13, .03, depth + (floe - .5) * .18 + (cloudy - .5) * .1));
     }
     c += vec3(.010, .022, .026) * sin(dot(p.xz, vec2(1.7, 1.05)) * 2.4 + u_time * 1.1 + soft.r * 7.) * (.4 + shadow);
   } else {
