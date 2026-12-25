@@ -20,7 +20,7 @@
           opacity: 0;
         }
       }
-      body:has(#moment.stage:not([hidden])) #side {
+      body.moment-stage:not(#_) #side {
         display: none;
       }
       #moment.stage[data-age="golden"] {
@@ -185,7 +185,10 @@
         color: #9d9080;
         box-shadow: none;
       }
-      #moment:not(.stage) .vow {
+      #moment:not(.stage) .vow[data-act="delegate"] {
+        margin: var(--s2) var(--s3) var(--s3);
+      }
+      #moment:not(.stage) .vow:not([data-act="delegate"]) {
         display: none;
       }
       @media (orientation: landscape) {

@@ -4,7 +4,8 @@ import { pointers } from './input.js'
 import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yields } from './page.js'
 import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, minorAt, minorPanel, naturalAt, stateStyle, tileText, unitPanel, drawWaits } from './panels.js'
 import { pinParts, pinRow } from './rename.js'
-import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route, trace } from './play.js'
+import { drawMain, gap, goldDots, hostile, leave, nextStep, plot, route } from './play.js'
+import { trace } from './way.js'
 import { adviser } from './sites.js'
 import { turnsAlong } from './way.js'
 import { drawLeader } from './leader.js'
@@ -12,6 +13,8 @@ import { drawNations, hasEnded, standings } from './screens.js'
 import { drawDeal } from './deal.js'
 import { culture, drawGovernment, drawResearch, techRow, turnsToLearn } from './tree.js'
 import { drawFrame, drawMinimap } from './minimap.js'
+import { drawFlat } from './strategic.js'
+import { frameTiles } from './frame.js'
 import { drawOverlay } from './overlay.js'
 import { drawNaturals, tuckNaturals } from './naturals.js'
 
@@ -134,13 +137,15 @@ export const drawSide = () => {
   $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift', trade: 'caravan' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
   $('side').dataset.old = !game.state.techs.some((t) => game.rules.techs[t].era > 0)
   paint($('side'), html)
-  const choosing = ['offer', 'land'].includes(game.sel?.kind) || game.sel?.of === 'town' ? `${key}:${game.state.turn}` : ''
-  if (choosing && choosing !== game.framed) {
+  document.body.classList.toggle('side-city', $('side').classList.contains('city'))
+  document.body.classList.toggle('side-full', $('side').classList.contains('full'))
+  document.body.classList.toggle('side-row', !!$('side').querySelector('button.row'))
+  if (game.sel?.of === 'town' && game.towned !== `${key}:${game.state.turn}`) {
     const panel = $('side').getBoundingClientRect()
-    const town = game.sel.of === 'town' ? game.sel : ownCities().find((c) => c.id === game.sel.id)
-    if (town) game.world.focus(town.hex, undefined, narrow.matches ? 0 : panel.right / 2, narrow.matches ? (panel.top - innerHeight) / 2 : 0)
+    game.world.focus(game.sel.hex, undefined, narrow.matches ? 0 : panel.right / 2, narrow.matches ? (panel.top - innerHeight) / 2 : 0)
   }
-  game.framed = choosing
+  game.towned = game.sel?.of === 'town' && `${key}:${game.state.turn}`
+  frameTiles()
   if (fresh && narrow.matches && city && !game.full) game.world.focus(city.hex, undefined, 0, ($('side').getBoundingClientRect().top + 56 - innerHeight) / 2)
   if (!fine.matches && window.CloseWatcher && !!html !== !!game.watcher) {
     if (html) {
@@ -167,7 +172,7 @@ export const drawMarks = () => {
   if (game.drop) {
     for (const h of game.drop.hexes) add(h, 65)
     const aim = game.drop.hexes.includes(game.hover) ? game.hover : game.drop.at
-    if (aim !== undefined) for (const h of blastAt(aim, game.drop.verb)) add(h, game.drop.verb === 'patrol' ? 4 : 2)
+    if (aim !== undefined && game.drop.verb !== 'paradrop') for (const h of blastAt(aim, game.drop.verb)) add(h, game.drop.verb === 'patrol' ? 4 : 2)
   }
   if (unit) {
     for (const h of game.drop ? [] : unit.reach ?? []) add(h, 1)
@@ -248,6 +253,7 @@ export const drawLabels = () => {
   place()
 }
 export const place = () => {
+  drawFlat()
   const width = innerWidth, height = innerHeight
   const free = [], rows = new Map()
   let sequence = 0

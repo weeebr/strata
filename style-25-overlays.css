@@ -87,7 +87,7 @@
         }
       }
       @media (max-height: 500px) {
-        body:has(#feed #moment:not([hidden], .stage)) #lens {
+        body.moment-card:not(#_) #lens {
           display: none;
         }
         #moment.big:not(.stage) .scene {
@@ -111,13 +111,13 @@
           left: calc(var(--s2) + var(--sl));
         }
         body #feed:has(#moment:not([hidden])) #news,
-        body:has(#link:not([hidden])) #feed,
-        body:has(#link:not([hidden])) #hover,
-        body:has(#feed #moment:not([hidden])) #legend,
-        body:has(#feed #moment:not([hidden])) #hover,
-        body:has(#side.full) #moment:not(.stage),
-        body:has(#hint:popover-open) #news:not(.error),
-        body:has(#side.full) #news:not(.error) {
+        body.link-up:not(#_) #feed,
+        body.link-up:not(#_) #hover,
+        body.moment-up:not(#_) #legend,
+        body.moment-up:not(#_) #hover,
+        body.side-full:not(#_) #moment:not(.stage),
+        body.hint-open:not(#_) #news:not(.error),
+        body.side-full:not(#_) #news:not(.error) {
           display: none;
         }
         body #link {
@@ -218,7 +218,7 @@
         #moment[data-id="17"]:not(.stage) .words { align-items: center; }
       }
       @media (min-width: 701px) and (max-width: 1200px) {
-        body:has(#news:not([hidden])) #legend {
+        body.news-up:not(#_) #legend {
           left: var(--s2);
           max-width: calc(100% - 344px);
           transform: none;
@@ -241,5 +241,10 @@
   body:not(.sim) #legend {
     bottom: auto;
     top: calc(var(--top) + var(--s3));
+  }
+}
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 501px) {
+  body.link-up:not(#_) #moment {
+    margin-top: 72px;
   }
 }

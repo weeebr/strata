@@ -152,8 +152,7 @@ export const standings = () => {
 export const capitalsHeld = (i) => {
   const s = game.state, nation = s.nations[i]
   const capitals = s.cities.filter((c) => c.original)
-  const home = game.rules.nations[nation.type].cities[0]
-  return capitals.filter((c) => c.owner === i).length + (nation.alive && !capitals.some((c) => c.name === home) ? 1 : 0)
+  return capitals.filter((c) => c.owner === i).length + (nation.alive && !capitals.some((c) => c.founder === i) ? 1 : 0)
 }
 
 export const wayDetail = (w) => {
@@ -181,9 +180,10 @@ export const openNew = (mine = game.state.nations[0].type) => {
   for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
   $('pick-seed').value = ''
   const last = game.rules.techs.find((t) => t.victory)?.name
-  $('new-ways').textContent = last ? `Three ways to win: learn ${last} first, hold every nation's capital, or have the most points when turn ${game.rules.tuning.turns} ends.` : ''
+  $('new-ways').textContent = last ? `Three ways to win: learn ${last} first, hold every nation's capital, or have the most points when the last turn ends.` : ''
   $('new-form').elements.level.value = localStorage.level ?? '1'
   $('new-form').elements.rivals.value = localStorage.rivals ?? '2'
+  $('new-form').elements.speed.value = localStorage.speed ?? '2'
   $('kept-here').hidden = window.browserOnly !== true
   $('new-error').hidden = true
   $('new').showModal()
@@ -294,11 +294,11 @@ export const chart = (width) => {
   const { history: all, moments = [], turn } = game.state
   const history = all.map((nations) => nations.map((row) => row[game.measure ?? 0]))
   const height = Math.round(width * (width < 500 ? .6 : .45))
-  const top = Math.max(1, ...history.flat())
+  const top = Math.ceil(Math.max(1, ...history.flat()) / 2) * 2
   const left = Math.max(32, 12 + String(top).length * 8)
   const names = game.state.nations.map((n, i) => i || game.sim ? nationName(i) : 'You')
   const right = width - 16 - 8 * Math.max(...names.map((name) => name.length))
-  const x = (t) => left + (t - 1) / Math.max(1, turn - 1) * (right - left), y = (v) => height - 24 - v / top * (height - 40)
+  const x = (t) => left + (t - 1) / Math.max(1, turn - 1, history.length - 1) * (right - left), y = (v) => height - 24 - v / top * (height - 40)
   const grid = [0, .5, 1].map((part) => fill('chart-grid', { left, textX: left - 8, right, y: y(top * part), textY: y(top * part) + 4, value: Math.round(top * part) })).join('')
   const marks = moments.map(([t], i) => fill('chart-mark', { x: x(t), bottom: height - 24, number: i + 1 })).join('')
   const ends = game.state.nations.map((n, i) => [y(history.at(-1)[i]), i]).sort(([a], [b]) => a - b)
@@ -310,7 +310,9 @@ export const chart = (width) => {
 export { openRoll } from './roll.js'
 
 export const openLog = () => {
-  const turns = Map.groupBy(game.log.toReversed(), ([turn]) => turn)
+  const told = new Set(game.log.map(([, , text]) => text))
+  const heard = (game.state.gossip ?? []).filter(([, , text]) => !told.has(text)).map(([turn, , text]) => [turn, -1, text])
+  const turns = Map.groupBy([...game.log, ...heard].sort((a, b) => a[0] - b[0]).toReversed(), ([turn]) => turn)
   $('log-body').innerHTML = [...turns].map(([turn, lines]) => fill('log-turn', { turn, list: turnList(lines.map(([, hex, text, worse]) => ['', text, hex, worse ? 'bad' : ''])) })).join('') || fill('log-empty')
   $('log').querySelector('h1').textContent = 'News'
   $('log').showModal()

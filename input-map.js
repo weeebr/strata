@@ -9,7 +9,8 @@ import { passBy, wake } from './moments.js'
 import { lensKeys, nextLens } from './lens.js'
 import { $, game, labels, markTouched, narrow, nationName, selectedCity, selectedUnit, tips } from './page.js'
 import { drawHint, drawHover } from './panels.js'
-import { choose, leave, marked, neighbours, nextIdle, order, plot, press, refuse, select, tap, trace } from './play.js'
+import { choose, leave, marked, neighbours, nextIdle, order, plot, press, refuse, select, tap } from './play.js'
+import { trace } from './way.js'
 import { openLog, openRoll } from './screens.js'
 import { culture, openResearch } from './tree.js'
 
@@ -269,13 +270,12 @@ addEventListener("keydown", (e) => {
   const screen = {
     t: () => openResearch(),
     c: culture() && (() => openResearch("civics")),
-    g:
-      culture()?.governments.length && (() => actions.tab({ b: "government" })),
+    g: () => { localStorage.grid = localStorage.grid === "on" ? "" : "on"; },
     v: actions.nations,
     l: openLog, p: openRoll,
     F1: actions.nations,
     F7: culture()?.governments.length && (() => actions.tab({ b: "government" })),
-    y: actions.yields, o: nextLens, ...lensKeys,
+    y: actions.yields, o: nextLens, k: actions.flat, ...lensKeys,
     i: () => openPedia(tips.entry()),
     F9: () => openPedia(tips.entry()),
     "?": () => $("keys").showModal(),
@@ -283,11 +283,11 @@ addEventListener("keydown", (e) => {
   const id = {
     t: "research",
     c: "research",
-    g: "government",
+    g: "lens",
     v: "nations",
     F1: "nations", F7: "government", F9: "pedia",
     l: "log", p: "log",
-    y: "lens", o: "lens", 4: "lens", 5: "lens", 6: "lens", i: "pedia",
+    y: "lens", o: "lens", k: "lens", 4: "lens", 5: "lens", 6: "lens", i: "pedia",
     "?": "keys",
   }[key];
   if (
@@ -309,7 +309,7 @@ addEventListener("keydown", (e) => {
       return open.close();
     if (["research", "government"].includes(open?.id))
       return actions.tab({
-        b: { t: "techs", c: "civics", g: "government", F7: "government" }[key],
+        b: { t: "techs", c: "civics", F7: "government" }[key],
       });
     open?.hidePopover();
     return screen();
@@ -347,6 +347,7 @@ addEventListener("keydown", (e) => {
     if (game.moment || game.allNews || game.armed >= 0 || game.full || game.sel)
       return leave();
     e.preventDefault();
+    if (localStorage.flat === "on") return actions.flat();
     return $("menu").showPopover();
   }
   const onControl = e.target.closest("button, input, select");

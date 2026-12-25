@@ -1,4 +1,4 @@
-import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, turnsFor, yieldNames } from './page.js'
+import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, routeGain, townName, turnsFor, yieldNames } from './page.js'
 import { spendRows } from './panels.js'
 import { dotOf } from './screens.js'
 
@@ -61,13 +61,13 @@ const gold = () => {
 
 const routes = () => {
   const list = ownCities()
-  const town = (id) => game.state.cities.find((c) => c.id === id)?.name ?? 'a city beyond your map'
   const gain = (values) => values.map((v, i) => v ? `${signed(v)} ${yieldNames[i]}` : '').filter(Boolean).join(', ')
-  const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${town(to)}`, `${gain(got) || 'cut off, brings nothing'}. ${inTurns(turns)} left`, got[2]]))
+  const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${townName(to)}`, `${gain(got) || 'cut off, brings nothing'}. ${inTurns(turns)} left`, got[2]]))
   const guests = list.map((c) => [c.name, 'traders from abroad', c.from[2][3] - c.routes.reduce((all, r) => all + r[4], 0)]).filter(([, , n]) => n)
   const rows = [...own, ...guests].map(([label, note, amount]) => fill('empire-line', { art: '--pic:url(m-caravan.webp)', label, note, amount: signed(amount) })).join('')
-  const free = game.state.freeRoutes ? `${game.state.freeRoutes} free: send one from a city` : ''
-  return fill('empire-routes', { note: free, rows: rows || fill('empire-none', { text: 'No trade routes yet.' }) })
+  const free = game.state.freeRoutes
+  const open = free ? list.flatMap((c) => (c.targets ?? []).map((id) => fill('empire-send', { city: c.id, target: id, label: `${c.name} \u2192 ${townName(id).replace(/^a /, 'A ')}`, note: `${routeGain(id)}, for ${inTurns(game.rules.tuning.routeTurns)}` }))).join('') : ''
+  return fill('empire-routes', { note: free ? `${free} free` : '', rows: (rows || fill('empire-none', { text: 'No trade routes yet.' })) + (open && fill('empire-open', { rows: open })) })
 }
 
 const relations = () => {
@@ -94,8 +94,9 @@ const resources = () => {
     const res = game.rules.resources[r], [all, worked] = owned.get(r) ?? [0, 0]
     const deals = traded.filter((p) => p[3] === r).map((p) => `${p[0] ? 'From' : 'To'} ${nationName(p[1])}, ${inTurns(p[5])}`)
     const need = game.rules.units.filter((u) => u.resource === res.name).map((u) => u.name)
-    const status = [all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : '', !have.has(r) && all ? `Needs a ${res.improvement}` : '', ...deals].filter(Boolean).join('. ')
-    return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status, use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
+    const status = [all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : '', !have.has(r) && all ? `Needs ${res.improvement.endsWith('s') ? '' : 'a '}${res.improvement}` : '', ...deals].filter(Boolean).join('. ')
+    const spare = res.kind !== 'bonus' && worked > 1 ? `${worked - 1} to spare for a deal` : ''
+    return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status: [status, spare].filter(Boolean).join('. '), use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
   }
   const all = [...new Set([...have, ...owned.keys(), ...traded.map((p) => p[3])])].sort((a, b) => a - b)
   const groups = [['luxury', 'Luxuries', `Each different one: +${game.rules.tuning.luxuryPercent}% to all yields in every city`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]

@@ -290,6 +290,27 @@ export const forge = () => {
     make('hit:stone', .6, .9, (k) => [[bang(k, .5, 420), 0, 1], ...[.05, .09, .15, .22, .31].map((at, i) => [crack(k * (.5 + rnd() * .7)), at, .55 - i * .08])])
     make('hit:cannon', .9, .92, (k) => [[bang(k, .85, 700), 0, 1], [knock(.7, [], [['band', 1300 * k, .6, 1, .18, .03]]), .03, .35]])
 
+    const engine = (seconds, pitch, blades) => {
+      const x = new Float32Array(Math.round(sr * seconds)), rush = air(seconds, 500, 900, 1.2, () => 1)
+      let phase = 0
+      for (let i = 0; i < x.length; i++) {
+        const u = i / x.length
+        phase += tau * pitch * (1.08 - .16 / (1 + Math.exp((.5 - u) * 12))) / sr
+        let tone = 0
+        for (let h = 1; h < 8; h++) tone += Math.sin(phase * h) / h
+        x[i] = (tone * (.65 + .35 * Math.sin(phase / blades)) + rush[i] * .5) * Math.sin(Math.PI * u) ** .8
+      }
+      return x
+    }
+    const roar = (k, seconds) => air(seconds, 380 * k, 1500 * k, 1.1, (u) => Math.sin(Math.PI * u) ** 1.4)
+    const burst = (k) => [0, .05, .1, .15, .2, .25].map((at) => [knock(.08, [[170 * k, .7, .012]], [['band', 1900 * k, .9, 2, .009]]), at, .8])
+    make('fly:prop', .9, .6, (k) => [[engine(.9, 96 * k, 3), 0, 1]])
+    make('fly:jet', .9, .6, (k) => [[roar(k, .9), 0, 1], [air(.9, 3400 * k, 2100 * k, 14, (u) => Math.sin(Math.PI * u) ** 2), 0, .25]])
+    make('wind:air', .55, .55, (k) => [[engine(.55, 118 * k, 3), 0, 1]])
+    make('hit:air', .42, .85, (k) => [...burst(k), [thud(k, 110), .27, .6]])
+    make('wind:bombs', .55, .55, (k) => [[engine(.55, 84 * k, 4), 0, 1], [air(.4, 2600 * k, 900 * k, 24, flying), .12, .45]])
+    make('hit:bombs', 1, .92, (k) => [[bang(k, .55, 520), 0, 1], [bang(k * .85, .55, 420), .13, .85], [bang(k * 1.15, .6, 480), .29, .75]])
+
     make('end:kill', .5, .72, (k) => [[thud(k, 68), .02, 1], [clang(k * 1.15, .035), .09, .55], [clang(k * .87, .03), .17, .4], [crack(k), .2, .3], [knock(.2, [], [['low', 600 * k, .7, 2, .06, .03]]), .06, .5]])
     make('end:loss', .55, .7, (k) => [[thud(k, 55), 0, 1], [knock(.45, [[61 * k, 1, .16, .02, .4], [183 * k, .5, .12, .02, .3], [305 * k, .25, .09, .02, .25]], [['low', 260, .7, 2, .12, .05]]), .09, .8], [knock(.2, [], [['low', 900 * k, .7, 2, .07, .03]]), .2, .45]])
     make('end:stand', .34, .6, (k) => [[knock(.14, [[215 * k, 1, .03, .001, .2], [455 * k, .5, .016]], [['low', 1400, .7, 1, .01]]), 0, 1], [knock(.14, [[186 * k, 1, .03, .001, .2], [398 * k, .5, .016]], [['low', 1200, .7, 1, .01]]), .15, .8]])
@@ -323,6 +344,11 @@ export const forge = () => {
     make('ui:council', .5, .3, (k) => [[thud(k, 98), 0, .7], [tap(k, 294), .09, .5], [tap(k, 440), .2, .4], [slide(2200 * k, 1200 * k), .02, .25]])
     make('ui:card out', .11, .34, (k) => [[slide(1500 * k, 4400 * k), 0, .7], [tap(k, 330), .012, .45], [knock(.05, [], [['band', 3200 * k, 1.2, 1, .004]]), .055, .35]])
     make('ui:built', .11, .48, (k) => [[tap(k, 410), 0, .8], [tap(k, 480), .045, 1], [chink(k * .9), .06, .35]])
+    make('ui:patrol', .7, .34, (k) => [[engine(.7, 92 * k, 3), 0, 1], [knock(.06, [[880 * k, 1, .012]]), 0, .3]])
+    make('ui:rail', .5, .55, (k) => [[clang(k * .55, .05), 0, 1], [thud(k, 120), 0, .5], [clang(k * .53, .06), .17, .9], [thud(k * .9, 110), .17, .5], [clang(k * .8, .03), .34, .5]])
+    make('ui:rename', .42, .26, (k) => [[air(.13, 3200 * k, 4600 * k, 2, (u) => Math.sin(Math.PI * u) * (.5 + .5 * Math.sin(u * 40) ** 2)), 0, 1], [air(.09, 4400 * k, 2800 * k, 2, (u) => Math.sin(Math.PI * u)), .15, .7], [air(.14, 2600 * k, 5200 * k, 2, (u) => Math.sin(Math.PI * u) ** 2), .27, .9]])
+    make('ui:pin', .22, .5, (k) => [[knock(.08, [[1900 * k, .5, .008]], [['band', 3300 * k, 1.2, 1, .004]]), 0, .6], [knock(.16, [[196 * k, 1, .03, .001, .2], [520 * k, .5, .016]], [['low', 1400, .7, 1, .01]]), .05, 1]])
+    make('ui:dark card', .9, .42, (k) => [[cloth(.22, 1500 * k, 420), 0, .5], [knock(.8, [[98 * k, 1, .28, .004], [233 * k, .55, .22], [277 * k, .4, .18], [415 * k, .2, .12]]), .1, 1]])
   }
 
   const hall = (rate) => {

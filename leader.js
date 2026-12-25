@@ -1,4 +1,4 @@
-import { agree, $, fill, game, inTurns, nationName, ownCities, paint, leaderOf, sound, warTerms } from './page.js'
+import { agree, $, fill, game, inTurns, itemName, nationName, ownCities, paint, leaderOf, sound, townName, warTerms } from './page.js'
 import { gap } from './play.js'
 import standIns from './pictures.js'
 
@@ -46,9 +46,17 @@ export const drawLeader = () => {
     n.arms && `They promised to keep their army away from your cities for ${inTurns(n.arms)}.`,
     n.armsGiven && `You promised to keep your army away from their cities for ${inTurns(n.armsGiven)}.`,
     n.holds > 0 && 'They hold your deeds of war against you. This fades while there is peace.',
+    n.post > 0 && (n.post > 1 ? 'Your embassy is at their court.' : 'Your delegation is at their court.'),
+    n.theirPost > 0 && (n.theirPost > 1 ? 'Their embassy is at your court.' : 'Their delegation is at your court.'),
   ].filter(Boolean)
   const act = (verb, label, note, off, mood = '') => fill('leader-act', { act: verb, nation: i, name: label, note, mood, off: off ? ' disabled' : '' })
+  const heard = [
+    n.plans && [n.plans[0] >= 0 && `They study ${game.rules.techs[n.plans[0]].name}.`, n.plans[1] >= 0 && `Their people take up ${game.rules.civics[n.plans[1]].name}.`].filter(Boolean).join(' '),
+    ...(n.making ?? []).filter(([, item]) => item >= 0).map(([city, item]) => `${townName(city)} builds ${itemName(item)}.`),
+    ...(s.gossip ?? []).filter(([, nation]) => nation === i).slice(-5).reverse().map(([turn, , text]) => `Turn ${turn}: ${text}`),
+  ].filter(Boolean)
   const actions = !n.alive ? '' : [
+    n.post === 0 && !s.ending ? act('delegate', n.postKind > 1 ? 'Open an embassy' : 'Send a delegation', n.postNo || `${n.postPrice} gold. You hear more of what they do.`, !!n.postNo) : '',
     !s.ending && !game.pair ? act('deal', n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal', n.war ? 'Opens the table with peace on it.' : 'Trade gold, resources and agreements.') : '',
     n.canAsk ? act('plead', 'Ask not to settle near', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
     n.canAskArms ? act('muster', 'Ask to move their army away', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
@@ -66,7 +74,7 @@ export const drawLeader = () => {
   paint($('leader-body'), fill('leader', {
     art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || (denounced && tone !== 'bad' ? 'You named me before the world. Say what you want.' : said), ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
     agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${agree(name, n.wants, n.wants?.replace(/^(\w+)s /, '$1 '))}. ` : ''}${name} ${n.habit}.` }) : '',
-    facts: facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '',
+    facts: (facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '') + (heard.length ? fill('leader-heard', { rows: heard.map((text) => fill('leader-line', { text })).join('') }) : ''),
     reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: value > 0 ? `+${value}` : value })).join('') }) : '',
     realm, actions,
     show: n.alive && spot ? fill('show', { hex: spot.hex }) : '',

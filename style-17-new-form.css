@@ -303,15 +303,15 @@
           max-width: calc(100vw - 124px);
         }
         :is(
-            body:has(#side.full:not([hidden])),
-            body:has(#side:not([hidden], .city) button.row)
+            body.side-full.selected:not(#_),
+            body.selected.side-row:not(.side-city, #_)
           )
           :is(#main, #still) {
           bottom: 8px;
         }
         :is(
-            body:has(#side.full:not([hidden])),
-            body:has(#side:not([hidden], .city) button.row)
+            body.side-full.selected:not(#_),
+            body.selected.side-row:not(.side-city, #_)
           )
           #still {
           bottom: 108px;

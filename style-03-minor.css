@@ -58,3 +58,20 @@
           height: 36px;
         }
       }
+#route circle {
+  fill: #1c130c;
+  stroke: var(--ivory);
+}
+#route text {
+  fill: var(--ivory);
+  font: 600 12px var(--sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+#flat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

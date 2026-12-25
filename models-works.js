@@ -141,13 +141,13 @@ export const modelsWorks = {
   cliff: shape((p) => {
     const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, last = 10
     const column = Array.from({ length: last + 1 }, (_, i) => {
-      const joint = i === 0 || i === last, x = (i / last - .5) * 1.06, z = joint ? 0 : (i % 2 ? .022 : -.008) + (at(i, 2) - .5) * .02, h = joint ? .31 : .28 + .07 * at(i, 3)
-      return { foot: [x, -.06, z + .08], waist: [x, h * .45, z + .055], lip: [x, h, z], turf: [x, .31, z - .09], back: [x, .26, z - .24] }
+      const joint = i === 0 || i === last, x = (i / last - .5) * 1.06, z = 0, h = joint ? .62 : .58 + .09 * at(i, 3)
+      return { foot: [x, -.06, z + .15], waist: [x, h * .45, z + .08], lip: [x, h, z], turf: [x, .62, z - .09], back: [x, .54, z - .24] }
     })
     const band = (from, to, i, hint) => { const a = column[i], b = column[i + 1]; p.face3(a[from], b[from], b[to], hint); p.face3(a[from], b[to], a[to], hint) }
     for (let i = 0; i < last; i++) {
-      p.paint([0xf7f4ea, 0xe4dfcd, 0xfffcf2][i % 3]); band('foot', 'waist', i, [0, .3, 1])
-      p.paint([0xebe6d4, 0xfbf8ee, 0xd6d0bc][i % 3]); band('waist', 'lip', i, [0, .3, 1])
+      p.paint([0xffffff, 0xf3f3ef, 0xffffff][i % 3]); band('foot', 'waist', i, [0, .3, 1])
+      p.paint([0xf7f7f3, 0xffffff, 0xecece6][i % 3]); band('waist', 'lip', i, [0, .3, 1])
       p.paint([0x93a556, 0x87994c, 0x9dab5e][i % 3]); band('lip', 'turf', i, [0, 1, .2])
       p.paint(0x8d9c55); band('turf', 'back', i, [0, 1, -.3])
     }

@@ -392,9 +392,9 @@ export const createSound = () => {
       const brief = !!cue?.endsWith(' short'), name = brief ? cue.slice(0, -6) : cue
       const now = ctx.currentTime + .03
       const picked = name?.match(/^select (.+)$/)?.[1], worked = name?.match(/^work (.+)$/)?.[1]
-      if (picked) shot('ui:select', 1, side)?.start()
+      if (picked) shot('ui:select', 2.2, side)?.start()
       else if (buffers.has(`ui:${name}:0`)) {
-        shot(`ui:${name}`, 1, side)?.start()
+        shot(`ui:${name}`, { select: 2.2, done: 2.8, button: 1.8 }[name] ?? 2, side)?.start()
         if (name !== 'end turn') return
       }
       if (name?.startsWith('hit') && now - marks.foughtAt < 1.5 || name?.startsWith('march') && now - marks.movedAt < .8) return

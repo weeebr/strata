@@ -90,9 +90,9 @@ export const receive = (state) => {
   game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
   game.motion?.then(place)
   for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
-  const fresh = state.news.filter(([kind]) => kind !== 14)
-  const unmet = 'An unknown nation finished the ', far = fresh.filter(([, , , text]) => text.startsWith(unmet))
-  if (far.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !far.includes(entry)), [far[0][0], far[0][1], far[0][2], `${unmet}${far.map(([, , , text]) => text.slice(unmet.length).split(/\.| before /)[0]).join(', the ')}.`])
+  const fresh = state.news.filter(([kind, , , text, cue], i) => kind !== 14 && (kind !== 11 && cue !== 'nuke' || state.news.findIndex((o) => o[3] === text) === i))
+  const unmet = 'An unknown nation finished ', far = fresh.filter(([, , , text]) => text.startsWith(unmet))
+  if (far.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !far.includes(entry)), [far[0][0], far[0][1], far[0][2], `${unmet}${far.map(([, , , text]) => text.slice(unmet.length).split(/\.| before /)[0]).join(', ')}.`])
   if (state.turn === 1 && state.ambitions?.length && ![...fresh, ...game.news].some(([kind]) => kind === 17)) fresh.push([17, -2, 0, `Three great deeds in this world, ${state.ambitions[0].points} points each to the first nation: ${state.ambitions.map((a) => `${a.name} (${a.text})`).join(', ')}.`])
   const work = state.cities.filter((c) => c.owner === 0 && c.buy && c.item >= 0).sort((a, b) => b.price - a.price)[0]
   const nagged = game.log.findLast(([, hex]) => hex === -3)?.[0] ?? 0
@@ -213,7 +213,7 @@ export const say = async (words, carried) => {
     if (verb === verbs.end) game.news = []
     const moved = game.sel !== held
     if ([verbs.move, 'go'].includes(verb) && words[2] >= 0 && state.units.find((u) => u.id === a)?.hex !== unit.hex) game.passed.add(`moved${a}:${state.turn}`)
-    const woke = verb === verbs.sleep && !!words[2]
+    const woke = verb === verbs.sleep && words[2] === 1
     if (woke) game.passed.delete(`stay${a}:${state.turn}`)
     else if ([verbs.skip, verbs.fortify, verbs.sleep].includes(verb)) game.passed.add(`stay${a}:${state.turn}`)
     const lessons = { [verbs.found]: ['found'], [verbs.research]: ['research'], [verbs.produce]: ['build'], [verbs.attack]: ['attack'], [verbs.improve]: ['builder', 'resource'], [verbs.buy]: ['buy'], [verbs.border]: ['land'] }
@@ -229,7 +229,7 @@ export const say = async (words, carried) => {
       try { await game.motion } finally { game.walking = false }
     }
     if (verb === 'go' && words[2] >= 0 && unit?.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex) refuse('There is no way there.')
-    const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refuse' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
+    const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : game.rules.cards[words[2]]?.dark ? 'dark card' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.patrol ? 'patrol' : verb === verbs.pillage ? 'pillage' : verb === verbs.pave ? state.rails?.includes(words[2]) ? 'rail' : 'work stone' : verb === 'name' ? words[1] === 'p' ? 'pin' : 'rename' : verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refuse' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
     sound.play(eurekas(state) > earned ? 'boost' : cue)
     const founded = verb === verbs.found && state.cities.find((c) => c.hex === unit.hex)
     if (founded) {

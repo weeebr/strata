@@ -406,7 +406,8 @@ void main() {
   vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
   c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
   bool mote = int(i_act.z + .001) == 17;
-  if (mote && v_kind == 0) c = mix(c, vec3(.93, .87, .72), .3);
+  if (mote && v_kind == 0) { c = mix(c, vec3(.93, .87, .72), .3); v_kind = 16; }
+  if (mote && v_kind == 6) v_kind = 17;
   v_colour = pow(c, vec3(2.2)) * (mote ? 1. : mix(.46, 1., smoothstep(-.01, .09, a_pos.y))); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
 }`, head + light + `
 in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; out vec4 o;
@@ -417,6 +418,8 @@ void main() {
   if (v_kind == 2 || v_kind == 5) colour *= 1. + (smoothstep(.1, .75, fract(v_pos.y * 58.)) - .6) * .5 * close;
   if (v_kind == 3) { float row = v_pos.y * 34.; colour *= 1. - .34 * close * max(step(fract(row), .14), step(fract((v_pos.x + v_pos.z) * 15. + floor(row) * .5), .09)); }
   n = normalize(n + (g.gbr - .5) * (leaf * 1.5));
+  float fray = 0.;
+  if (v_kind >= 16) { fray = texture(u_noise, v_pos.xz * 5.3 + v_pos.y * vec2(3.7, 2.9) + u_time * .02).g; if (abs(dot(n, normalize(u_eye - v_pos))) < (v_kind == 17 ? .05 + .45 : .15 + .75) * smoothstep(.3, .7, fray)) discard; n = normalize(mix(n, vec3(0., 1., 0.), .45)); }
   float sun = sunlit(v_pos + v_norm * .02, .0012) * cloudShade(v_pos.xz);
   vec3 c = shade(colour, n, sun);
   if (v_kind == 15) {
@@ -438,7 +441,8 @@ void main() {
   float rim = pow(1. - abs(dot(n, normalize(u_eye - v_pos))), 3.);
   c += vec3(.10, .13, .18) * rim * (.3 + colour.g);
   if (v_kind == 6) c = v_colour * (1.55 + .3 * sin(u_time * 2.3 + v_pos.x * 31. + v_pos.z * 17.));
-  o = vec4(finish(c, v_seen, away, v_kind == 1 || v_kind == 2 || v_kind == 6 ? .72 : .5), 1.);
+  if (v_kind == 17) c = v_colour * mix(vec3(1.15, .6, .3), vec3(1.9, 1.75, 1.4), smoothstep(.38, .66, fray));
+  o = vec4(finish(c, v_seen, away, v_kind == 1 || v_kind == 2 || v_kind == 6 || v_kind == 17 ? .72 : .5), 1.);
 }`]
 
 export const shade = [head + motion + `out float v_far; void main() { vec3 n, p = animate(n); v_far = length(a_pos.xz) / .09; gl_Position = u_view * vec4(p, 1.); }`,

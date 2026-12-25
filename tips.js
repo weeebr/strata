@@ -44,7 +44,7 @@ export const role = (u, spearEdge) => ({
   melee: 'Front line: takes ground and cities.',
   spear: `+${spearEdge} strength against mounted.`,
   mounted: 'Fast, slips past enemies, can move on after attacking.',
-  ranged: `Shoots ${u.range} tiles, takes no return damage. Weaker against cities; walls halve the damage.`,
+  ranged: `Shoots ${u.range} ${u.range === 1 ? 'tile' : 'tiles'}, takes no return damage. Weaker against cities; walls halve the damage.`,
   siege: 'City breaker: full damage to walls, weak against units.',
   air: 'Flies from your city: strikes within its range or moves to another city with room. Anti-air and patrolling fighters answer.',
 })[u.class]
@@ -196,7 +196,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
     const when = s.techs.includes(t) && !study ? 'Known' : study ? `${study[2] ? `${study[2]} of ${x.cost}` : x.cost} science, ${soon(turns(x.cost - study[2] - s.stored, s.science))}` : `${x.cost} science, first ${missing.join(' and ')}`
     if (x.victory) {
       const own = s.nations[0], togo = rules.techs.length - 1 - s.techs.length
-      const home = rules.nations[own.type].cities[0]
+      const home = s.cities.find((c) => c.original && c.founder === 0)?.name ?? rules.nations[own.type].cities[0]
       const where = own.study > s.turns - s.turn ? `${soon(own.study)} of work left: too late, turn ${s.turns} ends the game.` : own.study >= 0 ? `Arrives in ${soon(own.study)}. Hold ${home}.` : study ? `${x.turns} turns or more. Everyone is told; peace treaties end.` : `Needs every other technology. ${togo} to go.`
       return { title: x.name, lines: [line('The first nation to learn it wins the game.'), ...s.techs.includes(t) ? [] : [line(where)]], more: [`${x.cost} science`] }
     }
@@ -246,7 +246,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
 
   const next = () => {
     const { rows, notes } = coming()
-    return { title: 'Coming next', lines: [...rows.map(([name, turns]) => fill('tip-due', { name, time: soon(turns) })), notes.length ? fill('tip-more', { text: notes.join(fill('tip-break')) }) : '', ...gold()], more: [] }
+    return { title: 'Coming next', lines: [...rows.map(([, turns, name]) => fill('tip-due', { name, time: soon(turns) })), notes.length ? fill('tip-more', { text: notes.join(fill('tip-break')) }) : '', ...gold()], more: [] }
   }
 
   const gold = () => fine() ? [line('Key: Enter'), line('N next unit. M, arrows, Enter: move or attack'), line('?: all keys')] : []

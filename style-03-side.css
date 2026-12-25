@@ -318,7 +318,7 @@
         box-shadow: var(--shadow);
         font-size: var(--t1);
       }
-      body:has(#still:not([hidden])) #main small {
+      body.still-up:not(#_) #main small {
         bottom: calc(100% + 56px);
       }
       #main.act {
@@ -344,6 +344,9 @@
         color: #faf6ec;
         background: #5a4c3f;
         border-color: #19130e;
+      }
+      #main.long {
+        font-size: 11px;
       }
       #main > span {
         max-width: 100%;

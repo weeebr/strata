@@ -1,7 +1,8 @@
 import { drawMarks, inSight } from './hud.js'
 import { game, labels, selectedCity, selectedUnit, tips } from './page.js'
 import { drawHover } from './panels.js'
-import { neighbours, order, plot, trace } from './play.js'
+import { neighbours, order, plot } from './play.js'
+import { trace } from './way.js'
 
 const show = (hex) => {
   game.hover = hex;
@@ -52,18 +53,21 @@ export const aimStep = (dx, dy) => {
 };
 
 export const dragStart = (e, key) => {
+  game.dragging = false;
   const unit = selectedUnit();
   if (e.pointerType !== 'mouse' || unit?.owner !== 0 || game.drop || game.state.ending) return;
   if (e.button === 2 || e.button === 0 && (labels.get(key)?.hex ?? game.world.pick(e.clientX, e.clientY)) === unit.hex) return unit.id;
 };
 
 export const dragOn = (e) => {
+  game.dragging = true;
   const hex = game.world.pick(e.clientX, e.clientY);
   tips.map(hex, e);
   if (hex !== game.hover) show(hex);
 };
 
 export const dragEnd = (e, id) => {
+  game.dragging = false;
   const unit = selectedUnit();
   const hex = game.world.pick(e.clientX, e.clientY);
   if (unit?.id === id && hex !== unit.hex && document.elementFromPoint(e.clientX, e.clientY)?.closest('#map')) order(hex);

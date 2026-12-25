@@ -26,9 +26,9 @@ const sand = (tier, v) => lot((p) => {
   const wall = [0xc9a06a, 0xd9b884, 0xeadfc4][tier], trim = [0xa67f4e, 0xb8623a, 0x3f7f9c][tier]
   foot(p, .12, .1)
   slab(p, 0, 0, .12, .085, .1, wall, trim); beams(p, .065, .12, .1); door(p, .05)
-  if (v) slab(p, -.02, -.012, .07, .14 + tier * .02, .06, wall, trim)
+  if (v) { slab(p, -.02, -.012, .072, .105 + tier * .016, .062, wall, trim); dome(p, -.02, .105 + tier * .016, -.012, .027, [0xe9dcc0, 0xc4714a, 0x3f8fa8][tier]) }
   else if (tier === 2) dome(p, -.022, .085, -.008, .036, 0x3f8fa8)
-  else slab(p, .028, -.022, .05, .12 + tier * .012, .045, wall, trim)
+  else { p.paint(wall, 'stone'); p.box(.024, .08, -.018, .064, .022, .058); p.paint(tier ? 0xc4714a : 0xa8854e, 'roof'); p.gable(.024, .102, -.018, .078, .034, .072) }
   p.paint(own, 'owner'); p.box(.03, .052, .068, .05, .006, .034)
   p.paint(timber); for (const x of [.008, .052]) p.box(x, 0, .082, .005, .052, .005)
   if (tier) windows(p, [[-.032, .035, .05, 0, 1], [.06, .035, 0, 1, 0], [-.06, .035, 0, -1, 0]], .016, .028, trim)

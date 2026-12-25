@@ -168,11 +168,11 @@
           line-height: 16px;
           text-align: center;
         }
-        body:has(#news:not([hidden])) #legend {
+        body.news-up:not(#_) #legend {
           top: 132px;
           left: 8px;
         }
-        body:has(#news.open:not([hidden])) #legend {
+        body.news-wide:not(#_) #legend {
           top: auto;
           bottom: 14px;
           left: 8px;
@@ -480,6 +480,6 @@
   }
 }
 
-#side#side .head h2 .renamer { font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; color: inherit; background: none; border: 0; box-shadow: none; min-height: 0; padding: 0; cursor: text; }
+#side#side .head h2 .renamer { font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; color: inherit; background: none; border: 0; box-shadow: none; min-height: 0; padding: 0; cursor: text; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 #side#side .head h2 .renamer:hover { text-decoration: underline dotted; }
 #side#side .head h2 .renaming { font: inherit; color: inherit; width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid; border-radius: 0; padding: 0; }

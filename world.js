@@ -92,7 +92,7 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     live.stirred = live.clock
     const touched = new Set(), rebuilt = new Set(), oldCities = live.cityAt
     let flowed = false, unveiled = false
-    const worked = []
+    const worked = new Map()
     climates.length = 0
     const scorched = new Set(state.burnt), toxic = new Set(state.fallout?.map(([h]) => h)), relit = [...scorched, ...live.razed, ...toxic, ...live.tainted].filter((h) => (scorched.has(h) !== live.razed.has(h) || toxic.has(h) !== live.tainted.has(h)) && tiles[h])
     live.razed = scorched
@@ -109,7 +109,8 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     for (const sent of state.changed) {
       const t = natural.has(sent.hex) && sent.terrain === mountains && !shaped.has(natural.get(sent.hex)) ? { ...sent, terrain: natural.get(sent.hex) === 'Uluru' ? desert : grassland } : sent, before = tiles[t.hex]
       tiles[t.hex] = t
-      if (before?.visible && before.improvement !== t.improvement && t.improvement >= 0) worked.push(t.hex)
+      const cleared = !!before?.visible && !!before.feature && !t.feature
+      if (before?.visible && (cleared || before.improvement !== t.improvement && t.improvement >= 0)) worked.set(t.hex, cleared && [...scenery[t.hex] ?? []].filter(([kind]) => /^(oak|linden|elm|birch|fir|spruce|scots|snowFir|snowSpruce|jungle|kapok|palm|bush|reeds)$/.test(kind)).flatMap(([kind, rows]) => rows.map((row) => [kind, ...row])))
       if (!before || before.visible !== t.visible) unveiled = true
       if (before ? before.river !== t.river : t.river >= 0 || near[t.hex].some((n) => n >= 0 && tiles[n]?.river >= 0)) flowed = true
       const slot = hexSlot(t.hex); hexData[slot] = t.owner + 1
@@ -159,7 +160,7 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
       seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.health, moves: u.moves, x, z, turn, done: u.owner === 0 && u.moves === 0, rest: u.owner === 0 && !!u.rest && !u.exploring, sleeps: u.owner === 0 && !!u.asleep, goes: u.owner === 0 && u.goal >= 0 })
     }
     const passed = state.units.some((u) => u.owner === 0 && u.moves > prior.get(u.id)?.moves)
-    live.extras = !prior.size || still ? [] : state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })).concat(worked.filter((h) => [...prior.values()].some((u) => u.hex === h && rules.units[u.type].name === 'Builder')).map((hex) => ({ k: 'work', hex })), struck.length > 2 ? [{ k: 'nuke', hex: struck.reduce((best, h) => struck.filter((n) => live.apart(h, n) <= 1).length > struck.filter((n) => live.apart(best, n) <= 1).length ? h : best), size: struck.length > 7 ? 1.5 : 1 }] : [])
+    live.extras = !prior.size || still ? [] : state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })).concat([...worked].flatMap(([hex, trees]) => [...prior.values()].filter((u) => u.hex === hex && /Builder|Military Engineer/.test(rules.units[u.type].name)).slice(0, 1).map((u) => ({ k: 'work', hex, id: u.id, type: u.type, owner: u.owner, trees }))), struck.length > 2 ? [{ k: 'nuke', hex: struck.reduce((best, h) => struck.filter((n) => live.apart(h, n) <= 1).length > struck.filter((n) => live.apart(best, n) <= 1).length ? h : best), size: struck.length > 7 ? 1.5 : 1 }] : [])
     const acts = !prior.size || still ? [] : (state.acts ?? live.derive(prior, seen, oldCities, state.cities, !passed)).concat(live.extras)
     const camped = live.sieged
     live.sieged = new Map()
@@ -227,7 +228,7 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     set('u_view', 'uniformMatrix4fv', false, live.view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
     set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
     set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5)
-    set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', clamp(1.5 - live.camera.away / 16, .12, .42))
+    set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', localStorage.grid === 'on' ? 1 : clamp(1.5 - live.camera.away / 16, .12, .42))
   }
   const tiny = { tuft: 17, meadow: 30, flower: 20, stones: 26, grain: 22, lamp: 20, barrels: 22, bird: 26 }
   const ground = (all) => {
@@ -315,7 +316,9 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
     const parallel = gl.getExtension('KHR_parallel_shader_compile')
     do await new Promise((r) => setTimeout(r, 30))
     while (parallel && !gl.isContextLost() && linking.some(([, { p }]) => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)))
-    programs = Object.fromEntries(linking.map(([name, finish]) => [name, finish()]))
+    const made = []
+    for (const [name, finish] of linking) made.push([name, finish()]), await new Promise((r) => setTimeout(r))
+    programs = Object.fromEntries(made)
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
     texture(0, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, noiseSize, noiseSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseData); gl.generateMipmap(gl.TEXTURE_2D)
     const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
@@ -423,7 +426,18 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
       shots.set(key, at)
       return at
     },
+    corners: (h) => [0, 1, 2, 3, 4, 5].map((k) => { const x = X[h] + Math.cos((k + .5) * Math.PI / 3), z = Z[h] + Math.sin((k + .5) * Math.PI / 3); return live.project(x, Math.max(0, heightOf(x, z)), z) }),
     focus: (h, away = live.goal.away, dx, dy) => { if (live.play && performance.now() < live.play.until) live.held = [h, away, dx, dy]; else live.glide(h, away, dx, dy) },
+    frame: (h, others, width, height, dx, dy, close) => {
+      const { turn, ...back } = live.goal, c = Math.cos(turn), s = Math.sin(turn)
+      const reach = (across) => 1.2 + Math.max(0, ...others.map((o) => Math.abs((X[o] - X[h]) * (across ? c : s) + (Z[o] - Z[h]) * (across ? -s : c))))
+      const away = clamp(Math.max(close ? 0 : back.away, (close ? 1.5 : 2.3) * canvas.clientHeight / .62 * Math.max(reach(true) / width, reach(false) * .8 / height)), 4, 34)
+      live.held = null
+      live.goal.tilt = clamp(.62 + (away - 4) * .03, .62, 1.12)
+      live.glide(h, away, dx, dy)
+      return back
+    },
+    restore: (view) => { live.held = null; Object.assign(live.goal, view); live.wake() },
     drift: (on) => {
       if (on === !!live.drifting) return
       if (on) live.drifting = { at: performance.now(), x: live.goal.x, z: live.goal.z }

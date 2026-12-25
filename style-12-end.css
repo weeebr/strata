@@ -1,4 +1,4 @@
-      body:has(#end[open])
+      body.end-open:not(#_)
         :is(
           #status,
           nav,
@@ -189,7 +189,7 @@
       #saves::backdrop {
         background: transparent;
       }
-      body:has(#nations[open], #log[open], #saves[open])
+      body.roll-open:not(#_)
         :is(
           #status,
           nav,
@@ -355,7 +355,7 @@
       #saves-body {
         padding-bottom: var(--s4);
       }
-      body:has(#menu:popover-open) :is(#feed, #hint) {
+      body.menu-open:not(#_) :is(#feed, #hint) {
         display: none;
       }
       #tree-eras {
@@ -378,7 +378,7 @@
         color: var(--text);
       }
       @media (max-width: 700px) {
-        body:has(#side.full) #hint {
+        body.side-full:not(#_) #hint {
           display: none;
         }
       }

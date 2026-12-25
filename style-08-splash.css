@@ -108,7 +108,7 @@
       body:not(.loading) #splash,
       body.loading :is(#minimap, #lens, #legend, #overlay),
       body.loading #main:disabled,
-      body.loading:has(#main:enabled) #splash p {
+      body.loading.main-ready:not(#_) #splash p {
         display: none;
       }
       #new header {

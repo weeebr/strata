@@ -9,6 +9,7 @@ import { gap } from './play.js'
 import standIns from './pictures.js'
 import { sayings, sights } from './sayings.js'
 import { askAhead } from './ahead.js'
+import { strikeMoments } from './war.js'
 
 export const showMoment = (state, before, asked) => {
   if (!game.sim) askAhead(state)
@@ -23,7 +24,7 @@ export const showMoment = (state, before, asked) => {
   const span = game.rules.tuning.ageTurns, ageNumber = (s) => Math.floor((s.turn - 1) / span) + 1
   const dawn = span && state.nations[0].age !== undefined && ageNumber(state) > 1 && (asked || ageNumber(state) > ageNumber(before))
   const last = before.turn < state.turns - 10 && state.turn >= state.turns - 10
-  const found = [...greatMoments(state, before), ...emergencyMoments(state, before)]
+  const found = [...greatMoments(state, before), ...emergencyMoments(state, before), ...strikeMoments(state, before)]
   if (last) {
     const rival = state.nations.map((n, i) => i).filter((i) => i && state.nations[i].score >= 0 && state.nations[i].alive).sort((a, b) => state.nations[b].score - state.nations[a].score)[0]
     const lead = rival && mine.score - state.nations[rival].score
@@ -44,7 +45,7 @@ export const showMoment = (state, before, asked) => {
   }
   if (met.length && !state.picks?.some((p) => p.kind === 'nation' && met.includes(p.nation))) {
     const [first] = met, alone = met.length === 1, ruler = alone && leaderOf(first)
-    found.push({ id: 3, face: `url(portrait-${state.nations[first].type}.webp)`, scene: `bg-nation-${state.nations[first].type}`, owner: first, symbol: 'capital', headline: ruler ? ruler.name : alone ? nationName(first) : `You met ${met.map((i) => nationName(i)).join(' and ')}`, sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? nationName(first) : '', time: 6000, open: alone ? () => openLeader(first) : openNations })
+    found.push({ id: 3, face: `url(portrait-${state.nations[first].type}.webp)`, scene: `bg-nation-${state.nations[first].type}`, owner: first, symbol: 'capital', headline: ruler ? ruler.name : alone ? nationName(first) : `You met ${met.map((i) => nationName(i)).join(' and ')}`, sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? nationName(first) : '', time: alone ? 12000 : 6000, open: alone ? () => openLeader(first) : openNations, post: alone && state.nations[first].post === 0 && !state.nations[first].postNo ? { nation: first, label: `${state.nations[first].postKind > 1 ? 'Open an embassy' : 'Send a delegation'} (${state.nations[first].postPrice} gold)` } : null })
   }
   const marvel = state.news.find(([, , , text]) => text.startsWith('Your people found a natural wonder: '))
   if (marvel) {
@@ -66,7 +67,7 @@ export const showMoment = (state, before, asked) => {
     endMoment()
     return present(found.find((m) => m.id === 16))
   }
-  const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 1: 2, 3: 2, 4: 2, 6: 2, 10: 2, 12: 2, 15: 2, 17: 2, 19: 1, 2: 3, 7: 3 }
+  const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 1: 2, 3: 2, 4: 2, 6: 2, 10: 2, 12: 2, 15: 2, 17: 2, 18: 1, 19: 1, 2: 3, 7: 3 }
   game.waiting = [...game.waiting, ...found.map((m) => ({ ...m, rank: rank[m.id], turn: state.turn }))].sort((a, b) => a.rank - b.rank)
   if (game.moment && game.waiting[0]?.picks && !game.moment.picks) endMoment()
 }
@@ -105,10 +106,14 @@ const present = (moment) => {
   for (const part of ['headline', 'sentence', 'numbers']) el.querySelector('.' + part).textContent = moment[part]
   if (moment.picks) el.querySelector('.picks').innerHTML = moment.picks
   const vow = el.querySelector('.vow'), rows = el.querySelectorAll('.picks [data-act=vow]')
-  vow.hidden = !stage
+  vow.hidden = !stage && !moment.post
   vow.disabled = !!rows.length
   vow.textContent = rows.length ? 'Choose a dedication' : moment.go ?? 'Continue'
   if (!rows.length) vow.dataset.act = 'gomoment'
+  if (moment.post) {
+    Object.assign(vow.dataset, { act: 'delegate', b: moment.post.nation })
+    vow.textContent = moment.post.label
+  }
   if (rows.length === 1) takeVow(rows[0])
   el.hidden = false
   el.style.translate = ''
@@ -173,7 +178,7 @@ export const greatMoments = (state, before) => {
   if (friend > 0) found.push({ id: 15, scene: 'm-peace', owner: friend, symbol: 'capital', headline: `Peace with ${nationName(friend)}`, sentence: leaderOf(friend) ? `${leaderOf(friend).name}: “${leaderOf(friend).lines.peace}”` : 'The fighting is over.', numbers: '', time: 6000, open: openNations })
   const final = game.rules.techs.find((t) => t.victory)?.name
   const space = final && (news(2, final) ?? news(16, ` finishes ${final} in `) ?? news(16, ' left to stop ') ?? news(16, ` to ${final}. Hold `))
-  const wonder = news(2, ' completed the wonder ') ?? news(2, ' finished the ') ?? news(2, ' landed on the Moon')
+  const wonder = news(2, ' completed the wonder ') ?? news(2, ' finished ') ?? news(2, ' landed on the Moon')
   if (space) {
     const [, , , text] = space, owner = Math.max(0, actor(text)), [, headline, sentence] = text.match(/^(.*?)(?:\. |: )(.*)$/)
     const hex = state.nations[owner].studyAt
@@ -186,10 +191,11 @@ export const greatMoments = (state, before) => {
     const art = `b-${name.toLowerCase().replace(/'/g, '').replace(/ /g, '-')}`
     const painting = standIns[`scene-w-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
     const town = before.cities.find((c) => c.owner === 0 && c.item === 100 + value)
+    const kept = town && state.cities.find((c) => c.hex === town.hex)?.stock
     if (victory) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
       : { id: 12, scene: 'm-space', owner: Math.max(0, owner), symbol: 'science', headline: `${who} ${agree(who, 'stands', 'stand')} on the Moon`, sentence: 'The whole world looked up, to them.', numbers: `+${points} points for ${owner > 0 ? who : 'them'} \u00b7 ${left}`, time: 6000 })
     else if (owner === 0) found.push({ id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 })
-    else if (town) found.push({ id: 6, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: `${town.name} keeps the ${town.stock} production for other work.`, time: 6000 })
+    else if (town) found.push({ id: 6, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: `${town.name} keeps ${kept} of the production for other work.`, time: 6000 })
   }
   const lost = state.news.find(([k]) => k === 5)
   const veteran = lost && before.units.find((u) => u.owner === 0 && u.type === lost[2] && u.level && !state.units.some((o) => o.id === u.id))
@@ -240,7 +246,7 @@ export const hear = (state, before) => {
   for (const [kind, at, value, text, cue] of state.news) {
     const deed = kind !== 2 ? null : text.startsWith('You begin ') ? 'space begun' : text.includes(' to stop them') ? 'space rival' : text.startsWith('You were first with') ? 'wonder short' : text.includes(' was first with') ? 'lost' : text.includes('Your work on') ? '' : text.includes(' is stopped: ') ? 'victory near' : null
     const name = deed ?? (cue || kind === 16 ? cue : kind === 0 ? text.startsWith('You') && 'found city' : kind === 2 ? actor(text) === 0 ? game.rules.buildings[value]?.victory ? 'moon landing' : 'wonder' : /Moon/.test(text) ? 'moon' : 'lost' : kind === 6 ? actor(text) === 0 ? 'city taken' : text.includes('your city') && (before?.cities.some((c) => c.hex === at && c.capital && c.owner === 0) ? 'capital lost' : 'city lost') : kind === 7 ? /you/i.test(text) && 'war' : kind === 8 ? text.startsWith('Peace') ? 'peace' : text.startsWith('You met') ? 'city-state met' : text.endsWith(' now follows you.') && 'friendship' : cues[kind])
-    if (name) sound.play(kind === 1 ? value >= 100 ? 'built' : game.rules.buildings[value]?.site === 'coast' ? 'build coast' : name : name)
+    if (name) sound.play(/ intercepted /.test(text) ? 'intercept' : kind === 1 ? value >= 100 ? 'built' : game.rules.buildings[value]?.site === 'coast' ? 'build coast' : name : name)
     if (kind === 12) sound.play(actor(text) === 0 ? 'city taken' : 'lost')
   }
   if (before?.seed === state.seed && state.units.some((u) => u.owner === 0 && before.units.some((o) => o.id === u.id && o.level < u.level))) sound.play('promoted')

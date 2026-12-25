@@ -164,7 +164,7 @@
           max-width: calc(100vw - 24px);
         }
       }
-      body:has(dialog[open]) :is(#lens, #legend, #overlay) {
+      body.dialog-open :is(#lens, #legend, #overlay) {
         display: none;
       }
       body.sim :is(#lens, #legend) {

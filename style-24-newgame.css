@@ -7,6 +7,13 @@ fieldset:has(#pick-size [value="9"]:checked) .size-line [data-r]:not([data-r="9"
 fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="11"]) {
   display: none;
 }
+fieldset:has(#pick-speed [value="0"]:checked) .speed-line [data-s]:not([data-s="0"]),
+fieldset:has(#pick-speed [value="1"]:checked) .speed-line [data-s]:not([data-s="1"]),
+fieldset:has(#pick-speed [value="2"]:checked) .speed-line [data-s]:not([data-s="2"]),
+fieldset:has(#pick-speed [value="3"]:checked) .speed-line [data-s]:not([data-s="3"]),
+fieldset:has(#pick-speed [value="4"]:checked) .speed-line [data-s]:not([data-s="4"]) {
+  display: none;
+}
 #new fieldset.choice p {
   margin: var(--s2) 0 var(--s1);
 }
@@ -19,7 +26,7 @@ fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="1
 }
 @media (min-width: 960px) and (min-height: 501px) {
   #new #pick-nation {
-    max-height: max(200px, calc(100dvh - 400px));
+    max-height: max(140px, calc(100dvh - 490px));
   }
 }
 @media (min-width: 960px) and (min-height: 501px) {
@@ -81,6 +88,11 @@ fieldset:has(#pick-size [value="11"]:checked) .size-line [data-r]:not([data-r="1
 }
 @media (min-width: 960px) and (min-height: 900px) {
   #new #pick-nation {
-    max-height: calc(100dvh - 540px);
+    max-height: calc(100dvh - 630px);
+  }
+}
+@media (min-width: 960px) and (min-height: 501px) and (max-height: 899px) {
+  #new:has(#kept-here:not([hidden])) #pick-nation {
+    max-height: max(140px, calc(100dvh - 524px));
   }
 }

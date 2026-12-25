@@ -1,5 +1,5 @@
 const near01 = (v) => Math.max(0, Math.min(1, v)), cone = (dx, dz, reach) => Math.max(0, 1 - Math.hypot(dx, dz) / reach)
-const marvels = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Crater Lake': 'crater', Pantanal: 'pantanal', 'Mount Everest': 'everest', Uluru: 'uluru' }
+const marvels = { 'Great Barrier Reef': 'reef', 'Galápagos Islands': 'galapagos', 'Crater Lake': 'crater', Pantanal: 'pantanal', Uluru: 'uluru' }
 export const shaped = new Set(['Great Barrier Reef', 'Pantanal', 'Mount Everest', 'Mount Kilimanjaro', 'Matterhorn', 'Torres del Paine', 'Yosemite', 'Crater Lake', 'Piopiotahi', 'Tsingy de Bemaraha'])
 
 export const wonderLand = ({ X, Z, near, tiles, noise, lake, mountains }) => {
@@ -33,15 +33,17 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake, mountains }) => {
         const a = d * Math.PI / 3, x = X[h] + Math.cos(a) * .83, z = Z[h] + Math.sin(a) * .83, sx = -Math.sin(a) * .5, sz = Math.cos(a) * .5
         return [[x - sx, z - sz, x + sx, z + sz]]
       }))
+      g.summit = hexes.reduce((best, h) => Math.hypot(X[h] - g.x, Z[h] - g.z) < Math.hypot(X[best] - g.x, Z[best] - g.z) ? h : best)
       for (const h of hexes) groups.set(h, g)
     }
   }
   const flat = (g, x, z, y, reach, floor) => { const w = near01((reach - Math.hypot(x - g.x, z - g.z)) / .3); return y * (1 - w) + w * floor }
   const forms = {
     'Mount Everest': (g, x, z, y) => {
-      const [u, v] = axial(g, x, z), w = near01((1.35 - nearest(g, x, z)) / .4), jag = (noise(x * 7.5, z * 7.5) - .5) * .09 - Math.abs(noise(x * 4.2 + 5, z * 4.2) - .5) * .16
-      const horn = (du, dv, wide, high, turn) => high * near01(1 - Math.max(...[0, 1, 2].map((i) => (u - du) * Math.cos(turn + i * 2.0944) + (v - dv) * Math.sin(turn + i * 2.0944))) / wide) ** 1.15
-      const rock = Math.max(horn(0, 0, .62, 1.55, 1.4), horn(-.92, .16, .34, .9, .5), horn(.95, -.1, .32, .82, 2.3))
+      const w = near01((1.35 - nearest(g, x, z)) / .4), jag = (noise(x * 7.5, z * 7.5) - .5) * .09 - Math.abs(noise(x * 4.2 + 5, z * 4.2) - .5) * .16
+      const horn = (cx, cz, wide, high, turn) => high * near01(1 - Math.max(...[0, 1, 2].map((i) => (x - cx) * Math.cos(turn + i * 2.0944) + (z - cz) * Math.sin(turn + i * 2.0944))) / wide) ** 1.15
+      const side = g.hexes.filter((h) => h !== g.summit).map((h, i) => horn(X[h], Z[h], .48, 1.05 - .12 * i, .5 + 1.8 * i))
+      const rock = Math.max(horn(X[g.summit], Z[g.summit], .64, 1.55, 1.4), ...side)
       return y * (1 - w) + w * (.14 + rock + jag * near01(rock * 3))
     },
     'Tsingy de Bemaraha': (g, x, z, y) => {
@@ -59,7 +61,7 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake, mountains }) => {
     'Crater Lake': (g, x, z, y) => { const r = Math.hypot(x - g.x, z - g.z), w = near01((.6 - r) / .12); return y * (1 - w) - w * .55 + .5 * Math.exp(-(((r - .7) / .14) ** 2)) * (.7 + .6 * noise(x * 5, z * 5)) + near01((r - .7) / .1) * near01((1.3 - r) / .2) * Math.max(0, .1 - y) },
     'Great Barrier Reef': (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))) + (noise(x * 3.1, z * 3.1) - .5) * .7, w = near01((.62 - d) / .16); return y >= 0 ? y : y * (1 - w) - w * (.022 + .09 * noise(x * 6, z * 6) ** 2) },
     Pantanal: (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))), w = near01((.8 - d) / .2) * near01((noise(x * 3.9 + 3, z * 3.9) - .5) / .06); return y * (1 - w) - w * .06 },
-    'Cliffs of Dover': (g, x, z, y) => { const w = near01((.9 - nearest(g, x, z)) / .08); return y * (1 - w) + w * Math.max(y, .3) },
+    'Cliffs of Dover': (g, x, z, y) => { const w = near01((.9 - nearest(g, x, z)) / .08); return y * (1 - w) + w * Math.max(y, .57) },
     Piopiotahi: (g, x, z, y) => {
       const d = Math.min(...g.lines.map((line) => off(x, z, line))) + (noise(x * 2.3, z * 2.3) - .5) * .18, open = near01((.4 - d) / .12), band = Math.max(0, 1 - Math.abs(d - .68) / .32) * near01((1.35 - nearest(g, x, z)) / .35)
       return y * (1 - open) - open * .2 + .46 * band * (1 - open)
@@ -116,7 +118,6 @@ export const wonderLand = ({ X, Z, near, tiles, noise, lake, mountains }) => {
     }
     const kind = marvels[g.name]
     if (!kind) return
-    if (kind === 'everest') { if (first) put(kind, g.x, g.z, 1.05, 0); return }
     if (kind !== 'reef' || first) put(kind, X[h], Z[h], first ? 1.05 : .8, kind === 'reef' ? 0 : roll(0, 73) * 6, level)
   }
   const karst = () => { const g = [...groups.values()].find((each) => each.name === 'Tsingy de Bemaraha'); return g ? [g.x, g.z, .92] : [0, 0, 0] }

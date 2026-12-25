@@ -12,6 +12,7 @@ export const unlocks = (name) => {
     ...r.buildings.filter((b) => b.tech === name && (!b.nation || b.nation === mine)).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
     ...r.improvements.filter((i) => i.tech === name && (!i.nation || i.nation === mine)).map((i) => i.name),
     ...r.improvements.filter((i) => i.better === name && (!i.nation || i.nation === mine)).map((i) => 'better ' + i.name.toLowerCase()),
+    ...r.resources.filter((x) => x.revealedBy === name).map((x) => `reveals ${x.name}`),
     ...(name === 'Sailing' ? ['Land units can cross coasts and lakes'] : name === 'Astronomy' ? ['Land units can cross the open sea'] : []),
   ].join(', ') || noUnlocks
 }
@@ -95,12 +96,13 @@ export const drawGovernment = () => {
   $('government-name').textContent = game.governing ? 'Choose a government' : 'Government'
   const first = c.government < 0 && !game.governing && r.governments[0]
   $('government-free').textContent = first ? '' : `${c.free ? 'Changes are free this turn.' : `Changes cost ${c.price} gold.`}${c.unrest ? ` Unrest: ${inTurns(c.unrest)}.` : ''}${!c.free && short ? ` ${short}.` : ''}`
+  const shade = (i) => r.cards[i].dark ? ' k-shade' : ''
   const card = (i, values) => {
     const total = cardYields([i]).flatMap((n, y) => n ? [`+${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
-    return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind[0], name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values })
+    return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind[0], name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values, mood: `${values.mood ?? ''}${shade(i)}` })
   }
   const rows = [0, 1, 2].map((row) => {
-    const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], pressed: String(i === game.slot), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], kind: r.cards[draft[i]].kind[0], name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
+    const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], pressed: String(i === game.slot), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], mood: shade(draft[i]), kind: r.cards[draft[i]].kind[0], name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
     return holders && fill('bench', { kind: ['m', 'e', 'w'][row], icon: slotSigns[row], holders })
   }).join('')
   const hand = c.cards.filter((i) => !game.cardKind || r.cards[i].kind === game.cardKind).sort((a, b) => r.cards[b].kind.localeCompare(r.cards[a].kind)).map((i) => {
@@ -120,12 +122,13 @@ export const drawGovernment = () => {
   const said = seen ? fill('laidsay', { name: seen.name, text: seen.text }) : ''
   if (first) return paint($('government-body'), fill('first-government', { gov: first.name, text: first.text, signs: signs(first), civic: first.civic,
     cards: r.cards.map((x, i) => x.civic === first.civic ? card(i, { pressed: 'false', mood: '', off: true }) : '').join('') }))
-  paint($('government-body'), game.governing ? fill('ladder', { tiers, back: (locked ? unlock : '') + fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: held ? signs(held) : '', change, rows, said, sum, unlock, off: String(draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
+  paint($('government-body'), game.governing ? fill('ladder', { tiers, back: (locked ? unlock : '') + fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: c.slots.map(([slot]) => fill('sign', { kind: ['m', 'e', 'w'][slot], icon: slotSigns[slot] })).join(''), change, rows, said, sum, unlock, off: String(draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
   const confirm = $('government-body').querySelector('[data-act=seat]')
   if (confirm) confirm.disabled = confirm.dataset.off === 'true'
 }
 
 export const layCard = (card, from) => {
+  if (!game.draft) return
   const c = culture(), draft = game.draft, now = c.slots.map((slot) => slot[1])
   if (!fits(c.slots[game.slot]?.[0] ?? 2, card) || draft[game.slot] >= 0 && !from) {
     const free = c.slots.findIndex(([kind], i) => draft[i] < 0 && fits(kind, card))
@@ -147,7 +150,7 @@ export const layCard = (card, from) => {
   laid.animate([{ translate: `${start.x - end.x}px ${start.y - end.y}px`, scale: start.width / end.width, transformOrigin: '0 0' }, { translate: '0', scale: 1, transformOrigin: '0 0' }], { duration: 200, easing: 'ease-out' })
 }
 
-export const needsOf = (t) => game.rules[game.branch][t].needs.map((name) => game.rules[game.branch].findIndex((x) => x.name === name))
+export const needsOf = (t, list = game.rules[game.branch]) => list[t].needs.map((name) => list.findIndex((x) => x.name === name))
 
 export const rounded = (points) => {
   const way = points.filter(([x, y], i) => !i || x !== points[i - 1][0] || y !== points[i - 1][1])
@@ -160,14 +163,14 @@ export const rounded = (points) => {
   return `${d}L${way.at(-1)}`
 }
 
-export const layTree = (width) => {
+export const layTree = function* (width) {
   const techs = game.rules[game.branch], phone = width <= 700
   const cols = phone ? 2 : width < 900 ? 3 : width < 1100 ? 4 : 5, gutter = phone ? 24 : 28, head = phone ? 64 : 40, base = phone ? 30 : game.branch === 'civics' ? 44 : 36
   const pitch = (width - gutter) / cols, card = { w: Math.floor(pitch - gutter), h: phone ? 136 : 116 }
   const middle = (col) => Math.round(gutter + card.w / 2 + col * pitch), side = (col) => Math.round(gutter / 2 + col * pitch)
   const above = []
-  const ancestors = (t) => above[t] ??= new Set(needsOf(t).flatMap((n) => [n, ...ancestors(n)]))
-  const needs = techs.map((_, t) => needsOf(t).filter((n) => !needsOf(t).some((m) => m !== n && ancestors(m).has(n))))
+  const ancestors = (t) => above[t] ??= new Set(needsOf(t, techs).flatMap((n) => [n, ...ancestors(n)]))
+  const needs = techs.map((_, t) => needsOf(t, techs).filter((n) => !needsOf(t, techs).some((m) => m !== n && ancestors(m).has(n))))
   const depth = []
   const deep = (t) => depth[t] ??= Math.max(0, ...needs[t].map((n) => deep(n) + 1))
   const order = techs.map((_, t) => t).sort((a, b) => !!techs[a].victory - !!techs[b].victory || techs[a].era - techs[b].era || deep(a) - deep(b))
@@ -204,7 +207,8 @@ export const layTree = (width) => {
   for (let round = 0; round < 2; round++) {
     for (let pass = 0, better = true; better && pass < 4; pass++) {
       better = false
-      rows.forEach((_, index) => {
+      for (let index = 0; index < rows.length; index++) {
+        yield
         const r = pass % 2 ? rows.length - 1 - index : index, row = rows[r]
         const near = links.filter((link) => rowOf[link.from] <= r && rowOf[link.to] >= r)
         const touches = (p) => rowOf[p.from] === r || rowOf[p.to] === r
@@ -217,9 +221,10 @@ export const layTree = (width) => {
           if (now < low) [low, kept, better] = [now, choice, true]
         }
         row.forEach((t, i) => column[t] = kept[i])
-      })
+      }
     }
     for (const t of order) {
+      yield
       const mine = links.filter((link) => link.from === t || link.to === t)
       const local = () => mine.reduce((sum, p) => sum + bend(p) + 4 * clashes(p, links), 0)
       let low = local()
@@ -334,24 +339,38 @@ export const goalPath = (goal) => {
   need(goal)
   return path
 }
-
 export const trees = new WeakMap()
 
 export const layOut = (width = narrow.matches ? $('tree').clientWidth : Math.min(1200, $('tree').clientWidth)) => {
   const rules = game.rules[game.branch]
-  if (trees.get(rules)?.width !== width) trees.set(rules, layTree(width))
+  if (trees.get(rules)?.width !== width) {
+    const work = layTree(width)
+    let step = work.next()
+    while (!step.done) step = work.next()
+    trees.set(rules, step.value)
+  }
   return game.tree = trees.get(rules)
 }
 
 export const warmTrees = (branches = ['techs', 'civics']) => {
   if (!game.rules) return void setTimeout(() => warmTrees(branches), 500)
-  const { branch, tree } = game, [each, ...rest] = branches
-  if (game.rules[each]) {
-    game.branch = each
-    layOut(narrow.matches ? innerWidth : Math.min(1200, innerWidth - 16))
-    Object.assign(game, { branch, tree })
+  const [each, ...rest] = branches, rules = game.rules[each]
+  const next = () => rest.length && setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees(rest)), 500)
+  if (!rules) return void next()
+  const width = narrow.matches ? innerWidth : Math.min(1200, innerWidth - 16), branch = game.branch
+  game.branch = each
+  const work = layTree(width)
+  let step = work.next()
+  game.branch = branch
+  const slice = () => {
+    if (trees.get(rules)?.width === width) return next()
+    const end = performance.now() + 8
+    while (!step.done && performance.now() < end) step = work.next()
+    if (!step.done) return void setTimeout(slice, 16)
+    trees.set(rules, step.value)
+    next()
   }
-  if (rest.length) setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees(rest)), 500)
+  slice()
 }
 
 export const paintTree = (lines, cards) => {
@@ -383,7 +402,14 @@ export const drawCivics = () => {
     const entry = open.get(i), node = nodes[i]
     const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
     const mine = r.nations[game.state.nations[0].type].name
-    const gives = [...r.governments, ...r.buildings, ...r.improvements, ...r.units, ...r.cards].filter((x) => x.civic === civic.name && (!x.nation || x.nation === mine)).map((x) => x.name).concat(civic.name === r.bordersCivic ? ['Closed borders'] : []).join(', ')
+    const gives = [...r.governments, ...r.buildings, ...r.improvements, ...r.units, ...r.cards].filter((x) => x.civic === civic.name && (!x.nation || x.nation === mine)).map((x) => x.name).concat([
+      civic.name === r.bordersCivic && 'Closed borders',
+      civic.name === r.allianceCivic && 'Alliances',
+      ['War of Reclaiming', 'War of Liberation', 'War of Retribution', 'Colonial War', 'War of Expansion', 'War of Ideas'][r.casusCivics.indexOf(civic.name)],
+      civic.name === r.plant.civic && `Plant ${r.plant.feature.toLowerCase()}s`,
+      civic.envoys && `+${civic.envoys} ${civic.envoys > 1 ? 'envoys' : 'envoy'}`,
+      (civic.routes || r.nations[game.state.nations[0].type].routeCivic === civic.name) && 'Trade route',
+    ].filter(Boolean)).join(', ')
     return fill('civic-node', {
       civic: i, state, name: civic.name, gives, icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
       needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
@@ -421,6 +447,7 @@ export const drawResearch = () => {
     return `${standIns[file] ?? file}.webp`
   }
   const marks = (name) => [
+    ...game.rules.resources.filter((x) => x.revealedBy === name).map((x) => ['civil', picture('r', x.name), `Reveals ${x.name}`]),
     ...game.rules.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine) && !game.rules.units.some((o) => o.nation === mine && o.replaces === u.name)).map((u) => [u.name === 'Settler' ? 'settler' : u.class, picture('unit', u.name), u.name]),
     ...game.rules.buildings.filter((b) => b.tech === name && (!b.nation || b.nation === mine)).map((b) => [b.wonder ? 'capital' : 'city', picture('b', b.name), b.name]),
     ...game.rules.improvements.filter((i) => (i.tech === name || i.better === name) && (!i.nation || i.nation === mine)).map((i) => ['civil', '', i.name]),

@@ -1,5 +1,5 @@
 import { label, place } from './hud.js'
-import { fill, fine, game, inTurns, labels, selectedUnit, unitName } from './page.js'
+import { $, fill, fine, game, inTurns, labels, selectedUnit, unitName } from './page.js'
 import { gap, goalOf, route, stepCost } from './play.js'
 import { afloat, openTile } from './sea.js'
 
@@ -27,7 +27,7 @@ export const wayTo = (hex) => {
   const shore = afloat(path[0]) !== afloat(path[1])
   const mate = swapMate(unit, hex)
   if (mate) return `${game.aim >= 0 ? 'Enter' : fine.matches ? 'Right-click' : 'Tap'} to swap places with your ${unitName(mate)}.`
-  return `${game.aim >= 0 ? 'Enter to move' : fine.matches ? 'Right-click to move' : unit.moves ? 'Tap to move' : 'Tap to send it there'}: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
+  return `${game.dragging ? 'Release to move' : game.aim >= 0 ? 'Enter to move' : fine.matches ? 'Right-click to move' : unit.moves ? 'Tap to move' : 'Tap to send it there'}: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
 }
 
 export const swapMate = (unit, hex) => {
@@ -44,4 +44,12 @@ export const swapSign = (hex) => {
   if (hex < 0 || !swapMate(selectedUnit(), hex)) return
   label('swap', hex, .5, 'swap', fill('swap'))
   place()
+}
+
+export const trace = () => {
+  const unit = selectedUnit(), path = game.route
+  const at = path.map((h) => game.world.place(h, .15))
+  const turns = unit?.owner === 0 ? path.map((_, i) => turnsAlong(unit, path.slice(0, i + 1))) : []
+  $('route').firstElementChild.setAttribute('points', at.filter(([, , depth]) => depth > 0).map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(' '))
+  $('route').lastElementChild.innerHTML = turns.at(-1) ? at.map(([x, y, depth], i) => depth > 0 && i && (i === path.length - 1 || turns[i + 1] > turns[i]) && turns[i] ? fill('route-turn', { x: Math.round(x), y: Math.round(y), turns: turns[i] }) : '').join('') : ''
 }

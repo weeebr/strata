@@ -75,6 +75,7 @@
     <link rel="modulepreload" href="./empire.js" />
     <link rel="modulepreload" href="./input.js" />
     <link rel="modulepreload" href="./input-panels.js" />
+    <link rel="modulepreload" href="./flags.js" />
     <link rel="modulepreload" href="./input-map.js" />
     <link rel="modulepreload" href="./link.js" />
     <link rel="modulepreload" href="./moments.js" />
@@ -125,6 +126,7 @@
     <script src="./icons-works.js"></script>
     <div id="map">
       <canvas id="world"></canvas>
+      <canvas id="flat" aria-hidden="true" hidden></canvas>
       <canvas id="overlay" aria-hidden="true"></canvas>
       <div id="splash">
         <div>
@@ -133,7 +135,7 @@
         </div>
       </div>
       <div id="labels">
-        <svg id="route"><polyline /></svg>
+        <svg id="route"><polyline /><g></g></svg>
       </div>
     </div>
     <div id="band" aria-hidden="true"></div>
@@ -148,6 +150,7 @@
       <button data-act="lens" data-b="political" title="Key 6" data-rule="Map lenses">Owners</button>
       <button data-act="lens" data-b="government" title="Key 5">Governments</button>
       <button data-act="lens" data-b="">No lens</button>
+      <button data-act="flat" data-rule="Map lenses" title="Key K">Flat view</button>
       <button data-act="search" data-rule="Search on the map">Search the map</button>
     </div>
     <div id="find" class="panel" popover aria-label="Search the map">
@@ -260,6 +263,9 @@
           <p>Map size</p>
           <div id="pick-size" class="choice"><label><input type="radio" name="rivals" value="2" checked /><span>Compact</span></label><label><input type="radio" name="rivals" value="1" /><span>Duel</span></label><label><input type="radio" name="rivals" value="3" /><span>Tiny</span></label><label><input type="radio" name="rivals" value="5" /><span>Small</span></label><label><input type="radio" name="rivals" value="7" /><span>Standard</span></label><label><input type="radio" name="rivals" value="9" /><span>Large</span></label><label><input type="radio" name="rivals" value="11" /><span>Huge</span></label></div>
           <small class="size-line"><span data-r="2">3 nations and 4 city-states on a small, quick map.</span><span data-r="1">2 nations and 3 city-states.</span><span data-r="3">4 nations and 6 city-states.</span><span data-r="5">6 nations and 9 city-states.</span><span data-r="7">8 nations and 12 city-states.</span><span data-r="9">10 nations and 15 city-states.</span><span data-r="11">12 nations and 18 city-states.</span></small>
+          <p>Game speed</p>
+          <div id="pick-speed" class="choice"><label><input type="radio" name="speed" value="0" /><span>Online</span></label><label><input type="radio" name="speed" value="1" /><span>Quick</span></label><label><input type="radio" name="speed" value="2" checked /><span>Standard</span></label><label><input type="radio" name="speed" value="3" /><span>Epic</span></label><label><input type="radio" name="speed" value="4" /><span>Marathon</span></label></div>
+          <small class="speed-line"><span data-s="0">Everything costs half. The game ends at turn 250.</span><span data-s="1">Everything costs a third less. The game ends at turn 330.</span><span data-s="2">The usual pace. The game ends at turn 500.</span><span data-s="3">Everything costs half more. The game still ends at turn 500, mostly on score.</span><span data-s="4">Everything costs three times as much. The game still ends at turn 500, mostly on score.</span></small>
         </fieldset>
         <fieldset class="choice">
           <legend>Difficulty</legend>
@@ -420,11 +426,13 @@
         <dt><kbd>C</kbd></dt> <dd>Civics</dd>
         <dt><kbd>Y</kbd></dt> <dd>Yields on the map</dd>
         <dt><kbd>O</kbd></dt> <dd>Next map lens</dd>
+        <dt><kbd>K</kbd></dt> <dd>Flat view of the map</dd>
         <dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt> <dd>Settler, government and owner lens</dd>
         <dt><kbd>/</kbd></dt> <dd>Search the map</dd>
         <dt><kbd>I</kbd> <kbd>F9</kbd></dt> <dd>Encyclopedia</dd>
         <dt><kbd>P</kbd></dt> <dd>Cities and units</dd>
-        <dt><kbd>G</kbd> <kbd>F7</kbd></dt> <dd>Government</dd>
+        <dt><kbd>F7</kbd></dt> <dd>Government</dd>
+        <dt><kbd>G</kbd></dt> <dd>Stronger hex grid</dd>
         <dt><kbd>N</kbd> <kbd>.</kbd></dt> <dd>Next unit that can still move</dd>
         <dt><kbd>M</kbd> arrows <kbd>Enter</kbd></dt> <dd>Move or attack</dd>
         <dt><kbd>B</kbd></dt> <dd>Found city</dd>

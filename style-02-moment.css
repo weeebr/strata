@@ -367,9 +367,9 @@
       @media (min-width: 1101px) {
         #moment {
           position: fixed;
-          left: calc(50% - 230px);
+          left: calc(50% - 214px);
           top: 68px;
-          width: 460px;
+          width: 428px;
         }
         #moment.short {
           left: calc(50% - 190px);
@@ -434,7 +434,7 @@
       #side.city {
         height: min(720px, 100% - var(--top) - 24px);
       }
-      body:has(#research[open], #home[open]) #side {
+      body:is(.research-open, .home-open):not(#_) #side {
         display: none;
       }
       .head {

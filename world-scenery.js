@@ -115,7 +115,7 @@ export const sceneryWorld = (live) => {
         if (d < (Math.sin(a) < .25 ? .24 : .34) || street(x, z) || !free(x, z, .056) || spoke(x, z) < .075) continue
         const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
         const kind = look && (era < 3 || i % 4 === 0) ? `${look}${tier}${'ab'[(i + n) % 2]}` : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
-        put(burnt && n % 3 ? 'ruin' : kind === 'tenement' && d > .5 ? 'brickhouse' : kind === 'tower' && d > .5 ? 'slab' : kind, x, z, (size ? d < .42 ? 1.12 : .95 : .93) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .05]); n++
+        put(burnt && n % 3 ? 'ruin' : era > 2 && d > .4 && i % 4 ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, (size ? d < .42 ? 1.12 : .95 : .93) + roll(i, 32) * .2, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .05]); n++
       }
       for (let k = 0; k < (grand ? 34 : 12); k++) {
         const d = .34 + .4 * Math.sqrt(roll(k, 34)), a = roll(k, 35) * Math.PI * 2, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d
@@ -131,7 +131,7 @@ export const sceneryWorld = (live) => {
         if (!street(x, z) && !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < .022 + o * .8) && heightOf(x, z) > 0) { put(k % 3 ? 'oak' : 'linden', x, z, .3 + roll(k, 66) * .12, k); taken.push([x, z, .022]) }
       }
       if (era >= 2) for (let k = 0; k < 6; k++) for (const d of era > 2 ? [.3, .52] : [.24]) { const a = k * Math.PI / 3 + .065 / d, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (d < reach && free(x, z, .012)) put('lamp', x, z, 1) }
-      if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put(has('Renaissance Walls') ? 'bastion' : 'turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1), has('Renaissance Walls') ? -c + Math.PI / 2 : 0, { tint }) }
+      if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put(has('Renaissance Walls') ? 'bastion' : 'turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1) * (.86 + roll(d, 67) * .28), has('Renaissance Walls') ? -c + Math.PI / 2 : 0, { tint }) }
       if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h] - .12, .6, 1) }
       if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 1.5); for (let j = 0; k < 2 && j < 5; j++) put('plume', x, z, 2.6 - j * .2, 0, { y: heightOf(x, z) + .22 + j * .1, phase: j / 5 + k * .43 }) }
       if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
@@ -175,7 +175,7 @@ export const sceneryWorld = (live) => {
     const cool = t.terrain === tundra || t.terrain === snow || Math.abs(r[h]) > radius * .62
     if (t.feature === forest) { const woods = t.terrain === snow ? ['snowFir', 'snowSpruce', 'snowFir'] : t.terrain === tundra ? ['snowSpruce', 'spruce', 'fir', 'scots'] : cool ? ['fir', 'spruce', 'scots', 'birch'] : t.terrain === plains ? ['linden', 'oak', 'birch', 'elm'] : [['oak', 'oak', 'linden', 'elm'], ['oak', 'elm', 'birch', 'linden'], ['elm', 'oak', 'fir', 'linden']][Math.floor(noise(X[h] * .22, Z[h] * .22) * 3)]; stands(woods, work ? 5 : 11) }
     if (t.feature === rainforest) { stands(['jungle', 'kapok', 'jungle', 'palm'], work ? 5 : 11); if (roll(0, 48) < .5) for (let i = 0; i < 2; i++) put('bird', X[h], Z[h], .8, 0, { mode: 4, range: .45, y: .85, tint: white, phase: roll(2, 48) + i * .01 }) }
-    if (t.feature === marsh) { trees(['reeds', 'reeds', 'reeds', 'bush', 'lily'], 34, .95, 1.15); if (roll(0, 49) < .5) put('bird', X[h], Z[h], .9, 0, { mode: 4, range: .4, y: .5 }) }
+    if (t.feature === marsh) { trees(['reeds', 'reeds', 'reeds', 'bush', 'lily'], 34, .95, .85); if (roll(0, 49) < .5) put('bird', X[h], Z[h], .9, 0, { mode: 4, range: .4, y: .5 }) }
     if (t.feature === oasis) { trees(['palm'], 9, .55, .75); trees(['bush'], 7, .6, .6) }
     if (feature === 'Geothermal Fissure' && !work) { put('fissure', X[h], Z[h], 1.6, heading); steam(-.08, .02, .05, 2.3); steam(.12, -.05, .06, 1.6) }
     if (work === 'Geothermal Plant') { steam(.135, -.12, .2, 1.7); steam(.255, -.12, .2, 1.5) }

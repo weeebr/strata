@@ -190,6 +190,7 @@
       }
       #tree button.node {
         position: absolute;
+        content-visibility: auto;
         display: grid;
         grid-template-columns: 56px minmax(0, 1fr);
         grid-template-rows: auto auto auto;

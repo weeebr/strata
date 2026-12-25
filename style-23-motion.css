@@ -21,13 +21,14 @@ button:active:not(:disabled, [aria-disabled="true"]),
 #menu,
 #lenses,
 #find,
+#still,
 dialog {
   transition:
     opacity var(--out),
     display var(--out) allow-discrete,
     overlay var(--out) allow-discrete;
 }
-:is(#moment, #choice)[hidden],
+:is(#moment, #choice, #still)[hidden],
 #menu:not(:popover-open),
 #lenses:not(:popover-open),
 #find:not(:popover-open),
@@ -39,7 +40,8 @@ dialog:not([open]) {
 #menu:popover-open,
 #lenses:popover-open,
 #find:popover-open,
-#legend:not([hidden]) {
+#legend:not([hidden]),
+#still:not([hidden]) {
   animation: rise var(--move);
 }
 
@@ -48,6 +50,14 @@ dialog:not([open]) {
   z-index: 60;
   border-radius: 14px;
   box-shadow: 0 0 0 2px #f2cf7a, 0 0 18px 6px #f2cf7ab3, inset 0 0 14px #f2cf7a80;
+  pointer-events: none;
+}
+.gain {
+  position: fixed;
+  z-index: 60;
+  color: #f2cf7a;
+  font: 700 var(--t2) / 1 var(--sans);
+  text-shadow: 0 1px 4px #000, 0 0 8px #000;
   pointer-events: none;
 }
 @starting-style {

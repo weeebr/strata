@@ -102,7 +102,7 @@ export const cueFor = (name, { nation, era, winner, rival }) => {
     } }
     : picked ? moments[`select ${picked === 'city' || picked === 'Builder' ? picked.toLowerCase() : units[picked]?.[0] ?? units[picked]?.[1] ?? (units[picked] ? 'blade' : 'civil')}`]
     : name === 'end turn' ? moments['turn breath']
-    : worked ? moments[`work ${worked.toLowerCase()}`] ?? moments[`work ${/Mine|Quarry/.test(worked) ? 'stone' : /Camp|Pasture/.test(worked) ? 'herd' : 'field'}`]
+    : worked ? moments[`work ${worked.toLowerCase()}`] ?? moments[`work ${[['engine', /Oil|Wind|Solar|Geothermal|Airstrip|Silo/], ['water', /Fishing|Polder/], ['stone', /Mine|Quarry/], ['herd', /Camp|Pasture|Outback/], ['build', /Fort|Mission|Museum|Ch.teau|Pyramid|Ziggurat|Pairidaeza|Hacienda|Kurgan|Stepwell|Mekewap|Rink|Course|Kampung/]].find(([, names]) => names.test(worked))?.[0] ?? 'field'}`]
     : deed ? moments[`${deed} ${units[unit]?.[deed === 'march' ? 0 : 1]}`] ?? moments[deed]
     : moments[name === 'wonder' && era > 5 ? 'wonder late' : name === 'era' && moments[`era ${era}`] ? `era ${era}` : name?.replace(/^(moon|cap|army|lost|score|space|lead|ahead) ?\d+$/, '$1')]
 }

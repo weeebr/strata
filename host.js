@@ -106,11 +106,12 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     return String(id)
   }
 
-  const newRun = async (seed, nation = 0, world = 0, rivals = 2, level = current?.setup.level ?? 1, together) => {
-    const setup = { format, seed, nation, world, rivals, level: Math.min(level, 1), rules: digest, program, ...together }
+  const newRun = async (seed, nation = 0, world = 0, rivals = 2, level = current?.setup.level ?? 1, speed = current?.setup.speed ?? 2, together) => {
+    const setup = { format, seed, nation, world, rivals, level: Math.min(level, 1), speed, rules: digest, program, ...together }
     const { engine, opening } = await launch(setup)
     setup.name = table.nations[opening.nations[0].type].name
     setup.start = opening.hash
+    setup.turns = opening.turns
     await change({ id: await freeId(), setup, commands: [], engine })
     return opening
   }
@@ -126,7 +127,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
       return change(run)
     }
     const seeds = table.worlds[0].first
-    return newRun(seeds?.length ? seeds[Math.floor(Math.random() * seeds.length)] : randomSeed(), 0, 0, 2, undefined, { idle: true })
+    return newRun(seeds?.length ? seeds[Math.floor(Math.random() * seeds.length)] : randomSeed(), 0, 0, 2, undefined, undefined, { idle: true })
   }
 
   const recover = async () => {
@@ -204,7 +205,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const share = async (body) => {
     if (body.do === 'start') {
       const { seed, nation, guest, world, rivals, level } = body.setup
-      await newRun(seed, nation, world, rivals, level, { guest, seat: body.two.seat, two: body.two })
+      await newRun(seed, nation, world, rivals, level, 2, { guest, seat: body.two.seat, two: body.two })
       const { nations } = table
       const taken = body.taken == null ? '' : `You both chose ${nations[body.taken].name}. ${body.two.seat ? 'You lead' : 'The other player leads'} ${nations[guest].name}. `
       const told = taken + (body.two.seat ? `The other player set the game to ${['Easy', 'Hard'][level]}.` : '')
@@ -267,7 +268,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
   const start = async (body) => {
     const number = (key, fallback) => clamp(+(body[key] ?? fallback) || 0, 0, 100)
     try {
-      const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined)
+      const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined)
       return answer(opening)
     } catch (error) {
       console.warn(error.message)
@@ -291,7 +292,7 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     const result = ending ? `${+words.at(-1) ? 'lost' : 'won'} ${endings[ending]}` : 'running'
     const at = new Date(used), two = (value) => String(value).padStart(2, '0')
     const turn = words ? +words.at(-4) : 1
-    const text = `Turn ${turn} of ${table.tuning.turns} on ${table.worlds[setup.world].name}, ${setup.rivals} ${setup.rivals === 1 ? 'rival' : 'rivals'}, ${['Easy', 'Hard'][Math.min(setup.level, 1)]}, map ${setup.seed}. ${result[0].toUpperCase()}${result.slice(1)}, last played ${at.getDate()} ${at.toLocaleDateString('en-GB', { month: 'short' })}, ${two(at.getHours())}:${two(at.getMinutes())}.${setup.from ? ` Continued from turn ${setup.from.turn}.` : ''}`
+    const text = `Turn ${turn} of ${setup.turns} on ${table.worlds[setup.world].name}, ${setup.rivals} ${setup.rivals === 1 ? 'rival' : 'rivals'}, ${['Easy', 'Hard'][Math.min(setup.level, 1)]}, map ${setup.seed}. ${result[0].toUpperCase()}${result.slice(1)}, last played ${at.getDate()} ${at.toLocaleDateString('en-GB', { month: 'short' })}, ${two(at.getHours())}:${two(at.getMinutes())}.${setup.from ? ` Continued from turn ${setup.from.turn}.` : ''}`
     return { run: id, two: false, nation: setup.two?.seat ? table.nations[setup.guest].name : setup.name, level: setup.level, turn, seed: setup.seed, world: setup.world, rivals: setup.rivals, text, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
     })
   }
@@ -315,13 +316,13 @@ export const createHost = ({ store, open, program, rules, digest }) => {
     const found = []
     for (const { id, setup, commands, used, state } of data.runs) {
       if (!compatible(setup)) throw new Unstartable('This file requires a different game build.')
-      const { seed, nation, world, rivals, level, start, from, guest, seat, two } = setup
-      if (![seed, nation, world, rivals, level].every(Number.isInteger) || seed < 1 || seed > 2147483647 ||
+      const { seed, nation, world, rivals, level, speed, turns, start, from, guest, seat, two } = setup
+      if (![seed, nation, world, rivals, level, speed, turns].every(Number.isInteger) || speed < 0 || speed > 4 || seed < 1 || seed > 2147483647 ||
           !table.nations[nation] || !table.worlds[world] || rivals < 0 || rivals > 100 || ![0, 1].includes(level) ||
           !Array.isArray(commands) || !commands.length || !commands.every((line) => typeof line === 'string' && order.test(line)) ||
           !/^\d+$/.test(id) || !Number.isFinite(used) ||
           state && !(Number.isInteger(state.count) && state.count >= 1 && state.count <= commands.length && typeof state.data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(state.data))) throw new RangeError('Invalid save.')
-      const clean = { format, seed, nation, world, rivals, level, name: table.nations[nation].name, start, rules: digest, program }
+      const clean = { format, seed, nation, world, rivals, level, speed, turns, name: table.nations[nation].name, start, rules: digest, program }
       if (two) {
         if (![0, 1].includes(seat) || !Number.isInteger(guest) || !table.nations[guest]) throw new RangeError('Invalid seats.')
         Object.assign(clean, { guest, seat, two: { seat, nations: [nation, guest], gone: true } })

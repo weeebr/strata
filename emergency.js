@@ -4,18 +4,20 @@ import { gap } from './play.js'
 import standIns from './pictures.js'
 
 const joiners = (e) => e.members.map(([n, why]) => {
-  const reason = ['lost it', `friend of ${nationName(e.victim)}`, 'grievances', 'agenda'][why]
+  const reason = [['lost it', 'struck', 'betrayed'][e.cause], `friend of ${nationName(e.victim)}`, 'grievances', 'agenda'][why]
   return reason ? `${nationName(n)} (${reason})` : nationName(n)
 }).join(', ')
 
-const stakes = (e) => `${e.left} turns. Freed: they share ${e.gold} gold. Held: the holder\u2019s cities hit harder.`
+const stakes = (e) => e.cause
+  ? `${e.left} turns. Take one of their cities: the members share up to ${e.gold} gold. Fail: their cities hit harder.`
+  : `${e.left} turns. Freed: they share up to ${e.gold} gold. Held: the holder\u2019s cities hit harder.`
 
 export const emergencyMoments = (state, before) => (state.emergencies ?? [])
   .filter((e) => (!e.open || e.victim === 0) && !before.emergencies?.some((o) => o.city === e.city && o.target === e.target) && !state.picks?.some((p) => p.kind === 'emergency'))
   .map((e) => ({
-    id: 19, owner: e.target, symbol: 'capital', hex: state.cities.find((c) => c.name === e.name)?.hex,
-    headline: e.target === 0 ? 'Emergency against you' : e.victim === 0 ? `Emergency: free ${e.name}` : `Emergency over ${e.name}`,
-    sentence: `Joining: ${joiners(e)}. ${e.open ? `The war for ${e.name} has begun.` : `War for ${e.name} starts next turn.`}`,
+    id: 19, scene: standIns['scene-emergency'], owner: e.target, symbol: 'capital', hex: state.cities.find((c) => c.name === e.name)?.hex,
+    headline: e.target === 0 ? 'Emergency against you' : e.cause ? ['Atomic strike emergency', 'Betrayal emergency'][e.cause - 1] : e.victim === 0 ? `Emergency: free ${e.name}` : `Emergency over ${e.name}`,
+    sentence: `Joining: ${joiners(e)}. ${e.cause ? (e.open ? 'The war has begun.' : 'War starts next turn.') : e.open ? `The war for ${e.name} has begun.` : `War for ${e.name} starts next turn.`}`,
     numbers: stakes(e), time: 7000,
   }))
 
@@ -32,8 +34,8 @@ export const askedText = (pick) => {
 
 export const lapsed = (state, before) => {
   const pick = state.turn > before?.turn && state.run === before.run && !state.picks?.some((p) => p.kind === 'emergency') && before.picks?.find((p) => p.kind === 'emergency')
-  const name = pick && (before.emergencies?.find((o) => !o.open && !o.member)?.name ?? 'the taken town')
-  return pick ? [[16, pick.hex, 0, `You did not answer the emergency, so you stay out of the war for ${name}.`]] : []
+  const e = pick && before.emergencies?.find((o) => !o.open && !o.member)
+  return pick ? [[16, pick.hex, 0, `You did not answer the emergency, so you stay out of the war${e?.cause ? '' : ` for ${e?.name ?? 'the taken town'}`}.`]] : []
 }
 
 const whereIs = (hex) => {

@@ -1,10 +1,11 @@
 import { drawMarks } from './hud.js'
 import { say } from './link.js'
-import { atWar, game, minorOf, nationName, verbs, warPick, warQuestion, warReasons } from './page.js'
+import { agree, atWar, game, minorOf, nationName, verbs, warPick, warQuestion, warReasons } from './page.js'
 import { drawNews, minorAt } from './panels.js'
 import { foeAt, neighbours, order, refuse } from './play.js'
 import { confirmThen } from './screens.js'
 import { whyNoWar } from './leader.js'
+import standIns from './pictures.js'
 
 export const warAsk = (hex, unit) => {
   if (game.drop?.id === unit.id) return dropAt(hex)
@@ -26,12 +27,12 @@ export const warAsk = (hex, unit) => {
 export const dropAt = (hex) => {
   const { id, verb, hexes } = game.drop
   if (!hexes.includes(hex)) {
-    refuse(verb === 'patrol' ? 'It cannot patrol there.' : 'It cannot strike there.')
+    refuse({ patrol: 'It cannot patrol there.', paradrop: 'It cannot jump there.' }[verb] ?? 'It cannot strike there.')
     return true
   }
-  if (verb === 'patrol') {
+  if (verb === 'patrol' || verb === 'paradrop') {
     game.drop = null
-    say([verbs.patrol, id, hex])
+    say([verbs[verb], id, hex])
     return true
   }
   const [what, reach] = verb === 'fusion' ? ['thermonuclear device', 2] : ['atomic bomb', 1]
@@ -53,3 +54,25 @@ export const blastAt = (hex, verb) => {
   if (verb === 'fusion') for (const h of [...blast]) for (const n of neighbours(h)) blast.add(n)
   return blast
 }
+
+export const strikeMoments = (state, before) => state.news
+  .filter(([, hex, , , cue, nation, other]) => cue === 'nuke' && hex >= 0 && (nation === 0 || other === 0))
+  .map(([, hex, kind, text, , nation]) => {
+    const blast = blastAt(hex, kind ? 'fusion' : 'nuke'), mine = nation === 0
+    const towns = before.cities.filter((c) => blast.has(c.hex) && (mine || c.owner === 0)).sort((a, b) => (b.hex === hex) - (a.hex === hex))
+    const gone = before.units.filter((u) => blast.has(u.hex) && (mine || u.owner === 0) && !state.units.some((o) => o.id === u.id))
+    const fallen = Object.entries(Object.groupBy(gone, (u) => `${u.owner ? `${nationName(u.owner)} ` : mine ? 'your ' : ''}${game.rules.units[u.type].name}`)).map(([name, all]) => all.length > 1 ? `${name} \u00d7${all.length}` : name)
+    const hurt = towns.map((c) => {
+      const now = state.cities.find((o) => o.hex === c.hex)?.people
+      return `${c.name} ${now < c.people ? `${c.people} \u2192 ${now} citizens, ` : ''}walls down`
+    })
+    const [town] = towns, place = town?.name ?? text.match(/ near ([^.]+)/)?.[1]
+    const device = kind ? 'a thermonuclear device' : 'an atomic bomb', who = !mine && nationName(nation)
+    return {
+      id: 18, stage: true, stays: true, scene: standIns['scene-atomic-strike'] ?? 'm-siege', owner: nation, symbol: 'capital', hex,
+      headline: `${kind ? 'Thermonuclear' : 'Atomic'} strike ${town ? 'on' : 'near'} ${place ?? (mine ? 'the enemy' : 'your land')}`,
+      sentence: mine ? `You dropped ${device}${town?.owner ? ` on a city of ${nationName(town.owner)}` : ''}.` : `${who} ${agree(who, 'has', 'have')} dropped ${device} on your land.`,
+      numbers: [...hurt, fallen.length && `Lost: ${fallen.join(', ')}`, `Fallout for ${kind ? 20 : 10} turns`].filter(Boolean).join(' \u00b7 '),
+      time: 10000, go: 'Show it on the map',
+    }
+  })

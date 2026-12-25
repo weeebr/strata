@@ -18,7 +18,7 @@
       #home::backdrop {
         background: transparent;
       }
-      body:has(#home[open])
+      body.home-open:not(#_)
         :is(
           #status,
           nav,
@@ -207,7 +207,7 @@
       #new::backdrop {
         background: transparent;
       }
-      body:has(#new[open])
+      body.new-open:not(#_)
         :is(
           #status,
           nav,

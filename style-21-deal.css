@@ -294,3 +294,15 @@
 }
 
 #deal .k-row:disabled { cursor: default; }
+@media (min-width: 1101px) and (min-height: 501px) {
+  body.leader-open:not(#_) #deal {
+    margin-left: calc(50% - 130px);
+    width: min(740px, calc(50% + 114px));
+  }
+  body.leader-open:not(#_) #deal::backdrop {
+    background: #0b080633;
+  }
+  body.deal-open:not(#_) #leader .words {
+    opacity: 0;
+  }
+}

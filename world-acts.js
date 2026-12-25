@@ -220,8 +220,20 @@ export const actWorld = (live) => {
         continue
       }
       if (act.k === 'work') {
-        hammer(act.hex, X[act.hex], Z[act.hex], when, puff)
-        tail = Math.max(tail, when - t + 1.2)
+        const worker = unit(act.id, act.type, act.owner, act.hex), { list } = figures(worker)
+        for (let i = 0; i < 3; i++) {
+          const at = when + i * .36 * pace, waits = take(act.id, at)
+          for (const f of list) { const [x, y, z] = stand(f, worker.x, worker.z, worker.turn); put(f.kind, x, y, z, worker.turn + f.skew, f.size, f.phase, 12, f.mounted + 4 * waits, f.tint, x, y, z, at, .36 * pace) }
+        }
+        segment = null
+        hammer(act.hex, X[act.hex], Z[act.hex], when + .2 * pace, puff)
+        for (const [i, [kind, x, y, z, turn, size, phase, , , tint]] of (act.trees || []).entries()) {
+          const falls = when + (1 + (i % 7) * .07) * pace
+          put(kind, x, y, z, turn, size, phase, 14, 1, tint, x, y, z, falls)
+          if (i % 3 === 0) puff('dust', x, z, 1.5, falls + .2, .5, .03)
+        }
+        tail = Math.max(tail, when - t + (act.trees ? 2.6 : 1.3) * pace)
+        end = Math.max(end, when - t + .1)
         continue
       }
       if (act.k === 'nuke') {
@@ -265,13 +277,13 @@ export const actWorld = (live) => {
       const pole = /Spearman|Pikeman|Hoplite|Knight|Horseman|Llanero|Impi/.test(name)
       const rifle = /Musketman|Infantry|Ranger|Machine Gun|Special Forces|Anti-Tank/.test(name), aims = shooting || rifle
       const air = !!attacker && rules.units[attacker.type].class === 'air'
-      const contact = (air ? .4 : aims ? siege || gun ? .34 : .3 : heavy ? .27 : .2) * pace, hold = .06 * pace
+      const contact = (air ? .4 : aims ? siege || gun ? .4 : .36 : heavy ? .27 : .22) * pace, hold = .06 * pace
       const vx = victim ? victim.x : X[act.at], vz = victim ? victim.z : Z[act.at]
       const source = attacker ? [attacker.x, attacker.z] : act.from >= 0 ? [X[act.from], Z[act.from]] : [vx + 1.7, vz - .4]
       const [ax, az] = source, face = live.heading(ax, az, vx, vz), strike = when + contact
       const moveIn = attacker && acts.slice(n + 1).find((a) => a.k === 'move' && a.id === act.id && a.path.at(-1) === act.at && a.path[0] === act.from)
       if (attacker) {
-        const mounted = !!squads[name]?.some(([k]) => mounts.has(k)), share = rifle ? 0 : town ? .52 : mounted ? .62 : .56
+        const mounted = !!squads[name]?.some(([k]) => mounts.has(k)), share = rifle ? 0 : town ? .52 : mounted ? .76 : .7
         const sx = ax + (vx - ax) * share, sz = az + (vz - az) * share
         const had = hp.get(act.id), after = act.dead === 2 ? 0 : had - act.taken
         const { list, alive } = figures(attacker, had), left = after > 0 ? figures(attacker, after).alive : 0
@@ -308,7 +320,7 @@ export const actWorld = (live) => {
             puff('blast', vx, vz, 2.6, strike, .34, .2)
             puff('dust', vx, vz, 2, strike + .04, .4, .05)
           } else if (siege || gun) {
-            for (let i = 0; i < 2; i++) flight('shot', from, [vx + (i - .5) * .12, y, vz], 1.5, when + (contact - .22 * pace) + i * .03, .22 * pace, gun ? .08 : .6, i)
+            for (let i = 0; i < 2; i++) flight('shot', from, [vx + (i - .5) * .12, y, vz], 2.4, when + (contact - .3 * pace) + i * .03, .3 * pace, gun ? .08 : .6, i)
             if (gun) puff('muzzle', ax + (vx - ax) * .14, az + (vz - az) * .14, 2.4, strike - .22 * pace, .35, .05)
             if (gun) puff('blast', ax + (vx - ax) * .12, az + (vz - az) * .12, 1.1, strike - .22 * pace, .14, .06)
           } else if (rifle) for (let i = 0; i < 5; i++) {
@@ -317,18 +329,18 @@ export const actWorld = (live) => {
             puff('blast', x, z, 1, at, .14, .13)
           } else for (let i = 0; i < 9; i++) {
             const dx = (chance(act.at, i, 82) - .5) * .32, dz = (chance(act.at, i, 83) - .5) * .32
-            flight('arrow', [from[0] + dx * .6, from[1], from[2] + dz * .6], [vx + dx, y, vz + dz], .62, strike - .2 * pace + (i % 5) * .008, .2 * pace, .32, i / 9)
+            flight('arrow', [from[0] + dx * .6, from[1], from[2] + dz * .6], [vx + dx, y, vz + dz], 1.6, strike - .3 * pace + (i % 5) * .012, .3 * pace, .32, i / 9)
           }
         }
       } else {
         const from = [ax, lift(ax, az) + .5, az], y = lift(vx, vz) + .06
-        for (let i = 0; i < 9; i++) { const dx = (chance(act.at, i, 82) - .5) * .32, dz = (chance(act.at, i, 83) - .5) * .32; flight('arrow', from, [vx + dx, y, vz + dz], .62, when + .08 * pace + (i % 5) * .01, .22 * pace, .3, i / 9) }
+        for (let i = 0; i < 9; i++) { const dx = (chance(act.at, i, 82) - .5) * .32, dz = (chance(act.at, i, 83) - .5) * .32; flight('arrow', from, [vx + dx, y, vz + dz], 1.6, when + .08 * pace + (i % 5) * .012, .3 * pace, .3, i / 9) }
       }
       if (victim) {
         const health = hp.get(act.target), after = act.dead === 1 ? 0 : health - act.dealt
         const { list, alive } = figures(victim, health), left = after > 0 ? figures(victim, after).alive : 0
         hp.set(act.target, after)
-        const back = live.heading(vx, vz, ax, az), px = vx - (ax - vx) * .2, pz = vz - (az - vz) * .2
+        const back = live.heading(vx, vz, ax, az), far = .15 / Math.max(.01, Math.hypot(ax - vx, az - vz)), px = vx - (ax - vx) * far, pz = vz - (az - vz) * far
         const waits = take(act.target, strike)
         for (const f of list) {
           if (f.at >= alive) continue
@@ -342,7 +354,7 @@ export const actWorld = (live) => {
       }
       segment = null
       const mx = attacker && !aims ? ax + (vx - ax) * .66 : vx, mz = attacker && !aims ? az + (vz - az) * .66 : vz
-      if (shooting) puff('clash', mx, mz, .8, strike, .16, .08)
+      puff('clash', mx, mz, shooting ? .8 : 1.1, strike, .2, .12)
       puff('dust', mx + .09, mz + .06, heavy ? 1.5 : .9, strike, .3)
       puff('dust', mx - .1, mz - .02, .7, strike + .03, .3)
       if (town) {

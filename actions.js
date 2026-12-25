@@ -6,7 +6,7 @@ import { pinicon, rename, unpin } from './rename.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
 import { $, beside, game, inTurns, minorOf, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warPick, warQuestion, warReasons } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
-import { choose, nextIdle, note, select } from './play.js'
+import { choose, nextIdle, note, refuse, select } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
 import { chart, confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
@@ -96,6 +96,12 @@ export const actions = {
     setLens(b)
     for (const id of ['lenses', 'menu']) if ($(id).matches(':popover-open')) $(id).hidePopover()
   },
+  flat: () => {
+    localStorage.flat = localStorage.flat === 'on' ? '' : 'on'
+    $('lenses').hidePopover()
+    place()
+    draw()
+  },
   search: () => {
     $('lenses').hidePopover()
     $('find').showPopover()
@@ -144,7 +150,6 @@ export const actions = {
     game.manage = game.manage === selectedCity().id ? -1 : selectedCity().id
     game.full = false
     draw()
-    if (game.manage >= 0) game.world.focus(selectedCity().hex)
   },
   border: ({ b }) => say([verbs.border, game.sel.id, +b]),
   buytile: ({ b }) => say([verbs.buytile, game.sel.id, +b]),
@@ -182,6 +187,7 @@ export const actions = {
     drawEmpire()
     $('empire-body').scrollTo(0, 0)
   },
+  empireroute: ({ b }) => say([verbs.route, ...b.split(':').map(Number)]),
   empirecity: ({ b }) => {
     $('empire').close()
     const city = game.state.cities.find((c) => c.id === +b)
@@ -208,6 +214,10 @@ export const actions = {
     return say([verbs.route, selectedCity().id, +b])
   },
   envoy: ({ b }) => say([verbs.envoy, +b, 0]),
+  delegate: async ({ b }, button) => {
+    await say([verbs.delegate, +b, 0])
+    if (button.classList.contains('vow')) endMoment()
+  },
   news: ({ b }) => game.world.focus(+b),
   roll: () => {
     $('menu').hidePopover()
@@ -379,6 +389,7 @@ export const actions = {
     if (+b !== c.current) say([verbs.civic, +b, 0])
   },
   slot: ({ b }) => {
+    if (!game.draft) return
     const c = culture()
     if (game.slot === +b && game.draft[+b] >= 0 && (c.free || c.slots[+b][1] < 0)) game.draft[+b] = -1
     game.slot = +b
@@ -435,4 +446,8 @@ export const actions = {
   pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'Units'),
 }
 
-export const unitKey = (key) => $('side').querySelector({ b: '[data-verb=found]', f: '[data-verb=fortify]', x: '[data-verb=skip]', z: '[data-verb=sleep]', h: '[data-verb=sleep]', e: '[data-verb=explore]', u: '[data-verb=upgrade]', Delete: '[data-act=disband]' }[key])?.click()
+export const unitKey = (key) => {
+  const button = $('side').querySelector({ b: '[data-verb=found]', f: '[data-verb=fortify]', x: '[data-verb=skip]', z: '[data-verb=sleep]', h: '[data-verb=sleep]', e: '[data-verb=explore]', u: '[data-verb=upgrade]', Delete: '[data-act=disband]' }[key])
+  if (button?.dataset.why) refuse(button.dataset.why)
+  else button?.click()
+}

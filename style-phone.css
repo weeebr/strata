@@ -25,7 +25,7 @@
   body #main {
     margin-right: var(--sr);
   }
-  body:has(#side[hidden]) #main {
+  body:not(.selected, #_) #main {
     margin-bottom: var(--sb);
   }
   body dialog:is(#home, #new, #saves, #log, #nations, #research, #government, #pedia, #end)[open] {
@@ -199,7 +199,7 @@
 }
 
 @media (max-width: 700px) and (orientation: portrait) {
-  body:has(#side:not([hidden], .city)) #hover {
+  body.selected:not(.side-city, #_) #hover {
     top: auto;
     bottom: calc(anchor(--side top, 2px) + 24px);
     left: var(--s2);
@@ -284,6 +284,9 @@
   body #new #new-form > fieldset p {
     margin: var(--s1) 0 0;
   }
+  body #new #new-form > fieldset .speed-line {
+    display: none;
+  }
   body #new #new-form > fieldset .size-line {
     position: absolute;
     right: 0;
@@ -291,13 +294,15 @@
     margin: 0;
     font-size: 12px;
   }
-  body #new #pick-size {
+  body #new #pick-size,
+  body #new #pick-speed {
     display: flex;
     flex-wrap: nowrap;
     gap: 4px;
     margin: 0;
   }
-  body #new #pick-size > label {
+  body #new #pick-size > label,
+  body #new #pick-speed > label {
     flex: 1;
     justify-content: center;
     min-width: 0;
@@ -386,5 +391,18 @@
     bottom: calc(8px + var(--sb));
     height: calc(100dvh - var(--st) - var(--sb) - 16px);
     max-height: none;
+  }
+}
+
+@media (max-width: 700px) {
+  #labels > .goal > span {
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 4px;
+    width: max-content;
+    max-width: 68px;
+    padding-inline: 4px;
+    text-align: center;
+    line-height: 1.2;
   }
 }

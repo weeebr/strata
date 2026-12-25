@@ -43,9 +43,9 @@ export const boot = async (module) => {
     return decoder.decode(all.subarray(at, all.indexOf(0, at)))
   }
   return {
-    start: ({ seed, nation, world, rivals, level = 1, guest = -1, seat = 0 }, rules) => {
+    start: ({ seed, nation, world, rivals, level = 1, guest = -1, seat = 0, speed = 2 }, rules) => {
       send(rules)
-      return receive(exports.strata_start(seed, nation, world, rivals, level | 2, guest, seat))
+      return receive(exports.strata_start(seed, nation, world, rivals, level | 2, guest, seat, speed))
     },
     line: (text) => {
       send(text)

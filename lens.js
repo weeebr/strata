@@ -19,6 +19,7 @@ export const lensView = () => {
 export const drawLens = (view) => {
   $('lens').setAttribute('aria-pressed', localStorage.yields === 'on' || !!localStorage.lens)
   for (const button of $('lenses').querySelectorAll('[data-act="lens"]')) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.lens ?? ''))
+  $('lenses').querySelector('[data-act=flat]').setAttribute('aria-pressed', localStorage.flat === 'on')
   const legend = $('legend')
   if (legend.hidden === !!view?.keys) legend.hidden = !view?.keys
   if (view?.keys) paint(legend, `<b>${view.title}</b><ul>${view.keys.map(([colour, name]) => `<li style="--c: ${colour}">${name}</li>`).join('')}</ul>`)

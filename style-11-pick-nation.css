@@ -338,7 +338,7 @@
         height: 38px;
         margin: 0;
       }
-      body:has(#new[open]) #home > div {
+      body.new-open:not(#_) #home > div {
         display: none;
       }
       @media (max-width: 700px) {

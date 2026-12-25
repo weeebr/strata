@@ -11,7 +11,7 @@ export const nationColours = (names) => {
 }
 export const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Information', 'Future']
 export const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
-export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, ask: 47, patrol: 48 }
+export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, delegate: 49, ask: 47, patrol: 48, paradrop: 50 }
 export const water = [0, 1, 2, 8]
 export const spacing = 40
 export const noUnlocks = 'Leads to later technologies'
@@ -70,6 +70,11 @@ export const itemName = (item) => item >= 100 ? game.rules.buildings[item - 100]
 export const turnsFor = (left, rate) => rate > 0 ? Math.max(1, Math.ceil(left / rate)) : 0
 export const inTurns = (n) => !n ? 'no progress' : n === 1 ? '1 turn' : n + ' turns'
 export const unitName = (u) => u.title || game.rules.units[u.type].name
+export const townName = (id) => game.state.cities.find((c) => c.id === id)?.name ?? 'a city beyond your map'
+export const routeGain = (id) => {
+  const owner = game.state.cities.find((c) => c.id === id)?.owner, t = game.rules.tuning
+  return owner === 0 ? `+${t.routeHomeFood} food, +${t.routeHomeProduction} production` : `+${t.routeGold + (game.state.nations[owner]?.friend ? t.friendGold : 0)} gold, +${t.routeScience} science`
+}
 export const ownUnits = () => game.state.units.filter((u) => u.owner === 0)
 export const ownCities = () => game.state.cities.filter((c) => c.owner === 0)
 export const unitState = (u) => {
@@ -84,7 +89,7 @@ export const goodTarget = (u) => u.targets?.find(([hex, dealt, taken]) => taken 
 export const unitWord = (u) => {
   const state = unitState(u)
   if (state === 'half') return `${u.moves} of ${u.move ?? game.rules.units[u.type].move} moves left`
-  return { can: 'Can move', done: 'Done for this turn', rest: u.post >= 0 ? 'On patrol' : u.fortified ? 'Fortified' : 'Skipped', asleep: u.health < 100 ? 'Healing' : 'Asleep', explore: 'Exploring', travel: 'Travelling' }[state]
+  return { can: 'Can move', done: 'Done for this turn', rest: u.post >= 0 ? 'On patrol' : u.fortified ? 'Fortified' : 'Skipped', asleep: u.health < 100 ? 'Healing' : ['civil', 'air'].includes(game.rules.units[u.type].class) ? 'Asleep' : 'On alert', explore: 'Exploring', travel: 'Travelling' }[state]
 }
 export const selectedUnit = () => game.sel?.kind === 'unit' ? game.state.units.find((u) => u.id === game.sel.id) : null
 export const selectedCity = () => game.sel?.kind === 'city' ? game.state.cities.find((c) => c.id === game.sel.id) : null
@@ -99,5 +104,5 @@ export const keep = (run, lines) => {
   }
 }
 export const actor = (text) => ownCities().some((c) => text.startsWith(c.name + ' completed')) ? 0 : text.startsWith('An unknown nation') ? -1 : Math.max(0, game.state.nations.findIndex((n, i) => i && n.type >= 0 && text.startsWith(nationName(i))))
-export const bad = ([kind, , , text]) => [5, 11, 13, 16].includes(kind) || kind === 6 && text.includes('your city') || kind === 7 && /you\b|troops near/.test(text) || kind === 12 && text.startsWith('You')
+export const bad = ([kind, , , text]) => [5, 11, 13, 16].includes(kind) || kind === 6 && text.includes('your city') || kind === 7 && /you\b|on your land|intercepted your|troops near/.test(text) || kind === 12 && text.startsWith('You')
 

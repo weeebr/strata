@@ -1,4 +1,4 @@
-import { drawPedia } from './pedia.js'
+import { drawPedia, warmPedia } from './pedia.js'
 import { actions } from './actions.js'
 import { advance, drawSide } from './hud.js'
 import { adopt, catchUp, request } from './link.js'
@@ -25,7 +25,7 @@ $("tree-find").addEventListener("keydown", (e) => {
       ) ?? hits[0];
   next?.scrollIntoView({ block: "center" });
 });
-setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees()), 8000);
+setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => { warmTrees(); warmPedia() }), 8000);
 for (const type of ["pointerover", "focusin"])
   $("tree-sheet").addEventListener(type, (e) => pointTree(e));
 
@@ -143,6 +143,7 @@ $("new-form").addEventListener("submit", (e) => {
   $("new").close();
   localStorage.level = form.get("level");
   localStorage.rivals = form.get("rivals");
+  localStorage.speed = form.get("speed");
   const start = () =>
     load("/new", {
       seed: +form.get("seed") || 0,
@@ -150,6 +151,7 @@ $("new-form").addEventListener("submit", (e) => {
       world: +form.get("world"),
       level: +form.get("level"),
       rivals: +form.get("rivals"),
+      speed: +form.get("speed"),
     });
   if (["playing", "lost"].includes(game.pair?.phase))
     return confirmThen(

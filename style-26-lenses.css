@@ -22,7 +22,7 @@
   #lenses {
     inset: auto 8px 84px auto;
   }
-  body:has(#lenses:popover-open) #menu {
+  body.lenses-open:not(#_) #menu {
     visibility: hidden;
   }
 }
@@ -47,7 +47,7 @@
   white-space: nowrap;
 }
 
-body:has(#find:popover-open) :is(#news, #moment) {
+body.find-open:not(#_) :is(#news, #moment) {
   display: none;
 }
 @media (max-width: 700px) {

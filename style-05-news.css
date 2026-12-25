@@ -287,7 +287,7 @@
           min-height: var(--tap);
           bottom: calc(anchor(--side top, 2px) + 100px);
         }
-        body:has(#side.full) :is(#main, #still) {
+        body.side-full:not(#_) :is(#main, #still) {
           display: none;
         }
         #minimap {

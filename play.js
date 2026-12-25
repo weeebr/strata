@@ -4,7 +4,7 @@ import { queue, say } from './link.js'
 import { dedicationDue, endMoment, showMoment } from './moments.js'
 import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
-import { swapMate, swapSign } from './way.js'
+import { swapMate, swapSign, trace } from './way.js'
 import { barsCity, buildSites, drawHover, drawNews, errand, minorAt, pending } from './panels.js'
 import { advice } from './sites.js'
 import { confirmThen, hasEnded, openEnd, otherName, pairWait } from './screens.js'
@@ -151,6 +151,7 @@ export const drawMain = () => {
   const counted = count ? fill('main-count', { label, count }) : label
   const html = wait?.next ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : rush ? fill('main-next', { label, next: `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
   if ($('main').shown !== html) game.since = performance.now()
+  $('main').classList.toggle('long', /\S{10}/.test(label))
   paint($('main'), html)
   const still = label === 'End turn' && !game.state.ending && !hasEnded(0) ? ownUnits().filter((u) => idle(u) && !useless(u)).length : 0
   $('still').hidden = !still
@@ -213,7 +214,6 @@ export const plot = () => {
   swapSign(aimed < 0 ? -1 : game.hover)
 }
 
-export const trace = () => $('route').firstElementChild.setAttribute('points', game.route.map((h) => game.world.place(h, .15)).filter(([, , depth]) => depth > 0).map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(' '))
 
 // FIFO within each integer cost preserves the old stable sort's tie order.
 // Entry cost depends only on the destination, so first discovery is optimal.
@@ -335,7 +335,7 @@ const claims = (hex) => ['offer', 'land'].includes(game.sel?.kind) && !game.stat
 
 export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
   if (game.state.ending || hex < 0) return
-  if (game.drop?.id < 0 || game.drop?.verb === 'patrol') return dropAt(hex)
+  if (game.drop?.id < 0 || ['patrol', 'paradrop'].includes(game.drop?.verb)) return dropAt(hex)
   if (game.busy) {
     if (city?.strikes?.includes(hex)) queue('city', city.id, hex)
     else if (unit?.owner === 0 && hex !== unit.hex) queue('unit', unit.id, hex)
