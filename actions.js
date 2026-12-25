@@ -256,6 +256,7 @@ export const actions = {
     drawHint()
   },
   leader: ({ b }) => openLeader(+b),
+  plead: ({ b }) => say([verbs.ask, +b, 0]),
   denounce: ({ b }) => say([verbs.denounce, +b, 0]),
   nations: () => {
     game.way = ''
@@ -321,7 +322,7 @@ export const actions = {
   import: () => $('import-file').click(),
   study: ({ b }) => {
     const tech = +b, open = game.state.studies.some(([t]) => t === tech)
-    if (game.state.techs.includes(tech)) return
+    if (!open && game.state.techs.includes(tech)) return
     if (open) {
       $('research').close()
       if (tech !== game.state.research) say([verbs.research, tech, 0])

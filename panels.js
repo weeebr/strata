@@ -7,6 +7,7 @@ import { frontier, gap, goldDots, hostile, neighbours, route } from './play.js'
 import { advice } from './sites.js'
 import { arrival, turnsAlong, wayTo } from './way.js'
 import { poison } from './tips.js'
+import { sourceTable } from './why.js'
 
 export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
 
@@ -56,7 +57,7 @@ export const askPanel = () => {
   const pick = kind === 'pick' && game.state.picks[id]
   const study = game.state.studies.find(([t]) => t === game.state.research)
   const named = game.state.nations[pick?.nation]?.type >= 0 && nationName(pick.nation)
-  const title = pick ? { village: 'Village', camp: 'Raider camp', town: 'Taken town', emergency: 'Emergency', promise: 'Your promise' }[pick.kind] ?? (named || 'Travellers') : city.name
+  const title = pick ? { village: 'Village', camp: 'Raider camp', town: 'Taken town', emergency: 'Emergency', border: 'Settling', promise: 'Your promise' }[pick.kind] ?? (named || 'Travellers') : city.name
   const notes = { nation: [`You see their capital. No war from them until turn ${game.state.turn + 30}.`, 'You learn no more for now.'] }[pick?.kind]
   const text = pick ? askedText(pick) : kind === 'offer' ? `${city.name} can take more land. Choose a tile.` : `${game.state.tilePrice} gold each. Choose a tile.`
   const rows = pick ? pick.options.map((o, k) => {
@@ -85,7 +86,7 @@ export const pending = () => [
     drawDeal()
   } }] : [],
   ...ownCities().filter((c) => c.offer?.length).map((c) => ({ key: `offer${c.id}:${c.offer}`, label: 'Choose a tile', sel: { kind: 'offer', id: c.id }, hex: c.hex })),
-  ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', emergency: 'Answer the emergency', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: p.hex, of: p.kind }, hex: p.hex })),
+  ...(game.state.picks ?? []).map((p, id) => ({ key: `pick${p.kind}:${p.nation ?? ''}:${p.hex}:${game.state.turn}`, label: { village: 'Choose a gift', camp: 'Choose a reward', town: 'Decide over the town', emergency: 'Answer the emergency', border: 'Answer about settling', promise: 'Choose a promise' }[p.kind] ?? `Answer ${game.state.nations[p.nation]?.type >= 0 ? nationName(p.nation) : 'the travellers'}`, sel: { kind: 'pick', id, hex: game.tiles[p.hex] ? p.hex : undefined, of: p.kind }, hex: game.tiles[p.hex] ? p.hex : undefined })),
 ].filter((p) => !game.passed.has(p.key))
 
 export const waitingAsk = () => pending().find((p) => ['nation', 'town'].includes(p.sel.of) || p.sel.kind === 'deal')
@@ -310,7 +311,7 @@ export const cityPanel = (c) => {
   }
   const routes = (game.state.freeRoutes && c.targets?.length ? fill('group', { title: `Send a trade route (${game.state.freeRoutes} free)`, rows: c.targets.map((id) => fill('route', { target: id, name: town(id).replace(/^a /, 'A '), note: `${carried(id)} / ${inTurns(game.rules.tuning.routeTurns)}` })).join('') }) : '') + (c.routes ?? []).map(([id, turns]) => fill('small', { text: `Trades with ${town(id)}: ${carried(id)}, ${inTurns(turns)} left.` })).join('')
   const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') + fill('citizens', { chosen: String(game.manage === c.id) }) })
-  const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? fill('why-open', { rows: yieldNames.map((name, i) => fill('why-row', { name, i, icon: icon(name), ground: c.from[i][0], flat: signed(c.from[i][1]), percent: c.from[i][2] ? `${signed(c.from[i][2])}%` : '', total: c.yield[i] })).join(''), homes: `Room for ${c.housing}: ` + [['water', c.homes[0]], ['farms and camps', c.homes[1]], ['buildings', c.homes[2]], ['cards and other gifts', c.housing - c.homes[0] - c.homes[1] - c.homes[2]]].filter(([, n]) => n).map(([name, n]) => `${name} ${n}`).join(', ') + '.' }) + (project ? fill('small', { text: `${itemName(c.item)} turns part of the production into more: Total includes it.` }) : '') : '')
+  const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? sourceTable(c) : '')
   const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
   const reach = c.nextTile > 0 ? fill('small', { text: `The border takes new land in ${inTurns(c.nextTile)}.` }) : ''
   const about = `${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`

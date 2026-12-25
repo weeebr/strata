@@ -1,7 +1,7 @@
 import { drawMarks } from './hud.js'
 import { say } from './link.js'
 import { game, nationName, verbs, warQuestion } from './page.js'
-import { minorAt } from './panels.js'
+import { drawNews, minorAt } from './panels.js'
 import { foeAt, neighbours, order, refuse } from './play.js'
 import { confirmThen } from './screens.js'
 import { whyNoWar } from './leader.js'
@@ -36,6 +36,8 @@ export const dropAt = (hex) => {
   const [what, reach] = verb === 'fusion' ? ['thermonuclear device', 2] : ['atomic bomb', 1]
   const blast = blastAt(hex, verb)
   game.drop.at = hex
+  game.error = ''
+  drawNews()
   drawMarks()
   const own = [...game.state.units, ...game.state.cities].some((x) => x.owner === 0 && blast.has(x.hex)) || [...blast].some((h) => game.tiles[h]?.owner === 0)
   confirmThen(`Drop the ${what}? Everything within ${reach === 1 ? '1 tile' : '2 tiles'} of this tile is destroyed and the land is poisoned.${own ? ' YOUR OWN land, units or city are in the blast.' : ''}`, 'Drop it', async () => {

@@ -35,11 +35,14 @@ export const drawLeader = () => {
     n.friend && `You are friends for ${inTurns(n.friend)}.`,
     n.open ? `Their borders are open to you for ${inTurns(n.open)}.` : n.borders && 'Their borders are closed to you.',
     !n.war && n.alive && !n.canDenounce && !n.friend && 'You have denounced them.',
+    n.vow && `They promised to found no cities near yours for ${inTurns(n.vow)}.`,
+    n.vowed && `You promised to found no cities near theirs for ${inTurns(n.vowed)}.`,
     n.holds > 0 && 'They hold your deeds of war against you. This fades while there is peace.',
   ].filter(Boolean)
   const act = (verb, label, note, off, mood = '') => fill('leader-act', { act: verb, nation: i, name: label, note, mood, off: off ? ' disabled' : '' })
   const actions = !n.alive ? '' : [
     !s.ending && !game.pair ? act('deal', n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal', n.war ? 'Opens the table with peace on it.' : 'Trade gold, resources and agreements.') : '',
+    n.canAsk ? act('plead', 'Ask not to settle near', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
     !n.war && n.canDenounce ? act('denounce', 'Denounce', 'Ends friendship. Five turns later a war costs you less.') : '',
     n.war && game.pair
       ? act('peace', n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace', n.canPeace ? 'The fighting ends for both.' : n.asked ? 'Waiting for their answer.' : 'They will not talk about peace yet.', !n.canPeace, ' act')

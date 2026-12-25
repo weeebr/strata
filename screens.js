@@ -151,7 +151,7 @@ export const standings = () => {
 
 export const capitalsHeld = (i) => {
   const s = game.state, nation = s.nations[i]
-  const capitals = s.cities.filter((c) => c.capital)
+  const capitals = s.cities.filter((c) => c.original)
   const home = game.rules.nations[nation.type].cities[0]
   return capitals.filter((c) => c.owner === i).length + (nation.alive && !capitals.some((c) => c.name === home) ? 1 : 0)
 }

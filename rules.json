@@ -17,7 +17,7 @@
     "ambitionsPerRun": 3, "ambitionPoints": 25, "startFood": 6, "startScience": 8, "nearVillage": 4,
     "level1": 15, "level2": 45, "level3": 90, "spearEdge": 10, "launchTurns": 5, "tileCost": 30, "tileStep": 15,
     "giftBase": 20, "travellerTurn": 8, "travellerGift": 30, "travellerTruce": 38, "tradeFrom": 50, "tradeEvery": 12, "tradeFactor": 2,
-    "culturePerCitizen": 30, "changeCost": 10, "unrestTurns": 3, "boostPercent": 40, "raidFrom": 15, "bonusPer": 6, "cityStatesPercent": 150, "campScouts": 3, "openTurns": 30, "townChoice": 1, "borderAuto": 1, "emergencyTurns": 30, "emergencyGold": 4000, "emergencyPayTurns": 5, "strategicPer": 8, "priceAfter": 8, "priceEvery": 5, "priceGold": 2, "priceFloor": 60, "priceTruce": 15, "pleaMight": 130, "holdMight": 150, "holdTurns": 30, "pillageHeal": 50, "pillageScience": 15, "pillageGold": 20, "mendTurns": 15, "cityAsCiv": 1, "civRules": 1, "ageTurns": 40, "ageDark": 5, "ageGolden": 12, "routeTurns": 30, "routeRange": 20, "routeHomeFood": 2, "routeHomeProduction": 2, "routeGold": 4, "routeScience": 2, "routeGuest": 2, "friendTurns": 30, "friendGold": 2, "cutTurns": 10, "cutGold": 20, "cedeLosses": 2, "seaMove": 3, "seaDefence": 50
+    "culturePerCitizen": 30, "changeCost": 10, "unrestTurns": 3, "boostPercent": 40, "raidFrom": 15, "bonusPer": 6, "cityStatesPercent": 150, "campScouts": 3, "openTurns": 30, "townChoice": 1, "borderAuto": 1, "promiseTurns": 30, "promiseRange": 6, "promiseBroken": 40, "emergencyTurns": 30, "emergencyGold": 4000, "emergencyPayTurns": 5, "strategicPer": 8, "priceAfter": 8, "priceEvery": 5, "priceGold": 2, "priceFloor": 60, "priceTruce": 15, "pleaMight": 130, "holdMight": 150, "holdTurns": 30, "pillageHeal": 50, "pillageScience": 15, "pillageGold": 20, "mendTurns": 15, "cityAsCiv": 1, "civRules": 1, "ageTurns": 40, "ageDark": 5, "ageGolden": 12, "routeTurns": 30, "routeRange": 20, "routeHomeFood": 2, "routeHomeProduction": 2, "routeGold": 4, "routeScience": 2, "routeGuest": 2, "friendTurns": 30, "friendGold": 2, "cutTurns": 10, "cutGold": 20, "cedeLosses": 2, "seaMove": 3, "seaDefence": 50
   },
   "bordersCivic": "Early Empire",
   "civics": [
@@ -198,8 +198,9 @@
     {"name": "Marsh", "yield": [1, 0, 0, 0, 0]},
     {"name": "Oasis", "yield": [3, 0, 1, 0, 0]},
     {"name": "Floodplains", "yield": [3, 0, 0, 0, 0]},
-    {"name": "Reef", "yield": [1, 1, 0, 0, 0]},
-    {"name": "Geothermal Fissure", "yield": [0, 0, 0, 1, 0]}
+    {"name": "Reef", "yield": [1, 1, 0, 0, 0], "text": "Lies in coastal water. Ships cross it slowly and defend better on it. Wind farms stand only on bare water."},
+    {"name": "Geothermal Fissure", "yield": [0, 0, 0, 1, 0], "text": "No city can be founded on it. A Builder raises a Geothermal Plant here."},
+    {"name": "Ice", "yield": [0, 0, 0, 0, 0], "text": "Pack ice on the polar seas. No ship passes it and nothing can be gathered from it."}
   ],
   "resources": [
     {"name": "Wheat", "kind": "bonus", "on": ["Plains", "Grassland"], "yield": [1, 0, 0, 0, 0], "improvement": "Farm"},
@@ -428,8 +429,8 @@
     {"name": "Pairidaeza", "nation": "Persia", "civic": "Early Empire", "on": ["Grassland", "Plains", "Desert"], "yield": [0, 0, 2, 0, 1]},
     {"name": "Airstrip", "engineer": 1, "flat": 1, "tech": "Flight", "yield": [0, 0, 0, 0, 0]},
     {"name": "Missile Silo", "engineer": 1, "flat": 1, "tech": "Rocketry", "yield": [0, 0, 0, 0, 0]},
-    {"name": "Geothermal Plant", "spoil": "science", "tech": "Synthetic Materials", "yield": [0, 2, 0, 1, 0]},
-    {"name": "Offshore Wind Farm", "tech": "Predictive Systems", "on": ["Coast", "Lake"], "yield": [0, 2, 0, 0, 0]}
+    {"name": "Geothermal Plant", "spoil": "science", "tech": "Synthetic Materials", "yield": [0, 2, 0, 1, 0], "text": "Stands only on a Geothermal Fissure."},
+    {"name": "Offshore Wind Farm", "tech": "Predictive Systems", "on": ["Coast", "Lake"], "yield": [0, 2, 0, 0, 0], "text": "Stands on coast or lake water with no reef."}
   ],
   "units": [
     {"name": "Settler", "class": "civil", "cost": 60, "move": 2},
@@ -450,9 +451,9 @@
     {"name": "Line Infantry", "resource": "Niter", "class": "melee", "cost": 270, "move": 2, "strength": 65, "tech": "Military Science", "upgrade": "Infantry", "upkeep": 5},
     {"name": "Tank", "resource": "Oil", "upgrade": "Modern Armour", "class": "mounted", "cost": 360, "move": 4, "strength": 80, "tech": "Combustion", "upkeep": 7},
     {"name": "Legionary", "class": "melee", "cost": 85, "move": 2, "strength": 40, "tech": "Iron Working", "nation": "Rome", "replaces": "Swordsman", "upgrade": "Man-at-Arms", "upkeep": 2},
-    {"name": "War Chariot", "class": "ranged", "cost": 68, "move": 2, "openMove": 2, "strength": 25, "ranged": 35, "range": 2, "tech": "The Wheel", "nation": "Egypt", "upgrade": "Crossbowman", "upkeep": 1},
+    {"name": "War Chariot", "class": "ranged", "cost": 105, "move": 2, "openMove": 2, "strength": 23, "ranged": 33, "range": 2, "tech": "The Wheel", "nation": "Egypt", "upgrade": "Crossbowman", "upkeep": 1},
     {"name": "Horse Archer", "class": "mounted", "cost": 120, "move": 4, "strength": 42, "ranged": 42, "range": 2, "tech": "Stirrups", "nation": "Mongolia", "replaces": "Knight", "upgrade": "Cuirassier", "upkeep": 3},
-    {"name": "Hoplite", "class": "spear", "cost": 50, "move": 2, "strength": 28, "tech": "Bronze Working", "nation": "Greece", "replaces": "Spearman", "upgrade": "Pikeman", "upkeep": 1},
+    {"name": "Hoplite", "class": "spear", "cost": 50, "move": 2, "strength": 25, "tech": "Bronze Working", "nation": "Greece", "replaces": "Spearman", "upgrade": "Pikeman", "upkeep": 1},
     {"name": "Berserker", "class": "melee", "cost": 120, "move": 3, "strength": 38, "tech": "Iron Working", "nation": "Norway", "replaces": "Swordsman", "upgrade": "Man-at-Arms", "upkeep": 2},
     {"name": "Repeating Crossbow", "class": "ranged", "cost": 120, "move": 2, "strength": 30, "ranged": 45, "range": 2, "tech": "Machinery", "nation": "China", "replaces": "Crossbowman", "upgrade": "Field Cannon", "upkeep": 3},
     {"name": "Man-at-Arms", "class": "melee", "cost": 120, "move": 2, "strength": 45, "resource": "Iron", "upgrade": "Musketman", "tech": "Apprenticeship", "upkeep": 3},

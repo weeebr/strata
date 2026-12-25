@@ -33,10 +33,13 @@ export const openResearch = (branch = 'techs') => {
   game.branch = branch
   $('tree-find').value = ''
   $('tree-sheet').style.contentVisibility = 'hidden'
+  $('research').dataset.branch = branch
+  $('research-title').textContent = branch === 'civics' ? 'Civics' : 'Research'
   $('research').showModal()
-  drawResearch()
-  drawWaits()
   requestAnimationFrame(() => setTimeout(() => {
+    if (!$('research').open) return
+    drawResearch()
+    drawWaits()
     $('tree-sheet').style.contentVisibility = ''
     actions.studying()
   }))
@@ -64,7 +67,7 @@ export const openGovernment = (governing) => {
   game.cardKind = ''
   game.slot = Math.max(0, culture().slots.findIndex(([, card]) => card < 0))
   $('government').showModal()
-  draw()
+  requestAnimationFrame(() => setTimeout(draw))
 }
 
 export const slotSigns = ['i-melee', 'i-gold', 'i-capital']

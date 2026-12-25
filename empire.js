@@ -1,5 +1,6 @@
 import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, turnsFor, yieldNames } from './page.js'
 import { spendRows } from './panels.js'
+import { dotOf } from './screens.js'
 
 export const openEmpire = () => {
   drawEmpire()
@@ -9,7 +10,7 @@ export const openEmpire = () => {
 export const drawEmpire = () => {
   const tab = game.empire ?? 'gold'
   $('empire-tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.b === tab)))
-  paint($('empire-body'), { cities, gold, resources }[tab]())
+  paint($('empire-body'), { cities, gold, resources, relations }[tab]())
 }
 
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-')
@@ -26,7 +27,9 @@ const cities = () => {
     const rate = c.rate || c.yield[1]
     const grows = c.surplus > 0 ? `Grows in ${inTurns(turnsFor(c.need - c.food, c.surplus))}` : c.surplus < 0 ? 'Starving' : 'Not growing'
     const work = c.item < 0 ? 'Nothing' : game.rules.buildings[c.item - 100]?.convert ? 'runs' : c.stock < c.cost ? inTurns(turnsFor(c.cost - c.stock, rate)) : 'waits'
-    return fill('empire-city', { id: c.id, name: c.name, capital: c.capital ? icon('capital') : '', people: c.people, housing: c.housing, grows, numbers: numbers(c.yield), art: c.item < 0 ? '' : itemArt(c.item), item: c.item < 0 ? 'Nothing' : itemName(c.item), work: c.item < 0 ? 'Choose something' : work })
+    const border = c.nextTile < 0 ? 'No free land' : c.nextTile ? inTurns(c.nextTile) : 'Choose a tile'
+    const free = c.housing - c.people
+    return fill('empire-city', { id: c.id, name: c.name, capital: c.capital ? icon('capital') : '', people: c.people, housing: c.housing, free: free > 0 ? `${free} free` : 'full', border, grows, numbers: numbers(c.yield), art: c.item < 0 ? '' : itemArt(c.item), item: c.item < 0 ? 'Nothing' : itemName(c.item), work: c.item < 0 ? 'Choose something' : work })
   }).join('')
   const heads = yieldNames.map((name, i) => fill('empire-head', { i, name, icon: icon(name) })).join('')
   return fill('empire-cities', { heads, rows, people: sum((c) => c.people), totals: numbers(yieldNames.map((_, i) => sum((c) => c.yield[i]))) })
@@ -53,7 +56,28 @@ const gold = () => {
     ...list.filter((c) => c.upkeep).map((c) => [`Buildings of ${c.name}`, c.built.filter((b) => game.rules.buildings[b].upkeep).map((b) => game.rules.buildings[b].name).join(', '), -c.upkeep]),
     ...deals(0),
   ]
-  return fill('empire-gold', { coin: icon('gold'), gold: s.gold, net: `${signed(s.income)} a turn`, sides: column('Comes in', income) + column('Goes out', costs), spend: spendRows() || fill('empire-none', { text: 'Choose something for a city to build. Gold can then finish it at once.' }) })
+  return fill('empire-gold', { coin: icon('gold'), gold: s.gold, net: `${signed(s.income)} a turn`, trade: routes(), sides: column('Comes in', income) + column('Goes out', costs), spend: spendRows() || fill('empire-none', { text: 'Choose something for a city to build. Gold can then finish it at once.' }) })
+}
+
+const routes = () => {
+  const list = ownCities()
+  const town = (id) => game.state.cities.find((c) => c.id === id)?.name ?? 'a city beyond your map'
+  const gain = (values) => values.map((v, i) => v ? `${signed(v)} ${yieldNames[i]}` : '').filter(Boolean).join(', ')
+  const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${town(to)}`, `${gain(got) || 'cut off, brings nothing'}. ${inTurns(turns)} left`, got[2]]))
+  const guests = list.map((c) => [c.name, 'traders from abroad', c.from[2][3] - c.routes.reduce((all, r) => all + r[4], 0)]).filter(([, , n]) => n)
+  const rows = [...own, ...guests].map(([label, note, amount]) => fill('empire-line', { art: '--pic:url(m-caravan.webp)', label, note, amount: signed(amount) })).join('')
+  const free = game.state.freeRoutes ? `${game.state.freeRoutes} free: send one from a city` : ''
+  return fill('empire-routes', { note: free, rows: rows || fill('empire-none', { text: 'No trade routes yet.' }) })
+}
+
+const relations = () => {
+  const s = game.state
+  const rows = s.nations.map((n, i) => [n, i]).filter(([n, i]) => i && n.type >= 0 && n.score >= 0 && n.alive).map(([n, i]) => {
+    const deals = (s.pacts ?? []).filter((p) => p[1] === i && p[2]).length
+    const agreed = [n.friend && `Friends for ${inTurns(n.friend)}`, n.truce && `Will not attack for ${inTurns(n.truce)}`, n.open ? `Borders open for ${inTurns(n.open)}` : n.borders && 'Borders closed to you', deals && `${deals} ${deals > 1 ? 'deals' : 'deal'} running`, n.offered && 'Offers peace'].filter(Boolean).join('. ')
+    return fill('empire-relation', { nation: i, dot: dotOf(i), name: nationName(i), status: n.war ? 'At war' : n.friend ? 'Friends' : 'At peace', war: n.war ? ' war' : '', mood: n.holds >= 100 ? 'Angry with you' : n.holds ? 'Wary of you' : 'Calm', agreed: agreed || 'Nothing agreed', score: n.score, might: n.might })
+  }).join('')
+  return rows ? fill('empire-relations', { rows, score: s.nations[0].score, might: s.nations[0].might }) : fill('empire-none', { text: 'You have met nobody yet.' })
 }
 
 const resources = () => {

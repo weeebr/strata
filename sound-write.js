@@ -90,6 +90,7 @@ export const compose = (kind, { n, count, weights, era, theirs, racing }) => {
   const stage = Math.min(3, era >> 1)
   const pulse = n.pulse && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') }
   const run = harp.replace(/:\.5/g, ':.25')
+  if (kind === 'growth' && count % 3 === 2) return { beat: n.beat, lines: { basses: `@.35 ${floor}`, cellos: `@.35 ${pad}`, harp: `@.35 ${harp}` } }
   const late = era > 6 && [
     { basses: `@.4 ${floor}`, cellos: `@.35 ${pad}`, [lead]: `@.55 ${phrase}`, [`${n.second}.2`]: `r:${bar} @.35 ${phrase}`, harp: `@.3 ${run} ${run}`, ...pulse },
     { basses: `@.35 ${floor}`, choir: `@.35 ${pad}`, 'violins.3': `@.25 ${pad}`, [lead]: `r:${bar} @.5 ${phrase}`, harp: `@.25 ${harp}`, metal: `@.15 r:${total - 1} x` },

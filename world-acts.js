@@ -390,7 +390,7 @@ export const actWorld = (live) => {
 
   const show = (acts, { fast, onHit } = {}) => {
     if (still) { live.finish(); for (const act of acts ?? []) if (act.k === 'hit') onHit?.(act); return Promise.resolve() }
-    if (acts) { if (acts.length) return live.start(acts, { fast, onHit }); quiet(); return Promise.resolve() }
+    if (acts) { const all = [...acts, ...live.extras ?? []]; live.extras = []; if (all.length) return live.start(all, { fast, onHit }); quiet(); return Promise.resolve() }
     if (!live.play) return Promise.resolve()
     if (fast) return live.start(live.play.acts, { fast, onHit })
     live.play.onHit = onHit

@@ -14,6 +14,14 @@ document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" styl
         <path fill="currentColor" fill-opacity=".3" d="M2 20L9 6l3 4 3-4 7 14z" />
         <path d="M2 20L9 6l3 4 3-4 7 14M9 20v-3a3 3 0 0 1 6 0v3M2 20h20" />
       </symbol>
+      <symbol id="i-o-improve-geothermal-plant" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M3 21v-7l5 3v-3l5 3v-5h8v9z" />
+        <path d="M3 21v-7l5 3v-3l5 3v-5h8v9zM16 12V9M19 12V9M16 7c-1-1 1-2 0-4M19 7c-1-1 1-2 0-4" />
+      </symbol>
+      <symbol id="i-o-improve-offshore-wind-farm" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-opacity=".3" d="M12 9c-.5-2 0-5 0-7 2 2 2 4 0 7zM12 9c2 1 4 2 6 4-2 0-5-1-6-4zM12 9c-2 1-3 3-6 4 1-2 3-4 6-4z" />
+        <path d="M12 9l-1 10M12 9l1 10M2 20c2-1.500 3-1.500 5 0s3 1.500 5 0 3-1.500 5 0 3 1.500 5 0" />
+      </symbol>
       <symbol id="i-o-improve-oil-well" viewBox="0 0 24 24">
         <path fill="currentColor" fill-opacity=".3" d="M8 21.5l3-17h2l3 17z" />
         <path d="M5 21.5h14M9.5 13h5M12 4.5V2.5M8.800 17h6.4" />

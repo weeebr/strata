@@ -1,5 +1,6 @@
 import { openPedia } from './pedia.js'
 import { ruleNames, rulePages } from './pedia-rules.js'
+import { sourceLines } from './why.js'
 
 const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
 
@@ -22,6 +23,18 @@ export const perks = (b, tuning) => [
   b.builderCharges && `builders work ${b.builderCharges} more tile`,
   b.growth && `cities grow ${b.growth}% faster`,
   b.homeDefence && `+${b.homeDefence} defence in your land`,
+  b.promote && 'your soldiers gain a level when it is finished',
+  b.slot && `+${b.slot} military card slot`,
+  b.routeBonus && `trade routes from this city bring +${b.routeBonus} gold for every bonus resource of its land`,
+  b.people && `every city of yours gains ${b.people} citizen when it is finished`,
+  b.allHousing && `+${b.allHousing} room for citizens in every city of yours`,
+  b.freeCivics && `teaches ${b.freeCivics} civics at once`,
+  b.boostCivics && 'brings one civic inspiration',
+  b.envoys && `+${b.envoys} envoys`,
+  b.routeIn && `+${b.routeIn} science for every trade route that ends here`,
+  b.routeLuxury && `your routes abroad bring +${b.routeLuxury} gold for every luxury at the far end`,
+  b.far && `+15% production, gold and culture in your cities more than ${b.far} tiles from the capital`,
+  b.empirePercent?.map((v, i) => v ? `+${v}% ${yieldNames[i]} in all your cities` : '').filter(Boolean).join(', '),
 ].filter(Boolean).join('; ')
 
 export const role = (u, spearEdge) => ({
@@ -244,11 +257,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
   const source = (k) => {
     const c = state().cities.find((x) => x.id === sel()?.id)
     if (!c?.from) return null
-    const [ground, flat, percent] = c.from[k], name = ['Food', 'Production', 'Gold', 'Science', 'Culture'][k]
-    const built = c.built.map((b) => rules.buildings[b]).filter((b) => b.yield?.[k] || k === 2 && b.upkeep).map((b) => [b.name, (b.yield?.[k] ?? 0) - (k === 2 ? b.upkeep ?? 0 : 0)])
-    const rest = flat - built.reduce((all, [, n]) => all + n, 0)
-    const parts = [['Worked land', ground], ...built, ['City, cards and trade', rest]].filter(([, n]) => n).map(([what, n]) => line(`${what}: ${n > 0 && what !== 'Worked land' ? '+' : ''}${n}`))
-    return { title: `${name} ${c.yield[k]} a turn`, lines: [...parts, ...percent ? [line(`Bonus on all of it: ${percent > 0 ? '+' : ''}${percent}%`)] : []], more: [] }
+    return { title: `${['Food', 'Production', 'Gold', 'Science', 'Culture'][k]} ${c.yield[k]} a turn`, lines: sourceLines(c, k).map((text) => line(text)), more: [] }
   }
 
   const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
@@ -264,6 +273,7 @@ export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick
       ['Friendship', `${span} turns in which neither side goes to war with the other.`],
       ['Peace', 'The war ends at once and a truce holds.'],
       ['A town', 'The town passes to the other side as part of the peace.'],
+      [kind === 7 && `War on ${nationName(code % 100)}`, 'You both declare war on them when the deal is agreed.'],
     ][kind]
     return { title, lines: [line(text)], more: [] }
   }

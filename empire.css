@@ -13,7 +13,7 @@
 #empire .icon { width: 18px; height: 18px; }
 
 #empire .ledger { display: flex; flex-direction: column; gap: var(--s2); }
-#empire :is(.ledger-head, .ledger-row) { display: grid; grid-template-columns: minmax(150px, 1.5fr) 64px repeat(5, minmax(48px, .6fr)) minmax(180px, 1.8fr); align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); text-align: center; }
+#empire :is(.ledger-head, .ledger-row) { display: grid; grid-template-columns: minmax(130px, 1.4fr) 60px 60px repeat(5, minmax(44px, .6fr)) 84px minmax(160px, 1.6fr); align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); text-align: center; }
 #empire .ledger-head { padding-block: 0; color: #cbb894; font: 400 13px var(--serif); }
 #empire .ledger-row { width: 100%; min-height: 56px; margin: 0; border: 1px solid #c9a45c59; border-radius: 10px; background: linear-gradient(#2e2118, #1c130c); color: inherit; font: 400 18px var(--serif); box-shadow: none; }
 #empire button.ledger-row:hover { border-color: #e9c35b; }
@@ -21,6 +21,11 @@
 #empire .ledger-row b { font-weight: 400; }
 #empire .ledger-row .town { text-align: left; }
 #empire .ledger-row .town .icon { width: 14px; height: 14px; margin-right: 4px; color: #e9c35b; }
+#empire .money > .routes { grid-column: 1 / -1; }
+#empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(150px, 1.4fr) 90px 120px minmax(200px, 2fr) 70px 70px; }
+#empire .ledger.relations .state.war { color: #ff9a7a; }
+#empire .ledger.relations .dot { display: inline-block; width: 12px; height: 12px; margin-right: var(--s2); border-radius: 50%; background: var(--nation); }
+#empire .ledger.relations .ledger-row small { font-size: 15px; }
 #empire .ledger-row .work { display: flex; align-items: center; gap: var(--s2); min-width: 0; text-align: left; }
 #empire .ledger-row .work b { display: block; font-size: 15px; line-height: 1.2; }
 #empire .ledger-row.sum { min-height: 40px; border-color: #c9a45c; background: #0d0906; }
@@ -57,8 +62,9 @@
 @media (max-width: 900px) {
   #empire .money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #empire .money > .buy { grid-column: 1 / -1; }
-  #empire :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 52px repeat(5, minmax(34px, .6fr)) minmax(120px, 1.4fr); gap: var(--s1); padding-inline: var(--s2); }
+  #empire :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 44px 48px repeat(5, minmax(30px, .6fr)) 60px minmax(110px, 1.4fr); gap: var(--s1); padding-inline: var(--s2); }
   #empire .ledger-row .work i[style] { display: none; }
+  #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 72px 90px minmax(140px, 2fr) 52px 60px; }
 }
 @media (max-width: 700px) {
   #empire { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
@@ -73,6 +79,9 @@
   #empire .ledger-row .town { grid-column: span 4; }
   #empire .ledger-row .work { grid-column: 1 / -1; }
   #empire .ledger-row .work i[style] { display: block; }
+  #empire .ledger-row :is(.room, .border) { display: none; }
+  #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #empire .ledger.relations .ledger-row .town, #empire .ledger.relations .pacts { grid-column: 1 / -1; }
   #empire .ledger-row.sum b { grid-column: span 4; }
   #empire .ledger-row.sum > span:empty { display: none; }
   #empire .goods > div { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }

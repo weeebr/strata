@@ -24,3 +24,6 @@
     clip-path: inset(0 -100vmax);
   }
 }
+#tree-sheet > .node {
+  content-visibility: auto;
+}

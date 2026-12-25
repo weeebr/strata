@@ -7,8 +7,10 @@ import { openResearch, unlocks } from './tree.js'
 import { emergencyMoments } from './emergency.js'
 import standIns from './pictures.js'
 import { sayings } from './sayings.js'
+import { askAhead } from './ahead.js'
 
 export const showMoment = (state, before, asked) => {
+  if (!game.sim) askAhead(state)
   if (game.sim || before?.run !== state.run || state.ending) return clearMoments()
   if (state.turn > before.turn) newsForWaiting()
   const era = (s) => Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era))
@@ -147,12 +149,12 @@ export const greatMoments = (state, before) => {
     if (!taken && !text.includes('your city')) continue
     const old = before.cities.find((c) => c.hex === hex), town = state.cities.find((c) => c.hex === hex)
     if (old && town) found.push(taken ? {
-      id: 8, stage: old.capital, stays: true, scene: 'm-city-taken', owner: old.owner, symbol: old.capital ? 'capital' : 'city', hex,
-      headline: old.capital ? `${town.name} has fallen to you` : `${town.name} is yours`,
-      sentence: old.capital ? `The heart of ${nationName(old.owner)} is in your hands.` : `Taken from ${nationName(old.owner)}.`,
-      numbers: old.capital ? `${capitalsHeld(0)} of ${state.nations.length} capitals` : [`${town.people} citizens`, gain > 0 && `+${gain} points`].filter(Boolean).join(' \u00b7 '),
-      time: old.capital ? 8000 : 6000,
-    } : { id: 8, stage: old.capital, stays: true, scene: old.capital ? 'm-capital-lost' : 'm-city-lost', owner: town.owner, symbol: 'city', hex, headline: `${old.name} has fallen`, sentence: `${nationName(town.owner)} holds it now.`, numbers: gain < 0 ? `${-gain} points lost` : '', time: 6000 })
+      id: 8, stage: old.original, stays: true, scene: 'm-city-taken', owner: old.owner, symbol: old.original ? 'capital' : 'city', hex,
+      headline: old.original ? `${town.name} has fallen to you` : `${town.name} is yours`,
+      sentence: old.original ? `The heart of ${nationName(old.owner)} is in your hands.` : `Taken from ${nationName(old.owner)}.`,
+      numbers: old.original ? `${capitalsHeld(0)} of ${state.nations.length} capitals` : [`${town.people} citizens`, gain > 0 && `+${gain} points`].filter(Boolean).join(' \u00b7 '),
+      time: old.original ? 8000 : 6000,
+    } : { id: 8, stage: old.original, stays: true, scene: old.original ? 'm-capital-lost' : 'm-city-lost', owner: town.owner, symbol: 'city', hex, headline: `${old.name} has fallen`, sentence: `${nationName(town.owner)} holds it now.`, numbers: gain < 0 ? `${-gain} points lost` : '', time: 6000 })
   }
   for (const declared of all(7, 'declared war on you')) {
     const rival = actor(declared[3]), name = nationName(rival)

@@ -239,7 +239,7 @@ export const drawMarks = () => {
   const add = (h, f) => h >= 0 && flags.set(h, (flags.get(h) ?? 0) | f)
   const unit = selectedUnit(), city = selectedCity()
   if (game.drop) {
-    for (const h of game.drop.hexes) add(h, 1)
+    for (const h of game.drop.hexes) add(h, 65)
     const aim = game.drop.hexes.includes(game.hover) ? game.hover : game.drop.at
     if (aim !== undefined) for (const h of blastAt(aim, game.drop.verb)) add(h, 2)
   }
