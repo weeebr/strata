@@ -384,7 +384,7 @@ export const actWorld = (live) => {
   const recolour = (next) => {
     live.colours = next
     live.tint()
-    for (let h = 0; h < hexes; h++) if (scenery[h] && (tiles[h].owner >= 0 || live.cityAt.has(h))) bare.add(h)
+    for (let h = 0; h < hexes; h++) if (scenery[h] && (tiles[h]?.owner >= 0 || live.cityAt.has(h))) bare.add(h)
     live.seenFrom = null
     live.wake()
   }
