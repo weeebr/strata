@@ -22,13 +22,13 @@ if (settler) return {
 label: 'Found city',
 run: () => say([verbs.found, settler.id, 0]),
 }
+if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => openResearch() }
+const civic = civicStep()
+if (civic?.label === 'Choose civic') return civic
 const near = (hex) => game.at >= 0 && game.world ? gap(hex, game.at) : 0
 const city = ownCities().filter((c) => c.item < 0 && c.options.length).sort((a, b) => near(a.hex) - near(b.hex))[0]
 if (city) return { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex) }
-if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => openResearch() }
 if (dedicationDue()) return { label: 'Choose dedication', run: () => showMoment(s, s, true) }
-const civic = civicStep()
-if (civic) return civic
 const trader = routeStep()
 if (trader) return { label: 'Send trade route', sel: { kind: 'city', id: trader.id }, hex: trader.hex, run: () => {
 game.routesAsked = s.freeRoutes
@@ -54,6 +54,7 @@ say(['go', unit.id, site])
 } }
 if (!unit.targets?.length && !['civil', 'scout', 'air'].includes(kind.class)) {
 if (unit.health < 100 && unit.canSleep) return { label: 'Rest until healed', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
+if (afloat(unit.hex) && unit.canSleep) return { label: 'Sleep', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
 if (!afloat(unit.hex) && game.tiles[unit.hex]?.owner === 0) return { label: 'Fortify', sel, hex: unit.hex, run: () => say([verbs.fortify, unit.id, 0]) }
 }
 const other = waiting[(waiting.indexOf(unit) + 1) % waiting.length]
@@ -84,6 +85,7 @@ if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, 
 game.passed.add(`envoy:${s.turn}`)
 choose({ kind: 'tile', hex: court.hex }, court.hex)
 } }
+if (civic) return civic
 return { label: 'End turn', run: () => say([verbs.end, 0, 0]) }
 }
 

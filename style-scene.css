@@ -82,6 +82,11 @@ box-shadow: 0 0 0 3px var(--age), 0 12px 40px #000c;
 #moment.stage[data-id="5"] .picture .icon {
 display: none;
 }
+@media (min-width: 701px) and (orientation: portrait) {
+#feed #moment.stage[data-id="5"] .picture {
+width: min(64vw, 48vh);
+}
+}
 #feed #moment.stage[data-id="5"] .scene {
 filter: blur(24px) brightness(0.55);
 scale: 1.2;

@@ -15,6 +15,6 @@ export const routePanel = (c) => {
 const picking = game.sending === `${c.id}:${game.state.turn}`, lasts = () => inTurns(game.rules.tuning.routeTurns)
 return {
 sends: game.state.freeRoutes && c.targets?.length ? fill('sends', { open: String(picking), text: `Send a trade route (${game.state.freeRoutes} free)`, rows: picking ? routeSort() + routeOffers([c]).map((o) => fill('route', { target: o.to, name: o.again ? `Repeat: ${o.name}` : o.name, note: `${routeGain(o.got)} a turn${o.post ? ', through your trading post' : ''} · ${lasts()}` })).join('') : '' }) : '',
-running: (c.routes ?? []).map(([id, turns, ...got]) => fill('small', { text: `Trades with ${townName(id)}: ${got.some(Boolean) ? `${routeGain(got)} a turn` : 'cut off, brings nothing'}${c.posted.includes(id) ? ', through your trading post' : ''}, ${inTurns(turns)} left.` })).join(''),
+running: (c.routes ?? []).map(([id, turns, ...got]) => fill('running', { target: -1 - id, on: String(!c.halted.includes(id)), text: `Trades with ${townName(id)}: ${got.some(Boolean) ? `${routeGain(got)} a turn` : 'cut off, brings nothing'}${c.posted.includes(id) ? ', through your trading post' : ''}, ${inTurns(turns)} left.` })).join(''),
 }
 }

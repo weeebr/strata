@@ -16,7 +16,7 @@ const towns = s.cities.map((c) => [c.hex, c.owner, c.capital])
 const ratio = devicePixelRatio, sheet = document.createElement('canvas')
 sheet.width = 220 * ratio
 sheet.height = 150 * ratio
-const pen = sheet.getContext('2d')
+const pen = sheet.getContext('2d', { willReadFrequently: true })
 pen.scale(ratio, ratio)
 const dot = (hex, size, colour) => {
 pen.fillStyle = colour
@@ -48,7 +48,7 @@ export const keepShot = (run, sheet) => {
 const small = document.createElement('canvas')
 small.width = 176
 small.height = 120
-small.getContext('2d').drawImage(sheet, 0, 0, small.width, small.height)
+small.getContext('2d', { willReadFrequently: true }).drawImage(sheet, 0, 0, small.width, small.height)
 const others = Object.keys(localStorage).filter((k) => k.startsWith('shot:') && k !== 'shot:' + run).sort()
 for (const key of others.slice(0, -29)) localStorage.removeItem(key)
 try {

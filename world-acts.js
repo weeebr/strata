@@ -12,10 +12,10 @@ const armed = (type) => rules.units[type].class !== 'civil'
 const lift = (x, z) => Math.max(.01, heightOf(x, z))
 const figures = (u, health = u.health) => {
 const squad = tiles[u.hex]?.terrain <= lake ? [['galley', 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
-const out = [], town = live.cityAt.has(u.hex) ? .5 : 1, look = townStyles[live.kin?.[u.owner]]
+const out = [], town = live.cityAt.has(u.hex) ? .65 : 1, look = townStyles[live.kin?.[u.owner]]
 const rank = (kind, dx, dz, size, at) => {
 const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0
-out.push({ kind: models[`${kind}~${look}`] ? `${kind}~${look}` : kind, at, dx: (dx + jx) * 1.35 * town, dz: (dz + jz) * 1.35 * town, skew: own * .7, size: size * scale * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
+out.push({ kind: models[`${kind}~${look}`] ? `${kind}~${look}` : kind, at, dx: (dx + jx) * 1.35 * town * 1.3, dz: (dz + jz) * 1.35 * town * 1.3, skew: own * .7, size: size * (kind === 'banner' ? 1.15 : 1.5) * scale * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
 }
 squad.forEach(([kind, dx, dz, size], i) => { rank(kind, dx, dz, size * 1.35, i); rank('shade', dx, dz, size * 1.3 * (mounts.has(kind) ? 1.5 : .65), i) })
 if (armed(u.type)) rank('banner', -.17, .16, 1.2, 0)
@@ -275,9 +275,9 @@ continue
 if (act.k !== 'hit') continue
 const attacker = act.id >= 0 ? unit(act.id, act.type, act.by, act.from) : null, victim = act.target >= 0 ? unit(act.target, act.foeType, act.foe, act.at) : null
 const town = act.city >= 0, shooting = !!act.ranged
-const name = attacker ? rules.units[attacker.type].name : '', siege = !!attacker && rules.units[attacker.type].class === 'siege', gun = /Cannon|Bombard|Artillery|Anti-Tank|Tank/.test(name), heavy = siege || name === 'Tank'
+const name = attacker ? rules.units[attacker.type].name : '', siege = !!attacker && rules.units[attacker.type].class === 'siege', armour = /^Tank$|Armour/.test(name), gun = armour || /Cannon|Bombard|Artillery|Anti-Tank/.test(name), heavy = siege || armour
 const pole = /Spearman|Pikeman|Hoplite|Knight|Horseman|Llanero|Impi/.test(name)
-const rifle = /Musketman|Infantry|Ranger|Machine Gun|Special Forces|Anti-Tank/.test(name), aims = shooting || rifle
+const rifle = /Musketman|Infantry|Ranger|Machine Gun|Special Forces|Anti-Tank|Helicopter|Redcoat|Janissary|Garde|Digger/.test(name), aims = shooting || rifle || armour
 const air = !!attacker && rules.units[attacker.type].class === 'air'
 const contact = (air ? .4 : aims ? siege || gun ? .4 : .36 : heavy ? .27 : .22) * pace, hold = .06 * pace
 const vx = victim ? victim.x : X[act.at], vz = victim ? victim.z : Z[act.at]
@@ -285,7 +285,7 @@ const source = attacker ? [attacker.x, attacker.z] : act.from >= 0 ? [X[act.from
 const [ax, az] = source, face = live.heading(ax, az, vx, vz), strike = when + contact
 const moveIn = attacker && acts.slice(n + 1).find((a) => a.k === 'move' && a.id === act.id && a.path.at(-1) === act.at && a.path[0] === act.from)
 if (attacker) {
-const mounted = !!squads[name]?.some(([k]) => mounts.has(k)), share = rifle ? 0 : town ? .52 : mounted ? .76 : .7
+const mounted = !!squads[name]?.some(([k]) => mounts.has(k)), share = aims ? 0 : town ? .52 : mounted ? .76 : .7
 const sx = ax + (vx - ax) * share, sz = az + (vz - az) * share
 const had = hp.get(act.id), after = act.dead === 2 ? 0 : had - act.taken
 const { list, alive } = figures(attacker, had), left = after > 0 ? figures(attacker, after).alive : 0
@@ -293,7 +293,7 @@ hp.set(act.id, after)
 const falls = (f) => left === 0 || f.at >= left && f.figure
 const waits = take(act.id, when)
 for (const f of list) {
-if (f.at >= alive) continue
+if (f.at >= alive || air && !falls(f)) continue
 const [hx, hy, hz] = stand(f, ax, az, face), turned = spin(attacker.turn, face)
 if (aims) put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 15, f.mounted + 4 * waits + 8 * turned, f.tint, hx, hy, hz, when, contact)
 else { const [px, py, pz] = stand(f, sx, sz, face); put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 12, f.mounted + (pole ? 2 : 0) + 4 * waits + 8 * turned, f.tint, px, py, pz, when, contact + hold) }
@@ -316,7 +316,7 @@ segment = null
 if (aims) {
 const from = [ax, lift(ax, az) + .2, az], y = lift(vx, vz) + (town ? .3 : .1)
 if (air) {
-const plane = squads[name]?.[0][0] ?? 'fighter', over = [vx, y + .45, vz], up = [ax, from[1] + .3, az]
+const plane = squads[name]?.[0][0] ?? 'fighter', over = [vx, y + .3, vz], up = [ax, from[1] + .3, az]
 flight(plane, up, over, 1.3, when, contact, .35)
 flight(plane, over, up, 1.3, strike, contact, .35)
 puff('blast', vx, vz, 2.6, strike, .34, .2)
@@ -366,7 +366,7 @@ if (live.cityAt.has(act.at) && !acts.some((a) => a.k === 'taken' && a.hex === ac
 }
 hits.push(act)
 cues.push([act, (strike - t) * 1000])
-const over = strike - t + (shooting ? .2 : moveIn ? .28 : .25) * pace
+const over = strike - t + (air ? contact : (shooting ? .2 : moveIn ? .28 : .25) * pace)
 clashed = Math.max(clashed, strike - t + .1)
 end = Math.max(end, over)
 ready.set(act.id, over)

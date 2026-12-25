@@ -90,7 +90,7 @@ const settler = step.label === 'Found city' && !step.sel && ownUnits().find((u) 
 const sel = settler ? { kind: 'unit', id: settler.id, type: settler.type, owner: 0 } : step.sel
 if (!sel) {
 const key = `auto:${step.label}:${s.turn}`
-if (!['Choose civic', 'Choose government', 'Choose cards'].includes(step.label) || game.passed.has(key)) return
+if (step.label !== 'Choose civic' || game.passed.has(key)) return
 game.passed.add(key)
 return step.run()
 }
@@ -306,6 +306,10 @@ if (item.order !== undefined) free.push([item, x, y])
 else {
 const side = item.within && item.el.offsetWidth / 2 + 8
 put(item, item.within ? Math.min(Math.max(x, side), width - side) : x + item.dx, y)
+if (item.el.matches('.site.shown')) {
+const tip = item.el.querySelector('b'), half = tip.offsetWidth / 2 + 8
+Object.assign(tip.style, { translate: `${Math.round(Math.max(half - x, Math.min(0, width - half - x)))}px`, visibility: x > 0 && x < width ? '' : 'hidden' })
+}
 if (item.under) occupy(x + item.dx, y + 20)
 }
 }

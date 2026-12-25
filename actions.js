@@ -11,6 +11,7 @@ import { choose, nextIdle, note, refuse, select } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
 import { chart, confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
+import { nextStep } from './steps.js'
 import { dealWords, drawDeal } from './deal.js'
 import './find.js'
 import { setLens } from './lens.js'
@@ -92,20 +93,20 @@ yields: () => {
 localStorage.yields = localStorage.yields === 'on' ? 'off' : 'on'
 sound.play('select')
 place()
-if ($('lenses').matches(':popover-open')) $('lenses').hidePopover()
+shutLenses()
 },
 lens: ({ b }) => {
 setLens(b)
-for (const id of ['lenses', 'menu']) if ($(id).matches(':popover-open')) $(id).hidePopover()
+shutLenses()
 },
 flat: () => {
 localStorage.flat = localStorage.flat === 'on' ? '' : 'on'
-$('lenses').hidePopover()
+shutLenses()
 place()
 draw()
 },
 search: () => {
-$('lenses').hidePopover()
+shutLenses()
 $('find').showPopover()
 },
 offer: () => choose({ kind: 'offer', id: selectedCity().id }, -1),
@@ -216,10 +217,18 @@ buy: () => say([verbs.buy, selectedCity().id, 0]),
 buyrow: ({ b }) => say([verbs.shop, selectedCity().id, +b]),
 focus: ({ b }) => say([verbs.focus, selectedCity().id, +b]),
 then: () => toggleQueue(),
-route: ({ b }) => {
+route: async ({ b }) => {
+const chained = game.routesAsked > 0 && game.routesAsked === game.state.freeRoutes
 game.sending = ''
-return say([verbs.route, selectedCity().id, +b])
+await say([verbs.route, selectedCity().id, +b])
+if (!chained || game.state.refused) return
+game.routesAsked = 0
+const next = nextStep()
+if (next.label !== 'Send trade route') return
+game.due = 0
+next.run()
 },
+repeat: ({ b }) => say([verbs.route, selectedCity().id, +b]),
 envoy: ({ b }) => say([verbs.envoy, +b, 0]),
 levy: ({ b }) => say([verbs.levy, +b, 0]),
 delegate: async ({ b }, button) => {
@@ -452,6 +461,10 @@ pedialink: ({ b }) => followPedia(b),
 pediaback: () => backPedia(),
 pediakind: ({ b }) => pickKind(b),
 pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'Units'),
+}
+
+const shutLenses = () => {
+for (const id of ['lenses', 'menu']) if ($(id).matches(':popover-open')) $(id).hidePopover()
 }
 
 export const unitKey = (key) => {

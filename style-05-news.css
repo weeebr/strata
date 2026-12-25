@@ -98,7 +98,7 @@ margin-right: var(--s2);
 display: none;
 }
 }
-@media (min-width: 861px) {
+@media (min-width: 701px) {
 #sound, nav #nations-button {
 height: 32px;
 }

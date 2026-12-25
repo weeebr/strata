@@ -140,6 +140,7 @@ export const templatesScreens = {
 'deal-row': `<button class="k-row" data-act="term" data-b="{code}" data-n="{n}" aria-pressed="{chosen}"><i style="{art}">{icon}</i><span><b>{name}</b><small>{note}</small><em class="worth">{worth}</em></span></button>`,
 'deal-row-off': `<button class="k-row" data-act="term" data-b="{code}" data-n="{n}" aria-pressed="{chosen}" disabled><i style="{art}">{icon}</i><span><b>{name}</b><small>{note}</small><em class="worth">{worth}</em></span></button>`,
 'deal-amount': `<div class="k-row amount"><i>{icon}</i><span><b>{name}</b><small>{note}</small></span><button data-act="term" data-b="{code}" data-n="{less}" aria-label="Less {name}">−</button><output>{amount}</output><button data-act="term" data-b="{code}" data-n="{more}" aria-label="More {name}" {off}>+</button></div>`,
+'deal-due': `<div class="k-row amount"><i>{icon}</i><span><b>{name}</b><small>{note}</small></span><output>{amount}</output></div>`,
 'deal-nothing': `<p class="nothing">Nothing on the table</p>`,
 'deal-bare': `<p class="nothing">Nothing more to give</p>`,
 'empire-head': `<span class="y{i}" title="{name}">{icon}</span>`,

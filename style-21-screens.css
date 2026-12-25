@@ -184,6 +184,9 @@ body.moment-up:not(#_) #tip { display: none; }
 #side#side .sends > [data-act="sends"]::after { content: "›"; margin-left: auto; padding-left: var(--s2); }
 #side#side .sends > [data-act="sends"] { display: flex; }
 #side#side .sends > [data-act="sends"][aria-expanded="true"]::after { rotate: 90deg; }
+#side .running { display: flex; align-items: center; gap: var(--s2); }
+#side .running small { flex: 1; }
+#side#side .running button { flex: none; width: auto; }
 @media (min-width: 701px) and (max-width: 1023px) { #side#side.city .foot { flex-wrap: wrap; } #side#side.city .foot [data-act="citizens"] { flex: 1 0 auto; } }
 #end .measures { display: flex; flex-wrap: wrap; gap: var(--s1); }
 #end .measures button { min-height: 36px; padding: 0 var(--s3); border: 1px solid #c9a45c66; border-radius: 999px; background: none; color: var(--quiet); box-shadow: none; }

@@ -24,6 +24,7 @@ return refuse(`Space skips this unit${step.label === 'Fortify' ? ', F fortifies 
 if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce]:not(:disabled)')?.focus()
 const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id
 step.run()
+if (keyed && step.label === 'Send trade route') $('side').querySelector('[data-act=route]')?.focus()
 if (!open) return
 game.full = true
 draw()

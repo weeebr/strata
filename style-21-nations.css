@@ -32,3 +32,23 @@
 #nations-body article[data-nation] > .acts > button[data-act="place"] { grid-row: 2; }
 }
 @media (max-width: 700px) { #nations-body .talk.blank { display: none; } }
+@media (min-width: 960px) and (min-height: 501px) {
+#nations-body h3 + div { display: flex; flex-direction: column; flex: none; gap: var(--s2); }
+#nations-body h3 + div > article { display: grid; grid-template-columns: minmax(0, 1fr) 372px; align-items: center; column-gap: var(--s4); flex: none; margin: 0; padding: var(--s2) var(--s3) var(--s2) var(--s2); }
+#nations-body h3 + div > article:hover { filter: brightness(1.12); }
+#nations-body h3 + div > article > .name,
+#nations-body h3 + div > article[data-nation] > .name { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.15fr) 216px; grid-template-areas: "dot who standing figures" "dot ruler detail figures" "dot talk detail figures"; grid-template-rows: auto auto auto; align-content: center; align-items: center; justify-items: start; column-gap: var(--s4); row-gap: 0; text-align: left; }
+#nations-body h3 + div > article > .name > .dot,
+#nations-body h3 + div > article[data-nation] > .name > .dot { grid-area: dot; width: 72px; height: 84px; aspect-ratio: auto; align-self: center; margin: 0; border: 2px solid #8a6a34; border-bottom: 4px solid var(--nation); border-radius: 6px; background-position: 50% 12%; }
+#nations-body h3 + div > article > .name > b,
+#nations-body h3 + div > article[data-nation] > .name > b { grid-area: who; align-self: end; border: 0; padding: 0; font: 400 24px/1.2 var(--serif); }
+#nations-body h3 + div > article[data-nation] > .name > .ruler { grid-area: ruler; min-height: 1lh; }
+#nations-body h3 + div > article > .name > .talk { grid-area: talk; justify-self: start; margin: 2px 0 0; }
+#nations-body h3 + div > article[data-nation] > .name > .standing { grid-area: standing; align-self: end; margin: 0; }
+#nations-body h3 + div > article[data-nation] > .name > .detail { grid-area: detail; align-self: start; min-height: 0; font-size: 13px; line-height: 1.35; }
+#nations-body h3 + div > article > .name > small:not(.ruler, .detail) { grid-area: detail; }
+#nations-body h3 + div > article > .name > .figures { grid-area: figures; justify-self: stretch; align-self: center; }
+#nations-body h3 + div > article[data-nation] > .acts { display: flex; align-self: center; justify-content: flex-end; margin: 0; }
+#nations-body h3 + div > article[data-nation] > .acts > button { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 8px; font-size: 15px; }
+#nations-body h3 + div > article[data-nation] > .acts > button:only-child { flex: 0 1 184px; }
+}

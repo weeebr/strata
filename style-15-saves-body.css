@@ -299,3 +299,89 @@ height: 148px;
 border-bottom-width: 5px;
 }
 }
+@media (min-width: 701px) and (min-height: 501px) {
+#saves-body {
+grid-template-columns: minmax(0, 1fr);
+gap: var(--s2);
+}
+#saves-body article {
+display: grid;
+grid-template-columns: 112px minmax(0, 1fr) 184px 224px;
+grid-template-rows: 1fr 1fr;
+column-gap: var(--s4);
+row-gap: var(--s2);
+align-items: center;
+padding: 0 var(--s3) 0 0;
+background: #19130ef2;
+}
+#saves-body article:hover {
+box-shadow: inset 0 0 0 1px #c9a45c, 0 8px 22px #0007;
+}
+#saves-body article::before {
+grid-area: 1 / 1 / 3 / 2;
+height: 112px;
+margin: 0;
+background: var(--art, linear-gradient(#4a3927, #241a12)) 50% 14% / cover, var(--art-t, none) 50% 14% / cover;
+box-shadow: inset -4px 0 0 var(--banner, #c9a45c);
+}
+#saves-body article > .name {
+grid-area: 1 / 2 / 3 / 3;
+align-self: center;
+}
+#saves-body article > .name h2 {
+margin-bottom: 4px;
+font: 500 26px var(--serif);
+}
+#saves-body article > .name small {
+font-size: 14px;
+line-height: 1.45;
+}
+#saves-body .world {
+position: static;
+grid-area: 1 / 3 / 3 / 4;
+width: 184px;
+height: 96px;
+box-shadow: 0 4px 12px #000a;
+}
+#saves-body .world.map {
+object-fit: contain;
+background: #120d09;
+}
+#saves-body article > [data-act="resume"],
+#saves-body article > .name ~ small {
+grid-area: 1 / 4;
+align-self: end;
+justify-content: center;
+min-height: 40px;
+}
+#saves-body article > .name ~ small {
+font: italic 400 18px var(--serif);
+}
+#saves-body article > [data-act="fromturn"],
+#saves-body article > .rewind {
+grid-area: 2 / 4;
+align-self: start;
+justify-content: center;
+min-height: 36px;
+}
+#saves-body article > [data-act="fromturn"] {
+box-shadow: inset 0 0 0 1px #c9a45c80;
+}
+#saves-body article > [data-act]:active {
+filter: brightness(0.85);
+}
+#saves-body article > .rewind:not([hidden]) {
+display: flex;
+flex-wrap: nowrap;
+gap: var(--s1);
+}
+#saves-body article > .rewind input {
+width: 72px;
+min-width: 0;
+}
+#saves-body article > .rewind button {
+flex: 1;
+padding-inline: var(--s2);
+font-size: 13px;
+}
+}

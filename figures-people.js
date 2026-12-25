@@ -104,8 +104,10 @@ export const mounted = (m, { coat, mane, hands, spec, seat }) => {
 m.pivot = 1.12 * scale
 m.wrist('still', horseLegs(m), () => horse(m, { coat, mane, legs: trot }))
 const dress = m.dress
+m.at([0, -.35, 0], { s: 1.22 }, () => {
 rider(m, { hands, stout: 1.2, skin: 0xa86c4a, face: { hair: 0x5a3a20, skin: 0xa86c4a, beard: .3 }, ...spec, ...dress && { skin: dress.skin, face: { hair: dress.hair, skin: dress.skin, beard: .3 } }, ...dress?.tunic && { tunic: dress.tunic, trim: dress.trim } })
 m.at([0, .62, 0], {}, () => seat(m, [0, 1.67, .082], [[.175, 1.46, .05], [-.175, 1.46, .05]]))
+})
 }
 export const riderCloak = (m, shoulders, seed) => cloak(m, { left: add(shoulders[1], [-.01, -.02, -.09]), right: add(shoulders[0], [.01, -.02, -.09]), fall: .5, wide: .28, back: .34, wind: -.1, seed })
 

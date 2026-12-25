@@ -35,6 +35,7 @@ export const templatesMap = {
 'route-sort': `<div class="routesort" role="group" aria-label="Sort trade routes by">{buttons}</div>`,
 'route-by': `<button data-act="routesort" data-b="{b}" aria-pressed="{chosen}" title="{name}" aria-label="{name}">{face}</button>`,
 'sends': `<div class="sends"><button data-act="sends" aria-expanded="{open}">{text}</button>{rows}</div>`,
+'running': `<div class="running"><small>{text}</small><button data-act="repeat" data-b="{target}" aria-pressed="{on}" title="Start this route again by itself when it ends">Repeat</button></div>`,
 'route': `<button class="row" data-act="route" data-b="{target}"><span><b>{name}</b></span><em>{note}</em></button>`,
 'suggested': `<small title="Open until your next turn ends. Then this answer is taken.">Taken if you wait</small>`,
 'spend-off': `<button class="row spend" data-act="{act}" data-b="{b}" disabled><span><b>{text}</b></span>{note}</button>`,

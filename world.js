@@ -314,6 +314,11 @@ live.kinds = {}
 const allocate = async () => {
 const linking = Object.entries(shaders).map(([name, source]) => [name, program(source)])
 const parallel = gl.getExtension('KHR_parallel_shader_compile')
+const sent = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+gl.flush()
+do await new Promise((r) => setTimeout(r, 30))
+while (!gl.isContextLost() && gl.getSyncParameter(sent, gl.SYNC_STATUS) !== gl.SIGNALED)
+gl.deleteSync(sent)
 do await new Promise((r) => setTimeout(r, 30))
 while (parallel && !gl.isContextLost() && linking.some(([, { p }]) => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)))
 const made = []
