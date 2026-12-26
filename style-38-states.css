@@ -145,7 +145,7 @@ border-radius: 50%;
 clip-path: none;
 background: #ffd45c;
 color: #1c1408;
-font: 700 13px/1 var(--serif);
+font: 700 14px/1 var(--serif);
 text-shadow: none;
 }
 #research #tree button.node.final {
@@ -243,7 +243,7 @@ height: 22px;
 border-radius: 50%;
 background: #ffd45c;
 color: #1c1408;
-font: 700 13px/1 var(--serif);
+font: 700 14px/1 var(--serif);
 }
 #side.side button.row[data-act="study"] {
 position: relative;

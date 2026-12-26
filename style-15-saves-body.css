@@ -20,7 +20,7 @@ display: none;
 #stats button.age-mark {
 margin: 0;
 padding: 0 6px;
-font-size: 11px;
+font-size: 12px;
 line-height: 13px;
 }
 }
@@ -35,7 +35,7 @@ white-space: nowrap;
 .age-mark::before {
 content: "\25C6";
 margin-right: 5px;
-font-size: 10px;
+font-size: 12px;
 }
 .age-mark[data-age="golden"] {
 color: #efbf4f;
@@ -220,7 +220,7 @@ flex: 1;
 min-width: 0;
 }
 #saves-body article > .name h2 {
-font-size: 20px;
+font-size: 18px;
 }
 #saves-body article > .name ~ small {
 margin: 0;
@@ -288,7 +288,7 @@ inset 0 -3px 0 #c9a45c,
 inset 0 -50px 44px -22px #241a12;
 }
 #nations-body .roads > button.way .what b {
-font: 400 24px/1.2 var(--serif);
+font: 400 22px/1.2 var(--serif);
 }
 #nations-body .roads > button.way[data-b="science"] {
 --road: url(t-rocketry.webp);
@@ -336,7 +336,7 @@ align-self: center;
 }
 #saves-body article > .name h2 {
 margin-bottom: 4px;
-font: 500 26px var(--serif);
+font: 600 28px var(--serif);
 }
 #saves-body article > .name small {
 font-size: 14px;
@@ -388,6 +388,6 @@ min-width: 0;
 #saves-body article > .rewind button {
 flex: 1;
 padding-inline: var(--s2);
-font-size: 13px;
+font-size: 14px;
 }
 }

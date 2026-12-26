@@ -60,12 +60,12 @@ return path
 live.derive = (prior, seen, oldCities, cities, mine) => {
 const blows = [], used = new Set(), took = new Set()
 const after = (u) => { const now = seen.get(u.id); return now && now.type === u.type && now.owner === u.owner ? now : null }
+const reach = (o) => rules.units[o.type].range || 1
 const hurt = [...prior.values()].filter((u) => {
 const now = after(u)
 if (now) return now.health < u.health
-return !seen.has(u.id) && armed(u.type) && !!tiles[u.hex]?.visible && [...prior.values()].some((o) => o.owner !== u.owner && live.apart(o.hex, u.hex) <= 2)
+return !seen.has(u.id) && armed(u.type) && !!tiles[u.hex]?.visible && [...prior.values()].some((o) => o.owner !== u.owner && (live.apart(o.hex, u.hex) <= 2 || live.apart(o.hex, u.hex) <= reach(o) && after(o)?.moves < o.moves))
 }).sort((a, b) => (a.owner === 0 === mine) - (b.owner === 0 === mine))
-const reach = (o) => rules.units[o.type].range || 1
 const worth = (o, v) => {
 if (o.owner === v.owner || !armed(o.type) || used.has(o.id)) return 0
 const now = after(o), d = live.apart(o.hex, v.hex), spent = now && o.owner === 0 && mine && now.moves < o.moves

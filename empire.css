@@ -1,13 +1,13 @@
 #empire { width: min(940px, calc(100vw - 32px)); max-width: none; height: fit-content; max-height: min(600px, calc(100dvh - 32px)); margin: max(16px, calc(50dvh - 300px)) auto auto; padding: 0; overflow: hidden; border: 1px solid #c9a45c; border-radius: 14px; background: linear-gradient(#120d09e8, #120d09f7), url(bg-government.webp) center / cover, #120d09; box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 24px 60px #000c; color: #f4eddf; }
 #empire[open] { display: flex; flex-direction: column; }
 #empire > header { flex: none; display: flex; align-items: flex-end; gap: var(--s4); min-height: 86px; margin: 0; padding: var(--s3) var(--s4) 0; border-bottom: 2px solid #c9a45c; background: linear-gradient(#120d0940, #120d09e6), url(m-first-city.webp) center 40% / cover; }
-#empire > header h2 { align-self: center; margin: 0; font: 400 32px var(--serif); letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 8px #000; }
+#empire > header h2 { align-self: center; margin: 0; font: 400 34px var(--serif); letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 8px #000; }
 #empire > header .k-tabs { flex: 1; justify-content: center; margin: 0; }
 #empire > header .k-tabs button { min-width: 112px; min-height: 36px; }
 #empire > header [data-act=dismiss] { align-self: center; border-radius: 50%; background: #0d0906d9; color: #f4eddf; }
 #empire-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4); }
-#empire h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s2); padding-bottom: var(--s1); border-bottom: 1px solid #c9a45c80; color: #e8c98a; font: 400 17px var(--serif); letter-spacing: .08em; text-transform: uppercase; }
-#empire h3 small { color: #cbb894; font-size: 13px; letter-spacing: 0; text-transform: none; }
+#empire h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s2); padding-bottom: var(--s1); border-bottom: 1px solid #c9a45c80; color: #e8c98a; font: 400 16px var(--serif); letter-spacing: .08em; text-transform: uppercase; }
+#empire h3 small { color: #cbb894; font-size: 14px; letter-spacing: 0; text-transform: none; }
 #empire h3 em { color: #f4eddf; font-style: normal; }
 #empire i[style] { display: block; flex: none; width: 36px; height: 36px; border-radius: 6px; background: var(--pic) center / cover; }
 #empire .nothing { margin: 0; color: #cbb894; font-size: 14px; }
@@ -15,7 +15,7 @@
 
 #empire .ledger { display: flex; flex-direction: column; gap: var(--s2); }
 #empire :is(.ledger-head, .ledger-row) { display: grid; grid-template-columns: minmax(130px, 1.4fr) 60px 60px repeat(5, minmax(44px, .6fr)) 84px minmax(160px, 1.6fr); align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); text-align: center; }
-#empire .ledger-head { padding-block: 0; color: #cbb894; font: 400 13px var(--serif); letter-spacing: .06em; text-transform: uppercase; }
+#empire .ledger-head { padding-block: 0; color: #cbb894; font: 400 14px var(--serif); letter-spacing: .06em; text-transform: uppercase; }
 #empire .ledger-head [class^="y"] { justify-self: center; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #c9a45c80; border-radius: 50%; background: #0d0906; }
 #empire .ledger-row { width: 100%; min-height: 60px; margin: 0; border: 1px solid #c9a45c59; border-left: 4px solid #c9a45c; border-radius: 10px; background: linear-gradient(#2e2118, #1c130c); color: inherit; font: 400 18px var(--serif); box-shadow: none; }
 #empire button.ledger-row { transition: translate .12s, border-color .12s; }
@@ -35,27 +35,27 @@
 #empire .routes button.entry:hover { border-color: #e9c35b; }
 #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(150px, 1.4fr) 90px 120px minmax(200px, 2fr) 70px 70px; }
 #empire .ledger.relations .state.war { color: #ff9a7a; }
-#empire .ledger.relations .town b { display: flex; align-items: center; gap: var(--s3); font-size: 20px; }
+#empire .ledger.relations .town b { display: flex; align-items: center; gap: var(--s3); font-size: 18px; }
 #empire .ledger.relations .dot { flex: none; width: 52px; height: 52px; border: 3px solid var(--nation); border-radius: 50%; background: var(--face) 50% 10% / 200%; box-shadow: 0 0 0 1px #c9a45c, 0 3px 8px #000a; }
-#empire .ledger.relations .ledger-row small { font-size: 15px; }
+#empire .ledger.relations .ledger-row small { font-size: 14px; }
 #empire .ledger-row .work { display: flex; align-items: center; gap: var(--s2); min-width: 0; text-align: left; }
-#empire .ledger-row .work b { display: block; font-size: 15px; line-height: 1.2; }
+#empire .ledger-row .work b { display: block; font-size: 14px; line-height: 1.2; }
 #empire .ledger-row .work i[style]:not([style=""]) { width: 46px; height: 46px; border: 1px solid #c9a45c; }
 #empire .ledger-row.sum { min-height: 40px; border-color: #c9a45c; background: #0d0906; }
 #empire .ledger-row.sum b { text-align: left; }
 
-#empire .treasury { display: flex; align-items: center; justify-content: center; gap: var(--s3); width: fit-content; min-width: 280px; margin: 0 auto var(--s4); padding: var(--s1) var(--s4); border: 1px solid #c9a45c; border-radius: 999px; background: radial-gradient(circle at 50% 0, #5a4327, #140d08 75%); box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 6px 16px #000a; font: 400 36px var(--serif); }
+#empire .treasury { display: flex; align-items: center; justify-content: center; gap: var(--s3); width: fit-content; min-width: 280px; margin: 0 auto var(--s4); padding: var(--s1) var(--s4); border: 1px solid #c9a45c; border-radius: 999px; background: radial-gradient(circle at 50% 0, #5a4327, #140d08 75%); box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 6px 16px #000a; font: 400 34px var(--serif); }
 #empire .treasury .icon { width: 34px; height: 34px; color: #f0c25a; }
 #empire .treasury b { font-weight: 400; }
-#empire .treasury span { color: #e9c35b; font-size: 20px; }
+#empire .treasury span { color: #e9c35b; font-size: 18px; }
 #empire .money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--s4); }
 #empire .money > section { padding: var(--s3); border: 1px solid #c9a45c59; border-radius: 10px; background: #1c130cd9; }
 #empire .entry { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) 0; border-top: 1px solid #c9a45c2e; }
 #empire .entry i[style=""] { display: none; }
 #empire .entry > span { flex: 1; min-width: 0; }
-#empire .entry b { display: block; font-weight: 400; font-size: 15px; }
+#empire .entry b { display: block; font-weight: 400; font-size: 14px; }
 #empire .entry small { display: block; color: #cbb894; font-size: 12px; line-height: 1.3; }
-#empire .entry em { font: 400 20px var(--serif); font-style: normal; }
+#empire .entry em { font: 400 18px var(--serif); font-style: normal; }
 #empire .entry i[style] { width: 40px; height: 40px; border: 1px solid #c9a45c80; }
 #empire .buy { display: flex; flex-direction: column; gap: var(--s2); }
 #empire .buy h3 { margin: 0; }
@@ -79,14 +79,14 @@
 #empire .money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #empire .money > .buy { grid-column: 1 / -1; }
 #empire :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 56px 56px repeat(5, minmax(30px, .6fr)) 60px minmax(96px, 1.4fr); gap: var(--s1); padding-inline: var(--s2); }
-#empire .ledger-head { font-size: 11px; letter-spacing: 0; }
+#empire .ledger-head { font-size: 12px; letter-spacing: 0; }
 #empire .ledger-row .work i[style] { display: none; }
 #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(96px, 1.3fr) 72px 90px minmax(140px, 2fr) 52px 60px; }
 }
 @media (max-width: 700px) {
 #empire { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
 #empire > header { flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: 0; padding: var(--s3) var(--s3) 0; }
-#empire > header h2 { font-size: 24px; }
+#empire > header h2 { font-size: 22px; }
 #empire > header h2 { flex: 1; }
 #empire > header .k-tabs { order: 3; flex: 1 0 100%; }
 #empire > header .k-tabs button { flex: 1; min-width: 0; min-height: 44px; }

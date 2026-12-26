@@ -23,8 +23,8 @@ border: 0;
 border-radius: 0;
 box-shadow: none;
 background-position: left top;
--webkit-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 72%, #0000);
-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 72%, #0000);
+-webkit-mask-image: linear-gradient(90deg, #000 72%, #0000);
+mask-image: linear-gradient(90deg, #000 72%, #0000);
 }
 .meet .words {
 flex: 1;
@@ -37,7 +37,7 @@ gap: var(--s3);
 margin: 0;
 padding-bottom: var(--s2);
 border-bottom: 2px solid var(--nation, #c9a45c);
-font: 400 40px/1.1 var(--serif);
+font: 400 44px/1.1 var(--serif);
 }
 #war .meet .said {
 position: relative;
@@ -73,7 +73,7 @@ box-shadow: inset 3px 0 0 #c9a45c;
 text-align: left;
 }
 #war .meet .answers .k-plate > b {
-font: 400 20px/1.25 var(--serif);
+font: 400 18px/1.25 var(--serif);
 }
 #war .meet .answers .k-plate > em {
 font:
@@ -84,6 +84,16 @@ color: #d8c8aa;
 }
 #war .meet .answers .k-plate:disabled {
 opacity: 0.55;
+}
+@media (min-width: 701px) {
+.meet {
+width: 100%;
+padding-left: 0;
+}
+.meet .words {
+max-width: 560px;
+margin-inline: auto;
+}
 }
 @media (max-width: 700px) {
 .meet {
@@ -120,12 +130,11 @@ min-height: 84px;
 padding: var(--s2);
 }
 #war .meet .answers .k-plate > b {
-font-size: 17px;
+font-size: 16px;
 }
 }
 @media (min-width: 1600px) and (min-height: 900px) {
 .meet {
-width: min(1800px, 100%);
 gap: 48px;
 }
 .meet .leader {

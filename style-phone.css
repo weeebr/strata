@@ -293,7 +293,7 @@ min-width: 0;
 min-height: 44px;
 padding-inline: var(--s1);
 line-height: 1.15;
-font-size: 13px;
+font-size: 14px;
 }
 body #government#government [data-act="cardkind"] {
 min-height: 44px;
@@ -470,9 +470,9 @@ min-width: 112px;
 }
 body #new #new-form > details {
 margin-left: 218px;
-font-size: 13px;
+font-size: 14px;
 }
 body #new #new-form > details[open] {
-font-size: 15px;
+font-size: 14px;
 }
 }

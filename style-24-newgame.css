@@ -178,17 +178,17 @@ pointer-events: auto;
 #new #pick-nation > label:has(:checked) em::before {
 margin-bottom: 4px;
 padding-bottom: 4px;
-font-size: 30px;
+font-size: 28px;
 }
 #new #pick-nation em > span {
 margin-bottom: 4px;
-font-size: 13px;
+font-size: 14px;
 line-height: 1.3;
 }
 #new #pick-nation em > span > strong {
 display: inline;
 margin-right: 6px;
-font-size: 15px;
+font-size: 14px;
 }
 #new #pick-world {
 display: grid;
@@ -210,7 +210,7 @@ gap: 2px;
 min-height: 66px;
 padding: 3px 2px;
 border-radius: var(--r2);
-font-size: 11.5px;
+font-size: 12px;
 line-height: 1.1;
 text-align: center;
 }
@@ -236,7 +236,7 @@ flex: 1 0 auto;
 justify-content: center;
 min-height: 30px;
 padding: 0 10px;
-font-size: 13px;
+font-size: 14px;
 }
 #new #pick-size {
 display: grid;
@@ -251,7 +251,7 @@ min-width: 180px;
 #new fieldset.choice p {
 margin: 8px 0 4px;
 color: #d9b669;
-font: italic 400 17px var(--serif);
+font: italic 400 16px var(--serif);
 }
 #new fieldset.choice small {
 display: block;

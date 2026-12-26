@@ -318,7 +318,7 @@ display: flex;
 flex-direction: column;
 align-items: flex-start;
 line-height: 1.2;
-font-size: 12.5px;
+font-size: 12px;
 }
 #open-research > span:last-child .word {
 white-space: normal;
@@ -359,7 +359,7 @@ height: 16px;
 border-radius: 8px;
 background: #b3372c;
 color: #fff;
-font: 600 11px/16px var(--sans);
+font: 600 12px/16px var(--sans);
 text-align: center;
 }
 #nations-button .near {
@@ -378,7 +378,7 @@ padding-inline: 2px;
 }
 #open-research > span:last-child,
 #open-research small {
-font-size: 11px;
+font-size: 12px;
 }
 }
 #side
@@ -407,7 +407,7 @@ position: absolute;
 right: var(--s3);
 top: 50%;
 translate: 0 -50%;
-font-size: 24px;
+font-size: 22px;
 color: var(--brass);
 }
 @media (max-width: 700px) {

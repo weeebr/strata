@@ -25,7 +25,7 @@ font-size: 28px;
 }
 #government-name,
 #war-title + p {
-font-size: 20px;
+font-size: 18px;
 }
 #war-title {
 font-size: 28px;
@@ -63,10 +63,10 @@ font-size: 16px;
 }
 @media (max-width: 700px) {
 body #side.city .head h2 {
-font-size: 20px;
+font-size: 18px;
 }
 body #side.city .pulse b {
-font-size: 20px;
+font-size: 18px;
 }
 body #side.city .pulse span,
 body #side.city .pulse em {
@@ -97,7 +97,7 @@ font-size: 16px;
 }
 #research #research-title,
 #government-name {
-font-size: 20px;
+font-size: 18px;
 }
 #research #tree :is(.node-turns, .node-deed, em.node-needs),
 #research #tree button.node .node-turns,
@@ -420,13 +420,13 @@ left: 334px;
 top: 130px;
 translate: none;
 max-width: 330px;
-font-size: 15px;
+font-size: 14px;
 line-height: 1.35;
 }
 #pick-nation > label:has(:checked) em::before {
 margin-bottom: 6px;
 padding-bottom: 4px;
-font-size: 32px;
+font-size: 34px;
 }
 #pick-nation em > span {
 font-size: 14px;
@@ -440,7 +440,7 @@ font-size: 16px;
 @media (min-width: 1000px) and (min-height: 521px) {
 #pedia-page { padding-inline: var(--s4); }
 #pedia-page .pedia-art { float: left; width: 300px; height: 300px; margin: 0 24px 16px 0; border: 1px solid var(--brass); border-radius: var(--r2, 10px); background-size: cover; box-shadow: 0 8px 24px #0008; }
-#pedia-page h2 { font-size: 34px; font-weight: 500; line-height: 1.15; }
+#pedia-page h2 { font-size: 34px; font-weight: 600; line-height: 1.15; }
 #pedia-page > small { display: block; margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid #c9a45c66; color: var(--quiet); }
 #pedia-page > p { max-width: 62ch; font-size: 16px; line-height: 1.55; }
 #pedia-page dd { font-weight: 600; }

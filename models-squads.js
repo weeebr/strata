@@ -46,7 +46,7 @@ squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other
 }
 for (const plan of Object.values(squads)) for (const [figure] of plan) if (!models[figure].sculpted) models[figure].far = null
 for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', 'mason', 'pilgrim', 'crew'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
-const { draw } = models[figure], civil = /^(mason|pilgrim|crew)/.test(figure)
+const { draw } = models[figure], civil = /^(mason|pilgrim)/.test(figure)
 for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = civil ? { ...gear, tunic } : gear; draw(m) })
 }
 for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbowman', 'skirmisher', 'knight', 'manAtArms', 'musketman', 'rifleman', 'infantry', 'launcher', 'cavalry', 'cuirassier', 'hetairoi', 'blackArmy'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {

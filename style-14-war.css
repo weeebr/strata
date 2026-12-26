@@ -145,7 +145,7 @@ height: 116px;
 min-height: 0;
 }
 .seat h2 {
-font-size: 20px;
+font-size: 18px;
 }
 .council .seat .signs {
 justify-content: flex-start;
@@ -153,7 +153,7 @@ justify-content: flex-start;
 .seat .k-seal {
 min-height: 36px;
 min-width: 0;
-font-size: 15px;
+font-size: 14px;
 }
 .council > .wall {
 flex: 1;
@@ -170,7 +170,7 @@ flex-basis: 66%;
 }
 .wall .k-card > .k-band {
 flex: 1;
-font-size: 10px;
+font-size: 12px;
 white-space: normal;
 }
 .council > .choose {
@@ -212,7 +212,7 @@ justify-content: center;
 font-size: 14px;
 }
 .ladder .k-plate small {
-font-size: 11px;
+font-size: 12px;
 }
 .signs i {
 width: 16px;
@@ -310,7 +310,7 @@ background: url(portrait-1.webp) 50% 12% / cover, var(--t-portrait-1, none) 50% 
 #war h2 {
 margin: 8px 24px 0;
 font:
-400 26px/1.2 Constantia,
+400 28px/1.2 Constantia,
 Georgia,
 serif;
 text-wrap: balance;
@@ -336,7 +336,7 @@ border-radius: 8px;
 background: #f4eddf14;
 color: inherit;
 font:
-400 19px/1.25 Constantia,
+400 18px/1.25 Constantia,
 Georgia,
 serif;
 box-shadow: inset 0 0 0 1px #c9a45c73;

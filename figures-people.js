@@ -277,10 +277,11 @@ for (const x of [-.5, .5]) m.paint(0xffffff, 'owner').sheet((u, v) => [x, 1.5 - 
 }
 
 export const crew = (m) => {
-const body = man(m, { ...relaxed, hands: [[.27, .92, .12], [-.27, .96, .2]], elbows: [[1, -.3, -.6], [-1, -.4, -.6]], arms: ['left', 'still'], tunic: 0x6e5a3a, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .4 } })
-m.paint(palette.wood, 'wood').tube([[-.28, .5, .12, .03], [-.27, 1.14, .24, .03]], { sides: 8 })
-m.paint(0x55504a, 'metal').tube([[-.27, 1.14, .12, .07], [-.27, 1.16, .36, .085]], { sides: 10 })
-if (!hatted(m, body.head)) bowlHelmet(m, body.head, { colour: 0x6a5a3a })
+const body = man(m, { hips: [0, .94, -.04], chest: [0, 1.3, .03], hands: [[.2, 1.12, .42], [-.3, .9, .14]], elbows: [[1, -.6, -.2], [-1, -.2, -.6]], arms: ['left', 'strike'], stout: 1.08, width: 1, tunic: 0xe6dcc0, trim: 0xffffff, trousers: 0x8a8272, boots: 0x3f3022, hem: .72, sleeves: .25 }), [x, y, z] = body.head
+m.paint(palette.wood, 'wood').tube([[.2, .62, .5, .028], [.2, 1.5, .34, .028]], { sides: 8 })
+m.paint(0x4a4742, 'metal').tube([[.2, 1.5, .24, .075], [.2, 1.5, .47, .075]], { sides: 10 })
+if (!hatted(m, body.head)) m.paint(0xffffff, 'owner').loft([[x, y + .05, z - .006, .108, .118], [x, y + .11, z - .012, .084, .092], [x, y + .14, z - .016, .03, .034]], { sides: 20 })
+m.paint(0xffffff, 'owner').loft([[0, 1.02, -.01, .17, .132], [0, 1.22, .015, .185, .14], [0, 1.4, .03, .17, .12]], { sides: 24, caps: false })
 sash(m, body.hips)
 }
 

@@ -45,7 +45,7 @@ export const templatesScreens = {
 'node-gift': `<small class="node-gift">{text}</small>`,
 'node-mark': `<i title="{title}">{icon}</i>`,
 'node-medal': `<i class="medal" data-name="{title}" title="{title}">{icon}<b style="background-image:url({pic})"></b></i>`,
-'tech': `<button data-name="{name}" class="row" data-act="study" data-b="{tech}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small>{deed}</span><em>{unlocks}</em></button>`,
+'tech': `<button data-name="{name}" class="row" data-act="study" data-b="{tech}" data-advised="{advised}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small>{deed}</span><em>{unlocks}</em></button>`,
 'tech-off': `<button data-name="{name}" class="row" data-act="study" data-b="{tech}" data-state="{note}" aria-pressed="{chosen}" disabled><span><b>{name}</b><small>{note}</small>{deed}</span><em>{unlocks}</em></button>`,
 'side': `<span class="side {kind}"><small>{head}</small><span>{text}</span>{meter}</span>`,
 'way': `<button class="way{alert}" data-act="way" data-b="{key}" aria-expanded="{open}"><span class="what"><b>{name}</b><small>{short}</small></span>{you}{rival}</button>{why}`,

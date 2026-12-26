@@ -4,15 +4,6 @@ import { timber, plaster, stone, dark, thatch, tile, wood, crag } from './models
 const flag = (p, x, z, colour) => { p.paint(0xe8e4da); p.box(x, 0, z, .005, .085, .005); p.paint(colour); p.box(x + .02, .062, z, .036, .022, .003) }
 const hut = (p, x, z, w, d, h, wall, roof) => { p.paint(wall, 'stone'); p.box(x, -.02, z, w, h + .02, d); p.paint(roof, 'roof'); p.cone(x, h, z, Math.max(w, d) * .78, .002, h * .9, 4); p.paint(dark); p.box(x, 0, z + d / 2, w * .24, h * .6, .004) }
 
-const talus = (p, wide, deep, high, back, seed) => {
-const rand = (k) => Math.abs(Math.sin(seed * 12.99 + k * 78.23)) * 43758.5 % 1, sides = p.coarse ? 12 : 22
-const rows = [[1.1, -.08], [.86, high * .2], [.66, high * .55], [.46, high], [0, high * 1.15]].map(([out, y], j) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2, far = out * (.84 + .32 * rand(i * 7 + j)); return [Math.cos(a) * wide * far, y * (j && j < 4 ? .7 + .6 * rand(i * 11 + j * 3) : 1), back + Math.sin(a) * deep * far] }))
-for (let j = 0; j < 4; j++) for (let i = 0; i < sides; i++) {
-const n = (i + 1) % sides, a = rows[j][i], b = rows[j][n], c = rows[j + 1][n], d = rows[j + 1][i], out = [a[0] + b[0], .9, a[2] + b[2] - 2 * back]
-p.paint([0x827b73, 0x777069, 0x8c857c][(i + j) % 3]); p.face3(a, b, c, out)
-p.paint(j > 1 && rand(i * 5 + j) > .72 ? 0xe6edf3 : [0x7b746c, 0x87807a][(i + j) % 2]); p.face3(a, c, d, out)
-}
-}
 
 export const modelsWorks = {
 quarryFace: shape((p) => {
@@ -169,82 +160,9 @@ p.paint(wood); p.box(x, .044, z, .086, .045, .066); p.paint(thatch, 'roof'); p.c
 p.paint(timber); p.box(.0, .034, .015, .17, .007, .02); p.tube([[.14, 0, .07, .008], [.155, .13, .08, .005]], 4)
 p.paint(0x4f8a3d); for (let i = 0; i < 5; i++) { const a = i * 1.26; p.ball(.155 + Math.cos(a) * .03, .135, .08 + Math.sin(a) * .03, .032, .006, .012, 6, 3) }
 }),
-cliff: shape((p) => {
-const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, last = 10
-const column = Array.from({ length: last + 1 }, (_, i) => {
-const joint = i === 0 || i === last, x = (i / last - .5) * 1.06, z = 0, h = joint ? .62 : .58 + .09 * at(i, 3)
-return { foot: [x, -.06, z + .15], waist: [x, h * .45, z + .08], lip: [x, h, z], turf: [x, .62, z - .09], back: [x, .54, z - .24] }
-})
-const band = (from, to, i, hint) => { const a = column[i], b = column[i + 1]; p.face3(a[from], b[from], b[to], hint); p.face3(a[from], b[to], a[to], hint) }
-for (let i = 0; i < last; i++) {
-p.paint([0xffffff, 0xf3f3ef, 0xffffff][i % 3]); band('foot', 'waist', i, [0, .3, 1])
-p.paint([0xf7f7f3, 0xffffff, 0xecece6][i % 3]); band('waist', 'lip', i, [0, .3, 1])
-p.paint([0x93a556, 0x87994c, 0x9dab5e][i % 3]); band('lip', 'turf', i, [0, 1, .2])
-p.paint(0x8d9c55); band('turf', 'back', i, [0, 1, -.3])
-}
-for (let i = 1; i < last; i += 3) { const [x, y, z] = column[i].lip; p.paint(0xb9b29c); p.tube([[x, -.02, column[i].foot[2] + .004, .009], [x + .006, y * .92, z + .012, .003]], 4) }
-p.paint(0xeeeadc); for (let i = 1; i < last; i += 2) { const [x, , z] = column[i].foot; p.ball(x + .02, 0, z + .03, .026, .018, .022, 5, 3) }
-}),
 salt: shape((p) => {
 for (let i = 0; i < 13; i++) { const x = (i / 12 - .5) * .96, z = .05 * Math.sin(i * 2.4), r = .045 + .04 * Math.abs(Math.sin(i * 7)); p.paint(i % 2 ? 0xf4f1e6 : 0xe6dfc8, 'stone'); p.cone(x, -.02, z, r * 1.25, r, .026 + .006 * (i % 3), 7) }
 p.paint(0xffffff); for (let i = 0; i < 9; i++) p.cone((i / 8 - .5) * .9, 0, .03 * Math.cos(i * 4), .012, 0, .02 + .014 * (i % 3), 4)
-}),
-matterhorn: shape((p) => {
-const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
-talus(p, .86, .84, .34, 0, 4)
-const spine = [[0, -.08, 0, .86], [.01, .24, 0, .62], [.02, .55, 0, .43], [.04, .86, -.01, .3], [.08, 1.18, -.01, .2], [.13, 1.44, -.02, .14], [.23, 1.76, -.03, 0]]
-const sides = p.coarse ? 12 : 16, levels = p.coarse ? 6 : 13
-const rows = Array.from({ length: levels + 1 }, (_, k) => { const t = k / levels * 6, low = Math.min(5, Math.floor(t)), [x, y, z, r] = spine[low].map((v, n) => v + (spine[low + 1][n] - v) * (t - low)); return Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2 + .25 + jolt(i * 5) * .2, out = r * ([1.14, .76, .66, .82][i % 4] + jolt(k * 17 + i) * .34); return [x + Math.cos(a) * out, y + (k && r ? jolt(k * 31 + i) * .11 : 0), z + Math.sin(a) * out] }) })
-for (let k = 0; k < levels; k++) for (let i = 0; i < sides; i++) {
-const n = (i + 1) % sides, a = rows[k][i], b = rows[k][n], c = rows[k + 1][n], d = rows[k + 1][i], out = [a[0] + b[0], .5, a[2] + b[2]], high = k / levels
-for (const [half, face] of [[0, [a, b, c]], [1, [a, c, d]]]) {
-const lies = high > .12 && jolt(k * 53 + i * 11 + half * 7) * .4 + (i % 4 === 1 || i % 4 === 2 ? .34 : -.12) + high * .3 > .3
-p.paint(lies ? [0xf4f7fa, 0xe6edf3][(k >> 2) % 2] : [0x857a6e, 0x776e65, 0x8d8377, 0x7e746a][(i % 4 + (k >> 1) + half) % 4]); p.face3(...face, out)
-}
-}
-}),
-torres: shape((p) => {
-const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
-talus(p, .86, .56, .4, -.08, 2)
-for (const [x, z, h, r, lean, seed] of [[-.27, .0, .8, .17, -.04, 1], [0, -.09, 1.1, .2, .02, 5], [.28, .02, .92, .16, .06, 9], [.45, -.06, .58, .11, .03, 13], [-.45, -.08, .5, .12, -.02, 17]]) {
-const rows = [[.08, 1.5], [.28, 1.12], [h * .5, .98], [h * .66, .9], [h * .78, .74], [h * .9, .6], [h, .26]].map(([y, k], j) => Array.from({ length: 11 }, (_, i) => { const a = i / 11 * Math.PI * 2 + seed, out = r * k * (1 + jolt(seed * 13 + i) * .55 + jolt(j * 29 + i + seed) * .42 - (i % 3 === 1 ? .28 : 0)); return [x + lean * y + Math.cos(a) * out, y + (j ? jolt(seed * 7 + i * 3 + j) * (j > 4 ? .2 : .11) : 0), z + Math.sin(a) * out * .8] }))
-for (let j = 0; j < 6; j++) for (let i = 0; i < 11; i++) {
-const n = (i + 1) % 11, a = rows[j][i], b = rows[j][n], c = rows[j + 1][n], d = rows[j + 1][i], out = [a[0] + b[0] - 2 * x, .2, a[2] + b[2] - 2 * z]
-const crack = i % 3 === 0 || i % 3 === 1, snow = crack && jolt(seed * 3 + i * 5 + j * 11) > (j < 2 ? -.05 : .28)
-p.paint(snow ? 0xe9eff4 : crack ? [0x776a61, 0x6a5f58][(i + j) % 2] : [0xb59a83, 0xa58c78, 0xc2a993, 0x9b8676][(i * 2 + j + (jolt(i + j * 7) > 0)) % 4]); p.face3(a, b, c, out); p.face3(a, c, d, out)
-}
-for (let i = 0; i < 11; i++) { p.paint(jolt(seed + i * 9) > .15 ? 0xe9eff4 : 0x6a5f58); p.face3(rows[6][i], rows[6][(i + 1) % 11], [x + lean * h, h + .02 + jolt(seed * 5) * .08, z], [0, 1, 0]) }
-}
-}),
-halfDome: shape((p) => {
-const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
-const at = (i, j) => { const a = Math.PI / 2 + i / 10 * Math.PI, b = j / 7 * Math.PI / 2, out = 1 + (i && i < 10 ? jolt(i * 11 + j) * .22 + (j % 2 ? .05 : -.02) : 0); return [.16 + Math.cos(a) * .6 * Math.cos(b) ** .55 * out, -.08 + Math.sin(b) ** .8 * 1.2, Math.sin(a) * .38 * Math.cos(b) ** .55 * out] }
-for (let i = 0; i < 10; i++) for (let j = 0; j < 7; j++) {
-const out = [at(i + .5, j)[0], .3, at(i + .5, j)[2]]
-p.paint(jolt(i * 3 + 40) > .18 ? [0x8f8a81, 0x7d786f][j % 2] : j > 4 ? [0xece9e2, 0xdfdbd2][i % 2] : [0xc9c5bd, 0xb5b0a7, 0xd5d1c9][(i + j * 2) % 3]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.paint(jolt(i * 7 + j * 19) > .3 ? 0x928d84 : [0xd5d1c9, 0xc3bfb6][(i + j) % 2]); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out)
-}
-for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) {
-const cut = (u, v) => [.16 + (u && u < 6 ? jolt(u * 5 + v) * .1 + jolt(u * 29) * .16 : 0), at(0, v)[1], at(0, v)[2] * (1 - u / 3)]
-p.paint([0xd8d4cb, 0xbdb8ae, 0xd2cec5, 0xc6c1b7, 0xb3aea4, 0xdcd7cd][(i + (jolt(i * 13 + j * 5) > .2 ? 1 : 0)) % 6]); p.face3(cut(i, j), cut(i + 1, j), cut(i + 1, j + 1), [1, 0, 0]); p.face3(cut(i, j), cut(i + 1, j + 1), cut(i, j + 1), [1, 0, 0])
-}
-for (const [x, z, w, h, seed] of [[-.34, .05, .2, .2, 31], [.3, .07, .18, .16, 37], [.04, .1, .12, .09, 41], [-.46, -.14, .22, .34, 61], [.42, -.18, .2, .3, 67], [-.1, .14, .09, .06, 71]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
-}),
-capitan: shape((p) => {
-const jolt = (k) => Math.abs(Math.sin(k * 78.23) * 43758.5 % 1) - .5
-const xs = [-.38, -.29, -.19, -.08, .02, .1, .18, .28, .38], front = [-.06, .06, .15, .08, .14, .06, .17, .09, -.04], high = [.42, .72, 1.02, .9, 1.16, .96, 1.08, .74, .4]
-const lean = (i, t) => front[i] - t * t * .12
-const at = (i, j) => { const t = j / 6; return [xs[i] * (1 - t * t * .14) + jolt(i * 9 + j) * .06, -.08 + t * (high[i] + .08), lean(i, t) + (j && j < 6 ? jolt(i * 13 + j) * .09 : 0)] }
-const rear = (i, up) => [xs[i] * (up ? .8 : 1), up ? high[i] * .8 + jolt(i * 17) * .1 : -.08, up ? -.2 : -.28]
-const rock = [0xdcd6ca, 0xc2bbae, 0xd1cabd, 0xaba499, 0xe6e1d6]
-for (let i = 0; i < 8; i++) {
-for (let j = 0; j < 6; j++) { const out = [(xs[i] + xs[i + 1]) / 2, 0, 1]; p.paint(rock[(i * 3 + (j >> 1)) % 5]); p.face3(at(i, j), at(i + 1, j), at(i + 1, j + 1), out); p.paint(rock[(i * 3 + (j >> 1) + 1) % 5]); p.face3(at(i, j), at(i + 1, j + 1), at(i, j + 1), out) }
-p.paint(rock[(i + 2) % 5]); p.face3(at(i, 6), at(i + 1, 6), rear(i + 1, 1), [0, 1, .2]); p.face3(at(i, 6), rear(i + 1, 1), rear(i, 1), [0, 1, -.2])
-p.paint(rock[(i + 3) % 5]); p.face3(rear(i, 0), rear(i + 1, 0), rear(i + 1, 1), [0, 0, -1]); p.face3(rear(i, 0), rear(i + 1, 1), rear(i, 1), [0, 0, -1])
-}
-for (const [i, side] of [[0, -1], [8, 1]]) { p.paint(rock[1]); for (let j = 0; j < 6; j++) p.face3(at(i, j), at(i, j + 1), rear(i, 0), [side, 0, 0]); p.face3(at(i, 6), rear(i, 1), rear(i, 0), [side, .3, 0]) }
-for (const [x, y, z] of [[-.2, .9, -.08], [.03, 1.04, -.06], [.19, .95, -.09], [-.3, .24, .08], [.27, .34, .1]]) { p.paint(0x2f5a36); p.cone(x, y, z, .04, 0, .13, 5) }
-p.paint(0xf2fbff, 'glow'); for (let k = 0; k < 15; k++) { const y = .9 - k * .066; p.ball(-.04 + jolt(k) * .03, y, lean(3, (y + .08) / .98) + .045 + k * .004, .018 + k * .0017, .058, .016, 5, 3) }
-for (const [x, z, w, h, seed] of [[-.34, .1, .1, .34, 43], [.33, .1, .11, .26, 47], [-.17, .19, .075, .16, 51], [.14, .2, .09, .13, 53], [-.02, .2, .06, .06, 57]]) crag(p, x, z, w, h, seed, [0xaaa49a, 0x99938a, 0xb8b2a8])
 }),
 spray: shape((p) => { p.paint(0xeaf6fb, 'glow'); p.ball(0, .006, 0, .036, .02, .036, 6, 3); p.ball(.018, 0, .016, .022, .014, .018, 5, 3); p.ball(-.02, .002, -.014, .024, .014, .022, 5, 3) }),
 tsingy: shape((p) => {

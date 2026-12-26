@@ -1,4 +1,4 @@
-      :is(#research #tree button.node, button.row[data-act="produce"])[data-advised="true"]::after {
+      :is(#research #tree button.node, button.row[data-act="produce"], button.row[data-act="study"])[data-advised="true"]::after {
 content: "\2605";
 position: absolute;
 top: 4px;
@@ -15,4 +15,9 @@ color: #ffd76a;
 font-size: 12px;
 line-height: 1;
 pointer-events: none;
+}
+:is(#research #tree button.node, #side button.row[data-act="study"])[data-advised="true"]:not(.node)::after {
+right: auto;
+left: 4px;
+top: 2px;
 }

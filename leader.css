@@ -42,8 +42,8 @@ border: 0;
 border-radius: 0;
 box-shadow: none;
 background-position: left top;
--webkit-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 74%, #0000);
-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 74%, #0000);
+-webkit-mask-image: linear-gradient(90deg, #000 74%, #0000);
+mask-image: linear-gradient(90deg, #000 74%, #0000);
 }
 #leader .words {
 position: relative;
@@ -54,7 +54,7 @@ gap: var(--s3);
 #leader h2 {
 margin: 0;
 padding-right: 120px;
-font: 400 40px/1.1 var(--serif);
+font: 400 44px/1.1 var(--serif);
 color: #f4eddf;
 }
 #leader .mood {
@@ -80,14 +80,14 @@ background: #e0685c;
 #leader .ruler {
 margin: 0;
 color: #c9b797;
-font-size: 15px;
+font-size: 14px;
 line-height: 1.4;
 }
 #leader .said {
 margin: 0;
 padding: var(--s3) 0;
 border-block: 1px solid #c9a45c59;
-font: italic 400 20px/1.45 var(--serif);
+font: italic 400 18px/1.45 var(--serif);
 }
 #leader .deeds {
 display: flex;
@@ -177,7 +177,7 @@ color: #c4b59c;
 }
 #leader dd {
 margin: 0;
-font: 400 17px/1.4 var(--serif);
+font: 400 16px/1.4 var(--serif);
 }
 #nations-body article[data-nation] > .name {
 flex: 1;
@@ -218,7 +218,7 @@ mask-image: linear-gradient(#000 80%, #0000);
 }
 #leader h2 {
 padding: 0;
-font-size: 30px;
+font-size: 28px;
 text-align: center;
 }
 #leader .mood {
@@ -231,6 +231,12 @@ align-self: flex-start;
 #leader .ledger {
 flex: none;
 max-height: none;
+}
+}
+@media (min-width: 701px) {
+#leader-body {
+justify-content: space-between;
+padding-left: 0;
 }
 }
 @media (min-width: 701px) and (max-width: 1099px) {

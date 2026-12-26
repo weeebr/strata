@@ -327,7 +327,7 @@ display: flex;
 flex-direction: column;
 }
 .k-row > span > b {
-font: 400 17px/1.25 var(--serif);
+font: 400 16px/1.25 var(--serif);
 }
 .k-row > span > small {
 color: #c6b89f;
@@ -440,7 +440,7 @@ margin: 0;
 align-self: stretch;
 padding: 4px 0;
 border-block: 1px solid #c9a45c;
-font: 400 26px/1.2 var(--serif);
+font: 400 28px/1.2 var(--serif);
 letter-spacing: 0.04em;
 }
 .seat p {

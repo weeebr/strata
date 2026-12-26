@@ -51,6 +51,10 @@ if (met.length && !state.picks?.some((p) => p.kind === 'nation' && met.includes(
 const [first] = met, alone = met.length === 1, ruler = alone && leaderOf(first)
 found.push({ id: 3, face: `url(portrait-${state.nations[first].type}.webp)`, scene: `bg-nation-${state.nations[first].type}`, owner: first, symbol: 'capital', headline: ruler ? ruler.name : alone ? nationName(first) : `You met ${met.map((i) => nationName(i)).join(' and ')}`, sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? nationName(first) : '', time: alone ? 12000 : 6000, open: alone ? () => openLeader(first) : openNations, post: alone && state.nations[first].post === 0 && !state.nations[first].postNo ? { nation: first, label: `${state.nations[first].postKind > 1 ? 'Open an embassy' : 'Send a delegation'} (${state.nations[first].postPrice} gold)` } : null })
 }
+for (const [kind, , , text] of state.news) {
+const minor = kind === 8 && !before.news?.some((n) => n[3] === text) && state.cityStates?.find((c) => text.startsWith(`You met ${c.name}, `))
+if (minor) found.push({ id: 21, scene: `cs-${minor.type.toLowerCase()}`, owner: minor.seat, symbol: 'envoy', headline: minor.name, sentence: `A ${minor.type.toLowerCase()} city-state.${text.includes('Your first envoy') ? ' Your first envoy is there, free.' : ''}`, numbers: `1 envoy: ${minor.gives[0]}`, time: 6000, hex: minor.hex })
+}
 const marvel = state.news.find(([, , , text]) => text.startsWith('Your people found a natural wonder: '))
 if (marvel) {
 const [, hex, value] = marvel, { name, own, beside } = game.rules.naturalWonders[value]
@@ -77,7 +81,7 @@ if (asked) {
 endMoment()
 return present(found.find((m) => m.id === 16))
 }
-const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 1: 2, 3: 2, 4: 2, 6: 2, 10: 2, 12: 2, 15: 2, 17: 2, 18: 1, 19: 1, 2: 3, 7: 3 }
+const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 1: 2, 3: 2, 4: 2, 6: 2, 10: 2, 12: 2, 15: 2, 17: 2, 18: 1, 19: 1, 21: 2, 2: 3, 7: 3 }
 game.waiting = [...game.waiting, ...found.map((m) => ({ ...m, rank: rank[m.id], turn: state.turn }))].sort((a, b) => a.rank - b.rank)
 if (game.moment && game.waiting[0]?.picks && !game.moment.picks) endMoment()
 }

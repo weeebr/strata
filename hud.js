@@ -306,6 +306,7 @@ if (item.order !== undefined) free.push([item, x, y])
 else {
 const side = item.within && item.el.offsetWidth / 2 + 8
 put(item, item.within ? Math.min(Math.max(x, side), width - side) : x + item.dx, y)
+if (item.rises) item.el.style.visibility = y - item.el.offsetHeight - 28 < $('status').getBoundingClientRect().bottom ? 'hidden' : ''
 if (item.el.matches('.site.shown')) {
 const tip = item.el.querySelector('b'), half = tip.offsetWidth / 2 + 8
 Object.assign(tip.style, { translate: `${Math.round(Math.max(half - x, Math.min(0, width - half - x)))}px`, visibility: x > 0 && x < width ? '' : 'hidden' })
@@ -337,7 +338,7 @@ el.className = 'damage'
 el.innerHTML = fill(kind, { value })
 $('labels').append(el)
 const dx = other >= 0 ? game.world.place(hex)[0] >= game.world.place(other)[0] ? 44 : -44 : 0
-const item = { el, hex, up: .9, dx }
+const item = { el, hex, up: .9, dx, rises: true }
 floats.add(item)
 place()
 el.firstChild.animate(still.matches ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-28px)', opacity: 0 }], { duration: 1800, easing: 'ease-in' }).onfinish = () => {

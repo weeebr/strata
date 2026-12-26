@@ -117,7 +117,7 @@ font: 400 18px var(--serif);
 text-shadow: 0 1px 2px #000;
 }
 #pick-nation b {
-font: 400 21px var(--serif);
+font: 400 22px var(--serif);
 }
 #pick-nation > label > span > span { display: grid; min-width: 0; line-height: 1.15; }
 #pick-nation small { color: #c9b797; font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
@@ -151,7 +151,7 @@ top: 50%;
 translate: 0 -50%;
 max-width: min(320px, 36%);
 font-style: normal;
-font-size: 19px;
+font-size: 18px;
 line-height: 1.5;
 color: var(--text);
 pointer-events: none;
@@ -165,7 +165,7 @@ line-height: 1.4;
 #pick-nation em > span > strong {
 display: block;
 color: #e8c98a;
-font: 400 19px var(--serif);
+font: 400 18px var(--serif);
 }
 @media (max-width: 700px) {
 #pick-nation em > span {
@@ -184,7 +184,7 @@ display: block;
 margin-bottom: var(--s3);
 padding-bottom: var(--s2);
 border-bottom: 1px solid var(--edge);
-font: 400 60px/1.05 var(--serif);
+font: 400 56px/1.05 var(--serif);
 }
 #pick-nation > label:has(input[value="-1"]) {
 --nation: #6b5122;
@@ -345,7 +345,7 @@ font-size: 12px;
 line-height: 1.15;
 text-align: center;
 }
-#pick-nation small { font-size: 11px; text-align: center; }
+#pick-nation small { font-size: 12px; text-align: center; }
 #pick-nation > label::after {
 width: 28px;
 height: 28px;
@@ -369,21 +369,21 @@ max-width: none;
 max-height: none;
 overflow: visible;
 pointer-events: auto;
-font-size: 13px;
+font-size: 14px;
 line-height: 1.35;
 }
 #pick-nation > label:has(:checked) em::before {
 margin-bottom: 6px;
 padding-bottom: 4px;
-font-size: 26px;
+font-size: 28px;
 }
 #pick-nation em > span {
-font-size: 13px;
+font-size: 14px;
 line-height: 1.3;
 margin-bottom: 4px;
 }
 #pick-nation em > span > strong {
-font-size: 13px;
+font-size: 14px;
 }
 #new #pick-world {
 grid-template-columns: repeat(3, minmax(0, 1fr));

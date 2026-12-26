@@ -481,7 +481,7 @@ border-radius: 50%;
 background: var(--danger);
 color: var(--ivory);
 border: 1.5px solid var(--ivory);
-font: 700 11px/13px var(--sans);
+font: 700 12px/13px var(--sans);
 text-align: center;
 }
 #news:not(.open) li:not(:first-child, .more) {

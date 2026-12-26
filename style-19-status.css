@@ -257,7 +257,7 @@ gap: 0;
 margin: 0;
 }
 #side#side.city .pulse p > span {
-font: 400 17px/1.25 var(--serif);
+font: 400 16px/1.25 var(--serif);
 }
 #side#side.city .pulse p > small {
 color: #c6b89f;
@@ -402,7 +402,7 @@ font-size: var(--t1);
 min-height: 58px;
 }
 #side#side.city .head h2 {
-font-size: 24px;
+font-size: 22px;
 }
 #side#side.city .pop {
 width: 46px;

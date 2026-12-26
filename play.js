@@ -19,9 +19,9 @@ if (force === true && !game.state.ending) return say([verbs.end, 0, 0])
 if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('moment').querySelector('.picks button')?.focus()
 if (game.moment) endMoment()
 const step = pairWait() ?? nextStep()
-if (keyed && ['Skip turn', 'Fortify'].includes(step.label)) {
+if (keyed && ['Skip turn', 'Fortify', 'Sleep until moved'].includes(step.label)) {
 choose(step.sel, step.hex)
-return refuse(`Space skips this unit${step.label === 'Fortify' ? ', F fortifies it' : ''}.`)
+return refuse(`Space skips this unit${{ Fortify: ', F fortifies it', 'Sleep until moved': ', Z puts it to sleep' }[step.label] ?? ''}.`)
 }
 if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce]:not(:disabled)')?.focus()
 const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id

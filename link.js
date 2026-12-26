@@ -277,7 +277,7 @@ canvas.id = 'world'
 game.colours = colours
 game.queued.clear()
 Object.assign(game, { back: null, queuing: undefined, going: -1, worked: -1, routesAsked: 0, draft: undefined, armed: -1, aim: -1, route: [], chart: null })
-Object.assign(game, { tiles: [], sel: null, hover: -1, news: [], error: '', ended: !!state.ending, full: false, allNews: false, way: '', log: logged(state.run), passed: new Set(), due: 0, at: -1, near: [], warned: new Set(), told: new Set() })
+Object.assign(game, { tiles: [], sel: null, hover: -1, news: [], error: '', ended: !!state.ending, full: false, allNews: false, way: '', log: logged(state.run), passed: new Set(), due: 0, at: -1, near: [], warned: new Set(), told: new Set(), sued: [] })
 clearTimeout(game.glide)
 for (const { el } of labels.values()) el.remove()
 labels.clear()

@@ -37,17 +37,19 @@ g.summit = hexes.reduce((best, h) => Math.hypot(X[h] - g.x, Z[h] - g.z) < Math.h
 for (const h of hexes) groups.set(h, g)
 }
 }
-const flat = (g, x, z, y, reach, floor) => { const w = near01((reach - Math.hypot(x - g.x, z - g.z)) / .3); return y * (1 - w) + w * floor }
+const ridge = (f, o, x, z) => 1 - Math.abs(2 * noise(x * f + o, z * f) - 1)
+const warp = (x, z, by) => [x + (noise(x * 3.3 + 2, z * 3.3) - .5) * by, z + (noise(x * 3.3, z * 3.3 + 8) - .5) * by]
+const horn = (u, v, [cx, cz, wide, high, turn], sides = 3, sharp = 1.1) => high * near01(1 - Math.max(...Array.from({ length: sides }, (_, i) => (u - cx) * Math.cos(turn + i * 6.2832 / sides) + (v - cz) * Math.sin(turn + i * 6.2832 / sides))) / wide) ** sharp
+const gullies = (x, z, cx, cz, turns) => {
+const spur = Math.abs(Math.sin(Math.atan2(z - cz, x - cx) * turns + 1.6 * noise(x * 1.7, z * 1.7)))
+return (spur - .6) * .42 * near01((Math.hypot(x - cx, z - cz) - .08) / .25) + (near01((ridge(2.6, 5, x, z) - .5) * 2.4) - .5) * .26
+}
 const forms = {
 'Mount Everest': (g, x, z, y) => {
-const w = near01((1.35 - nearest(g, x, z)) / .4), ridge = (f, o) => 1 - Math.abs(2 * noise(x * f + o, z * f) - 1)
-const u = x + (noise(x * 3.3 + 2, z * 3.3) - .5) * .24, v = z + (noise(x * 3.3, z * 3.3 + 8) - .5) * .24
-const horn = (cx, cz, wide, high, turn) => high * near01(1 - Math.max(...[0, 1, 2].map((i) => (u - cx) * Math.cos(turn + i * 2.0944) + (v - cz) * Math.sin(turn + i * 2.0944))) / wide) ** 1.1
-const side = g.hexes.filter((h) => h !== g.summit).map((h, i) => horn(X[h], Z[h], .54, 1.08 - .14 * i, .5 + 1.8 * i))
-const rock = Math.max(horn(X[g.summit], Z[g.summit], .7, 1.56, 1.4), ...side), slope = near01(rock * 2.4) * (1 - .7 * near01((rock - 1.2) / .36))
-const dx = u - X[g.summit], dz = v - Z[g.summit], spur = Math.abs(Math.sin(Math.atan2(dz, dx) * 2.5 + 1.6 * noise(x * 1.7, z * 1.7))), sharp = (f, o) => near01((ridge(f, o) - .5) * 2.4) - .5
-const carve = (spur - .6) * .42 * near01((Math.hypot(dx, dz) - .08) / .25) + sharp(2.6, 5) * .26
-return y * (1 - w) + w * (.14 + rock + carve * slope)
+const w = near01((1.35 - nearest(g, x, z)) / .4), [u, v] = warp(x, z, .24), top = [X[g.summit], Z[g.summit]]
+const side = g.hexes.filter((h) => h !== g.summit).map((h, i) => horn(u, v, [X[h], Z[h], .54, 1.08 - .14 * i, .5 + 1.8 * i]))
+const rock = Math.max(horn(u, v, [...top, .7, 1.56, 1.4]), ...side), slope = near01(rock * 2.4) * (1 - .7 * near01((rock - 1.2) / .36))
+return y * (1 - w) + w * (.14 + rock + gullies(u, v, ...top, 2.5) * slope)
 },
 'Tsingy de Bemaraha': (g, x, z, y) => {
 const w = near01((1.3 - Math.hypot(x - g.x, z - g.z)) / .28), sharp = 1 - Math.abs(2 * noise(x * 6.3, z * 6.3) - 1), crest = .16 + .08 * cone(x - g.x, z - g.z, .9) + .08 * sharp * sharp
@@ -58,13 +60,32 @@ const dx = x - g.x, dz = z - g.z, r = Math.hypot(dx, dz), w = near01((1.1 - r) /
 const rise = .2 + Math.min(1.05 * near01((1.02 - r) / .82) ** 1.3, .82) - .2 * (1 - gully) * near01((r - .26) / .14) * near01((1 - r) / .3) - .2 * near01((.22 - r) / .07) + (noise(x * 7, z * 7) - .5) * .09
 return y * (1 - w) + w * rise
 },
-Matterhorn: (g, x, z, y) => flat(g, x, z, y, 1.15, Math.min(y, .36) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
-'Torres del Paine': (g, x, z, y) => flat(g, x, z, y, 1.25, Math.hypot((x - g.x) * .7, z - g.z - .66) + (noise(x * 5, z * 5) - .5) * .2 < .34 ? -.07 : Math.min(y, .4) * .6 + .1 + (noise(x * 6, z * 6) - .5) * .22),
-Yosemite: (g, x, z, y) => { const [u, v] = axial(g, x, z); return flat(g, x, z, y, 1.45, Math.abs(u + .08 * Math.sin(v * 5)) < .1 && Math.abs(v) < 1 ? -.07 : .09 + (noise(x * 6, z * 6) - .5) * .16 + Math.min(y, .4) * .3) },
+Matterhorn: (g, x, z, y) => {
+const w = near01((1.25 - Math.hypot(x - g.x, z - g.z)) / .35), [u, v] = warp(x, z, .07), main = [g.x - .02, g.z - .04, .66, 1.85, .76]
+const lean = horn(u, v, main, 4, 1.3), peak = horn(u - .1 * lean, v + .03 * lean, main, 4, 1.3), rock = Math.max(peak, horn(u, v, [g.x - .34, g.z + .18, .36, .78, 1.2]), horn(u, v, [g.x + .36, g.z + .1, .3, .62, .3]))
+return y * (1 - w) + w * (.12 + rock + gullies(u, v, g.x, g.z, 2) * .7 * near01(rock * 2.4) * (1 - near01((rock - 1.2) / .4)))
+},
+'Torres del Paine': (g, x, z, y) => {
+const w = near01((1.5 - nearest(g, x, z)) / .35), [u, v] = warp(x, z, .1), [along, across] = axial(g, u, v)
+const tower = (a, b, wide, high) => { const d = Math.hypot(along - a, (across - b) * .85); return high * near01((wide - d) / (wide * .5)) ** .6 * (1 - .2 * near01(d / wide)) }
+const spires = Math.max(tower(-.52, -.14, .24, 1.3), tower(-.02, -.3, .27, 1.75), tower(.5, -.1, .23, 1.45))
+const base = Math.max(horn(u, v, [g.x, g.z - .14, .95, .42, .3], 5, .9), ...g.hexes.map((h, i) => horn(u, v, [X[h] + (i ? .34 : -.34), Z[h] + .12, .42, .48, 1.3 + i])))
+if (Math.hypot((x - g.x) * .7, z - g.z - .66) + (noise(x * 5, z * 5) - .5) * .2 < .34) return -.07
+return y * (1 - w) + w * (.11 + Math.max(base + (ridge(4.2, 3, u, v) - .6) * .2 * near01(base * 3), spires + base * .2))
+},
+Yosemite: (g, x, z, y) => {
+const w = near01((1.5 - nearest(g, x, z)) / .35), [u, v] = warp(x, z, .1), [along, across] = axial(g, u, v)
+if (Math.abs(along + .08 * Math.sin(across * 5)) < .11 && Math.abs(across) < 1) return -.07
+const round = Math.hypot(along + .8, across + .12) / .62, dome = 1.34 * Math.sqrt(near01(1 - round * round)) * near01((.22 - across) / .14)
+const block = Math.max(Math.abs(along - .74) / .48, Math.abs(across + .1) / .52), wall = .98 * near01((1 - block) / .2) * (1 - .18 * near01((along - .5) / .6))
+const spires = Math.max(horn(u, v, [g.x - g.ax * .5, g.z - g.az * .5 + .52, .26, .5, .4]), horn(u, v, [g.x + g.ax * 1.2, g.z + g.az * 1.2 + .46, .3, .62, 1.6]))
+const rock = Math.max(dome, wall, spires)
+return y * (1 - w) + w * (.1 + rock + (ridge(5.1, 11, u, v) - .6) * .09 * near01(rock * 3) + (noise(x * 6, z * 6) - .5) * .05)
+},
 'Crater Lake': (g, x, z, y) => { const r = Math.hypot(x - g.x, z - g.z), w = near01((.6 - r) / .12); return y * (1 - w) - w * .55 + .5 * Math.exp(-(((r - .7) / .14) ** 2)) * (.7 + .6 * noise(x * 5, z * 5)) + near01((r - .7) / .1) * near01((1.3 - r) / .2) * Math.max(0, .1 - y) },
 'Great Barrier Reef': (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))) + (noise(x * 3.1, z * 3.1) - .5) * .7, w = near01((.62 - d) / .16); return y >= 0 ? y : y * (1 - w) - w * (.022 + .09 * noise(x * 6, z * 6) ** 2) },
 Pantanal: (g, x, z, y) => { const d = Math.min(nearest(g, x, z), ...g.lines.slice(0, g.hexes.length - 1).map((line) => off(x, z, line))), w = near01((.8 - d) / .2) * near01((noise(x * 3.9 + 3, z * 3.9) - .5) / .06); return y * (1 - w) - w * .06 },
-'Cliffs of Dover': (g, x, z, y) => { const w = near01((.9 - nearest(g, x, z)) / .08); return y * (1 - w) + w * Math.max(y, .57) },
+'Cliffs of Dover': (g, x, z, y) => { const w = near01((.92 - nearest(g, x, z) + (noise(x * 3.7, z * 3.7) - .5) * .3) / .08); return y * (1 - w) + w * Math.max(y, .55 + (noise(x * 5, z * 5 + 3) - .5) * .12) },
 Piopiotahi: (g, x, z, y) => {
 const d = Math.min(...g.lines.map((line) => off(x, z, line))) + (noise(x * 2.3, z * 2.3) - .5) * .18, open = near01((.4 - d) / .12), band = Math.max(0, 1 - Math.abs(d - .68) / .32) * near01((1.35 - nearest(g, x, z)) / .35)
 return y * (1 - open) - open * .2 + .46 * band * (1 - open)
@@ -85,7 +106,6 @@ if (n < 0 || !keep(n)) return
 const a = d * Math.PI / 3, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
 put(kind, x, z, size, Math.atan2(Math.cos(a), Math.sin(a)), { y: Math.max(-.02, kind === 'salt' ? heightOf(x, z) : -.02) })
 })
-if (g.name === 'Cliffs of Dover') return edges((n) => wet(n), .93, 'cliff', 1)
 if (g.name === 'Dead Sea') return edges((n) => !wet(n), .93, 'salt', 1)
 if (g.name === 'Piopiotahi') {
 if (!first) return
@@ -108,11 +128,10 @@ put('tsingy', g.x, g.z, .86, 0, { y: .1 })
 for (let k = 0; k < 150; k++) { const a = k * 2.4, d = .92 * Math.sqrt((k + .5) / 150), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d, y = heightOf(x, z); if (y > .03 && y < .3 && (d > .8 || gorge(g, x, z) > .6)) put('fir', x, z, .32 + .22 * roll(k, 87), k) }
 return
 }
-const peak = { Matterhorn: [['matterhorn', 0, 0]], 'Torres del Paine': [['torres', 0, -.12]], Yosemite: [['halfDome', -.62, -.1, -.6], ['capitan', .62, -.1]] }[g.name]
-if (peak) {
+if (['Matterhorn', 'Torres del Paine', 'Yosemite'].includes(g.name)) {
 if (!first) return
-for (const [kind, along, back, turn = 0] of peak) put(kind, g.x + g.ax * along, g.z + g.az * along + back, kind === 'matterhorn' || kind === 'torres' ? .82 : 1, turn)
-for (let k = 0; k < 40; k++) { const a = k * 2.4, d = .72 + .34 * roll(k, 85), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d; if (heightOf(x, z) > .02 && heightOf(x, z) < .3) put('fir', x, z, .4 + .25 * roll(k, 86), k) }
+if (g.name === 'Yosemite') for (let k = 0; k < 15; k++) { const x = g.x + g.ax * (.3 - k * .007) + (roll(k, 82) - .5) * .02, z = g.z + g.az * .3 + .02 + (roll(k, 83) - .5) * .02; put('spray', x, z, .7 + .5 * k / 15, 1.57, { y: Math.max(.02, .92 - k * .062) }) }
+for (let k = 0; k < 90; k++) { const c = g.hexes[k % g.hexes.length], a = k * 2.4, d = .5 + .4 * roll(k, 85), x = X[c] + Math.cos(a) * d, z = Z[c] + Math.sin(a) * d, y = heightOf(x, z); if (y > .02 && y < .3) put('fir', x, z, .34 + .26 * roll(k, 86), k) }
 return
 }
 if (g.name === 'Pantanal') for (let k = 0; k < 110; k++) {

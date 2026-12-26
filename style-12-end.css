@@ -182,14 +182,16 @@ margin-top: auto;
 }
 #nations[open],
 #log[open],
-#saves[open] {
+#saves[open],
+#fame[open] {
 background:
 linear-gradient(#120d09f2, #120d09d9 55%, #120d09b8),
 var(--painting, none) 60% center / cover, var(--painting-t, none) 60% center / cover;
 }
 #nations::backdrop,
 #log::backdrop,
-#saves::backdrop {
+#saves::backdrop,
+#fame::backdrop {
 background: transparent;
 }
 body.roll-open:not(#_)

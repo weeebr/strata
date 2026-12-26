@@ -5,6 +5,7 @@ import { $, game, idle, ownCities, ownUnits, selectedCity, selectedUnit, verbs }
 import { afloat } from './sea.js'
 import { errand, pending } from './panels.js'
 import { openEnd } from './screens.js'
+import { advice } from './sites.js'
 import { culture, fits, openGovernment, openResearch } from './tree.js'
 import { threatened, asks, drawMain, choose, order, gap } from './play.js'
 import { aimAt } from './aim.js'
@@ -57,6 +58,7 @@ if (unit.health < 100 && unit.canSleep) return { label: 'Rest until healed', sel
 if (afloat(unit.hex) && unit.canSleep) return { label: 'Sleep', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
 if (!afloat(unit.hex) && game.tiles[unit.hex]?.owner === 0) return { label: 'Fortify', sel, hex: unit.hex, run: () => say([verbs.fortify, unit.id, 0]) }
 }
+if (kind.name === 'Settler' && unit.canSleep && !advice(unit).length) return { label: 'Sleep until moved', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
 const other = waiting[(waiting.indexOf(unit) + 1) % waiting.length]
 if (other === unit) return { label: 'Skip turn', sel, hex: unit.hex, run: () => say([verbs.skip, unit.id, 0]) }
 return { label: 'Next unit', sel, hex: unit.hex, run: () => {

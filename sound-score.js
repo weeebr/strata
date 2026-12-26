@@ -114,7 +114,7 @@ timpani: 'r:14 @.6 D2~2 r:14 @.8 A2~2',
 
 export const moments = {
 moon: { length: 5, weight: 1.1, beat: .6, full: true, lead: 2, lines: { drum: '@.8 x', horns: '@.6 r D4 A4 G#4:3^', choir: '@.45 r D3+A3+D#4:5^', timpani: 'r:2 @.5 D2~3 @.8 D2' } },
-nuke: { length: 7, weight: 0.89, beat: .5, full: true, lines: { taiko: '@1 x:3 @.8 x', drum: '@1 x:3 x', brass: '@.9 D2+A2+D#3:8', boom: '@1 x:3 @.7 x', rumble: '@.9 x:4 x', tamtam: '@1 x', timpani: '@.8 D2~4 @1 D2', choir: 'r:4 @.55 D3+A3+D#4:6^', cellos: 'r:4 @.6 D2:3 C#2:5' } },
+nuke: { length: 7, weight: 0.85, beat: .5, full: true, lines: { taiko: '@1 x:3 @.8 x', drum: '@1 x:3 x', brass: '@.9 D2+A2+D#3:8', boom: '@1 x:3 @.7 x', rumble: '@.9 x:4 x', tamtam: '@1 x', timpani: '@.8 D2~4 @1 D2', choir: 'r:4 @.55 D3+A3+D#4:6^', cellos: 'r:4 @.6 D2:3 C#2:5' } },
 cap: { length: 2.6, weight: 1, beat: .5, lines: { brass: '@.65 D3+F3:1.5 C#3+E3:3', timpani: '@.6 D2 r:.5 A2:.5' } },
 army: { length: 2.4, weight: 1, beat: .4, lines: { horns: '@.65 A3:.5 A3:.5 D4:1.5 A3:2', snare: '@.5 x:.5 x:.25 x:.25 x x' } },
 lost: { length: 2.6, weight: 1, beat: .6, lines: { cellos: '@.65 D3:1 A#2:1 A2:2.5', drum: '@.45 r:2 x' } },
@@ -205,7 +205,7 @@ boost: { length: 1.2, weight: 1.15, beat: .18, lines: { harp: '@.65 A4 E5:4', fl
 { harp: '@.65 F#4 D5:4', flute: 'r @.55 D6:3.5', metal: 'r @.2 x' },
 ] },
 'space goal': { length: 1.8, weight: 1.05, beat: .3, lines: { harp: '%.3 @.5 D4 A4 D5 E5', flute: 'r @.45 A5:.5 E6:3', metal: 'r:.5 @.2 x' } },
-'space begun': { length: 5.6, weight: 1.1, beat: .45, full: true, lines: {
+'space begun': { length: 5.6, weight: 1.02, beat: .45, full: true, lines: {
 metal: '@.3 x x x x @.45 x',
 timpani: 'r:1 @.4 D2~3 @.75 D2 r A2',
 horns: 'r:4 @.65 D4 A4 @.8 D5:2 E5:3^',
@@ -244,10 +244,10 @@ fire: { length: 1.8, weight: 1.15, beat: .25, lines: { boom: '@.45 x r:2 @.25 x'
 'route cut': { length: 2.2, weight: 1.1, beat: .25, lines: { wood: '@.85 x:.5 x @.6 x:.5', leather: 'r:1 @.7 x:.4 x:.6', horns: 'r:2 @.55 D4:.5 G#3:3', harp: 'r:2 @.45 A4 D#4 A3:2', cellos: 'r:2 @.35 D3 G#2:3' } },
 marvel: { length: 4.2, weight: 1.05, beat: .42, lines: { harp: '%.3 @.45 D3 A3 E4 A4 D5 E5 A5 D6', flute: 'r:2 @.5 E5:1 A5:1 B5:1 A5:4', choir: 'r:1 @.35 D3+A3+E4:5^', violins: 'r:1 @.3 A5+E6:6^', metal: 'r:5 @.2 x' } },
 'work sphinx': { length: 2, weight: 2.74, beat: .28, lines: { metal: '@.45 x r @.4 x', wood: 'r:.5 @.45 x', reed: 'r:1.5 @.45 D4:.5 D#4:.5 F#4:.5 G4 F#4:2' } },
-'work border wall': { length: 1.6, weight: .95, beat: .24, lines: { drum: '@.6 x r @.5 x r @.7 x', wood: 'r:1 @.6 x r @.5 x', metal: 'r:4 @.3 x' } },
+'work border wall': { length: 1.6, weight: 1.34, beat: .24, lines: { drum: '@.6 x r @.5 x r @.7 x', wood: 'r:1 @.6 x r @.5 x', metal: 'r:4 @.3 x' } },
 'wonder late': { length: 7.4, weight: 0.68, beat: .46, full: true, from: 6, lines: { timpani: '@.7 D2~6 @1 D2:2', harp: '%.25 @.5 D4 A4 E5 A5 D5 A5 E6 A6', brass: 'r:2 @.6 D3+A3:2 E3+B3+G#4:2^ @.9 D2+A2+F#3+A3:6', horns: 'r:2 @.6 A4:2 B4:2 D4+A4:6^', violins: '@.35 A5:4 B5:2^ @.8 F#5+C#6+E6:6', choir: 'r:4 @.45 D3+B3+G#4:2^ @.9 D3+A3+F#4+E5:6', cellos: '@.4 D2+A2:4 E2+B2:2 @.8 D2+A2+F#3:6', cymbal: 'r:6 @.8 x', tamtam: 'r:6 @.5 x' } },
 deed: { length: 1.8, weight: 1.2, beat: .26, lines: { drum: '@.45 x r:.5 @.35 x', horns: 'r:.5 @.4 A3:.5 D4:.5 D#4:3', cellos: 'r:.5 @.3 D3+A3:4' } },
-stuck: { length: 1.2, weight: 1.51, beat: .25, lines: { wood: '@.55 x r @.4 x', reed: 'r:.5 @.35 F4:.5 D4:2' } },
+stuck: { length: 1.2, weight: 2.39, beat: .25, lines: { wood: '@.55 x r @.4 x', reed: 'r:.5 @.35 F4:.5 D4:2' } },
 promoted: { length: 2.2, weight: 1.15, beat: .2, lines: { metal: '@.5 x r:2 @.4 x', drum: '@.5 x:.5 x:.5 x', trumpets: 'r:1.5 @.55 D4:.5 F#4:.5 A4:.5 D5:3', horns: 'r:3 @.4 D4+F#4:3' } },
 'route ended': { length: 1.4, weight: 1, beat: .3, lines: { wood: '@.4 x', harp: '@.45 A4 F#4 D4:2', cellos: '@.3 D3:3' } },
 friendship: { length: 2.8, weight: 1.1, beat: .3, lines: { harp: '%.4 @.5 D3 A3 D4 F#4 A4 D5', flute: 'r:1 @.45 F#5:1 A5:1 B5:1 A5:4', violins: 'r:2 @.3 F#4+A4:2 G4+B4:2 F#4+A4:4^', horns: 'r:2 @.3 D4:6' } },

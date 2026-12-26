@@ -463,7 +463,7 @@ const tight = matchMedia('(max-width: 700px), (max-height: 500px)')
 export const newsFolded = () => tight.matches && !game.allNews && !game.error && !!game.sel && !$('side').hidden && (game.sel.kind !== 'unit' || performance.now() > game.newsUntil || innerHeight <= 500 && $('legend').checkVisibility())
 
 export const drawNews = () => {
-const offers = game.state.ending ? [] : game.state.nations.flatMap((n, i) => n.offered && n.alive ? [[19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'offers', 'offer')} peace.`]] : [])
+const offers = game.state.ending ? [] : game.state.nations.flatMap((n, i) => (game.sued[i] = n.offered && n.alive ? game.sued[i] ?? game.state.turn : undefined) === game.state.turn ? [[19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'offers', 'offer')} peace.`]] : [])
 if (!game.state.ending) game.state.nations.forEach((n, i) => {
 if (i && n.study >= 0 && !game.state.beyond) offers.unshift([19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'wins', 'win')} by ${game.rules.techs.find((t) => t.victory).name} in ${inTurns(n.study)}: take ${game.state.cities.find((c) => c.hex === n.studyAt)?.name ?? game.rules.nations[n.type].cities[0]} to stop it.`])
 })

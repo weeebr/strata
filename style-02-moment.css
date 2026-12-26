@@ -209,6 +209,15 @@ flex-direction: column;
 justify-content: flex-start;
 background: none;
 }
+#menu > button[aria-pressed] {
+border-color: transparent;
+box-shadow: none;
+}
+#menu > button[aria-pressed="true"]::after {
+content: "\2714";
+margin-left: auto;
+color: #e9c35b;
+}
 #menu button:hover {
 background: var(--fill);
 }
