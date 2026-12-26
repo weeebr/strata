@@ -60,7 +60,7 @@ export const minorTerms = (minor) => `You lose your envoys there.${minor.led > 0
 export const warReasons = (n) => {
 const list = [...game.state.nations[n]?.casus ?? []].sort((a, b) => b[5] - a[5] || a[2] - b[2])
 if (!list.length) return ''
-return fill('war-reasons', { rows: list.map(([code, name, held, others, text, open], i) => fill('war-reason', { code, name, held, others, text, off: open ? i ? '' : ' checked' : ' disabled' })).join(''), them: nationName(n) })
+return fill('war-reasons', { rows: list.map(([code, name, held, others, text, open], i) => open ? fill('war-reason', { code, name, held, others, text, off: i ? '' : ' checked' }) : fill('war-shut', { name, text })).join(''), them: nationName(n) })
 }
 export const warPick = () => +($('confirm-more').querySelector('input:checked')?.value ?? 0)
 export const warQuestion = (n) => minorOf(n) ? `Declare war on the city-state ${minorOf(n).name}? ${minorTerms(minorOf(n))}` : `Declare war on ${nationName(n)}${leaderOf(n) ? `, ruled by ${leaderOf(n).name}` : ''}?`

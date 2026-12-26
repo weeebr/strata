@@ -294,7 +294,7 @@ disembark: { length: 2.2, weight: 1.22, beat: .28, lines: { wood: '@.8 x:1.5 @.5
 { timpani: '@.22 D2', harp: 'r:.5 @.2 D5:2' },
 { timpani: '@.18 A2', harp: 'r:.5 @.22 E4:2' },
 ] },
-'your turn': { length: 1.6, weight: 1, beat: .35, lines: { horns: '@.5 A3 D4:2.5', harp: 'r @.55 D4:.3 A4' }, else: [
+'your turn': { length: 1.6, weight: 1.8, beat: .35, lines: { horns: '@.5 A3 D4:2.5', harp: 'r @.55 D4:.3 A4' }, else: [
 { harp: '%.3 @.5 D4 F#4 A4:2' },
 { cellos: '@.4 A2 D3:2.5', harp: 'r @.35 F#4' },
 { harp: '%.3 @.45 A4 E4 D4:2' },

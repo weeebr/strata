@@ -3,7 +3,8 @@ import { bad, fill, game, icon, paint } from './page.js'
 const routine = [0, 1, 3, 21, 24, 28, 30]
 const most = 6
 
-const rail = document.createElement('nav')
+const rail = document.createElement('div')
+rail.role = 'group'
 rail.id = 'kept'
 rail.ariaLabel = 'Kept notices'
 rail.hidden = true

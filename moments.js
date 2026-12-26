@@ -196,7 +196,7 @@ const picks = at < 0 ? '' : state.picks[at].options.map((o, option) => o.name ? 
 if (old && town) found.push(taken ? {
 id: 8, stage: old.original, stays: true, picks, scene: 'm-city-taken', owner: old.owner, symbol: old.original ? 'capital' : 'city', hex,
 headline: old.original ? `${town.name} has fallen to you` : `${town.name} is yours`,
-sentence: old.owner > state.nations.length ? 'The city-state is yours now.' : old.original ? `The heart of ${nationName(old.owner)} is in your hands.` : `Taken from ${nationName(old.owner)}.`,
+sentence: old.owner > state.nations.length ? 'The city-state is yours now.' : old.original ? `The heart of ${nationName(old.founder)} is in your hands.` : `Taken from ${nationName(old.owner)}.`,
 numbers: old.original ? `${capitalsHeld(0)} of ${state.nations.length} capitals` : [town.people === 1 ? '1 citizen' : `${town.people} citizens`, gain > 0 && `+${gain} points`].filter(Boolean).join(' \u00b7 '),
 time: old.original ? 8000 : 6000,
 } : { id: 8, stage: old.original, stays: true, scene: old.original ? 'm-capital-lost' : 'm-city-lost', owner: town.owner, symbol: 'city', hex, headline: `${old.name} has fallen to ${nationName(town.owner)}`, sentence: seat ? `${seat.name} is your capital now.` : '', numbers: gain < 0 ? `${-gain} points lost` : '', time: 6000 })

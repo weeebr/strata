@@ -439,6 +439,7 @@ let t = Math.max(now, after, past.length ? past.at(-1) + (big ? length * .8 : Ma
 if (!closing && (big || notice)) t = Math.max(t, noticeAt, big ? bigAt : 0)
 if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : name === 'discovery' || name === 'civic' ? 9 : 5.5 : notice ? 5.5 : .7) || past.length > (big ? 0 : 4) || ending && big)) return
 past.push(t)
+if (name === 'your turn') duck(t)
 noticeAt = big ? bigAt = t + Math.min(length * .75, 5) : notice ? t + Math.min(length * .7, 1.1) : noticeAt
 if (big) [deep, duckedUntil] = [!!full || deep && duckedUntil > now, Math.max(duckedUntil, t + lead + length)]
 if (closing) {
