@@ -1,4 +1,4 @@
-import { atWar, minorOf, water } from './page.js'
+import { atWar, minorOf, stat, water } from './page.js'
 import { neighbours } from './play.js'
 import { openPedia } from './pedia.js'
 import { ruleNames, rulePages } from './pedia-rules.js'
@@ -42,7 +42,7 @@ b.empirePercent?.map((v, i) => v ? `+${v}% ${yieldNames[i]} in all your cities` 
 ].filter(Boolean).join('; ')
 
 export const role = (u, spearEdge) => ({
-civil: u.name === 'Settler' ? 'Founds a city. Costs the city 1 citizen.' : 'Improves your tiles.',
+civil: u.text ?? (u.name === 'Settler' ? 'Founds a city. Costs the city 1 citizen.' : 'Improves your tiles.'),
 scout: 'Sees far. Walks past enemy soldiers.',
 melee: 'Front line: takes ground and cities.',
 spear: `+${spearEdge} strength against mounted.`,
@@ -209,7 +209,7 @@ return { title: x.name, lines: [line('The first nation to learn it wins the game
 const gives = techRows(x.name, spearEdge), after = rules.techs.filter((n) => n.needs.includes(x.name)).map((n) => n.name)
 const [have, need, done] = s.eurekas?.[t] ?? [], deed = x.eureka?.deed
 const eureka = done ? [line(`Eureka earned: ${deed}`)] : need && !s.techs.includes(t) ? [line(`Eureka: ${deed}${need > 1 ? ` (${have} of ${need})` : ''}, gives ${rules.tuning.boostPercent + (rules.nations[s.nations[0].type].boost ?? 0) + (s.nations[0].age > 0 && s.nations[0].vows >> 1 & 1 ? 10 : 0)}% at once`)] : []
-return { title: x.name, lines: [advised(s.advice?.tech, t), line(when), ...eureka, gives || line('Gives nothing by itself')], more: after.length ? ['Opens the way to ' + after.join(', ')] : [] }
+return { title: x.name, lines: [advised(s.advice?.tech, t), gives || line('Gives nothing by itself'), line(when), ...eureka], more: after.length ? ['Opens the way to ' + after.join(', ')] : [] }
 }
 
 const item = (i) => {
@@ -218,12 +218,12 @@ const option = c && c.options?.find(([n]) => n === i)
 const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
 if (i >= 100) {
 const b = rules.buildings[i - 100]
-return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), time, line(perks(b, rules.tuning))], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
+return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), line(perks(b, rules.tuning)), time], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
 }
 const u = rules.units[i]
-const facts = u.strength ? `Strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves` : `${u.move} moves`
+const facts = `${u.strength ? `${stat('strength', 'Strength')} ${u.strength}\u2003` : ''}${u.ranged ? `${stat('ranged', 'Ranged strength')} ${u.ranged}\u2003` : ''}${stat('moves', 'Moves')} ${u.move}`
 const next = rules.units.find((x) => x.nation === mine() && x.replaces === u.upgrade)?.name ?? u.upgrade
-return { title: u.name, lines: [advised(c && state().advice?.works[c.id], i), time, line(role(u, spearEdge)), line(facts)], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && `Needs ${u.resource}`] }
+return { title: u.name, lines: [advised(c && state().advice?.works[c.id], i), line(role(u, spearEdge)), line(facts), time], more: [next && `Upgrades to ${next} (${rules.units.find((x) => x.name === next).tech})`, u.replaces && `Only ${u.nation}: replaces the ${u.replaces}`, u.resource && `Needs ${u.resource}`] }
 }
 
 const nation = (type) => {

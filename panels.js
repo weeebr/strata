@@ -1,4 +1,4 @@
-import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon } from './page.js'
+import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, stat, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon } from './page.js'
 import { routePanel } from './routes.js'
 import { drawDeal } from './deal.js'
 import { askedHead, askedText } from './emergency.js'
@@ -97,9 +97,9 @@ const kind = game.rules.units[u.type]
 const key = `u${u.id}`, renames = u.owner === 0 && u.level > 0 && !game.state.ending
 const head = panelHead(u.owner, unitIcon(kind), kind.name, u.title ? fill('rename-kind', { name: kind.name }) : '', renames && game.renaming !== key ? fill('rename-pencil', { key }) : '', renames && game.renaming === key ? fill('rename-field', { key, name: unitName(u) }) : unitName(u))
 const facts = [['Health', u.health + '\u2009/\u2009100']]
-if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${u.move ?? kind.move}`])
-if (kind.strength) facts.push(['Strength', kind.strength])
-if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range || kind.volley}`])
+if (u.owner === 0) facts.unshift([stat('moves', 'Moves'), `${u.moves}\u2009/\u2009${u.move ?? kind.move}`])
+if (kind.strength) facts.push([stat('strength', 'Strength'), kind.strength])
+if (kind.ranged) facts.push([stat('ranged', 'Ranged strength'), `${kind.ranged}, range ${kind.range || kind.volley}`])
 if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
 if (u.owner === 0 && ['Builder', 'Military Engineer'].includes(kind.name)) facts.push(['Jobs left', u.charges])
 if (u.owner === 0 && u.lent) facts.push(['On loan', u.lent === 1 ? '1 more turn' : `${u.lent} more turns`])
@@ -154,7 +154,7 @@ const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to at
 const tip = narrow.matches && kind.name === 'Settler' && advice(u).find((s) => s.hex === game.advice)
 const hint = tip ? `${tip.words}.${tip.hex === u.hex ? '' : ' Tap it again to go there.'}` : u.held ? `${u.held}. ${u.targets?.length ? word : 'It can move again next turn.'}` : u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped && u.noExplore ? u.noExplore : stopped || word
 const boat = kind.range || ['civil', 'air'].includes(kind.class) ? 'At sea. Cannot fight, and is weak against fire from land.' : `At sea. It can attack an enemy on the shore beside it at -${game.rules.tuning.seaAttack}, and is weak against fire from land.`
-const text = {
+const text = kind.support && state !== 'travel' ? kind.text : {
 can: afloat(u.hex) && !u.targets?.length ? boat : hint,
 half: afloat(u.hex) && !u.targets?.length ? boat : hint,
 done: afloat(u.hex) && !u.targets?.length ? boat : u.moves ? 'Skipped, but it can still be moved.' : '',
@@ -277,7 +277,7 @@ return parts.join(', ')
 
 export const cityPanel = (c) => {
 const signed = (v) => v > 0 ? `+${v}` : `${v}`
-const facts = [...(c.owner === 0 ? [] : [['Citizens', c.people]]), ['Defence', c.power]]
+const facts = [...(c.owner === 0 ? [] : [['Citizens', c.people]]), [stat('strength', 'Defence'), c.power]]
 if (c.owner !== 0 || c.health < game.rules.tuning.cityHealth) facts.push(['Health', `${c.health}\u2009/\u2009${game.rules.tuning.cityHealth}`])
 if (c.wallMax) facts.push([c.urban ? 'Urban Defences' : 'Walls', `${c.wall}\u2009/\u2009${c.wallMax}`])
 if (c.owner !== 0) return fill('city-other', { head: panelHead(c.owner, 'city', c.name), nation: nationName(c.owner), facts: factLine(facts) + (game.state.nations[c.owner]?.alive && !game.pair && !game.state.ending ? fill('deal-open', { nation: c.owner, label: game.state.nations[c.owner].war ? game.state.nations[c.owner].offered ? 'Accept peace' : 'Offer peace' : 'Make a deal' }) : '') })
@@ -475,7 +475,7 @@ if (!game.state.ending) game.state.nations.forEach((n, i) => {
 if (i && n.study >= 0 && !game.state.beyond) offers.unshift([19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'wins', 'win')} by ${game.rules.techs.find((t) => t.victory).name} in ${inTurns(n.study)}: take ${game.state.cities.find((c) => c.hex === n.studyAt)?.name ?? game.rules.nations[n.type].cities[0]} to stop it.`])
 })
 const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => (b[4] === 'nuke') - (a[4] === 'nuke') || bad(b) - bad(a))]
-const list = sorted.map((entry) => fill(entry[1] === -1 ? 'news-line-off' : 'news-line', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: entry[4] === 'gold' ? 'spend' : { 17: 'deeds', 19: 'nations' }[entry[0]] ?? 'news', hex: entry[1], text: entry[3] }))
+const list = sorted.map((entry) => fill(entry[1] === -1 && ![17, 19].includes(entry[0]) && !(entry[5] > 0) && !(entry[6] > 0) ? 'news-line-off' : 'news-line', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: entry[4] === 'gold' ? 'spend' : { 17: 'deeds', 19: 'nations' }[entry[0]] ?? (entry[1] === -1 && (entry[5] > 0 || entry[6] > 0) ? 'nations' : 'news'), hex: entry[1], text: entry[3] }))
 const top = sorted[0]?.[3] ?? '', count = list.length
 if (top !== game.newsTop) {
 game.newsTop = top

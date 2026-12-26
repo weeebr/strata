@@ -1,5 +1,6 @@
 export const templatesMap = {
 'icon': `<svg class="icon"><use href="#i-{name}"/></svg>`,
+'stat-icon': `<svg class="icon" role="img" aria-label="{name}"><use href="#i-{key}"/></svg>`,
 'meter': `<i class="meter{full}"><i style="width:{share}%"></i></i>`,
 'fact': `<span><i>{name}</i> {value}</span>`,
 'facts': `<div class="facts">{list}</div>`,

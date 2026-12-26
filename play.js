@@ -25,8 +25,8 @@ return refuse('Space skips this unit, Z puts it to sleep.')
 }
 if (step.label === 'Unit needs orders' && step.sel.id === selectedUnit()?.id) {
 step.run()
-const guard = ['civil', 'air'].includes(game.rules.units[step.sel.type].class) ? '' : ', F fortifies'
-game.error = fine.matches ? `Right-click a tile to move, or give an order: Space skips${guard}.` : 'Tap a tile to move, or give an order: Skip turn or Sleep.'
+const guard = ['civil', 'air'].includes(game.rules.units[step.sel.type].class) ? '' : ', F to fortify'
+game.error = fine.matches ? `Right-click a tile to move, or give an order. Press Space to skip${guard}.` : 'Tap a tile to move, or give an order: Skip turn or Sleep.'
 drawNews()
 for (const button of $('side').querySelectorAll('.orders button')) button.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 450, iterations: 2 })
 return
@@ -102,6 +102,7 @@ const counted = count ? fill('main-count', { label, count }) : label
 const html = wait?.next ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : rush ? fill('main-next', { label, next: `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
 if ($('main').shown !== html) game.since = performance.now()
 $('main').classList.toggle('long', /\S{10}/.test(label))
+$('main').classList.toggle('turn-end', label === 'End turn')
 paint($('main'), html)
 const still = label === 'End turn' && !game.state.ending && !hasEnded(0) ? ownUnits().filter((u) => idle(u) && !useless(u)).length : 0
 $('still').hidden = !still

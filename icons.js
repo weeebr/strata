@@ -133,6 +133,8 @@ d="M7.500 5.2C13 2.2 20.5 4.500 21.500 14c-2.500-4-5-6-7.900-6.400z"
 <path d="M7.500 13.600l6-3.500 2.9 5-6 3.500" />
 <path fill="currentColor" fill-opacity=".3" d="M13.5 10.100l4.900-7.100 3.1 5.4-5.1 6.700z" />
 </symbol>
+<symbol id="i-strength" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M12 2.5l8.500 3v6c0 5-3.500 8.500-8.500 10-5-1.500-8.500-5-8.500-10v-6z" /><path d="M12 7v9M8.500 10.500h7" /></symbol>
+<symbol id="i-moves" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M7 2.500h7v10l5.500 3c1.500.8 2 2 2 3.500v1.500H7z" /><path d="M7 17h14.500M10 6h4M10 9.500h4" /></symbol>
 <symbol id="i-melee" viewBox="0 0 24 24">
 <path
 fill="currentColor"

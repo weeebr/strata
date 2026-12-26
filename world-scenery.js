@@ -244,10 +244,10 @@ if (work === 'Airstrip') put('airstrip', X[h], Z[h], 1.5, heading)
 if (work === 'Missile Silo') put('missileSilo', X[h], Z[h], 1.5, heading, { tint: ink(t.owner) })
 if (['Nubian Pyramid', 'Château', 'Hacienda'].includes(work)) { put({ 'Nubian Pyramid': 'nubianPyramid', 'Château': 'chateau', Hacienda: 'hacienda' }[work], X[h], Z[h], 1.5, 0, { tint: ink(t.owner) }) }
 if (work === 'Sphinx') { put('sphinx', X[h], Z[h], 1.25, -Math.PI / 2 + .35); for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 51, .65); if (Math.hypot(x - X[h], z - Z[h]) > .42) put('rock', x, z, .5, i) } }
-if (work === 'Nubian Pyramid') put('sphinx', X[h], Z[h], 1, 0)
+if (work === 'Nubian Pyramid') put('nubianPyramid', X[h], Z[h], 1.45, 0)
 if (work === 'Château') put('hall', X[h], Z[h], 1, 0)
 if (workModels[work]) put(workModels[work][0], X[h], Z[h], workModels[work][1], 0)
-if (work === 'Ziggurat') put('stepTemple', X[h], Z[h], 1.5, 0)
+if (work === 'Ziggurat') put('stepTemple', X[h], Z[h], 2.2, 0)
 if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
 if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)
 if (work === 'Border Wall') { const rim = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].owner !== t.owner ? d : -1).filter((d) => d >= 0); for (const d of rim.length ? rim : [1]) { const a = d * Math.PI / 3; put('borderWall', X[h] + Math.cos(a) * .8, Z[h] + Math.sin(a) * .8, 1.05, -a + Math.PI / 2, { tint: ink(t.owner) }) } }

@@ -61,7 +61,7 @@ n.post < n.postKind && !s.ending ? act('delegate', n.postKind > 1 ? 'Open an emb
 !s.ending && !game.pair ? act('deal', n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal', n.war ? 'Opens the table with peace on it.' : 'Trade gold, resources and agreements.') : '',
 n.canAsk ? act('plead', 'Ask not to settle near', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
 n.canAskArms ? act('muster', 'Ask to move their army away', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
-!n.war && n.canDenounce ? act('denounce', 'Denounce', `Ends friendship. Five turns later a war costs you less${n.cause ? ` and can be a ${n.cause}` : ''}.`) : '',
+!n.war && n.canDenounce ? act('denounce', 'Denounce', `${n.friend ? 'Ends friendship. ' : ''}Five turns later a war costs you less${n.cause ? ` and can be a ${n.cause}` : ''}.`) : '',
 n.war && game.pair
 ? act('peace', n.offered ? 'Accept peace' : n.asked ? 'Peace offered' : 'Offer peace', n.canPeace ? 'The fighting ends for both.' : n.asked ? 'Waiting for their answer.' : 'They will not talk about peace yet.', !n.canPeace, ' act')
 : !n.war && act('war', 'Declare war', n.canWar ? warTerms(n.warKind) : whyNoWar(i), !n.canWar, ' war'),

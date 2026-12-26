@@ -57,7 +57,12 @@ if (restarted || elsewhere) await catchUp()
 setTimeout(beat, link.pending.size || !$('link').hidden || game.following || game.pair ? 1000 : 3000)
 }
 
-const seats = (state) => Array.from({ length: 22 }, (_, i) => Number.parseInt((minorColours[state.cityStates?.find((c) => c.seat === state.nations.length + 1 + i)?.type] ?? '#8d877a').slice(1), 16))
+const seats = (state) => Array.from({ length: 22 }, (_, i) => {
+const own = state.cityStates?.find((c) => c.seat === state.nations.length + 1 + i), base = Number.parseInt((minorColours[own?.type] ?? '#8d877a').slice(1), 16)
+if (!own) return base
+const [to, share] = [[255, .28], [0, .3], [255, .55], [0, .52]][state.cityStates.filter((c) => c.type === own.type && c.seat < own.seat).length % 4]
+return [16, 8, 0].reduce((mixed, bit) => mixed | Math.round((base >> bit & 255) * (1 - share) + to * share) << bit, 0)
+})
 
 export const receive = (state) => {
 const before = game.state

@@ -124,6 +124,7 @@ m.paint(0x9cc4d8, 'metal').box([0, .76, .955], .62, .16, .02, .004)
 m.at([0, .86, -.42], { rx: -.38 }, () => {
 m.paint(khaki, 'metal').box([0, -.14, 0], .76, .38, 1.15, .04)
 m.paint(0x0f1012, 'matte'); for (let i = -2; i <= 2; i++) for (const y of [-.02, .13]) m.tube([[i * .13, y, .56, .052], [i * .13, y, .59, .052]], { sides: 8 })
+for (let i = -2; i <= 2; i += 2) for (const y of [-.02, .13]) { m.paint(0xe4ddcc, 'metal').tube([[i * .13, y, .58, .048], [i * .13, y, .74, .048]], { sides: 8 }); m.paint(0xc0362c, 'metal').tube([[i * .13, y, .74, .048], [i * .13, y, .88, .004]], { sides: 8 }) }
 m.paint(0xffffff, 'owner'); for (const x of [-.39, .39]) m.box([x, -.06, -.1], .02, .2, .5, .006)
 })
 }

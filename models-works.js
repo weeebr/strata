@@ -133,6 +133,14 @@ p.paint(stone, 'stone'); p.box(0, y, z, w, .044, w * .72); p.paint(i % 2 ? 0x6f9
 p.paint(i % 2 ? 0xc9b257 : 0x4f8a3d); for (let k = 0; k < 6 - i; k++) p.ball(-w / 2 + .03 + k * (w - .06) / Math.max(1, 5 - i), y + .056, z + w * .29, .014, .012, .012, 5, 3)
 }
 }),
+nubianPyramid: shape((p) => {
+for (const [x, z, r, high] of [[-.075, -.045, .1, .27], [.095, -.01, .08, .21], [-.01, .1, .062, .16]]) {
+p.paint(0xc98f55, 'stone'); p.box(x, -.04, z, r * 1.6, .052, r * 1.6)
+p.paint(0xd9a564, 'stone'); p.cone(x, .01, z, r, r * .1, high, 4)
+p.paint(0xb4713f, 'stone'); p.cone(x, .01 + high, z, r * .11, .001, .024, 4)
+p.paint(0xe6c185, 'stone'); p.box(x, 0, z + r * .78, r * .6, r * .62, r * .42); p.paint(dark); p.box(x, 0, z + r, r * .2, r * .36, .004)
+}
+}),
 stepwell: shape((p) => {
 p.paint(0x2f6f9a, 'glow'); p.box(0, -.01, 0, .1, .016, .1)
 for (let i = 0; i < 3; i++) {

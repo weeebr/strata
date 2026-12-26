@@ -316,3 +316,8 @@ inset: 0;
 background-position: 50% 30%;
 background-size: cover;
 }
+:is(.facts, #tip p, .figures small, .ledger-head, dd) [role="img"] {
+width: 16px;
+height: 16px;
+vertical-align: -3px;
+}

@@ -485,3 +485,6 @@ margin: 0;
 @media (max-height: 500px) {
 #news#news { max-height: calc(100dvh - var(--top) - 112px); }
 }
+#stats .due {
+white-space: nowrap;
+}

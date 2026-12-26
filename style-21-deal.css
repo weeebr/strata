@@ -338,3 +338,8 @@ body.deal-open #leader > .square { display: none; }
 #deal .put > .nothing { font: italic 14px var(--serif); }
 }
 @media (min-width: 701px) and (max-height: 680px) { #deal .have { grid-template-columns: repeat(4, minmax(0, 132px)); } }
+@media (min-width: 701px) and (max-width: 959px) {
+#deal::backdrop {
+background: #0b0806f5;
+}
+}

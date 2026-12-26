@@ -66,7 +66,7 @@ const study = s.studies.find(([t]) => t === s.research)
 const left = s.turns - s.turn
 const c = culture()
 const own = s.nations[0].age, age = game.rules.tuning.ageTurns && s.turn > game.rules.tuning.ageTurns && own !== undefined ? fill('age-mark', { age: ['dark', 'normal', 'golden', 'heroic'][own + 1], name: ['Dark Age', 'Normal Age', 'Golden Age', 'Heroic Age'][own + 1] }) : ''
-const civic = c && (c.current >= 0 ? `${game.rules.civics[c.current].name}${c.open.find(([id]) => id === c.current)?.[3] > 0 ? `: ${inTurns(c.open.find(([id]) => id === c.current)[3])}` : ''}` : c.open.length ? 'Choose civic' : 'All civics known')
+const civic = c && (c.current >= 0 ? `${game.rules.civics[c.current].name}${c.open.find(([id]) => id === c.current)?.[3] > 0 ? `: <span class="due">${inTurns(c.open.find(([id]) => id === c.current)[3])}</span>` : ''}` : c.open.length ? 'Choose civic' : 'All civics known')
 paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: s.beyond || !(s.ways & 4) ? fill('turn-on', { turn: s.turn, age }) : left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), dry: s.gold + s.income < 0 ? ' bad-text' : '', goldTitle: s.gold + s.income < 0 ? 'Your treasury runs dry. Once you owe 10 gold, a soldier outside your cities leaves for every 10 gold.' : 'gold: income and upkeep', gold: narrow.matches && s.gold >= 10000 ? `${Math.floor(s.gold / 1000)}k` : s.gold, income: narrow.matches && s.gold >= 10000 ? '' : `${s.income < 0 ? '' : '+'}${s.income}` }))
 const { near, mine } = standings()
 const wars = [...s.nations.filter((n) => n.alive), ...s.cityStates ?? []].filter((n) => n.war).length
@@ -113,7 +113,7 @@ return orders.join('') || fill('small', { text: game.state.devices.some(Boolean)
 
 export const inSight = (hex) => {
 const [x, y, depth] = game.world.place(hex)
-return depth > 0 && $('map').contains(document.elementFromPoint(x, y))
+return depth > 0 && Number.isFinite(x + y) && $('map').contains(document.elementFromPoint(x, y))
 }
 
 export const drawSide = () => {

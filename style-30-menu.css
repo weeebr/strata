@@ -197,3 +197,13 @@ background: var(--fill);
 justify-content: center;
 }
 }
+@media (min-width: 701px) and (max-width: 959px) {
+#keys .keysets {
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: var(--s2);
+}
+#keys dl {
+grid-template-columns: minmax(0, 92px) minmax(0, 1fr);
+gap: var(--s1) var(--s2);
+}
+}

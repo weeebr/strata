@@ -131,7 +131,7 @@ isolation: isolate;
 use:is(
 [href="#i-settler"],
 [href="#i-civil"],
-[href="#i-support"], [href="#i-aagun"], [href="#i-sam"], [href="#i-balloon"], [href="#i-drone"], [href="#i-supply"],
+[href="#i-support"], [href="#i-ram"], [href="#i-tower"], [href="#i-aagun"], [href="#i-sam"], [href="#i-balloon"], [href="#i-drone"], [href="#i-supply"],
 [href="#i-scout"],
 [href="#i-melee"],
 [href="#i-ranged"],
@@ -166,7 +166,7 @@ height: 22px;
 use:is(
 [href="#i-settler"],
 [href="#i-civil"],
-[href="#i-support"], [href="#i-aagun"], [href="#i-sam"], [href="#i-balloon"], [href="#i-drone"], [href="#i-supply"],
+[href="#i-support"], [href="#i-ram"], [href="#i-tower"], [href="#i-aagun"], [href="#i-sam"], [href="#i-balloon"], [href="#i-drone"], [href="#i-supply"],
 [href="#i-scout"],
 [href="#i-melee"],
 [href="#i-ranged"],
@@ -378,14 +378,14 @@ bottom: calc(100% + 56px);
 background-color: var(--ox);
 color: #faf6ec;
 }
-#main.act:not(:has(i), :disabled, [aria-disabled="true"]) {
+#main.act.turn-end:not(:disabled, [aria-disabled="true"]) {
 background: radial-gradient(circle at 50% 0, #f4d991, #d2a94e);
 color: #21180e;
 }
 #main:hover:not(:disabled, [aria-disabled="true"]) {
 background-color: var(--ox-over);
 }
-#main.act:hover:not(:has(i), :disabled, [aria-disabled="true"]) {
+#main.act.turn-end:hover:not(:disabled, [aria-disabled="true"]) {
 background: radial-gradient(circle at 50% 0, #fbe9b4, #deb95f);
 }
 #main.act:active:not(:disabled, [aria-disabled="true"]) {

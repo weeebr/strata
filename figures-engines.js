@@ -105,7 +105,7 @@ m.paint(j % 2 ? 0xc8362c : palette.steel, 'metal').tube([[px, py, .66, .03], [px
 }
 })
 for (const [at, ry] of [[[.34, 0, -1.55], 0], [[-.82, 0, -.55], .7]]) m.at(at, { ry }, () => {
-figure(m, { ...aboard, stout: 1.36, sandals: true, hands: [[.14, 1.1, .42], [-.12, 1.04, .4]], tunic: 0xe6e0d0, trim: 0x2f4a6e, hem: .4, face: { beard: .5, skin: 0xb8845c, hair: 0x0e0a08 } })
+figure(m, { ...aboard, stout: 1.05, sandals: true, hands: [[.14, 1.1, .42], [-.12, 1.04, .4]], tunic: 0x3f6090, trim: 0xe6e0d0, hem: .5, face: { beard: .5, skin: 0xb8845c, hair: 0x0e0a08 } })
 m.paint(0x17130f, 'leather').loft([[0, 1.72, .03, .2, .2], [0, 1.74, .03, .095, .1], [0, 1.86, .03, .07, .075], [0, 1.87, .03, .01, .01]], { sides: 18 })
 })
 }
