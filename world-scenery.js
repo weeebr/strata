@@ -17,6 +17,7 @@ live.troops = new Map(), live.cityAt = new Map(), live.crowd = new Map(), live.a
 const flying = new Set(), busy = new Set()
 const mounts = new Set(['fighter', 'mustang', 'hetairoi', 'blackArmy', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'mainTank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
 const flat = new Set(['shade', 'plume', 'grain', 'crop', 'ditch', 'dike', 'scorch', 'net', 'fire', 'pile', 'smack', 'boat', 'whale', 'tulipsYellow', 'tulipsRed', 'tulipsPink', 'lily', 'ruin', 'fissure', 'airstrip', 'fence', 'logs', 'fieldWheat', 'fieldGreen', 'fieldEarth', 'fieldCabbage', 'fieldStubble', 'fieldShrubs', 'plaza', 'lane', 'plot', 'sheaf', 'splash', 'tradeCourt', 'edgeStakes', 'districtBanners'])
+const woody = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'hedge', 'cactus'])
 const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'hedge', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
 const sacked = new Set()
 live.razed = new Set(), live.kin = [], live.walks = new Map(), live.reached = [], live.minors = new Map()
@@ -35,6 +36,7 @@ const c = Math.cos(turn) * scale, d = Math.sin(turn) * scale
 put('plume', x + cx * c + cz * d, z + cz * c - cx * d, kind === 'works' ? 1.7 : kind === 'fire' ? .8 : 1, 0, { y: y + cy * scale })
 }
 const grounded = mode === 0 && !clutter.has(kind) && !flat.has(kind)
+if (mode === 0 && woody.has(kind)) { if (!out.has('leafShade')) out.set('leafShade', []); out.get('leafShade').push([x + .06 * scale, y + .008, z + .036 * scale, turn, scale * (kind === 'bush' || kind === 'hedge' ? 1.3 : 2.6), phase, 0, -1, tint, 0, 0, 0, 0]) }
 if (mode === 1 || grounded) cast([x, grounded ? y + .006 : y, z, turn, scale * (grounded ? 1.5 : 1.1), phase, mode, range, tint, ...from])
 }
 if (t.district && district(t, X[h], Z[h], put, t.owner >= 0 ? pack(live.colours[t.owner]) : white, heightOf(X[h], Z[h]) + .02, (test) => { const d = near[h].findIndex((n, d) => n >= 0 && tiles[n] && test(tiles[n], n, live.cityAt.has(n), d)); return d < 0 ? null : [X[near[h][d]] - X[h], Z[near[h][d]] - Z[h]] }, age({ period: live.reached[t.owner] ?? 0 }))) return out
@@ -318,13 +320,13 @@ const before = k.raw, same = (start, end) => { for (let i = start; i < end; i++)
 const split = still.length * slotFloats
 const kept = k.still === still.length && same(0, split)
 if (kept && k.moving === moving.length && same(split, raw.length)) continue
-if (!kept && kind !== 'shade' && kind !== 'plume') live.reshadow = true
+if (!kept && kind !== 'shade' && kind !== 'leafShade' && kind !== 'plume') live.reshadow = true
 k.still = still.length; k.moving = moving.length; k.raw = raw
 gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
 }
 urgent.clear()
 }
-const loose = new Set(['shade', 'ownRing', 'plume', 'bird', 'walker', 'trader', 'worker', 'banner'])
+const loose = new Set(['shade', 'leafShade', 'ownRing', 'plume', 'bird', 'walker', 'trader', 'worker', 'banner'])
 const spotsOf = (list) => list && new Set([...list].flatMap(([kind, items]) => loose.has(kind) ? [] : items.map((i) => `${i[0].toFixed(2)} ${i[2].toFixed(2)}`)))
 const raise = (h, { start, old }) => {
 if (!old) return

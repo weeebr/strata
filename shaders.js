@@ -144,6 +144,7 @@ vec3 g = texture(u_noise, v_pos.xz * 1.9 + v_pos.y * vec2(1.3, 2.1)).rgb, n = no
 float away = distance(u_eye, v_pos), close = smoothstep(13., 6., away), leaf = v_kind == 4 ? 1. : 0.;
 colour *= 1. + (g.r - .5) * (.3 + leaf * .9 * (1. - v_uv.z));
 if (v_uv.z > .5) colour *= pow(card.x * 1.5, 2.2);
+if (u_look > 1.5 && leaf > .5) colour *= mix(.6, 1.16, smoothstep(-.5, .9, v_norm.y));
 if (v_kind == 2 || v_kind == 5) colour *= 1. + (smoothstep(.1, .75, fract(v_pos.y * 58.)) - .6) * .5 * close;
 if (v_kind == 3) { float row = v_pos.y * 34.; colour *= 1. - .34 * close * max(step(fract(row), .14), step(fract((v_pos.x + v_pos.z) * 15. + floor(row) * .5), .09)); }
 n = normalize(n + (g.gbr - .5) * (leaf * 1.5 * (1. - v_uv.z)));
@@ -176,7 +177,7 @@ o = vec4(finish(c, v_seen, away, v_kind == 1 || v_kind == 2 || v_kind == 6 || v_
 if (cover < .02) discard;
 }`]
 
-export const shade = [head + motion + `out float v_far; out float v_dark; void main() { vec3 n, p = animate(n); v_dark = int(i_act.z + .001) == 0 ? .34 : .58; v_far = length(a_pos.xz) / .09; gl_Position = u_view * vec4(p, 1.); }`,
+export const shade = [head + motion + `out float v_far; out float v_dark; void main() { vec3 n, p = animate(n); v_dark = int(i_act.z + .001) == 0 && i_act.w > -.5 ? .34 : .5; v_far = length(a_pos.xz) / .09; gl_Position = u_view * vec4(p, 1.); }`,
 head + `in float v_far; in float v_dark; out vec4 o; void main() { o = vec4(0., .01, .03, v_dark * max(1. - v_far * v_far, 0.)); }`]
 
 export const plume = [head + `

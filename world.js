@@ -267,7 +267,7 @@ const draw = (k, form, first, count) => { gl.bindBuffer(gl.ARRAY_BUFFER, k.insta
 const things = (shadows) => {
 for (const name in live.kinds) {
 const k = live.kinds[name], detail = (live.quality < .8 ? .8 : 1) * live.gfx.reach
-if (name === 'shade' || name === 'plume' || shadows && name === 'ownRing' || !(shadows ? k.still : k.acting || k.still + k.moving && live.camera.away < (tiny[name] ?? 99) * detail)) continue
+if (name === 'shade' || name === 'leafShade' || name === 'plume' || shadows && name === 'ownRing' || !(shadows ? k.still : k.acting || k.still + k.moving && live.camera.away < (tiny[name] ?? 99) * detail)) continue
 const form = formOf(name, live.levelOf(detail))
 if (!form) continue
 gl.bindVertexArray(form.array)
@@ -346,7 +346,7 @@ stats.triangles = 0
 use(programs.model); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); things(false); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
 for (const cover of programs.terrain ? [programs.terrain] : [programs.terrainLand, programs.terrainWater]) { use(cover); ground() }
 gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
-const k = live.kinds.shade, s = { moving: k.still + k.moving, acting: k.acting }, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); seen(k, soft); act(k, soft) }
+const k = live.kinds.shade, s = { moving: k.still + k.moving, acting: k.acting }, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); seen(k, soft); act(k, soft) }; const w = live.kinds.leafShade, under = live.look > 1 && w.still && formOf('leafShade'); if (under) { use(programs.shade); gl.bindVertexArray(under.array); seen(w, under) }
 const p = live.kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(programs.plume); gl.bindVertexArray(puff.array); draw(p, puff, 0, p.still) }
 use(programs.mist); gl.bindVertexArray(mistArray); gl.drawArrays(gl.TRIANGLES, 0, 6)
 gl.depthMask(true); gl.bindVertexArray(null)
