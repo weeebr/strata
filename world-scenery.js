@@ -52,7 +52,6 @@ if (feature === 'Ice') put(`pack${Math.floor(roll(0, 83) * 3)}`, X[h], Z[h], 1, 
 if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
 if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
 if (work === 'Offshore Oil Rig') put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 })
-if (work === 'Polder') put('polder', X[h], Z[h], 3, heading, { y: 0 })
 if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.4, .2, .5, 1], [.36, -.26, -2.2, .85], [.18, .42, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size * 1.75, heading + turn, { mode: 8, y: .012, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .9, turn) }
 if (work === 'Offshore Wind Farm') for (const [dx, dz] of [[-.4, .12], [.02, -.34], [.38, .16]]) { put('pile', X[h] + dx, Z[h] + dz, 1, 0, { y: 0 }); put('turbine', X[h] + dx, Z[h] + dz, .95, -1.25, { y: .07, phase: roll(dx > 0 ? 2 : 1, 62) }) }
 if (work === 'Fishing Boats') put('net', X[h] - .06, Z[h] - .02, 2.7, heading, { y: .006 })
@@ -182,6 +181,13 @@ if (t.feature === oasis) { trees(['palm'], 9, .55, .75); trees(['bush'], 7, .6, 
 if (feature === 'Geothermal Fissure' && !work) { put('fissure', X[h], Z[h], 1.6, heading); steam(-.08, .02, .05, 2.3); steam(.12, -.05, .06, 1.6) }
 if (work === 'Geothermal Plant') { steam(.135, -.12, .2, 1.7); steam(.255, -.12, .2, 1.5) }
 if (t.feature === 5) { trees(['reeds', 'bush', 'lily', 'bush'], work ? 6 : 16, .55, .8) }
+if (work === 'Polder') {
+for (const n of near[h]) if (n >= 0 && tiles[n]?.terrain <= lake) { const a = Math.atan2(Z[n] - Z[h], X[n] - X[h]); put('dike', X[h] + Math.cos(a) * .83, Z[h] + Math.sin(a) * .83, 1, Math.atan2(-Math.cos(a), -Math.sin(a))) }
+for (const off of [-.3, .12]) for (let k = 0; k < 5; k++) { const [x, z] = along((k - 2) * .25, off); put('ditch', x, z, 1, heading) }
+for (const [off, colour] of [[-.52, 'Yellow'], [-.19, 'Red'], [-.08, 'White'], [.03, 'Red'], [.23, 'Yellow'], [.34, 'White']]) { const [x, z] = along(off < -.4 ? 0 : .22 * Math.sign(off), off); put(`bloom${colour}`, x, z, 1, heading) }
+const [mx, mz] = along(0, -.76); put('windmill', mx, mz, 1.05, heading, { tint: ink(t.owner) })
+const [wx, wz] = along(-.1, .4); roam('worker', wx, wz, .7, .2)
+}
 if (work === 'Farm' || work === 'Plantation') {
 const lay = Math.floor(roll(1, 50) * 3), [home, stack, idle] = [[[.55, .02], [.05, .05], [-.4, -.3]], [[-.5, .2], [.2, -.25], [.3, .35]], [[.1, -.55], [-.25, .15], [.35, .2]]][lay]
 const [bx, bz] = along(...home); if (stream(h, bx, bz) > .15) { put(roll(2, 50) < .25 ? 'windmill' : 'gabled', bx, bz, 1.05, heading, { tint: ink(t.owner) }); const [sx, sz] = along(home[0] - .17, home[1] + .14); put('storehouse', sx, sz, .7, heading) }

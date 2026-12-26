@@ -339,7 +339,7 @@ return u.level < 3 && u.xp + gain >= [level1, level2, level3][u.level]
 export const forecast = (hex) => {
 const unit = selectedUnit()
 const hit = unit?.targets?.find(([h]) => h === hex)
-if (hit) return fill('fight', { text: hit[5] === 1 ? `A fighter patrol meets you: you deal ${hit[1]} to it, take ${hit[2]}. The target is not reached.` : `Attack: you deal ${hit[1]}, take ${hit[2]}${hit[5] ? ' (a fighter patrol meets you)' : ''}${levelsUp(unit, hex) ? '. A new level heals 25.' : ''}` })
+if (hit) return fill('fight', { text: hit[5] === 1 ? `A fighter patrol meets you: you deal ${hit[1]} to it, take ${hit[2]}. The target is not reached.` : `Attack: you deal ${hit[1]}${hit[6] ? ' to the walls' : ''}, take ${hit[2]}${hit[5] ? ' (a fighter patrol meets you)' : ''}${levelsUp(unit, hex) ? '. A new level heals 25.' : ''}` })
 return selectedCity()?.strikes?.includes(hex) ? fill('fight', { text: 'City strike' }) : ''
 }
 

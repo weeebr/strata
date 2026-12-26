@@ -396,6 +396,7 @@ min-height: 44px;
 }
 @media (min-width: 701px) {
 #new #pick-size {
+display: flex;
 flex-wrap: nowrap;
 gap: 2px;
 padding: 2px;

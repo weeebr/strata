@@ -166,11 +166,12 @@ c = mix(c, pit, smoothstep(.72, .66, ring + (mid.r - .5) * .14));
 vec3 trodden = vec3(.36, .25, .13) * (.82 + .36 * fine.g);
 c = mix(c, trodden, smoothstep(.62, .42, ring + (mid.r - .5) * .3));
 }
-} else if (city > 99.) {
+} else if (city > 99. || (here.a & 32u) > 0u) {
 vec2 w = mat2(.93, .37, -.37, .93) * (p.xz + (soft.rg - .5) * .1);
 float row = floor(w.y * 1.05); w.x += fract(row * .618) * 5.;
 vec2 g = vec2(w.x * .72, w.y * 1.05), plot = floor(g);
-float pick = fract(sin(dot(plot, vec2(12.99, 78.23))) * 437.5), inside = smoothstep(.95, .74, length(l) + (mid.r - .5) * .3);
+float pick = fract(sin(dot(plot, vec2(12.99, 78.23))) * 437.5), inside = city > 99. ? (here.a & 16u) > 0u ? 1. : smoothstep(.95, .74, length(l) + (mid.r - .5) * .3) : 0.;
+if ((here.a & 32u) > 0u) for (int i = 0; i < 6; i++) { ivec2 o = ivec2[](ivec2(1, 0), ivec2(0, 1), ivec2(-1, 1), ivec2(-1, 0), ivec2(0, -1), ivec2(1, -1))[i]; vec2 h = k.xy + vec2(o); if ((hexData(h).a & 16u) > 0u) inside = max(inside, smoothstep(1.3, .92, length(p.xz - vec2(1.73205 * (h.x + h.y * .5), 1.5 * h.y)) + (mid.r - .5) * .34)); }
 float across = pick > .55 ? g.x * 1.45 : g.y, strip = across * 5. + pick * 3., own = fract(sin(dot(plot, vec2(39.35, 11.13)) + floor(strip) * 4.71) * 913.7);
 vec3 field = own < .34 ? vec3(.44, .34, .11) : own < .6 ? vec3(.21, .29, .07) : own < .74 ? vec3(.25, .175, .09) : own < .9 ? vec3(.34, .33, .10) : vec3(.48, .40, .18);
 field = mix(vec3(.34, .31, .11), field, .6 + .35 * close);

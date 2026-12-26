@@ -52,6 +52,10 @@ gap: 4px;
 margin: 0;
 padding-bottom: 0;
 }
+body #new #pick-nation > label::after {
+width: 32px;
+height: 32px;
+}
 #new #pick-nation > label {
 flex-direction: row;
 justify-content: flex-start;

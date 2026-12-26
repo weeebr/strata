@@ -393,6 +393,14 @@ case "n":
 case ".":
 nextIdle();
 break;
+case ",":
+nextIdle(-1);
+break;
+case "Home": {
+const capital = game.state.cities.find((c) => !c.owner && c.capital);
+if (capital) choose({ kind: "city", id: capital.id }, capital.hex);
+break;
+}
 case "b":
 case "f":
 case "x":

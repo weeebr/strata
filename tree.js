@@ -28,7 +28,7 @@ text: (e[2] || e[1] < 2 ? deed : `${deed} (${e[0]} of ${e[1]})`).replace(/^./, (
 })
 }
 
-export const techRow = (t, note, open) => fill(open ? 'tech' : 'tech-off', { tech: t, chosen: String(t === game.state.research), advised: String(open && t === game.state.advice?.tech[0]), name: game.rules.techs[t].name, note, deed: deedOf(t), unlocks: unlocks(game.rules.techs[t].name) === noUnlocks ? noUnlocks : `Unlocks ${unlocks(game.rules.techs[t].name)}` })
+export const techRow = (t, note, open) => fill(open ? 'tech' : 'tech-off', { tech: t, chosen: String(t === game.state.research), advised: String(open && t === game.state.advice?.tech[0]), name: game.rules.techs[t].name, note, deed: deedOf(t), unlocks: techMarks(game.rules.techs[t].name, 8) + ({ Sailing: 'Land units can cross coasts and lakes', Astronomy: 'Land units can cross the open sea' }[game.rules.techs[t].name] ?? '') || noUnlocks })
 
 export const openResearch = (branch = 'techs') => {
 game.branch = branch

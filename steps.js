@@ -56,11 +56,10 @@ say(['go', unit.id, site])
 if (!unit.targets?.length && !['civil', 'scout', 'air'].includes(kind.class)) {
 if (unit.health < 100 && unit.canSleep) return { label: 'Rest until healed', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
 if (afloat(unit.hex) && unit.canSleep) return { label: 'Sleep', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
-if (!afloat(unit.hex) && game.tiles[unit.hex]?.owner === 0) return { label: 'Fortify', sel, hex: unit.hex, run: () => say([verbs.fortify, unit.id, 0]) }
 }
 if (kind.name === 'Settler' && unit.canSleep && !advice(unit).length) return { label: 'Sleep until moved', sel, hex: unit.hex, run: () => say([verbs.sleep, unit.id, 0]) }
 const other = waiting[(waiting.indexOf(unit) + 1) % waiting.length]
-if (other === unit) return { label: 'Skip turn', sel, hex: unit.hex, run: () => say([verbs.skip, unit.id, 0]) }
+if (other === unit) return { label: 'Unit needs orders', sel, hex: unit.hex, run: () => choose(sel, unit.hex) }
 return { label: 'Next unit', sel, hex: unit.hex, run: () => {
 game.passed.add(`next${unit.id}:${s.turn}`)
 choose({ kind: 'unit', id: other.id, type: other.type, owner: 0 }, other.hex)

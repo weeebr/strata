@@ -1,15 +1,15 @@
 #log .roll { display: flex; flex-direction: column; gap: var(--s1); }
-#log .roll-row { display: grid; grid-template-columns: 36px minmax(110px, 1.5fr) 72px minmax(90px, 1.2fr) minmax(90px, 1.2fr); align-items: center; gap: var(--s2); width: 100%; padding: var(--s1) var(--s2); text-align: left; }
-#log .roll[data-kind="c"] .roll-row { grid-template-columns: 36px minmax(110px, 1.5fr) 72px minmax(90px, 1.1fr) minmax(100px, 1.2fr) repeat(5, 34px); }
+#log .roll-row { display: grid; grid-template-columns: 40px minmax(110px, 1.5fr) 72px minmax(90px, 1.2fr) minmax(90px, 1.2fr); align-items: center; gap: var(--s2); width: 100%; padding: var(--s1) var(--s2); text-align: left; }
+#log .roll[data-kind="c"] .roll-row { grid-template-columns: 40px minmax(110px, 1.5fr) 72px minmax(90px, 1.1fr) minmax(100px, 1.2fr) repeat(5, 34px); }
 #log #log-body .roll button.roll-row { min-height: 48px; margin: 0; border: 1px solid #c9a45c73; border-radius: var(--r2); background: linear-gradient(90deg, #3a2a1ce6, #1c130ce6); color: inherit; box-shadow: none; }
 #log #log-body .roll button.roll-row:hover { border-color: #c9a45c; }
-#log .roll-row i { display: block; width: 36px; height: 36px; border-radius: var(--r1); background: var(--pic) center / cover; }
+#log .roll-row i { display: block; width: 40px; height: 40px; border: 1px solid #c9a45c; border-radius: 50%; background: var(--pic) center / cover; }
 #log .roll-row b { display: block; font-weight: 400; }
 #log .roll-row small { display: block; font-size: 12px; line-height: 1.25; opacity: .8; }
 #log .roll-row .where, #log .roll-row .doing { font-size: 14px; line-height: 1.25; }
 #log .roll-row .health.low { color: #ff9a7a; }
 #log .roll-row.head { padding-block: 0; }
-#log .roll-row.head i { height: 0; }
+#log .roll-row.head i { height: 0; border: 0; }
 #log #log-body .roll-row.head button { min-height: 28px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font-size: 12px; text-align: left; }
 #log #log-body .roll-row.head button[aria-pressed="true"] { text-decoration: underline; }
 @media (pointer: coarse) { #log #log-body .roll-row.head button { min-height: 44px; } }

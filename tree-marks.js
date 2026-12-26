@@ -46,7 +46,7 @@ const { things, words } = civicGifts(civic)
 return things.map(medal).join('') + words.map((text) => fill('node-gift', { text })).join('')
 }
 
-export const techMarks = (name) => techGifts(name).slice(0, 4).map(medal).join('')
+export const techMarks = (name, most = 4) => techGifts(name).slice(0, most).map(medal).join('')
 
 export const queuePlaces = (list, path, known, current) => {
 const have = new Set(known), left = new Set(path), places = new Map()

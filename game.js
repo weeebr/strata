@@ -87,28 +87,37 @@ levelsUp,
 fine: () => fine.matches,
 }),
 );
-await begin(state);
+const joining = location.hash.startsWith("#join=");
+const fresh = state.turn === 1 && !state.cities.length;
+let arrived;
+game.ready = new Promise((done) => (arrived = done));
 setTimeout(async () => {
 for (const sheet of document.querySelectorAll("link[data-href]")) sheet.href = sheet.dataset.href;
+await game.ready;
 const made = (await import("./sound.js")).createSound();
 bindSound(made);
 if (localStorage.audio !== "off") made.warm();
 sound.volume(+(localStorage.volume ?? 0.8));
 if ($("home").open) sound.bed("menu");
 }, 1500);
-if (location.hash.startsWith("#join=")) joinByLink();
-else {
+if (!joining) {
+game.arriving = state;
 const alive = await request("/alive").catch(() => null);
 if (alive?.pair !== undefined) {
 $("home-multi").hidden = false;
 pairing(alive.pair);
 }
-const fresh = state.turn === 1 && !state.cities.length;
-if (!sessionStorage.playing || fresh) await openHome();
-if (fresh) {
+if (!sessionStorage.playing || fresh) {
+await openHome();
+await new Promise((done) => setTimeout(done, 30));
+}
+}
+await begin(state);
+arrived();
+if (joining) joinByLink();
+else if (fresh) {
 game.hint = null;
 await new Promise((done) => setTimeout(done));
 draw();
-}
 }
 navigator.serviceWorker?.register("sw.js").catch(() => {});

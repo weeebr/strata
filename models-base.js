@@ -35,6 +35,14 @@ paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255
 raise: (factor) => { rise = factor },
 move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },
 at: (x, y, z, turn, size, inner) => { const before = frame, [ox, oy, oz] = place([x, y, z]); frame = [ox, oy, oz, before[3] + turn, before[4] * size]; inner(); frame = before },
+skin: (rows, colours, hint, kind) => {
+const last = rows.length - 1, wide = rows[0].length - 1
+const normal = (r, c) => { const n = unit(cross(minus(rows[r][Math.min(wide, c + 1)], rows[r][Math.max(0, c - 1)]), minus(rows[Math.min(last, r + 1)][c], rows[Math.max(0, r - 1)][c]))), want = hint(rows[r][c]); return dot(n, want) < 0 ? n.map((v) => -v) : n }
+for (let r = 0; r < last; r++) {
+pen.paint(colours[r], kind)
+for (let c = 0; c < wide; c++) for (const cell of [[[r, c], [r, c + 1], [r + 1, c + 1]], [[r, c], [r + 1, c + 1], [r + 1, c]]]) face(cell.map(([i, j]) => rows[i][j]), hint(rows[r][c]), cell.map(([i, j]) => normal(i, j)))
+}
+},
 box: (x, y, z, w, h, d, top = 1) => {
 if (coarse && Math.max(w, h, d) * frame[4] < .03) return
 const c = (i, j, k) => [x + i * w / 2 * (j ? top : 1), y + j * h, z + k * d / 2 * (j ? top : 1)]

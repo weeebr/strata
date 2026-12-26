@@ -1,4 +1,5 @@
 import { atWar, minorOf, water } from './page.js'
+import { neighbours } from './play.js'
 import { openPedia } from './pedia.js'
 import { ruleNames, rulePages } from './pedia-rules.js'
 import { sourceLines } from './why.js'
@@ -151,15 +152,17 @@ const hit = me.targets?.find(([h]) => h === hex)
 const what = town === enemy ? town.name : `${nationName(enemy.owner)} ${rules.units[enemy.type].name}`
 const k = rules.units[me.type]
 if (!hit) {
-const why = !atWar(enemy.owner) ? 'You are at peace with them.' : !me.moves ? 'No moves left this turn.' : 'Out of reach this turn.'
+const around = new Set([me.hex]); for (let i = 0; i < (k.range ?? 0); ++i) for (const h of [...around]) neighbours(h).forEach((n) => around.add(n))
+const unseen = k.range && k.class !== 'air' && around.has(hex)
+const why = !atWar(enemy.owner) ? 'You are at peace with them.' : !me.moves ? 'No moves left this turn.' : !unseen ? 'Out of reach this turn.' : k.class === 'siege' && me.moves < me.move ? 'Siege cannot move and shoot in one turn.' : 'No line of sight: hills or woods are in the way.'
 const theirs = town === enemy ? `Defence ${town.power}, ${town.health} health` : `Strength ${rules.units[them.type].strength ?? 0}, ${them.health} health`
 return { title: what, lines: [line(why), line(`${theirs}; yours ${k.ranged ?? k.strength}`), line(way(hex))], more: [] }
 }
 const [, dealt, taken] = hit, sum = (side) => side?.length ? side.map(([name, value], i) => i && !['Air defence', 'Fighter patrol'].includes(name) ? `${name} ${value > 0 ? '+' : '−'}${Math.abs(value)}` : `${name} ${value}`).join(', ') : '', low = (v) => v && Math.max(1, Math.floor(v * .85)), high = (v) => v && Math.max(1, Math.floor(v * 1.15))
-const falls = low(dealt) >= enemy.health, may = high(dealt) >= enemy.health
+const falls = !hit[6] && low(dealt) >= enemy.health, may = !hit[6] && high(dealt) >= enemy.health
 const left = Math.max(1, enemy.health - dealt), rises = levelsUp(me, hex), keep = Math.min(100, me.health - taken + (rises ? 25 : 0))
 const end = hit[5] === 1 ? 'A fighter patrol meets you: the target is not reached.' : town === enemy
-? may ? k.range ? 'Breaks its defence; a melee unit must take it.' : low(taken) >= me.health ? 'Breaks its defence, but you do not take it.' : falls && high(taken) < me.health ? 'You take the city.' : 'You may take the city.' : `The city holds, about ${left} health left.`
+? may ? k.range ? 'Breaks its defence; a melee unit must take it.' : low(taken) >= me.health ? 'Breaks its defence, but you do not take it.' : falls && high(taken) < me.health ? 'You take the city.' : 'You may take the city.' : hit[6] ? dealt < town.wall ? `The walls take it, about ${town.wall - dealt} of ${town.wallMax} left.` : 'This brings the walls down.' : `The city holds, about ${left} health left.`
 : falls ? 'It dies.' : may ? 'It may die.' : `It survives with about ${left}.`
 const risk = low(taken) >= me.health ? bad(falls && town !== enemy ? 'You are left with 1 health.' : 'You will lose this unit.') : high(taken) >= me.health ? bad('You may lose this unit.') : rises ? `A new level heals 25: you keep about ${keep}.` : taken ? `You keep about ${keep}.` : 'You take no damage.'
 return { title: 'Attack ' + what, lines: [line(`${end} ${risk}`), line(`Deal ${low(dealt)}–${high(dealt)}${taken ? `, take ${low(taken)}–${high(taken)}` : ''}`), hit[3]?.length ? line(`You: ${sum(hit[3])}`) : '', hit[4]?.length ? line(`They: ${sum(hit[4])}`) : '', fine() ? line('Right-click to attack.') : ''], more: [] }

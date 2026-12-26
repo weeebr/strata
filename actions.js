@@ -324,6 +324,7 @@ drawHint()
 leader: ({ b }) => openLeader(+b),
 fold: ({ b }) => {
 if (!game.folded.delete(b)) game.folded.add(b)
+localStorage.folded = JSON.stringify([...game.folded])
 drawSide()
 },
 plead: ({ b }) => say([verbs.ask, +b, 0]),

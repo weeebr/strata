@@ -105,6 +105,9 @@ body #status #stats {
 flex: 1 1 auto;
 min-width: 0;
 }
+body #status #stats button.y2 {
+flex: none;
+}
 body #status #stats button.y4 {
 flex: 0 1 auto;
 }

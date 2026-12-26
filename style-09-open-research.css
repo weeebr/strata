@@ -125,6 +125,7 @@ line-height: 1.15;
 #side.city button.row[data-act="produce"] > span b {
 font-size: var(--t1);
 overflow-wrap: anywhere;
+hyphens: auto;
 }
 #side.city button.row[data-act="produce"] > span small {
 white-space: normal;

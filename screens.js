@@ -177,9 +177,9 @@ $('nations').showModal()
 drawWaits()
 }
 
-export const openNew = (mine = game.state.nations[0].type) => {
+export const openNew = (mine = (game.state ?? game.arriving).nations[0].type) => {
 $('pick-nation').innerHTML = fill('pick-nation', { i: -1, name: 'Random', ruler: 'Any nation', text: 'You are dealt one of the nations when the game starts.' }) + game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
-$('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === game.state.world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
+$('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === (game.state ?? game.arriving).world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
 for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
 $('pick-seed').value = ''
 const last = game.rules.techs.find((t) => t.victory)?.name
@@ -317,6 +317,7 @@ export { openRoll } from './roll.js'
 export { openLog } from './log.js'
 
 export const load = async (path, body) => {
+await game.ready
 if (game.busy) return
 if (path === '/new') localStorage.lens = ''
 stopSim()
@@ -384,9 +385,7 @@ $('confirm').showModal()
 export const drawSwitches = () => {
 const on = localStorage.hintsOff !== '1'
 $('hints').setAttribute('aria-pressed', on)
-$('hints').textContent = on ? 'Hints on' : 'Hints off'
 $('follow').setAttribute('aria-pressed', localStorage.follow !== 'off')
-$('follow').textContent = `Go to the next thing: ${localStorage.follow === 'off' ? 'off' : 'on'}`
 $('moments-mode').textContent = `Moments: ${{ full: 'Full', short: 'Short', off: 'Off' }[localStorage.moments ?? 'full']}`
 drawSound()
 }
@@ -417,14 +416,14 @@ sessionStorage.playing = 1
 sound.bed()
 })
 export const drawHome = async () => {
-const s = game.state, paired = ['playing', 'lost'].includes(game.pair?.phase)
+const s = game.state ?? game.arriving, paired = ['playing', 'lost'].includes(game.pair?.phase)
 const own = paired ? (await request('/runs').catch(() => [])).find((r) => !r.two && !r.current && r.result.startsWith('running')) : null
 const fresh = paired ? !own : s.idle
 game.own = own?.run ?? null
 $('home-together').hidden = !paired
 if (paired) $('home-together').textContent = s.ending ? 'See the result' : `Continue with ${otherName()}, turn ${s.turn}`
 $('home-continue').hidden = fresh
-$('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn}` : s.ending ? 'See the result' : `Continue: ${nationName(0)}, turn ${s.turn}`
+$('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn}` : s.ending ? 'See the result' : `Continue: ${game.rules.nations[s.nations[0].type].name}, turn ${s.turn}`
 $('home-continue').classList.toggle('act', !paired)
 $('home-new').classList.toggle('act', !!fresh && !paired)
 $('home-new').parentElement.querySelector('p').textContent = s.older && s.idle ? 'The game was updated. Games saved in an older version cannot be continued.' : 'You against the computer.'

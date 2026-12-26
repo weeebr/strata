@@ -58,6 +58,10 @@ if (peak) { const n = 1 - Math.abs(2 * noise(x * 2.1, z * 2.1) - 1), m = 1 - Mat
 if (hill) y += hill ** 2 * ((1 - Math.abs(2 * noise(x * 1.5 + 5, z * 1.5) - 1)) ** 2 * .44 - .12) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .07
 if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
 if (natural.size) y = land.shape(found, x, z, y)
+for (const [t] of found) if (t.polder) {
+const out = Math.hypot(x - X[t.hex], z - Z[t.hex]), w = clamp((1.02 - out + (noise(x * 3.1, z * 3.1) - .5) * .16) / .12, 0, 1)
+y = y * (1 - w) + w * .065
+}
 for (const [t] of found) if (t.cliff) {
 const sea = Math.min(9, ...near[t.hex].filter((n) => n >= 0 && tiles[n]?.terrain <= lake).map((n) => Math.hypot(x - X[n], z - Z[n])))
 const w = clamp((.93 - Math.hypot(x - X[t.hex], z - Z[t.hex]) + (noise(x * 3.7, z * 3.7) - .5) * .24) / .08, 0, 1) * clamp((1.9 - sea) / .5, 0, 1)
@@ -111,7 +115,8 @@ for (const h of natural.keys()) hexData[hexSlot(h) + 3] = 2
 live.hexDirty = true
 }
 if (state.cityStates) live.minors = new Map(state.cityStates.map((c) => [c.hex, c]))
-for (const sent of state.changed) {
+for (const got of state.changed) {
+const sent = rules.improvements[got.improvement]?.name === 'Polder' ? { ...got, terrain: grassland, hills: false, polder: true } : got
 const t = natural.has(sent.hex) && sent.terrain === mountains && !shaped.has(natural.get(sent.hex)) ? { ...sent, terrain: natural.get(sent.hex) === 'Uluru' ? desert : grassland } : sent, before = tiles[t.hex]
 tiles[t.hex] = t
 const cleared = !!before?.visible && !!before.feature && !t.feature
@@ -119,12 +124,13 @@ if (before?.visible && (cleared || before.improvement !== t.improvement && t.imp
 if (!before || before.visible !== t.visible) unveiled = true
 if (before ? before.river !== t.river : t.river >= 0 || near[t.hex].some((n) => n >= 0 && tiles[n]?.river >= 0)) flowed = true
 const slot = hexSlot(t.hex); hexData[slot] = t.owner + 1
-if (!natural.has(t.hex)) hexData[slot + 3] = (rules.features[t.feature]?.name === 'Reef' ? 4 : 0) | (t.cliff || t.terrain <= lake && near[t.hex].some((n) => tiles[n]?.cliff) ? 8 : 0)
+if (!natural.has(t.hex)) hexData[slot + 3] = (rules.features[t.feature]?.name === 'Reef' ? 4 : 0) | (t.cliff || t.terrain <= lake && near[t.hex].some((n) => tiles[n]?.cliff) ? 8 : 0) | (t.polder ? 16 : t.terrain > lake && near[t.hex].some((n) => tiles[n]?.polder) ? 32 : 0)
+if (t.polder) for (const n of near[t.hex]) if (n >= 0 && tiles[n]?.terrain > lake && !tiles[n].polder && !natural.has(n)) hexData[hexSlot(n) + 3] |= 32
 if (!before || before.feature !== t.feature) for (const h of [t.hex, ...near[t.hex]]) if (h >= 0) rebuilt.add(h)
 if (!before || ['improvement', 'owner', 'site', 'resource', 'feature'].some((k) => before[k] !== t[k])) touched.add(t.hex)
 }
 if (natural.size) land.build(natural)
-for (const t of state.changed) if (!live.cityAt.has(t.hex)) { const code = live.razed.has(t.hex) ? 150 : { Farm: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
+for (const t of state.changed) if (!live.cityAt.has(t.hex)) { const code = live.razed.has(t.hex) ? 150 : { Farm: 100, Polder: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
 for (const hex of oldCities.keys()) if (!live.cityAt.has(hex)) { hexData[hexSlot(hex) + 2] = 0; touched.add(hex) }
 for (const c of state.cities) {
 const was = oldCities.get(c.hex), key = (x) => [x.owner, x.people, x.built.join(), x.health < rules.tuning.cityHealth * .85].join('/')
@@ -150,7 +156,7 @@ return [[X[a], Z[a], x, z, rail], [x, z, X[b], Z[b], rail]]
 digRivers()
 }
 for (const h of known) touched.add(h)
-for (const h of relit) { touched.add(h); if (!live.cityAt.has(h)) { const code = live.razed.has(h) ? 150 : { Farm: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[tiles[h].improvement]?.name]; hexData[hexSlot(h) + 2] = code ? code + Math.floor(chance(h, 0, 50) * 6) : 0 } }
+for (const h of relit) { touched.add(h); if (!live.cityAt.has(h)) { const code = live.razed.has(h) ? 150 : { Farm: 100, Polder: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[tiles[h].improvement]?.name]; hexData[hexSlot(h) + 2] = code ? code + Math.floor(chance(h, 0, 50) * 6) : 0 } }
 for (const h of known) { unlaid.add(h); tops[h] = NaN }
 if (known.length) shots.clear()
 if (touched.size > many) for (const h of touched) bare.add(h)

@@ -106,15 +106,16 @@ await adopt(await request("/game"));
 openHome();
 };
 
-addEventListener("click", (e) => {
+addEventListener("click", async (e) => {
 const button = e.target.closest("button");
 if (
 !button ||
-!game.state ||
+!(game.state ?? game.arriving) ||
 (game.busy &&
 button.closest("#side, #feed, nav, #status, #government-body"))
 )
 return;
+if (!game.state && button.closest("#home") && button.dataset.act !== "home-new") await game.ready;
 if (e.detail) button.blur();
 sound.play("button");
 if (button.id === "main")

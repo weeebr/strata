@@ -181,6 +181,18 @@ text-transform: uppercase;
 border-color: #e9c35b;
 background: linear-gradient(#45311f, #261a10);
 }
+#menu > hr:nth-of-type(2) {
+display: none;
+}
+#menu > button:not([data-act="home"], [data-act="new"], [data-act="saves"], [data-act="retire"]) {
+min-height: 40px;
+justify-content: flex-start;
+text-align: left;
+font: 400 16px var(--serif);
+}
+#menu > button:not(:disabled):hover {
+background: var(--fill);
+}
 #menu > .loud {
 justify-content: center;
 }

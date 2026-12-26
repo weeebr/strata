@@ -1,5 +1,5 @@
 import { shape } from './models-base.js'
-import { timber, plaster, stone, dark, thatch, tile, wood, crag } from './models-shapes.js'
+import { timber, plaster, stone, dark, thatch, tile, wood } from './models-shapes.js'
 
 const flag = (p, x, z, colour) => { p.paint(0xe8e4da); p.box(x, 0, z, .005, .085, .005); p.paint(colour); p.box(x + .02, .062, z, .036, .022, .003) }
 const hut = (p, x, z, w, d, h, wall, roof) => { p.paint(wall, 'stone'); p.box(x, -.02, z, w, h + .02, d); p.paint(roof, 'roof'); p.cone(x, h, z, Math.max(w, d) * .78, .002, h * .9, 4); p.paint(dark); p.box(x, 0, z + d / 2, w * .24, h * .6, .004) }
@@ -8,9 +8,10 @@ const hut = (p, x, z, w, d, h, wall, roof) => { p.paint(wall, 'stone'); p.box(x,
 export const modelsWorks = {
 quarryFace: shape((p) => {
 p.paint(0xb49263); p.cone(0, -.02, 0, .34, .33, .024, 10)
-for (let i = 0; i < 7; i++) { const a = Math.PI * (1.04 + .92 * i / 6); crag(p, Math.cos(a) * .3, Math.sin(a) * .3, .085, .15 + .05 * (i % 2), 20 + i, [0x9c7a52, 0x886844, 0xae8c62], 0xcdab7b) }
-for (const [x, z, w, h] of [[-.17, -.1, .12, .075], [-.05, -.15, .13, .11], [.09, -.14, .12, .085], [.19, -.06, .1, .055]]) { p.paint(0xc4a373); p.box(x, -.01, z, w, h, .09); p.paint(0xe6cd9a); p.box(x, h - .01, z, w, .008, .09) }
-for (const [x, y, z, w] of [[-.1, 0, .05, .085], [0, 0, .1, .075], [-.05, .05, .075, .07], [.16, 0, .07, .07]]) { p.paint(0xf1e2ba); p.box(x, y, z, w, .05, w * .7) }
+const profile = [[.24, -.02], [.25, .055], [.295, .06], [.3, .115], [.345, .12], [.355, .17], [.4, .14], [.45, -.04]]
+const rows = profile.map(([r, y], k) => Array.from({ length: 17 }, (_, i) => { const a = Math.PI * (1.02 + .96 * i / 16), open = Math.sin(Math.PI * (.08 + .84 * i / 16)), wild = .016 * Math.sin(i * 2.9 + k * 1.3) + .01 * Math.sin(i * 1.3 + k * 4); return [Math.cos(a) * (r + wild), y > 0 ? y * open + wild * .6 : y, Math.sin(a) * (r + wild)] }))
+p.skin(rows, [0x93714a, 0xcdab7b, 0x9c7a52, 0xc4a373, 0x886844, 0xae8c62, 0x9c7a52], ([x, , z]) => [-x * 2, 1, -z * 2], 'stone')
+for (const [x, y, z, w] of [[-.17, 0, -.06, .085], [-.06, 0, -.13, .1], [.09, 0, -.11, .09], [-.1, 0, .05, .07], [0, 0, .1, .065], [-.08, .048, -.12, .07], [.16, 0, .07, .06]]) { p.paint(0xe6cd9a, 'stone'); p.box(x, y - .002, z, w, .048, w * .72, .94) }
 }),
 sawmill: shape((p) => {
 p.paint(0xb99a68, 'stone'); p.cone(0, -.02, 0, .3, .29, .023, 9)
@@ -144,13 +145,13 @@ p.paint(0xd9d4c8); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; p.tu
 p.paint(0x8d949a); p.cone(.11, 0, .07, .04, .04, .055, 9); p.paint(timber); for (let i = 0; i < 7; i++) p.box(-.15 + i * .033, 0, .115, .007, .038, .007); p.box(-.05, .024, .115, .21, .006, .005)
 for (const [x, z] of [[-.08, .065], [-.02, .08]]) { p.paint(0xeee8da); p.ball(x, .026, z, .022, .016, .015, 7, 4); p.paint(dark); p.ball(x + .022, .034, z, .009, .009, .008, 5, 3); p.box(x, 0, z, .022, .016, .012) }
 }),
-polder: shape((p) => {
-p.paint(0x55685c, 'stone'); p.box(0, -.04, 0, .38, .044, .3)
-for (let i = 0; i < 4; i++) { p.paint([0x84a04a, 0xb8a352, 0x66893f, 0xa9705a][i]); p.box(-.135 + i * .09, -.03, .02, .072, .044, .22) }
-p.paint(0x7a6a4a); for (const z of [-.14, .14]) p.box(0, -.03, z, .38, .056, .024)
-p.paint(plaster, 'stone'); p.cone(.07, .02, -.13, .034, .022, .09, 8); p.paint(thatch, 'roof'); p.cone(.07, .11, -.13, .028, .001, .034, 8)
-p.paint(timber); for (const s of [-1, 1]) p.tube([[.01, .105 - s * .06, -.095, .006], [.13, .105 + s * .06, -.095, .006]], 3)
+dike: shape((p) => {
+const profile = [[-.11, -.06], [-.055, -.004], [-.028, .012], [-.008, .019], [.014, .017], [.038, -.02]]
+const rows = profile.map(([z, y], r) => Array.from({ length: 13 }, (_, c) => [(c / 12 - .5) * 1.04, y + .004 * Math.sin(c * 2.3 + r), z + .014 * Math.sin(c * 1.3 + r * .4) + .006 * Math.sin(c * 3.1)]))
+p.skin(rows, [0xc4ab78, 0x9a9452, 0x75803a, 0x848a46, 0x6f7636], () => [0, 1, -.3], 'plain')
 }),
+ditch: shape((p) => { p.paint(0x6b5a3a); p.box(0, -.04, 0, .25, .047, .048); p.paint(0x4f95a0); p.box(0, -.033, 0, .252, .044, .026) }),
+...Object.fromEntries([['Red', 0xa4584a, 0x8d4a40], ['Yellow', 0xbe9f4c, 0xa88c40], ['White', 0xcdc8b6, 0xb6b39c]].map(([name, colour, shade]) => [`bloom${name}`, shape((p) => { for (let i = 0; i < 8; i++) { p.paint(i % 2 ? colour : shade); p.box((i / 7 - .5) * .52, -.012, .009 * Math.sin(i * 4.1), .058, .024 + .006 * Math.sin(i * 2.7), .032) } })])),
 kampung: shape((p) => {
 p.paint(0x3f86a8, 'glow'); p.cone(0, -.03, 0, .2, .2, .034, 12)
 for (const [x, z] of [[-.08, -.05], [.08, -.02], [-.01, .08]]) {

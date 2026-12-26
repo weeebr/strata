@@ -19,9 +19,9 @@ if (force === true && !game.state.ending) return say([verbs.end, 0, 0])
 if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('moment').querySelector('.picks button')?.focus()
 if (game.moment) endMoment()
 const step = pairWait() ?? nextStep()
-if (keyed && ['Skip turn', 'Fortify', 'Sleep until moved'].includes(step.label)) {
+if (keyed && (step.label === 'Sleep until moved' || step.label === 'Unit needs orders' && step.sel.id === selectedUnit()?.id)) {
 choose(step.sel, step.hex)
-return refuse(`Space skips this unit${{ Fortify: ', F fortifies it', 'Sleep until moved': ', Z puts it to sleep' }[step.label] ?? ''}.`)
+return refuse(`Space skips this unit${step.label === 'Sleep until moved' ? ', Z puts it to sleep' : ['civil', 'air'].includes(game.rules.units[step.sel.type].class) ? '' : ', F fortifies it'}.`)
 }
 if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce]:not(:disabled)')?.focus()
 const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id
@@ -54,9 +54,10 @@ const { name } = game.rules.units[u.type]
 return !u.improve?.length && !u.chores?.length && !u.found && name === 'Builder' && errand(u) < 0
 }
 
-export const nextIdle = () => {
+export const nextIdle = (step = 1) => {
 const waiting = ownUnits().filter((u) => idle(u) && !useless(u))
-const next = waiting[(waiting.findIndex((u) => u.id === selectedUnit()?.id) + 1) % waiting.length]
+const at = waiting.findIndex((u) => u.id === selectedUnit()?.id)
+const next = waiting.at((at < 0 ? Math.min(step, 0) : at + step) % waiting.length)
 if (next) choose({ kind: 'unit', id: next.id, type: next.type, owner: 0 }, next.hex)
 }
 
