@@ -6,7 +6,7 @@
 #4a3519 58%,
 #c9a45c
 );
-padding: 5px;
+padding: var(--s1);
 border-radius: var(--r2);
 background: var(--edge);
 box-shadow:
@@ -107,7 +107,7 @@ width: 46px;
 height: 46px;
 min-height: 0;
 border: 0;
-padding: 4px;
+padding: var(--s1);
 cursor: pointer;
 }
 #lens > i {
@@ -239,7 +239,7 @@ translate: 0 -4px;
 }
 .k-band {
 display: block;
-padding: 2px 4px;
+padding: 2px var(--s1);
 background: linear-gradient(
 90deg,
 #0000,
@@ -336,7 +336,7 @@ color: #c6b89f;
 .k-stat {
 display: inline-flex;
 align-items: center;
-gap: 4px;
+gap: var(--s1);
 font-weight: 700;
 white-space: nowrap;
 }
@@ -439,7 +439,7 @@ min-height: 120px;
 .seat h2 {
 margin: 0;
 align-self: stretch;
-padding: 4px 0;
+padding: var(--s1) 0;
 border-block: 1px solid #c9a45c;
 font: 400 28px/1.2 var(--serif);
 letter-spacing: 0.04em;
@@ -453,7 +453,7 @@ color: #f0dcc0;
 display: flex;
 flex-wrap: wrap;
 justify-content: center;
-gap: 4px;
+gap: var(--s1);
 }
 .signs i {
 display: grid;

@@ -324,10 +324,10 @@ p.y *= 1. + sin(t * mix(1.9, 1.1, sleeps)) * .012 - .05 * done * (1. - max(rest,
 }
 else if (mode == 11) {
 float leg = mod(floor(r / 2.), 32.), legs = mod(floor(r / 64.), 32.), old = mod(floor(r / 2048.), 256.), waits = floor(r / 524288.);
-float x = clamp(since / lasts, 0., 1.), w = (1. - pow(1. - x, 2.2)) * legs - leg;
+float lag = min(.14, lasts * .3) * smoothstep(.02, .1, abs(old / 255. - .5)), x = clamp((since - lag) / (lasts - lag), 0., 1.), w = (1. - pow(1. - x, 2.2)) * legs - leg;
 if (w < 0. && (leg > 0. || (waits > .5 && since < 0.)) || w >= 1. && leg < legs - 1.) shown = 0.;
-place = mix(i_from.xyz, place, clamp(w, 0., 1.)); go = since > 0. && x < 1. ? 1. : 0.;
-if (leg < .5) turn += (old / 255. - .5) * 6.2832 * (1. - clamp((since + .05) / .08, 0., 1.));
+place = mix(i_from.xyz, place, clamp(w, 0., 1.)); go = since > lag && x < 1. ? 1. : 0.;
+if (leg < .5) turn += (old / 255. - .5) * 6.2832 * (1. - smoothstep(-.02, lag + .01, since));
 float stride = sin(since * 19. + ph * 6.); if (part == 2 || part == 3) p.x += (part == 2 ? 1. : -1.) * stride * lever * (mounted > .5 ? .45 : p.y < .0995 ? .7 : -.3) * go; p.x += p.y * .2 * go * (1. - mounted); p.y += (.6 - stride * stride) * (.02 + .012 * mounted) * go; p.z += stride * .006 * go * (1. - mounted);
 }
 else if (mode == 12) {

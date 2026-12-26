@@ -138,6 +138,7 @@ export const templatesMap = {
 <span class="picture"><svg class="icon"><use href="#i-city"/></svg></span>
 <span class="words"><b class="headline"></b><span class="sentence"></span><small class="numbers"></small></span>
 </button><div class="picks k-open"></div><button class="act vow" data-act="dedicate"></button><button class="quiet later" data-act="notnow" hidden>Not now</button>`,
+'townpick': `<button class="k-plate" data-act="answer" data-b="{pick}" data-verb="{option}"><b>{name}</b><small>{note}</small></button>`,
 'tip': `<b>{title}</b>{lines}{more}`,
 'tip-line': `<p>{text}</p>`,
 'tip-bad-line': `<p class="bad">{text}</p>`,

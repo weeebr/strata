@@ -36,7 +36,7 @@ color: var(--quiet);
 #main {
 width: 92px;
 height: 92px;
-padding: 0 4px;
+padding: 0 var(--s1);
 font-size: 14px;
 line-height: 1.2;
 }
@@ -78,6 +78,7 @@ justify-content: flex-start;
 }
 #status #open-research:active {
 translate: none;
+scale: none;
 }
 #status #open-research > span:last-child {
 position: absolute;
@@ -122,7 +123,7 @@ right: 8px;
 width: auto;
 max-width: none;
 transform: none;
-padding: 4px 8px;
+padding: var(--s1) var(--s2);
 font-size: 12px;
 line-height: 16px;
 text-align: center;
@@ -138,10 +139,10 @@ left: 8px;
 }
 #legend ul {
 flex-wrap: nowrap;
-gap: 8px;
+gap: var(--s2);
 }
 #legend li {
-gap: 4px;
+gap: var(--s1);
 }
 #legend li::before {
 width: 8px;
@@ -360,7 +361,7 @@ flex-direction: column;
 align-items: center;
 gap: 0;
 width: 100%;
-padding: 2px 3px 5px;
+padding: 2px 3px var(--s1);
 }
 #side#side.city button.row[data-act="produce"] > span b {
 font: 400 14px/1.15 var(--serif);
@@ -439,7 +440,7 @@ min-width: 44px;
 #status #stats > *,
 #status #open-research {
 padding-inline: 6px;
-gap: 4px;
+gap: var(--s1);
 font-size: var(--t2);
 }
 #status #stats b {

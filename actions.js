@@ -171,7 +171,10 @@ draw()
 },
 border: ({ b }) => say([verbs.border, game.sel.id, +b]),
 buytile: ({ b }) => say([verbs.buytile, game.sel.id, +b]),
-answer: ({ b, verb }) => say([verbs.answer, +b, +verb]),
+answer: async ({ b, verb }, button) => {
+await say([verbs.answer, +b, +verb])
+if (button.closest('#moment') && !game.state.refused) endMoment()
+},
 still: () => nextIdle(),
 order: ({ verb, b }) => {
 if (verb === 'aim') {

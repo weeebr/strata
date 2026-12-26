@@ -453,4 +453,5 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 #research { --painting: url(bg-era-0.webp); }
 #research:has(#tree-tabs button[data-b="civics"][aria-pressed="true"]) { --painting: url(bg-era-3.webp); }
 #moment .scene[src^="bg-nation"] { object-position: 50% 10%; }
+#moment[data-id="6"] .scene[src^="b-"] { object-fit: contain; }
 .hand .card[data-name]::before { background-position: center 18%, center; }

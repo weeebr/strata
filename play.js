@@ -214,7 +214,7 @@ return path.reverse()
 export const leave = () => {
 if (closeChoice()) return
 if (game.drop) return (game.drop = null), draw()
-if (game.moment && $('moment').checkVisibility()) return endMoment()
+if (game.moment && $('moment').checkVisibility()) return game.moment.id === 8 && game.moment.picks ? undefined : endMoment()
 if (game.allNews) {
 game.allNews = false
 return drawNews()

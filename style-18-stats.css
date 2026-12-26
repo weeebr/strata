@@ -11,7 +11,7 @@ text-shadow: 0 1px 3px #000;
 }
 #research #tree button.node .node-opens {
 min-height: 26px;
-gap: 5px;
+gap: var(--s1);
 }
 #research #tree button.node em.node-needs {
 position: absolute;
@@ -146,7 +146,7 @@ left: 0;
 top: 0;
 z-index: 3;
 height: 52px;
-padding: 4px 0 0;
+padding: var(--s1) 0 0;
 border-radius: 0;
 text-align: center;
 font: 400 18px/1.1 var(--serif);
@@ -161,7 +161,7 @@ font: italic 400 14px/1.4 var(--serif);
 color: #e9c35b;
 background: linear-gradient(90deg, transparent, #a8864a, transparent)
 bottom / 70% 1px no-repeat;
-padding-bottom: 4px;
+padding-bottom: var(--s1);
 }
 #research #tree .band[data-era="0"] > span::after {
 content: "4000 to 1000 BC";
@@ -258,7 +258,7 @@ display: none;
 padding: 0 var(--s2);
 }
 #stats {
-gap: 8px;
+gap: var(--s2);
 }
 #stats > *,
 #stats > button.yield,
@@ -314,7 +314,7 @@ flex-direction: row;
 align-items: center;
 justify-content: space-between;
 gap: 6px;
-padding: 0 0 0 8px;
+padding: 0 0 0 var(--s2);
 }
 #status #open-research > span:first-child:not(:only-child) {
 position: static;
@@ -368,23 +368,23 @@ display: none;
 }
 @media (max-width: 380px) {
 #status.panel {
-padding: 0 4px;
+padding: 0 var(--s1);
 }
 #stats {
-gap: 5px;
+gap: var(--s1);
 }
 #stats > span:first-child b > .word {
 font-size: 12px;
 }
 #status #open-research {
-padding-left: 5px;
+padding-left: var(--s1);
 gap: 2px;
 }
 }
 @media (max-width: 700px) {
 #side:has(.body.unit) .body > .facts {
 flex-wrap: nowrap;
-column-gap: 10px;
+column-gap: var(--s2);
 white-space: nowrap;
 }
 #side:has(.body.unit) .state > :is(.mark, b) {
@@ -417,13 +417,13 @@ gap: 2px;
 margin-left: 4px;
 }
 #side:has(.body.unit) .body > .facts {
-column-gap: 7px;
+column-gap: var(--s2);
 }
 }
 @media (max-width: 700px) {
 #side.city > .head,
 #side.city .scroll {
-padding-inline: 12px;
+padding-inline: var(--s3);
 }
 #side.city
 .scroll

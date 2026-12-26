@@ -1,3 +1,4 @@
+import { band, era as age } from './sound-eras.js'
 import { nations, orchestra, ostinato, scenes, theme, war } from './sound-score.js'
 
 export const beats = (line) => line.split(' ').reduce((sum, word) => sum + +(word.split(':')[1] ?? 1), 0)
@@ -51,10 +52,9 @@ const lines = { ...war.lines, ...[
 ][count % 4],
 ...count % 2 === 0 && { horns: 'r', [n.lead]: `@.7 ${n.motif} ${n.answer}`.replace(/([FC])#/g, '$1') },
 ...count % 2 === 1 && { [n.lead]: `@.55 ${wander(n, count)} ${wander(n, count + 1)}`.replace(/([FC])#/g, '$1') },
-...era > 2 && { snare: Array(8).fill('@.4 x x:.5 x:.5 @.25 x x').join(' ') },
-...era > 5 && { 'spicc.2': `@.4 %.5 ${ostinato} ${ostinato}`.replace(/(?<=[A-G]#?)\d/g, (octave) => +octave + 1) },
 }
-return { beat: war.beat, lines: weights.war > .8 ? lines : { ...lines, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
+const kept = { ...band(era, lines, beats(lines.basses.replace(/@[\d.]+ /g, ''))), [n.lead]: lines[n.lead] }
+return { beat: war.beat, lines: weights.war > .8 ? kept : { ...kept, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
 }
 const phrase = [n.motif, n.answer, wander(n, count), wander(n, count + 1)][count % 4]
 const total = beats(phrase), bar = total / n.chords.length
@@ -89,20 +89,10 @@ const [low, high] = chord.split(' ')
 const tones = [low.replace(/\d/, (o) => +o + 1), ...high.split('+')]
 return Array.from({ length: Math.round(bar * 2) }, (_, i) => `${tones[[0, 1, 2, 1][i % 4] % tones.length]}:.5`).join(' ')
 }).join(' ')
-const stage = Math.min(3, era >> 1)
 const pulse = n.pulse && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') }
-const run = harp.replace(/:\.5/g, ':.25')
-if (kind === 'growth' && count % 3 === 2) return { beat: n.beat, lines: { basses: `@.35 ${floor}`, cellos: `@.35 ${pad}`, harp: `@.35 ${harp}` } }
-const late = era > 6 && [
-{ basses: `@.4 ${floor}`, cellos: `@.35 ${pad}`, [lead]: `@.55 ${phrase}`, [`${n.second}.2`]: `r:${bar} @.35 ${phrase}`, harp: `@.3 ${run} ${run}`, ...pulse },
-{ basses: `@.35 ${floor}`, choir: `@.35 ${pad}`, 'violins.3': `@.25 ${pad}`, [lead]: `r:${bar} @.5 ${phrase}`, harp: `@.25 ${harp}`, metal: `@.15 r:${total - 1} x` },
-][era - 7]
-return { beat: n.beat, lines: late ? { ...late, ...count % 4 === 3 && { [lead]: 'r' } } : [
-{ basses: `@.2 ${floor}`, [lead]: `@.6 ${phrase}` },
-{ basses: `@.4 ${floor}`, cellos: `@.38 ${pad}`, [lead]: `@.6 ${phrase}`, ...count % 2 && { harp: `@.35 ${harp}` } },
-{ basses: `@.4 ${floor}`, cellos: `@.4 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.4 ${phrase}`, 'horns.4': `@.3 ${pad}`, harp: `@.35 ${harp}`, ...pulse },
-{ basses: `@.45 ${floor}`, cellos: `@.45 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.45 ${phrase}`, 'violins.3': `@.5 ${phrase}`, 'horns.4': `@.35 ${pad}`, brass: `@.3 ${floor}`, choir: `@.25 ${pad}`, harp: `@.35 ${harp}`, timpani: `@.3 D2 r:${total - 3} @.2 A2~2`, ...pulse },
-][stage] }
+const piece = age(era, { floor, pad, phrase, lead, second: n.second, harp, run: harp.replace(/:\.5/g, ':.25'), total, bar, pulse, beat: n.beat })
+if (kind !== 'growth' || count % 3 !== 2) return piece
+return { beat: piece.beat, lines: Object.fromEntries(Object.entries(piece.lines).filter(([name]) => name !== lead && name !== 'trumpets' && name !== 'reed')) }
 }
 
 export const wander = (n, seed) => {

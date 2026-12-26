@@ -51,7 +51,7 @@ gap: var(--s1) var(--s3);
 .yield {
 display: inline-flex;
 align-items: center;
-gap: 5px;
+gap: var(--s1);
 white-space: nowrap;
 }
 #stats button.yield {

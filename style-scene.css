@@ -243,3 +243,7 @@ grid-area: 2 / 2;
 width: 100%;
 }
 }
+#moment.stage[data-id="8"] .picks:not(:empty) { flex-direction: row; justify-content: center; align-items: stretch; width: min(880px, 100%); margin-bottom: var(--s4); }
+#moment[data-id="8"] .picks > .k-plate { display: flex; flex-direction: column; flex: 1 1 0; gap: var(--s1); padding: var(--s3) var(--s4); text-align: center; border: 1px solid #c9a45c; }
+#moment[data-id="8"] .picks > .k-plate:hover, #moment[data-id="8"] .picks > .k-plate:focus-visible { border-color: #f4d991; box-shadow: 0 0 0 2px #f4d991; }
+#moment[data-id="8"] .picks b { font: 400 22px/1.2 var(--serif); color: #f4d991; }

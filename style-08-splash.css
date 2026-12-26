@@ -277,7 +277,7 @@ min-height: var(--tap);
 display: inline-flex;
 align-items: center;
 justify-content: center;
-gap: 4px;
+gap: var(--s1);
 color: #f2cf72;
 font-weight: 700;
 }
@@ -298,7 +298,7 @@ cursor: help;
 #side.city button.price > span {
 display: inline-flex;
 align-items: center;
-gap: 4px;
+gap: var(--s1);
 }
 #side.city button[aria-disabled="true"] :is(.cost, .icon),
 #side.city button.price[aria-disabled="true"] {

@@ -24,7 +24,7 @@ fill: currentColor;
 }
 
 #labels > .marvel.far {
-padding: 4px;
+padding: var(--s1);
 }
 
 #labels > .marvel.far b {

@@ -60,14 +60,14 @@ font-size: 44px;
 }
 #home > div {
 margin: 0;
-gap: 8px;
+gap: var(--s2);
 }
 #home > div > p,
 #home section p {
 display: none;
 }
 #home .ways {
-gap: 8px;
+gap: var(--s2);
 }
 #home button,
 #home button.act {
@@ -282,7 +282,7 @@ gap: 6px;
 #new #pick-world > label {
 flex-direction: column;
 justify-content: center;
-gap: 4px;
+gap: var(--s1);
 padding: var(--s2) 2px;
 border-radius: var(--r2);
 font-size: var(--t1);
@@ -338,7 +338,7 @@ padding-bottom: 196px;
 flex-direction: column;
 justify-content: flex-start;
 gap: 3px;
-padding: 8px 2px 4px;
+padding: var(--s2) 2px var(--s1);
 }
 #pick-nation b {
 font-size: 12px;
@@ -374,7 +374,7 @@ line-height: 1.35;
 }
 #pick-nation > label:has(:checked) em::before {
 margin-bottom: 6px;
-padding-bottom: 4px;
+padding-bottom: var(--s1);
 font-size: 28px;
 }
 #pick-nation em > span {
@@ -392,7 +392,7 @@ grid-template-columns: repeat(3, minmax(0, 1fr));
 flex-direction: row;
 justify-content: flex-start;
 min-height: 48px;
-padding: 4px 8px;
+padding: var(--s1) var(--s2);
 text-align: left;
 gap: 6px;
 }

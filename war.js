@@ -73,7 +73,7 @@ const gone = before.units.filter((u) => blast.has(u.hex) && (mine || u.owner ===
 const fallen = Object.entries(Object.groupBy(gone, (u) => `${u.owner ? `${nationName(u.owner)} ` : mine ? 'your ' : ''}${game.rules.units[u.type].name}`)).map(([name, all]) => all.length > 1 ? `${name} \u00d7${all.length}` : name)
 const hurt = towns.map((c) => {
 const now = state.cities.find((o) => o.hex === c.hex)?.people
-return `${c.name} ${now < c.people ? `${c.people} \u2192 ${now} citizens, ` : ''}${c.wallMax ? 'walls down' : 'defences down'}`
+return `${c.name} ${now < c.people ? `${c.people} \u2192 ${now} citizens, ` : ''}${c.wallMax && !c.urban ? 'walls down' : 'defences down'}`
 })
 const [town] = towns, place = town?.name ?? text.match(/ near ([^.]+)/)?.[1]
 const device = kind ? 'a thermonuclear device' : 'an atomic bomb', who = !mine && nationName(nation)

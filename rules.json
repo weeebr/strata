@@ -23,6 +23,7 @@
   "allianceCivic": "Civil Service",
   "embassyCivic": "Diplomatic Service",
   "sightTech": "Printing",
+  "urbanTech": "Steel",
   "casusCivics": ["Defensive Tactics", "Diplomatic Service", "Early Empire", "Nationalism", "Mobilization", "Ideology", "Defensive Tactics"],
   "civics": [
     {"name": "Code of Laws", "era": 0, "cost": 8, "needs": []},

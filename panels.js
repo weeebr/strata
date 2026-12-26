@@ -244,7 +244,7 @@ const parts = []
 if (b.victory && game.rules.tuning.moonPoints) parts.push(`+${game.rules.tuning.moonPoints + game.rules.tuning.scorePerWonder} points`)
 b.yield?.forEach((v, i) => v && parts.push(`+${v} ${yieldNames[i]}`))
 b.percent?.forEach((v, i) => v && parts.push(`+${v}% ${yieldNames[i]}`))
-if (b.repairs) parts.push('Production mends the walls until they are whole')
+if (b.repairs) parts.push('Production mends the walls or Urban Defences until they are whole')
 if (b.calms) parts.push(`war weariness falls by ${b.calms} more each turn`)
 b.convert?.forEach((v, i) => v && parts.push(`${v}% of this city's production becomes ${yieldNames[i]}, turn after turn`))
 if (b.housing) parts.push(`+${b.housing} housing`)
@@ -279,7 +279,7 @@ export const cityPanel = (c) => {
 const signed = (v) => v > 0 ? `+${v}` : `${v}`
 const facts = [...(c.owner === 0 ? [] : [['Citizens', c.people]]), ['Defence', c.power]]
 if (c.owner !== 0 || c.health < game.rules.tuning.cityHealth) facts.push(['Health', `${c.health}\u2009/\u2009${game.rules.tuning.cityHealth}`])
-if (c.wallMax) facts.push(['Walls', `${c.wall}\u2009/\u2009${c.wallMax}`])
+if (c.wallMax) facts.push([c.urban ? 'Urban Defences' : 'Walls', `${c.wall}\u2009/\u2009${c.wallMax}`])
 if (c.owner !== 0) return fill('city-other', { head: panelHead(c.owner, 'city', c.name), nation: nationName(c.owner), facts: factLine(facts) + (game.state.nations[c.owner]?.alive && !game.pair && !game.state.ending ? fill('deal-open', { nation: c.owner, label: game.state.nations[c.owner].war ? game.state.nations[c.owner].offered ? 'Accept peace' : 'Offer peace' : 'Make a deal' }) : '') })
 const prod = c.yield[1], rate = c.rate ?? prod
 const launch = c.item >= 100 && game.rules.buildings[c.item - 100].victory && game.rules.tuning.launchTurns
@@ -341,7 +341,9 @@ return u.level < 3 && u.xp + gain >= [level1, level2, level3][u.level]
 export const forecast = (hex) => {
 const unit = selectedUnit()
 const hit = unit?.targets?.find(([h]) => h === hex)
-if (hit) return fill('fight', { text: hit[5] === 1 ? `A fighter patrol meets you: you deal ${hit[1]} to it, take ${hit[2]}. The target is not reached.` : `Attack: you deal ${hit[1]}${hit[6] ? ' to the walls' : ''}, take ${hit[2]}${hit[5] ? ' (a fighter patrol meets you)' : ''}${levelsUp(unit, hex) ? '. A new level heals 25.' : ''}` })
+const town = hit && game.state.cities.find((c) => c.hex === hex && c.owner), foe = hit && !town && game.state.units.find((u) => u.hex === hex && u.owner && !['civil', 'air'].includes(game.rules.units[u.type].class))
+const left = town ? hit[6] ? town.wall : town.health : foe?.health
+if (hit) return fill('fight', { text: hit[5] === 1 ? `A fighter patrol meets you: you deal ${hit[1]} to it, take ${hit[2]}. The target is not reached.` : `${town ? `Attack on ${town.name}` : foe ? `Attack on the ${game.rules.units[foe.type].name}` : 'Attack'}: you deal ${hit[1]}${left ? ` of ${left}` : ''}${hit[6] ? ' to the walls' : ''}, take ${hit[2]}${hit[5] ? ' (a fighter patrol meets you)' : ''}${levelsUp(unit, hex) ? '. A new level heals 25.' : ''}` })
 return selectedCity()?.strikes?.includes(hex) ? fill('fight', { text: 'City strike' }) : ''
 }
 

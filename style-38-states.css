@@ -195,7 +195,7 @@ filter: grayscale(1) brightness(0.55);
 }
 .ladder .k-plate[aria-pressed="true"] > b {
 justify-self: stretch;
-padding: 1px 8px;
+padding: 1px var(--s2);
 border-radius: var(--r1);
 background: linear-gradient(#f4d991, #c89c45);
 color: #21170a;
@@ -291,7 +291,7 @@ clip-path: var(--lock);
 display: flex;
 flex-wrap: wrap;
 align-items: center;
-gap: 4px;
+gap: var(--s1);
 }
 #side button.row[data-act="study"] > em > i.medal {
 position: relative;

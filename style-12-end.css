@@ -223,7 +223,7 @@ margin-left: -54px;
 }
 #side .orders button:has(> .icon) {
 min-width: 52px;
-padding-inline: 4px;
+padding-inline: var(--s1);
 }
 #side
 .head[data-unit]

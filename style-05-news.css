@@ -129,7 +129,7 @@ width: var(--tap);
 }
 #stats > * {
 padding: 0 0 0 var(--s3);
-gap: 4px;
+gap: var(--s1);
 font-size: var(--t2);
 }
 #stats b {
@@ -146,7 +146,7 @@ height: var(--bar);
 min-height: 0;
 min-width: 0;
 padding: 0 0 0 var(--s2);
-gap: 4px;
+gap: var(--s1);
 }
 #open-research > span:first-child:not(:only-child) {
 font-size: 0;
@@ -167,7 +167,7 @@ padding: 0;
 #nations-button {
 display: flex;
 align-items: center;
-gap: 4px;
+gap: var(--s1);
 min-width: var(--tap);
 justify-content: center;
 padding: 0 var(--s1);

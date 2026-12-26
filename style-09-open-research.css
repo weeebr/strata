@@ -18,7 +18,7 @@ line-height: 1.35;
 #side.city .body > .yields .yield {
 flex-direction: row;
 gap: 2px;
-padding: 5px 0;
+padding: var(--s1) 0;
 font-size: var(--t1);
 }
 #side.city .body > .yields .icon {
@@ -94,7 +94,7 @@ flex-direction: column;
 justify-content: flex-start;
 gap: 2px;
 min-height: 104px;
-padding: 60px 2px 4px;
+padding: 60px 2px var(--s1);
 text-align: center;
 background: var(--card);
 box-shadow: inset 0 0 0 1px var(--line);
@@ -182,7 +182,7 @@ flex-direction: row;
 gap: 6px;
 width: auto;
 height: var(--tap);
-padding: 0 var(--s3) 0 10px;
+padding: 0 var(--s3) 0 var(--s2);
 border-radius: 999px;
 }
 #side .orders button[data-verb="goto"]:has(> .icon) > span {

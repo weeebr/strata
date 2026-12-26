@@ -81,10 +81,10 @@ font-size: 16px;
 }
 @media (max-width: 700px) {
 #side.city button.row[data-act="route"] {
-padding-inline: 8px;
+padding-inline: var(--s2);
 }
 #side.city button.row[data-act="produce"] {
-padding-right: 8px;
+padding-right: var(--s2);
 }
 #side.city button[data-act="then"] {
 min-height: 44px;
@@ -404,8 +404,8 @@ padding: 2px;
 display: none;
 }
 #pick-nation > label {
-gap: 8px;
-padding: 0 6px 0 4px;
+gap: var(--s2);
+padding: 0 6px 0 var(--s1);
 }
 #pick-nation > label::after {
 width: 28px;
@@ -425,7 +425,7 @@ line-height: 1.35;
 }
 #pick-nation > label:has(:checked) em::before {
 margin-bottom: 6px;
-padding-bottom: 4px;
+padding-bottom: var(--s1);
 font-size: 34px;
 }
 #pick-nation em > span {

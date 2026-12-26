@@ -272,7 +272,7 @@ gap: 0;
 button.row.spend em {
 display: flex;
 align-items: center;
-gap: 4px;
+gap: var(--s1);
 color: var(--gold);
 font: 400 18px var(--serif);
 }

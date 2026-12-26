@@ -343,7 +343,7 @@ body #new #pick-size,
 body #new #pick-speed {
 display: flex;
 flex-wrap: nowrap;
-gap: 4px;
+gap: var(--s1);
 margin: 0;
 }
 body #new #pick-size > label,
@@ -352,7 +352,7 @@ flex: 1;
 justify-content: center;
 min-width: 0;
 min-height: 36px;
-padding-inline: 4px;
+padding-inline: var(--s1);
 font-size: 12px;
 }
 body #new #new-form > fieldset:nth-of-type(2) {
@@ -370,7 +370,7 @@ line-height: 40px;
 
 body #new #pick-level {
 display: flex;
-gap: 4px;
+gap: var(--s1);
 margin: 0;
 }
 body #new #pick-level > label {
@@ -459,10 +459,10 @@ max-height: none;
 #labels > .goal > span {
 flex-wrap: wrap;
 justify-content: center;
-column-gap: 4px;
+column-gap: var(--s1);
 width: max-content;
 max-width: 68px;
-padding-inline: 4px;
+padding-inline: var(--s1);
 text-align: center;
 line-height: 1.2;
 }

@@ -168,7 +168,7 @@ const walk = (f, nodes, turns, old, when, long, waits) => {
 const legs = nodes.length - 1, delay = waits ? 0 : .02 + f.phase * .04
 for (let i = 0; i < legs; i++) {
 const [ax, ay, az] = stand(f, nodes[i][0], nodes[i][1], i ? turns[i] : old), [bx, by, bz] = stand(f, nodes[i + 1][0], nodes[i + 1][1], turns[i])
-put(f.kind, bx, by, bz, turns[i] + f.skew, f.size, f.phase, 11, f.mounted + 2 * i + 64 * legs + 2048 * (i ? 128 : spin(old, turns[0])) + (waits ? 524288 : 0), f.tint, ax, ay, az, when + delay, long)
+put(f.kind, bx, by, bz, turns[i] + f.skew, f.size, f.phase, 11, f.mounted + 2 * i + 64 * legs + 2048 * spin(old, turns[0]) + (waits ? 524288 : 0), f.tint, ax, ay, az, when + delay, long)
 }
 }
 const march = (act, when, long, follows) => {

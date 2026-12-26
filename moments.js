@@ -120,7 +120,7 @@ el.querySelector('.picture use').setAttribute('href', '#i-' + moment.symbol)
 for (const part of ['headline', 'sentence', 'numbers']) el.querySelector('.' + part).textContent = moment[part]
 if (moment.picks) el.querySelector('.picks').innerHTML = moment.picks
 const vow = el.querySelector('.vow'), rows = el.querySelectorAll('.picks [data-act=vow]')
-vow.hidden = !stage && !moment.post
+vow.hidden = !stage && !moment.post || !!moment.picks && !rows.length
 vow.disabled = !!rows.length
 vow.textContent = rows.length ? 'Choose a dedication' : moment.go ?? 'Continue'
 if (!rows.length) vow.dataset.act = 'gomoment'
@@ -191,8 +191,10 @@ const taken = text.includes('You captured')
 if (!taken && !text.includes('your city')) continue
 const old = before.cities.find((c) => c.hex === hex), town = state.cities.find((c) => c.hex === hex)
 const seat = old?.capital && state.cities.find((c) => c.owner === 0 && c.capital)
+const at = state.picks?.findIndex((p) => p.kind === 'town' && p.hex === hex) ?? -1
+const picks = at < 0 ? '' : state.picks[at].options.map((o, option) => o.name ? fill('townpick', { pick: state.picks[at].id ?? at, option, name: o.name, note: o.note }) : '').join('')
 if (old && town) found.push(taken ? {
-id: 8, stage: old.original, stays: true, scene: 'm-city-taken', owner: old.owner, symbol: old.original ? 'capital' : 'city', hex,
+id: 8, stage: old.original, stays: true, picks, scene: 'm-city-taken', owner: old.owner, symbol: old.original ? 'capital' : 'city', hex,
 headline: old.original ? `${town.name} has fallen to you` : `${town.name} is yours`,
 sentence: old.owner > state.nations.length ? 'The city-state is yours now.' : old.original ? `The heart of ${nationName(old.owner)} is in your hands.` : `Taken from ${nationName(old.owner)}.`,
 numbers: old.original ? `${capitalsHeld(0)} of ${state.nations.length} capitals` : [town.people === 1 ? '1 citizen' : `${town.people} citizens`, gain > 0 && `+${gain} points`].filter(Boolean).join(' \u00b7 '),
