@@ -4,7 +4,7 @@ import { $, eras, fill, game, icon, inTurns, narrow, noUnlocks, paint, turnsFor,
 import { barred, drawWaits } from './panels.js'
 import { choose } from './play.js'
 
-import { civicMarks, queuePlaces, techMarks } from './tree-marks.js'
+import { cardHeight, civicMarks, queuePlaces, techMarks } from './tree-marks.js'
 export const unlocks = (name) => {
 const r = game.rules, mine = r.nations[game.state.nations[0].type].name
 const units = r.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine) && !r.units.some((o) => o.nation === mine && o.replaces === u.name))
@@ -25,7 +25,7 @@ const rule = game.rules[civic ? 'civics' : 'techs'][t], deed = civic ? rule.deed
 const percent = game.rules.tuning.boostPercent + (game.rules.nations[game.state.nations[0].type].boost ?? 0) + (game.state.nations[0].age > 0 && game.state.nations[0].vows >> (civic ? 2 : 1) & 1 ? 10 : 0)
 return fill('node-deed', {
 lit: e[2] ? 'data-lit' : '', title: e[2] ? `${word} earned: ${deed}` : `${word}: ${deed} to get ${percent}% of ${rule.name} at once`,
-text: (e[2] || e[1] < 2 ? deed : `${deed} (${e[0]} of ${e[1]})`).replace(/^./, (c) => c.toUpperCase()),
+text: (e[2] || e[1] < 2 ? deed : `${deed} (${e[0]}\u00a0of\u00a0${e[1]})`).replace(/^./, (c) => c.toUpperCase()),
 })
 }
 
@@ -106,7 +106,7 @@ $('government-free').textContent = first ? '' : `${c.free ? 'Changes are free th
 const shade = (i) => r.cards[i].dark ? ' k-shade' : ''
 const card = (i, values) => {
 const total = cardYields([i]).flatMap((n, y) => n ? [`+${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
-return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind[0], name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values, mood: `${values.mood ?? ''}${shade(i)}` })
+return fill(values.off ? 'card-off' : 'card', { b: i, kind: r.cards[i].kind[0], name: r.cards[i].name, text: r.cards[i].text, tip: `${r.cards[i].text}${total ? `\nNow: ${total} in ${cities} ${cities === 1 ? 'city' : 'cities'}.` : ''}`, ...values, mood: `${values.mood ?? ''}${shade(i)}${c.new.cards.includes(i) && !game.passed.has(`seen:${i}`) ? ' fresh' : ''}` })
 }
 const rows = [0, 1, 2].map((row) => {
 const holders = c.slots.map(([slotKind], i) => slotKind !== row ? '' : fill('holder', { b: i, kind: ['m', 'e', 'w'][row], mood: !c.free && now[i] >= 0 ? ' shut' : '', pressed: String(i === game.slot && (c.free || now[i] < 0)), name: ['Military', 'Economic', 'Wildcard'][row], icon: slotSigns[row], card: draft[i] < 0 ? '' : fill('laid', { b: draft[i], mood: shade(draft[i]), kind: r.cards[draft[i]].kind[0], name: r.cards[draft[i]].name, text: r.cards[draft[i]].text }) })).join('')
@@ -172,8 +172,8 @@ return `${d}L${way.at(-1)}`
 
 export const layTree = function* (width) {
 const techs = game.rules[game.branch], phone = width <= 700
-const cols = phone ? 2 : width < 900 ? 3 : width < 1100 ? 4 : 5, gutter = phone ? 24 : 28, head = phone ? 64 : 40, base = phone ? 30 : game.branch === 'civics' ? 44 : 36
-const pitch = (width - gutter) / cols, card = { w: Math.floor(pitch - gutter), h: phone ? 154 : 152 }
+const cols = phone ? 2 : width < 900 ? 3 : width < 1100 ? 4 : 5, gutter = phone ? 20 : 28, head = phone ? 64 : 40
+const pitch = (width - gutter) / cols, card = { w: Math.floor(pitch - gutter) }, high = techs.map((_, i) => cardHeight(i, techs === game.rules.civics, card.w, phone))
 const middle = (col) => Math.round(gutter + card.w / 2 + col * pitch), side = (col) => Math.round(gutter / 2 + col * pitch)
 const above = []
 const ancestors = (t) => above[t] ??= new Set(needsOf(t, techs).flatMap((n) => [n, ...ancestors(n)]))
@@ -269,7 +269,7 @@ const a = rowOf[from], b = rowOf[to], i = column[from], j = column[to], start = 
 let run = end
 if (b > a + 1) {
 const gutters = Array.from({ length: cols + 1 }, (_, g) => side(g)).sort((p, q) => Math.abs(p - (start + end) / 2) - Math.abs(q - (start + end) / 2))
-run = [...!taken(i, a, b) ? [start] : [], ...!taken(j, a, b) ? [end] : [], ...gutters.flatMap((x) => phone ? [x, x - 7, x + 7] : [x - 5, x + 5])]
+run = [...!taken(i, a, b) ? [start] : [], ...!taken(j, a, b) ? [end] : [], ...gutters.flatMap((x) => phone ? [x, x - 4, x + 4] : [x - 5, x + 5])]
 .find((x) => (lanes.get(x) ?? []).every((lane) => lane.from === from || lane.b <= a || lane.a >= b))
 if (run === undefined || b - a > (phone ? 4 : 6) && run !== start && run !== end) {
 ;(left[to] ??= []).push(techs[from].name)
@@ -306,7 +306,7 @@ done.push(next)
 }
 return Math.max(0, ...done.map((p) => p.track + 1))
 })
-const tall = (gap) => Math.max(base, 16 + 12 * tracks[gap])
+const step = Math.min(12, (gutter - 8) / Math.max(1, ...tracks.map((n) => n - 1)))
 const note = (t) => {
 const names = left[t]
 if (!names) return ''
@@ -321,18 +321,18 @@ if (!r || techs[row[0]].era !== techs[rows[r - 1][0]].era) {
 bands.push({ era: techs[row[0]].era, top: y })
 y += head
 }
-for (const t of row) nodes[t] = { x: middle(column[t]), y, w: card.w, h: card.h, left: note(t) }
-bottom[r] = y += card.h
-y += tall(r)
+const h = Math.max(...row.map((t) => high[t].high + (left[t] ? 16 : 0)))
+for (const t of row) nodes[t] = { x: middle(column[t]), y, w: card.w, h, wide: high[t].wide, left: note(t) }
+bottom[r] = y += h; y += gutter
 }
 const edges = routes.map(({ from, to, a, b, start, run, end, off }) => {
 const turn = (gap, x1, x2) => {
 if (x1 === x2) return []
-const level = bottom[gap] + Math.round((tall(gap) - 12 * (tracks[gap] - 1)) / 2) + 12 * bars[gap].get(from).track
+const level = bottom[gap] + Math.round((gutter - step * (tracks[gap] - 1)) / 2 + step * bars[gap].get(from).track)
 return [[x1, level], [x2, level]]
 }
 const corners = b === a + 1 ? turn(a, start, end) : [...turn(a, start, run), ...turn(b - 1, run, end)]
-return { from, to, off, d: rounded([[start, nodes[from].y + card.h], ...corners, [end, nodes[to].y]]) }
+return { from, to, off, d: rounded([[start, nodes[from].y + nodes[from].h], ...corners, [end, nodes[to].y]]) }
 })
 const final = order.find((t) => techs[t].victory)
 return { width, height: y, edges, nodes, bands: bands.map((band, i) => ({ ...band, height: (bands[i + 1]?.top ?? y) - band.top })), final }
@@ -368,7 +368,7 @@ return game.tree = trees.get(rules)
 }
 
 export const warmTrees = (branches = ['techs', 'civics']) => {
-if (!game.rules) return void setTimeout(() => warmTrees(branches), 500)
+if (!game.rules || !game.state) return void setTimeout(() => warmTrees(branches), 500)
 const [each, ...rest] = branches, rules = game.rules[each]
 const next = () => rest.length && setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees(rest)), 500)
 if (!rules) return void next()
@@ -421,7 +421,7 @@ const cards = r.civics.map((civic, i) => {
 const entry = open.get(i), node = nodes[i]
 const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
 return fill('civic-node', {
-civic: i, state, name: civic.name, gives: civicMarks(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : c.rate > 0 ? inTurns(turnsFor(civic.cost, c.rate)) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
+civic: i, state, name: civic.name, gives: civicMarks(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : c.rate > 0 ? inTurns(turnsFor(civic.cost, c.rate)) : `${civic.cost} culture`, mood: (i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '') + (node.wide ? ' wide' : ''),
 advised: String(i === game.state.advice?.civic[0] && state === 'open'), queue: state === 'studied' ? '' : places.get(i) ?? '',
 needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
@@ -460,7 +460,7 @@ const cost = study?.[0] ?? tech.cost
 const time = s.science && turnsToLearn(t, cost, study?.[1] ?? 0) ? inTurns(turnsToLearn(t, cost, study?.[1] ?? 0)) : `${cost} science`
 return fill('node', {
 tech: t, state, name: tech.name, opens: techMarks(tech.name), turns: state === 'known' ? 'Known' : time, deed: deedOf(t),
-mood: (t === goal && state !== 'known' ? ' goal' : path.has(t) && state !== 'studied' ? ' path' : '') + (t === final ? ' final' : ''),
+mood: (t === goal && state !== 'known' ? ' goal' : path.has(t) && state !== 'studied' ? ' path' : '') + (t === final ? ' final' : '') + (node.wide ? ' wide' : ''),
 needs: node.left ? fill('node-needs', { text: node.left }) : '', advised: String(t === s.advice?.tech[0] && (state === 'open' || state === 'later')), queue: state === 'studied' ? '' : places.get(t) ?? '',
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(study ? study[1] / study[0] * 100 : 0) }) : '',

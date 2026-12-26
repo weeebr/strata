@@ -111,7 +111,7 @@ if (localStorage.audio !== "off") made.prepare();
 await gesture;
 await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
 bindSound(made);
-if (localStorage.audio !== "off") made.warm();
+if (soundOn() && !navigator.webdriver) made.warm();
 sound.volume(+(localStorage.volume ?? 0.8));
 if ($("home").open) sound.bed("menu");
 wake();

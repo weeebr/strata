@@ -7,7 +7,7 @@ import { spot } from './minimap.js'
 import { catchUp } from './link.js'
 import { passBy, wake } from './moments.js'
 import { lensKeys, nextLens } from './lens.js'
-import { $, game, labels, markTouched, narrow, nationName, ownCities, selectedCity, selectedUnit, tips } from './page.js'
+import { $, game, labels, markTouched, narrow, nationName, ownCities, picking, selectedCity, selectedUnit, tips } from './page.js'
 import { drawHint, drawHover, drawNews } from './panels.js'
 import { choose, leave, marked, neighbours, nextIdle, order, plot, press, refuse, select, tap } from './play.js'
 import { trace } from './way.js'
@@ -358,6 +358,11 @@ return leave();
 e.preventDefault();
 if (localStorage.flat === "on") return actions.flat();
 return $("menu").showPopover();
+}
+if (picking.includes(game.sel?.kind) && (key === "ArrowUp" || key === "ArrowDown")) {
+e.preventDefault();
+const rows = [...$("side").querySelectorAll("button.row[data-hex]")], at = rows.indexOf(document.activeElement), way = key === "ArrowUp" ? -1 : 1;
+return rows.at(at < 0 ? Math.min(way, 0) : (at + way) % rows.length)?.focus();
 }
 const onControl = e.target.closest("button, input, select");
 if (key === "Enter" || key === " ") {

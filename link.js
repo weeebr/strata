@@ -7,7 +7,7 @@ import { draw, drawFirst, drawLabels, float, inSight, place, strike } from './hu
 import { drawFrame } from './minimap.js'
 import { pointers } from './input.js'
 import { endMoment, hear, showEnding, showMoment } from './moments.js'
-import { $, bad, fill, floats, game, idle, keep, labels, logged, minorColours, narrow, nationColours, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, sound, tips, verbs } from './page.js'
+import { $, bad, fill, floats, game, idle, keep, labels, logged, minorColours, narrow, nationColours, ownCities, ownUnits, paint, raiderColour, selectedCity, selectedUnit, sound, tips, verbs, choosable, picking } from './page.js'
 import { hideHint, learn } from './panels.js'
 import { drawMain, order, refuse } from './play.js'
 import { hasEnded, otherName, pairing } from './screens.js'
@@ -93,7 +93,10 @@ sound.play('nation ' + state.nations[i].type)
 const minors = seats(state).filter((colour, i) => game.colours[state.nations.length + 1 + i] !== colour)
 if (minors.length) game.colours.splice(state.nations.length + 1, 22, ...seats(state))
 if (met.length || minors.length) game.world.recolour(game.colours)
-const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, visible, out]) => ({ hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, visible, yields: out }))
+const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, ...rest]) => {
+const out = rest.pop(), visible = rest.pop(), [id, done, burnt, ...inside] = rest, { buildings, nations } = game.rules, held = buildings[id], nation = nations[state.nations[owner]?.type]
+return { hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, visible, yields: out, ...held && { district: held.name, own: nation?.own === held.name ? nation.ownName : '', built: inside.map((i) => buildings[i].name), building: !done, pillaged: !!burnt } }
+})
 for (const t of changed) game.tiles[t.hex] = t
 if (changed.length || before?.cities.length !== state.cities.length || state.cities.some((c, i) => c.hex !== before.cities[i]?.hex || c.owner !== before.cities[i]?.owner || c.capital !== before.cities[i]?.capital)) game.mapRev = (game.mapRev ?? 0) + 1
 game.dots = game.painted = null
@@ -109,10 +112,12 @@ game.world.update({ changed, units: state.units, cities: state.cities, roads: st
 game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
 game.motion?.then(place)
 for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
-const fresh = state.news.filter(([kind, , , text, cue], i) => kind !== 14 && (kind !== 11 && cue !== 'nuke' || state.news.findIndex((o) => o[3] === text) === i)).map(([kind, hex, value, text, cue]) => [kind, hex, value, /[.!?\u201d)]$/.test(text) ? text : `${text}.`, cue])
+const fresh = state.news.filter(([kind, , , text, cue], i) => kind !== 14 && (kind !== 11 && cue !== 'nuke' || state.news.findIndex((o) => o[3] === text) === i)).map(([kind, hex, value, text, cue, nation, other]) => [kind, hex, value, /[.!?\u201d)]$/.test(text) ? text : `${text}.`, cue, nation, other])
 if (!game.sim) for (const entry of fresh) entry[3] = entry[3].replace(/^.+ is yours\. Cards and government are free to change this turn\. ?/, '')
 const unmet = 'An unknown nation finished ', far = fresh.filter(([, , , text]) => text.startsWith(unmet))
 if (far.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !far.includes(entry)), [far[0][0], far[0][1], far[0][2], `${unmet}${far.map(([, , , text]) => text.slice(unmet.length).split(/\.| before /)[0]).join(', ')}.`])
+const peace = fresh.filter(([, , , text]) => text.startsWith('Peace with '))
+if (peace.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !peace.slice(1).includes(entry)).map((entry) => entry === peace[0] ? entry.with(3, `Peace with ${peace.map(([, , , text]) => text.slice(11, -1)).join(', ')}.`) : entry))
 if (state.turn === 1 && state.ambitions?.length && ![...fresh, ...game.news].some(([kind]) => kind === 17)) fresh.push([17, -2, 0, `Three great deeds in this world, ${state.ambitions[0].points} points each to the first nation: ${state.ambitions.map((a) => `${a.name} (${a.text})`).join(', ')}.`])
 fresh.push(...lapsed(state, before))
 const span = game.rules.tuning.ageTurns, mine = state.nations[0]
@@ -123,7 +128,10 @@ game.told.add(u.type)
 const { name, upgrade } = game.rules.units[u.type], mine = game.rules.nations[state.nations[0].type].name
 fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.find((x) => x.nation === mine && x.replaces === upgrade)?.name ?? upgrade} for ${u.upgrade} gold.`])
 }
-game.news.push(...fresh.filter(([kind, hex, , text]) => game.sim || text && (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
+const gift = fresh.find(([kind]) => kind === 9), boosts = gift ? fresh.filter(([, , , text]) => /^(Eureka|Inspired): /.test(text)) : []
+if (gift) gift[3] = [gift[3], ...boosts.map(([, , , text]) => text.replace(/^.*: .*?\. /, ''))].join(' ')
+const needless = /^(An unknown nation (was|is close to being) first with |You have \d+ gold\. It can finish )/
+game.news.push(...fresh.filter((entry) => !boosts.includes(entry) && !needless.test(entry[3])).filter(([kind, hex, , text]) => game.sim || text && (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
 const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
 if (struck) {
 game.world.focus(struck[1])
@@ -141,7 +149,7 @@ if (!u || u.type !== game.sel.type || u.owner !== game.sel.owner) game.sel = nul
 if (game.sel?.kind === 'city' && selectedCity()?.owner !== 0) game.sel = null
 if (game.sel?.kind === 'research' && !state.studies.length || game.sel?.kind === 'civics' && !state.civics?.open.length) game.sel = null
 if (game.sel?.kind === 'pick' && (!state.picks?.[game.sel.id] || state.picks[game.sel.id].hex !== (game.sel.hex ?? state.picks[game.sel.id].hex) || state.picks[game.sel.id].kind !== game.sel.of)) game.sel = null
-if (['offer', 'land'].includes(game.sel?.kind) && !ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'offer' ? 'offer' : 'buyable']?.length) game.sel = null
+if (picking.includes(game.sel?.kind) && !choosable(ownCities().find((c) => c.id === game.sel.id)).length) game.sel = null
 const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 'nation'].includes(p.kind) && !before.picks?.some((q) => q.kind === p.kind && q.hex === p.hex && q.nation === p.nation)) ?? -1 : -1
 if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: state.picks[town].kind }
 rewards(state, before)
@@ -243,6 +251,7 @@ const lessons = { [verbs.move]: ['move'], go: ['move'], [verbs.fortify]: ['forti
 game.stop = null
 learn(...lessons[verb] ?? [])
 if (verb === verbs.upgrade && game.sel?.id === a) game.sel.type = state.units.find((u) => u.id === a)?.type
+if ([verbs.buy, verbs.shop].includes(verb)) for (const line of state.news) line[3] = line[3].replace(/ completed /, ' bought ')
 receive(state)
 if (game.motion) {
 drawLabels()

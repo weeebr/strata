@@ -70,3 +70,31 @@ left.delete(next)
 }
 return places
 }
+
+export const cardHeight = (i, civic, width, phone) => {
+const rule = game.rules[civic ? 'civics' : 'techs'][i], pad = phone ? 10 : 12
+const marks = civic ? civicMarks(rule) : techMarks(rule.name)
+const pen = document.createElement('canvas').getContext('2d'), style = getComputedStyle(document.body)
+const lines = (text, font, room) => {
+pen.font = font
+let count = 1, line = ''
+for (const word of text.split(' ')) {
+const next = line ? `${line} ${word}` : word
+if (line && pen.measureText(next).width > room) [count, line] = [count + 1, word]
+else line = next
+if (pen.measureText(word).width > room) count++
+}
+return count
+}
+const small = `12px ${style.fontFamily}`, serif = `${phone ? 14 : 16}px ${style.getPropertyValue('--serif')}`
+const room = width - 2 * pad - (phone ? 76 : 100)
+pen.font = serif
+const wide = rule.name.split(' ').some((word) => pen.measureText(word).width > room)
+const name = lines(rule.name, serif, wide ? width - 2 * pad - 16 : room) * (phone ? 17 : 20)
+const need = (civic ? game.state.civics?.inspirations : game.state.eurekas)?.[i]?.[1] ?? 0
+const deed = civic ? rule.deed : rule.eureka?.deed
+const boost = deed ? 4 + 15 * Math.min(2, lines(need < 2 ? deed : `${deed} (${need}\u00a0of\u00a0${need})`, small, width - 2 * pad - 16)) : 0
+const gifts = [...marks.matchAll(/<span>([^<]*)/g)].map(([, gift]) => Math.max(16, 15 * lines(gift, small, width - 2 * pad - 21)))
+const top = wide ? name + 2 + (phone ? 38 : 32) : Math.max(phone ? 38 : 32, name)
+return { wide, high: 2 * pad + top + boost + 2 * pad + gifts.reduce((sum, high) => sum + high + 4, -4) + 2 }
+}

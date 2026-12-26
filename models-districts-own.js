@@ -5,7 +5,7 @@ import { gable, windows, banner, court, dome, columns } from './models-districts
 const marble = 0xe9e2d0, water = 0x4f95c0, foam = 0xd8e8ee, gold = 0xd8b04a, straw = 0xc9a55a, mud = 0xb98556
 
 const around = (count, far, place, from = 0, span = Math.PI * 2) => { for (let i = 0; i < count; i++) { const a = from + i / count * span; place(Math.cos(a) * far, Math.sin(a) * far, i, a) } }
-const hut = (p, x, z, r, wall) => { p.paint(wall, 'stone'); p.cone(x, -.02, z, r, r, .09, 8); p.paint(straw, 'roof'); p.cone(x, .07, z, r * 1.35, 0, r * 1.5, 8) }
+const hut = (p, x, z, r, wall) => { p.paint(wall, 'stone'); p.cone(x, -.02, z, r, r, .09, 8); p.paint(0xbcb6b0, 'ownerRoof'); p.cone(x, .07, z, r * 1.35, 0, r * 1.5, 8) }
 const jetty = (p, x, z, w, d) => { p.paint(0x8a6a48); p.box(x, -.03, z, w, .05, d); p.paint(0x5a4330); for (const dx of [-w / 2 + .015, w / 2 - .015]) for (const dz of [-d / 2 + .015, d / 2 - .015]) p.cone(x + dx, -.06, z + dz, .012, .012, .12, 5) }
 const deck = (p, floor) => {
 p.paint(floor, 'stone'); p.box(0, -.08, -.24, .92, .11, .42); p.box(-.24, -.08, .14, .38, .11, .42)
@@ -14,7 +14,7 @@ for (const [x, z] of [[-.42, -.42], [.42, -.42], [.42, -.06], [-.4, .32], [-.08,
 const onion = (p, x, z, high) => { p.paint(0xf1ece0, 'stone'); p.cone(x, -.02, z, .05, .045, high, 8); p.paint(gold, 'glow'); p.ball(x, high + .02, z, .058, .05, .058, 10, 6); p.cone(x, high + .055, z, .028, 0, .065, 8) }
 const pagoda = (p, x, z, scale) => {
 p.paint(0xa8432f); for (const dx of [-.07, .07]) for (const dz of [-.045, .045]) p.cone(x + dx * scale, -.02, z + dz * scale, .011, .011, .11 * scale, 6)
-p.paint(0x33404a, 'roof'); p.box(x, .09 * scale, z, .22 * scale, .03, .16 * scale, .7); p.box(x, .09 * scale + .03, z, .13 * scale, .045 * scale, .09 * scale, .25)
+p.paint(0xbcb6b0, 'ownerRoof'); p.box(x, .09 * scale, z, .22 * scale, .03, .16 * scale, .7); p.box(x, .09 * scale + .03, z, .13 * scale, .045 * scale, .09 * scale, .25)
 }
 
 export const modelsDistrictsOwn = {
@@ -34,23 +34,23 @@ p.cone(.2, -.08, .2, .085, .085, .12, 12); columns(p, .2, .15, .05, 3, .04, .1);
 }),
 dockyard: shape((p) => {
 deck(p, 0x7e7a72); jetty(p, .34, .16, .08, .4)
-gable(p, .02, -.08, .16, .2, .11, 0x9a5a48, 0x4a5058); gable(p, .24, -.3, .2, .16, .13, 0x9a5a48, 0x4a5058)
+gable(p, .02, -.08, .16, .2, .11, 0x9a5a48); gable(p, .24, -.3, .2, .16, .13, 0x9a5a48)
 p.paint(0x6e4e32); p.tube([[.17, .02, -.02, .012], [.17, .04, .1, .055], [.17, .04, .28, .055], [.17, .07, .4, .012]], 7)
 for (const z of [.12, .27]) { p.paint(timber); p.cone(.17, .06, z, .008, .006, .34, 5); p.paint(0xf4efe0); p.box(.17, .18, z, .17, .13, .008); p.box(.17, .33, z, .12, .06, .008) }
 p.paint(0xffffff, 'owner'); p.box(.2, .4, .27, .06, .035, .004)
 }),
 acropolis: shape((p) => court(p, 0xa89a80, 0xd9cfb4, () => {
 p.paint(marble, 'stone'); around(15, .54, (x, z) => { p.cone(x, 0, z, .022, .018, .2, 8); p.box(x, .2, z, .06, .024, .06) }, Math.PI * 1.02, Math.PI * .96)
-p.box(.34, -.02, .26, .24, .05, .18); columns(p, .34, .25, .06, 4, .03, .12); columns(p, .18, .25, .06, 4, .03, .12); p.paint(0xb5684a, 'roof'); p.box(.34, .15, .26, .26, .05, .2, .2)
+p.box(.34, -.02, .26, .24, .05, .18); columns(p, .34, .25, .06, 4, .03, .12); columns(p, .18, .25, .06, 4, .03, .12); p.paint(0xbcb6b0, 'ownerRoof'); p.box(.34, .15, .26, .26, .05, .2, .2)
 })),
 bath: shape((p) => court(p, 0xbdb49c, 0xd9d4c0, () => {
 p.paint(marble, 'stone'); p.box(0, -.02, -.02, .66, .06, .46); p.paint(water, 'glow'); p.box(0, .04, -.02, .54, .004, .34)
 for (const z of [-.23, .19]) { columns(p, z, -.3, .1, 7, .04, .14); p.box(0, .18, z, .68, .03, .06) }
-p.paint(0xb5684a, 'roof'); p.box(0, .21, -.23, .7, .06, .12, .2)
-gable(p, 0, .38, .22, .12, .1, plaster, tile); p.paint(foam); for (const x of [-.14, .12]) p.ball(x, .08, -.04, .035, .02, .035, 7, 4)
+p.paint(0xbcb6b0, 'ownerRoof'); p.box(0, .21, -.23, .7, .06, .12, .2)
+gable(p, 0, .38, .22, .12, .1, plaster); p.paint(foam); for (const x of [-.14, .12]) p.ball(x, .08, -.04, .035, .02, .035, 7, 4)
 })),
 lavra: shape((p) => court(p, 0xd8d4c8, 0xc9c4b0, () => {
-p.paint(0xf1ece0, 'stone'); around(18, .6, (x, z, i, a) => { if (i % 6 !== 4) p.box(x, -.02, z, .1, .12, .1) }); around(6, .6, (x, z) => { p.paint(0x3f6b3a, 'roof'); p.cone(x, .1, z, .06, 0, .09, 6) })
+p.paint(0xf1ece0, 'stone'); around(18, .6, (x, z, i, a) => { if (i % 6 !== 4) p.box(x, -.02, z, .1, .12, .1) }); around(6, .6, (x, z) => { p.paint(0xbcb6b0, 'ownerRoof'); p.cone(x, .1, z, .06, 0, .09, 6) })
 onion(p, .34, .24, .22); onion(p, .2, .36, .16); onion(p, .44, .08, .14)
 })),
 ikanda: shape((p) => court(p, 0x7a6038, 0xb59a68, () => {
@@ -63,7 +63,7 @@ p.paint(0x6a5a48, 'stone'); around(20, .6, (x, z) => p.box(x, -.02, z, .07, .08,
 pagoda(p, .32, .22, 1.3); pagoda(p, .02, -.02, .9); p.paint(0x6f9a46, 'leaf'); for (const [x, z] of [[.14, .4], [.46, .02], [-.44, .08]]) { p.cone(x, 0, z, .01, .01, .08, 5); p.ball(x, .11, z, .06, .05, .06, 8, 5) }
 })),
 hansa: shape((p) => court(p, 0x746a5c, 0x9a9080, () => {
-for (const [x, z, wall] of [[.3, .26, 0xd9cdb0], [.44, .06, 0xb5684a], [.14, .38, 0xc9a06a]]) { gable(p, x, z, .14, .12, .17, wall, 0x8a3f34); windows(p, x, z + .064, .12, .08, 3, timber); windows(p, x, z + .064, .12, .17, 3, timber) }
+for (const [x, z, wall] of [[.3, .26, 0xd9cdb0], [.44, .06, 0xb5684a], [.14, .38, 0xc9a06a]]) { gable(p, x, z, .14, .12, .17, wall); windows(p, x, z + .064, .12, .08, 3, timber); windows(p, x, z + .064, .12, .17, 3, timber) }
 p.paint(timber); p.box(.02, 0, .1, .014, .24, .014); p.box(.07, .22, .1, .12, .014, .014); p.paint(wood); for (const [x, z] of [[.12, .1], [.17, .14], [-.4, .08]]) p.cone(x, 0, z, .035, .035, .06, 8)
 })),
 suguba: shape((p) => court(p, 0x9a6a42, 0xd0a06a, () => {

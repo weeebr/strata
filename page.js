@@ -11,8 +11,10 @@ return taken
 }
 export const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Information', 'Future']
 export const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
-export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, delegate: 49, ask: 47, patrol: 48, paradrop: 50, levy: 51, retire: 52, airlift: 53, appoint: 54, promote: 55, assign: 56, recruit: 57, pass: 58, patron: 59, use: 60 }
+export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, delegate: 49, ask: 47, patrol: 48, paradrop: 50, levy: 51, retire: 52, airlift: 53, appoint: 54, promote: 55, assign: 56, recruit: 57, pass: 58, patron: 59, use: 60, place: 61, spy: 62 }
 export const water = [0, 1, 2, 8]
+export const picking = ['offer', 'land', 'site']
+export const choosable = (town) => (game.sel.kind === 'site' ? town?.sites?.[game.sel.item]?.toSorted((a, b) => b.slice(1).reduce((s, v) => s + v, 0) - a.slice(1).reduce((s, v) => s + v, 0)).map(([hex]) => hex) : town?.[game.sel.kind === 'offer' ? 'offer' : 'buyable']) ?? []
 export const spacing = 40
 export const noUnlocks = 'Leads to later technologies'
 
@@ -39,7 +41,7 @@ export const fill = (name, values) => templates[name].replace(/\{(\w+)\}/g, (_, 
 export const css = (colour) => '#' + colour.toString(16).padStart(6, '0')
 export const nationStyle = (owner) => fill('nation', { colour: css(game.colours[owner]) })
 export const icon = (name) => fill('icon', { name })
-export const unitIcon = (kind) => ({ Settler: 'settler', 'Battering Ram': 'ram', 'Siege Tower': 'tower', 'Military Engineer': kind.class, 'Anti-Air Gun': 'aagun', 'Mobile SAM': 'sam', 'Observation Balloon': 'balloon', Drone: 'drone', 'Supply Convoy': 'supply' }[kind.name] ?? (kind.support ? 'support' : kind.class))
+export const unitIcon = (kind) => ({ Settler: 'settler', Missionary: 'faith', 'Great Prophet': 'faith', 'Battering Ram': 'ram', 'Siege Tower': 'tower', 'Military Engineer': kind.class, 'Anti-Air Gun': 'aagun', 'Mobile SAM': 'sam', 'Observation Balloon': 'balloon', Drone: 'drone', 'Supply Convoy': 'supply' }[kind.name] ?? (kind.support ? 'support' : kind.class))
 export const stat = (key, name) => fill('stat-icon', { key, name })
 export const yields = (values, all) => values.map((v, i) => all || v ? fill('yield', { i, name: yieldNames[i], icon: icon(yieldNames[i]), value: `${all && v >= 0 ? '+' : ''}${v}` }) : '').join('')
 export const paint = (el, html) => {
@@ -58,7 +60,9 @@ export const minorOf = (owner) => game.state.cityStates?.find((c) => c.seat === 
 export const atWar = (owner) => owner === game.state.nations.length || !!(game.state.nations[owner] ?? minorOf(owner))?.war
 export const minorTerms = (minor) => `You lose your envoys there.${minor.led > 0 ? ` ${nationName(minor.led)} ${agree(nationName(minor.led), 'leads', 'lead')} it and will hold 100 grievances against you.` : ''}${minor.sent.some(([n]) => n !== minor.led) ? ' Others with envoys there will hold 50 grievances against you.' : ''}`
 export const warReasons = (n) => {
-const list = [...game.state.nations[n]?.casus ?? []].sort((a, b) => b[5] - a[5] || a[2] - b[2])
+const era = Math.max(0, ...game.state.techs.map((t) => game.rules.techs[t].era))
+const near = ([code, , , , , open]) => open || (game.rules.civics.find((c) => c.name === game.rules.casusCivics[[0, 1, -1, 2, 3, 5, 4, 6][code - 1]])?.era ?? 0) <= era + 1
+const list = (game.state.nations[n]?.casus ?? []).filter(near).sort((a, b) => b[5] - a[5] || a[2] - b[2])
 if (!list.length) return ''
 return fill('war-reasons', { rows: list.map(([code, name, held, others, text, open], i) => open ? fill('war-reason', { code, name, held, others, text, off: i ? '' : ' checked' }) : fill('war-shut', { name, text })).join(''), them: nationName(n) })
 }

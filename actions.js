@@ -1,5 +1,7 @@
 import { endActions } from './story.js'
-import { drawGreat } from './great.js'
+import { decide } from './decide.js'
+import { greatActions } from './great.js'
+import { spyActions } from './spy.js'
 import { answered, replies } from './replies.js'
 import { backPedia, followPedia, openPedia, pickKind, pickPedia } from './pedia.js'
 import { float, draw, drawMarks, drawSide, place } from './hud.js'
@@ -9,7 +11,7 @@ import { pinicon, rename, unpin } from './rename.js'
 import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
 import { $, beside, game, inTurns, minorOf, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warPick, warQuestion, warReasons } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
-import { choose, nextIdle, note, refuse, select } from './play.js'
+import { choose, nextIdle, note, refuse, select, claim } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
 import { chart, confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
@@ -134,10 +136,8 @@ game.gift = game.state.table.terms.every(([side, kind]) => !side && kind < 4)
 say([verbs.deal, 0, 0]).then(() => game.state.table?.reply === 1 && answered(game.state.table.nation, game.gift ? 'thanks' : 'accepted'))
 },
 ...replies,
-great: () => { $('menu').hidePopover(); drawGreat(); $('great').showModal() },
-greatrecruit: ({ b }) => say([verbs.recruit, +b, 0]),
-greatpass: ({ b }) => say([verbs.pass, +b, 0]),
-greatbuy: ({ b }) => say([verbs.patron, +b, 0]),
+...greatActions,
+...spyActions,
 sends: () => {
 const key = `${selectedCity().id}:${game.state.turn}`
 game.sending = game.sending === key ? '' : key
@@ -170,10 +170,8 @@ draw()
 },
 border: ({ b }) => say([verbs.border, game.sel.id, +b]),
 buytile: ({ b }) => say([verbs.buytile, game.sel.id, +b]),
-answer: async ({ b, verb }, button) => {
-await say([verbs.answer, +b, +verb])
-if (button.closest('#moment') && !game.state.refused) endMoment()
-},
+placeat: ({ b }) => claim(+b),
+answer: (data, button) => decide(data, button),
 still: () => nextIdle(),
 order: ({ verb, b }) => {
 if (verb === 'aim') {
@@ -224,6 +222,7 @@ const id = selectedUnit().id
 confirmThen('Disband this unit? It is gone for good.', 'Disband', () => say([verbs.disband, id, 0]))
 },
 produce: ({ b }, button, event) => produce(+b, event),
+othertile: ({ b }) => choose({ kind: 'site', id: selectedCity().id, item: selectedCity().plots[b][0], owner: 0 }, -1),
 move: ({ b }) => reorder(+b),
 buy: () => say([verbs.buy, selectedCity().id, 0]),
 buyrow: ({ b }) => say([verbs.shop, selectedCity().id, +b]),
@@ -244,7 +243,7 @@ repeat: ({ b }) => say([verbs.route, selectedCity().id, +b]),
 envoy: ({ b }) => say([verbs.envoy, +b, 0]),
 governor: ({ b }) => {
 const [verb, a, c] = b.split(':')
-return say([verbs[verb], +a, +c])
+return verb === 'fold' ? (game.fold ^= 1 << a, drawEmpire()) : say([verbs[verb], +a, +c]).then(() => !game.state.refused && reward($('empire-body').querySelectorAll('.governors > section')[+a]))
 },
 levy: ({ b }) => say([verbs.levy, +b, 0]),
 delegate: async ({ b }, button) => {
@@ -492,7 +491,6 @@ pediaentry: ({ b }) => b ? pickPedia(b) : pickKind($('pedia').dataset.kind ?? 'U
 const shutLenses = () => {
 for (const id of ['lenses', 'menu']) if ($(id).matches(':popover-open')) $(id).hidePopover()
 }
-
 export const unitKey = (key) => {
 const button = $('side').querySelector({ b: '[data-verb=found]', f: '[data-verb=fortify]', x: '[data-verb=skip]', z: '[data-verb=sleep]', h: '[data-verb=sleep]', e: '[data-verb=explore]', u: '[data-verb=upgrade]', Delete: '[data-act=disband]' }[key])
 if (button?.dataset.why) refuse(button.dataset.why)

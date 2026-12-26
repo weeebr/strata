@@ -1,8 +1,8 @@
 import { askAt, closeChoice, eaten, inTown } from './choice.js'
-import { draw, drawMarks, drawPick, drawSide } from './hud.js'
+import { draw, drawMarks, drawPick, drawSide, float } from './hud.js'
 import { queue, say } from './link.js'
 import { endMoment, goldLeft } from './moments.js'
-import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
+import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water, choosable, picking } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign, trace } from './way.js'
 import { barsCity, buildSites, drawHint, drawHover, drawNews, errand, pending } from './panels.js'
@@ -43,7 +43,7 @@ step.run()
 if (keyed && step.label === 'Choose production') $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
 if (keyed && step.label === 'Send envoy') $('side').querySelector('[data-act=envoy]')?.focus()
 if (keyed && step.label === 'Send trade route') $('side').querySelector('[data-act=route]')?.focus()
-if (keyed && step.sel?.kind === 'pick') $('side').querySelector('[data-act=answer]')?.focus()
+if (keyed && step.sel?.kind === 'pick') document.querySelector('#decide[open] [data-act=answer], #side [data-act=answer]')?.focus()
 if (keyed && step.label === 'Choose dedication') $('moment').querySelector('.picks button')?.focus()
 if (!open) return
 game.full = true
@@ -140,7 +140,7 @@ const rival = s.nations.map((n, i) => i).filter((i) => i && s.nations[i].score >
 const gap = rival ? s.nations[rival].score - s.nations[0].score : 0
 return {
 rows,
-notes: [deed && `Deed, ${deed.points} points: ${deed.text} (so far ${deed.own} of ${deed.target})`, rival && (gap > 0 ? `${nationName(rival)} ${agree(nationName(rival), 'leads', 'lead')} you by ${gap} ${gap === 1 ? 'point' : 'points'}` : gap ? `You lead by ${-gap} ${gap === -1 ? 'point' : 'points'}` : `Level with ${nationName(rival)} on score`)].filter(Boolean),
+notes: !rival || !s.nations[0].score ? [] : [deed && `Deed, ${deed.points} points: ${deed.text} (so far ${deed.own} of ${deed.target})`, rival && (gap > 0 ? `${nationName(rival)} ${agree(nationName(rival), 'leads', 'lead')} you by ${gap} ${gap === 1 ? 'point' : 'points'}` : gap ? `You lead by ${-gap} ${gap === -1 ? 'point' : 'points'}` : `Level with ${nationName(rival)} on score`)].filter(Boolean),
 }
 }
 
@@ -254,9 +254,9 @@ if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? 
 const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
 if (left && !['pick', 'deal'].includes(left.sel.kind) && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
 clearTimeout(game.glide)
-game.due = !sel && ['offer', 'land', 'spend', 'pick', 'research', 'civics'].includes(game.sel?.kind) ? performance.now() + 250 : 0
+game.due = !sel && ['offer', 'land', 'site', 'spend', 'pick', 'research', 'civics'].includes(game.sel?.kind) ? performance.now() + 250 : 0
 game.full = full
-game.back = ['offer', 'land', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
+game.back = ['offer', 'land', 'site', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
 game.sel = sel
 game.armed = game.aim = -1, game.drop = null
 game.error = ''
@@ -276,7 +276,7 @@ draw()
 
 export const select = (hex, key) => {
 if (hex < 0) return choose(null, -1)
-if (!key && claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
+if (!key && claims(hex)) return claim(hex)
 if (key?.[0] === 's' || key?.[0] === 'n') return choose({ kind: 'tile', hex }, -1)
 if (!key && game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
 const pressed = key?.[0] === 'u' && game.state.units.find((u) => u.id === +key.slice(1))
@@ -296,7 +296,14 @@ if (game.sel) return leave()
 choose(game.tiles[hex] ? { kind: 'tile', hex } : null, -1)
 }
 
-const claims = (hex) => ['offer', 'land'].includes(game.sel?.kind) && !game.state.ending && !!ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'land' ? 'buyable' : 'offer']?.includes(hex)
+const claims = (hex) => picking.includes(game.sel?.kind) && !game.state.ending && choosable(ownCities().find((c) => c.id === game.sel.id)).includes(hex)
+
+export const claim = async (hex) => {
+const { kind, id, item } = game.sel
+if (kind !== 'site') return say([kind === 'land' ? verbs.buytile : verbs.border, id, hex])
+choose({ kind: 'city', id, owner: 0 }, -1)
+await say([verbs.place, hex, item])
+}
 
 export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
 if (game.state.ending || hex < 0) return
@@ -334,7 +341,13 @@ say(['go', unit.id, hex])
 
 export const refuse = (why) => {
 sound.play('refuse')
-game.error = why
+const unit = selectedUnit()
+const atUnit = unit?.owner === 0 && !document.querySelector('dialog[open]')
+game.error = atUnit ? '' : why
+if (atUnit) {
+$('labels').querySelector('.refusal')?.parentElement.remove()
+float(unit.hex, why, -1, 'refusal')
+}
 drawNews()
 }
 
@@ -395,7 +408,7 @@ return choose(u ? { kind: 'unit', id, type: u.type, owner: u.owner } : { kind: '
 }
 if (game.sel?.kind === 'city' && game.manage === game.sel.id) return keepCitizen(hex)
 if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? leave() : choose({ kind: 'tile', hex }, -1)
-if (claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
+if (claims(hex)) return claim(hex)
 const swapped = mine && !key && swapMate(unit, hex)
 if (swapped) return askAt(unit, hex, [verbs.move, unit.id, hex], town?.owner === 0 ? inTown(hex) : [{ kind: 'unit', id: swapped.id, type: swapped.type, owner: 0 }])
 const layer = (type) => game.rules.units[type].support ? 2 : +(game.rules.units[type].class === 'civil')

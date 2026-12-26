@@ -22,11 +22,12 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="./sheets-0.css" />
 <link rel="stylesheet" href="./leader.css" /><link rel="stylesheet" href="./leader-life.css" /><link rel="stylesheet" href="./sheets-1.css" />
+<link rel="stylesheet" href="./great.css" /><link rel="stylesheet" href="./sheets-2.css" />
 <link rel="stylesheet" data-href="./pictures.css" />
-<link rel="stylesheet" data-href="./pictures-2.css" />
-<link rel="stylesheet" href="./sheets-2.css" />
-<link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-3.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./sheets-4.css" />
+<link rel="stylesheet" data-href="./pictures-2.css" /><link rel="stylesheet" data-href="./pictures-signs.css" />
+<link rel="stylesheet" href="./sheets-3.css" />
+<link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-4.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./sheets-5.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -143,7 +144,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 <button data-act="saves">Saved games</button><button id="retire-menu" data-act="retire" hidden>Retire</button>
 <hr />
 <button data-act="pedia">Encyclopedia</button>
-<button data-act="roll">Cities and units</button><button data-act="great">Great people</button>
+<button data-act="roll">Cities and units</button><button data-act="great">Great people</button><button data-act="spies">Spies</button>
 <button data-act="log">News</button>
 <hr />
 <button popovertarget="lenses">Map lenses</button>
@@ -257,7 +258,7 @@ them.
 </div>
 </form>
 </dialog>
-<dialog id="war" aria-labelledby="war-title"></dialog>
+<dialog id="war" aria-labelledby="war-title"></dialog><dialog id="decide" aria-labelledby="decide-title" tabindex="-1"></dialog>
 <dialog id="deal">
 <button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
 <div id="deal-body"></div>
@@ -352,7 +353,7 @@ them.
 <input id="import-file" type="file" accept=".json" hidden />
 </div>
 <div id="saves-body"></div>
-</dialog><dialog id="great" closedby="any" aria-labelledby="great-title"><header><h1 id="great-title">Great people</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="great-body"></div></dialog>
+</dialog><dialog id="great" closedby="any" aria-labelledby="great-title"><header><h1 id="great-title">Great people</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="great-body"></div></dialog><dialog id="spy" closedby="any" aria-labelledby="spy-title"><header><h1 id="spy-title">Spies</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="spy-body"></div></dialog>
 <dialog id="log">
 <header>
 <h1>News</h1>
@@ -416,7 +417,6 @@ them.
 </div>
 </div>
 </dialog>
-
 <dialog id="end">
 <header>
 <h1 id="end-title"></h1>

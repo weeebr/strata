@@ -251,9 +251,12 @@ return { saved: !!current }
 }
 
 const nameSave = async (body) => {
-const label = labelOf(body.label)
-if (!label || !current || current.setup.two) throw new RangeError('This game cannot be saved under a name.')
-await save({ id: await freeId(), setup: { ...current.setup, label }, commands: [...current.commands] })
+const old = body.run && await store.get('runs', String(body.run))
+if (body.run && !old?.setup.label) throw new RangeError('There is no such named save.')
+const label = old ? old.setup.label : labelOf(body.label)
+if (!body.drop && (!label || !current || current.setup.two)) throw new RangeError('This game cannot be saved under a name.')
+if (!body.drop) await save({ id: await freeId(), setup: { ...current.setup, label }, commands: [...current.commands] })
+if (old) await drop(old)
 return { saved: label }
 }
 
@@ -317,7 +320,7 @@ const saved = []
 let room = shared
 for (const row of await runs()) {
 const run = await hydrate(row)
-if (!run.commands.length || run.setup.two && !taken(run)) continue
+if (!run.commands.length && !run.setup.label || run.setup.two && !taken(run)) continue
 const kept = await snapshots.pack(run, run.id === current.id && current.engine, room)
 room -= kept?.size ?? 0
 saved.push({ id: run.id, setup: run.setup, commands: run.commands, used: run.used, state: kept?.state, marks: kept?.marks })
@@ -335,7 +338,7 @@ if (!compatible(setup)) throw new Unstartable('This file is from another version
 const { seed, nation, world, rivals, level, speed, options, turns, start, from, guest, seat, two, picks, label } = setup
 if (![seed, nation, world, rivals, level, speed, options, turns].every(Number.isInteger) || speed < 0 || speed > 4 || seed < 1 || seed > 2147483647 ||
 !table.nations[nation] || !table.worlds[world] || picks !== undefined && !(Array.isArray(picks) && picks.length <= 16 && picks.every(Number.isInteger)) || rivals < 0 || rivals > 100 || ![0, 1].includes(level) ||
-!Array.isArray(commands) || !commands.length || !commands.every((line) => typeof line === 'string' && order.test(line)) ||
+!Array.isArray(commands) || !commands.length && !labelOf(label) || !commands.every((line) => typeof line === 'string' && order.test(line)) ||
 !/^\d+$/.test(id) || !Number.isFinite(used) ||
 !Array.isArray(marks) || !state && marks.length ||
 ![...state ? [state] : [], ...marks].every((row) => Number.isInteger(row?.count) && row.count >= 1 && row.count <= commands.length && typeof row.data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(row.data))) throw new RangeError('Invalid save.')

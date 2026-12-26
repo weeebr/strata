@@ -89,6 +89,10 @@ d="M7.500 5.2C13 2.2 20.5 4.500 21.500 14c-2.500-4-5-6-7.900-6.400z"
 />
 <path d="M13 7.2l4 4" />
 </symbol>
+<symbol id="i-faith" viewBox="0 0 24 24">
+<circle fill="currentColor" fill-opacity=".3" cx="12" cy="8" r="4.500" />
+<path d="M12 12.500V22M12 1v2M5 8h2M17 8h2M7 3l1.500 1.500M17 3l-1.500 1.500M8 16h8" />
+</symbol>
 <symbol id="i-support" viewBox="0 0 24 24">
 <path fill="currentColor" fill-opacity=".3" d="M4 8.500h16v11H4z" />
 <path d="M8.500 8.500V5h7v3.500M12 11v6M9 14h6" />
@@ -134,7 +138,7 @@ d="M7.500 5.2C13 2.2 20.5 4.500 21.500 14c-2.500-4-5-6-7.900-6.400z"
 <path d="M7.500 13.600l6-3.500 2.9 5-6 3.500" />
 <path fill="currentColor" fill-opacity=".3" d="M13.5 10.100l4.900-7.100 3.1 5.4-5.1 6.700z" />
 </symbol>
-<symbol id="i-strength" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M12 2.5l8.500 3v6c0 5-3.500 8.500-8.500 10-5-1.500-8.500-5-8.500-10v-6z" /><path d="M12 7v9M8.500 10.500h7" /></symbol>
+<symbol id="i-strength" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M3 2.5h4l11 12.5-3 3L3 6.5z" /><path fill="currentColor" fill-opacity=".3" d="M21 2.5h-4L6 15l3 3 12-11.5z" /><path d="M13 20l7-7M4 13l7 7M16.5 16.5l5 5M7.5 16.5l-5 5" /></symbol>
 <symbol id="i-moves" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M7 2.500h7v10l5.500 3c1.500.8 2 2 2 3.500v1.500H7z" /><path d="M7 17h14.500M10 6h4M10 9.500h4" /></symbol>
 <symbol id="i-melee" viewBox="0 0 24 24">
 <path
@@ -250,10 +254,7 @@ d="M4.500 16.800L3.2 8.200l5.100 4L12 5.400l3.700 6.800 5.100-4-1.3 8.6z"
 <path fill="currentColor" fill-opacity=".3" d="M2.5 21V12l6-5 6 5v9z" />
 <path d="M7 21v-5h3v5M18 3v9M13.500 7.500h9" />
 </symbol>
-<symbol id="i-o-patrol" viewBox="0 0 24 24">
-<circle fill="currentColor" fill-opacity=".3" cx="12" cy="12" r="9" />
-<path d="M12 6.5v11M7 11h10M9.5 16h5M21 12l-2.5-2M21 12l2-2.5" />
-</symbol>
+<symbol id="i-o-patrol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" stroke-dasharray="5 3.2" /><path fill="currentColor" d="M12 5.5l1.3 1.8v3.4l5.2 3v1.8l-5.2-1.4v2.7l1.8 1.5v1.2L12 18.7l-3.1.8v-1.2l1.8-1.5v-2.7l-5.2 1.4v-1.8l5.2-3V7.3z" /></symbol>
 <symbol id="i-o-airlift" viewBox="0 0 24 24">
 <path fill="currentColor" fill-opacity=".3" d="M12 2.500c1 0 1.600 1 1.600 2.500v3.500l7.400 4.500v2l-7.400-2.300v3.800l2.400 1.800v1.500l-4-1.200-4 1.200v-1.500l2.400-1.800v-3.800L3 15v-2l7.400-4.500V5c0-1.500.6-2.500 1.600-2.500z" />
 <path d="M4 22h16" />
@@ -405,20 +406,8 @@ d="M5 9a7 5.5 0 0114 0c0 2-3 3-7 3s-7-1-7-3z"
 />
 <path d="M9.500 12l-1 7.500h7l-1-7.500M4 21.500h16M9 16h6" />
 </symbol>
-<symbol id="i-o-fusion" viewBox="0 0 24 24">
-<path fill="currentColor" fill-opacity=".3" d="M12 1l2 6.5L20 4l-3.5 6L23 12l-6.5 2L20 20l-6-3.5L12 23l-2-6.5L4 20l3.5-6L1 12l6.5-2L4 4l6 3.5z" />
-<circle cx="12" cy="12" r="2.5" />
-</symbol>
-<symbol id="i-o-labour" viewBox="0 0 24 24">
-<path
-fill="currentColor"
-fill-opacity=".3"
-d="M7 21.500L8.500 8 12 2.500 15.500 8 17 21.500z"
-/>
-<path
-d="M3 21.500h18M3.500 15V7M1.500 9l2-2.500 2 2.5M20.500 15V7M18.500 9l2-2.500 2 2.500"
-/>
-</symbol>
+<symbol id="i-o-fusion" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M6.5 12a3.6 3.6 0 0 1 .6-7 5.2 5.2 0 0 1 9.8 0 3.6 3.6 0 0 1 .6 7c-2.5 1.3-8.5 1.3-11 0z" /><path d="M10 13v5l-3 3.5h10L14 18v-5M7.5 16c2.5 1.5 6.5 1.5 9 0M3 15.5v5M.5 18h5M21 15.5v5M18.5 18h5" /></symbol>
+<symbol id="i-o-labour" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity=".3" cx="6.5" cy="6" r="2.8" /><path fill="currentColor" fill-opacity=".3" d="M2 22v-7.5a4.5 4.5 0 0 1 9 0V22z" /><path d="M10 14l7-6" /><path fill="currentColor" fill-opacity=".3" d="M13.5 5l3-3 6 7-3 3z" /></symbol>
 <symbol id="i-o-upgrade" viewBox="0 0 24 24">
 <path
 fill="currentColor"
@@ -427,14 +416,7 @@ d="M12 3l7 7h-4v4H9v-4H5z"
 />
 <path d="M9 17.500h6M9 21h6" />
 </symbol>
-<symbol id="i-o-fortify" viewBox="0 0 24 24">
-<path
-fill="currentColor"
-fill-opacity=".3"
-d="M12 2.8l8 2.800v6.2c0 4.800-3.400 7.700-8 9.700-4.600-2-8-4.900-8-9.700V5.600z"
-/>
-<path d="M12 2.800v18.700M4 11h16" />
-</symbol>
+<symbol id="i-o-fortify" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M12 1.8l9 3v6.6c0 5.2-3.7 8.6-9 10.8-5.3-2.2-9-5.6-9-10.8V4.8z" /><path fill="currentColor" fill-opacity=".3" d="M6.5 15.5V7.5h2.6V10h1.6V7.5h2.6V10h1.6V7.5h2.6v8z" /></symbol>
 <symbol id="i-o-sleep" viewBox="0 0 24 24">
 <path
 fill="currentColor"
@@ -452,9 +434,7 @@ d="M16 8l-2.3 5.7L8 16l2.3-5.7z"
 />
 <circle fill="currentColor" stroke="none" cx="12" cy="12" r="1.1" />
 </symbol>
-<symbol id="i-o-link" viewBox="0 0 24 24">
-<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.6-5.6l-1.7 1.6M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.6 5.6l1.7-1.6" />
-</symbol>
+<symbol id="i-o-link" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity=".3" cx="7" cy="6.5" r="3.2" /><circle fill="currentColor" fill-opacity=".3" cx="17" cy="6.5" r="3.2" /><path fill="currentColor" fill-opacity=".3" d="M2 21v-4a5 5 0 0 1 10 0v4zM12 21v-4a5 5 0 0 1 10 0v4z" /></symbol>
 <symbol id="i-o-skip" viewBox="0 0 24 24">
 <path
 fill="currentColor"

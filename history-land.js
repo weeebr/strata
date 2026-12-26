@@ -49,6 +49,7 @@ export default {
 'Airstrip': 'An airstrip is a plain runway with little else. It can be cleared in days where aircraft are needed. Remote places still depend on them.',
 'Missile Silo': 'A silo keeps a long-range missile underground, ready to fire. Thick concrete lids were meant to let it survive an attack. Many from the Cold War now stand empty.',
 'Geothermal Plant': 'Heat from within the Earth raises steam to drive turbines. Larderello in Italy made the first electricity this way in 1904. Iceland warms most of its homes with such heat.',
+Fishery: 'Fish have been raised in penned shallows for thousands of years. Stakes, nets and walls of stone hold a catch that grows where it is kept, so a coast town can count on food in seasons when the boats come home light.',
 'Offshore Wind Farm': 'Winds at sea are stronger and steadier than on land. Denmark built the first offshore wind farm in 1991. Turbines there have since grown taller than great cathedrals.',
 'Forest': 'Forests gave timber, fuel, game and fruit. Clearing them made room for fields over thousands of years. They also shelter soil, water and countless creatures.',
 'Rainforest': 'Tropical rainforests are warm and wet all year. They cover little of the Earth but hold a large share of its species. Their soils are often poor once the trees are gone.',

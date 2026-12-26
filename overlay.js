@@ -1,6 +1,6 @@
 import { $, game, yieldNames } from './page.js'
 import { drawLens, lensView } from './lens.js'
-import { drawPin, pinned } from './pins.js'
+import { drawBadge, drawPin, pinned, siteSigns } from './pins.js'
 import { place } from './hud.js'
 
 export const drawOverlay = () => {
@@ -13,7 +13,7 @@ $('yields-menu').setAttribute('aria-pressed', counting)
 $('lens-yields').setAttribute('aria-pressed', counting)
 }
 drawLens(view)
-const marked = !!game.state && pinned() && localStorage.flat !== 'on', wanted = !!view || counting || marked
+const marked = !!game.state && pinned() && localStorage.flat !== 'on', wanted = !!view || counting || marked || localStorage.flat !== 'on' && !!game.tiles?.some((t) => t?.site)
 if (!wanted && !canvas.painted) return
 canvas.painted = wanted
 if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
@@ -30,7 +30,7 @@ if (!tile) continue
 const [x, y, depth] = project(tile.hex)
 if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
 const pin = marked && tile.resource >= 0 && !towns.has(tile.hex)
-if (!pin && !view && !counting) continue
+if (!pin && !view && !counting && !tile.site) continue
 const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
 for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
 const tint = view?.colour[tile.hex]
@@ -52,12 +52,17 @@ pen.stroke()
 }
 const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .2))
 const low = Math.max(...sides.map(([, cy], k) => (cy + sides[(k + 1) % 6][1] + y) / 3))
-if (pin && size > 0) drawPin(pen, x, counting ? y - size * 1.7 : y + (low - y) * .62, Math.round(Math.min(13, Math.max(7, size * .52))), tile)
-if (!counting) continue
+const coin = Math.round(Math.min(27, Math.max(15, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .165)))
+const under = y + Math.max(size * .54 + coin * 1.1, Math.min(size * 1.06 + coin * 1.1, low - y - coin * 1.05))
+if (pin) drawPin(pen, x, under, coin, tile)
+if (tile.site && localStorage.flat !== 'on') drawBadge(pen, x, under, coin, siteSigns[tile.site])
+const flat = localStorage.flat === 'on'
+if (!counting || flat && (tile.site || towns.has(tile.hex) || game.state.cityStates?.some((c) => c.hex === tile.hex))) continue
+const lift = flat && tile.resource >= 0 ? size * .6 : 0
 const items = tile.yields.map((value, i) => [i, value]).filter(([, value]) => value > 0)
 for (const [n, [i, value]] of items.entries()) {
 const row = Math.floor(n / 3), count = Math.min(3, items.length - row * 3)
-const cx = x + (n % 3 - (count - 1) / 2) * size * 1.08, cy = y + (row - (Math.ceil(items.length / 3) - 1) / 2) * size * 1.08
+const cx = x + (n % 3 - (count - 1) / 2) * size * 1.08, cy = y - lift + (row - (Math.ceil(items.length / 3) - 1) / 2) * size * 1.08
 pen.beginPath()
 pen.arc(cx, cy, size / 2, 0, Math.PI * 2)
 pen.fillStyle = '#19130ee6'

@@ -41,7 +41,7 @@ if (dawn) {
 const age = state.nations[0].age, deeds = before.nations[0].deeds, short = game.rules.tuning.ageGolden - deeds
 const headline = `${eras[Math.min(ageNumber(state), eras.length) - 1]} ${['Dark', 'Normal', 'Golden', 'Heroic'][age + 1]} Age`
 const sentence = ['Hard times. Your dedication earns deeds, the way back up.', 'Your dedication earns deeds towards a golden age.', 'Your dedication pays its bonus for the whole age.', 'Your people rise again: two dedications, both pay their bonus.'][age + 1]
-const gifts = { Monumentality: ['A deed for each building finished', 'Builders move 2 further; Builders and Settlers bought 30% cheaper'], 'Free Inquiry': ['A deed for each eureka', 'Eurekas give 10% more; Library and University +1 science'], 'Pen, Brush and Voice': ['A deed for each inspiration', 'Inspirations give 10% more; every city +2 culture'], 'Reform the Coinage': ['A deed for each trade route sent', 'Routes cannot be cut; every route +3 gold'], 'Heartbeat of Steam': ['2 deeds for each late building', '10% production towards wonders of the age'], 'To Arms': ['A deed for each unit beaten', 'Soldiers built 15% faster'], 'Sky and Stars': ['A deed for each technology of the latest era', 'Technologies of the latest era 10% cheaper'], 'Hic Sunt Dracones': ['3 deeds for each natural wonder found', 'Ships move 2 further; cities founded across the water from your capital start with 3 more citizens'], 'Automaton Warfare': ['A deed for each unit your Giant Death Robots beat', 'A Giant Death Robot in your capital and Uranium of your own'] }
+const gifts = { Monumentality: ['A deed for each building finished', 'Builders move 2 further; Builders and Settlers bought 30% cheaper'], 'Free Inquiry': ['A deed for each eureka', 'Eurekas give 10% more; Commercial Hub and Harbour bonus is science too'], 'Pen, Brush and Voice': ['A deed for each inspiration', 'Inspirations give 10% more; each specialty district +1 culture'], 'Reform the Coinage': ['A deed for each trade route sent', 'Routes cannot be cut; every route +3 gold'], 'Heartbeat of Steam': ['2 deeds for each late building', '10% production towards wonders of the age; Campus bonus is production too'], 'To Arms': ['A deed for each unit beaten', 'Soldiers built 15% faster'], 'Sky and Stars': ['A deed for each technology of the latest era', 'Technologies of the latest era 10% cheaper'], 'Hic Sunt Dracones': ['3 deeds for each natural wonder found', 'Ships move 2 further; cities founded across the water from your capital start with 3 more citizens'], 'Automaton Warfare': ['A deed for each unit your Giant Death Robots beat', 'A Giant Death Robot in your capital and Uranium of your own'] }
 const picks = (state.turn - 1) % span >= 5 ? '' : (game.rules.dedications ?? []).map((d, i) => ageNumber(state) >= d.from && ageNumber(state) <= d.to && (!state.nations[0].vowed || state.nations[0].vows >> i & 1) ? fill('dedication', { i, picked: !!state.nations[0].vowed && !!(state.nations[0].vows >> i & 1), art: `ded-${d.name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}`, name: d.name, gift: gifts[d.name]?.[age > 0 ? 1 : 0] ?? '' }).replace(state.nations[0].vowed ? ' data-act="vow"' : '', '') : '').join('')
 found.push({ id: 16, age: ['dark', 'normal', 'golden', 'heroic'][age + 1], scene: standIns[`scene-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-${Math.min(ageNumber(state), eras.length) - 1}`] ?? `m-${['dark', 'normal', 'golden', 'heroic'][age + 1]}-age`, owner: 0, symbol: 'culture', headline, sentence, numbers: asked || !(deeds >= 0) ? '' : `Your deeds: ${deeds}.${short > 0 && age < 1 ? ` ${short} more would have made it golden.` : ''}`, picks, time: picks ? 60000 : 8000, cue: age > 1 ? 'heroic age' : age > 0 ? 'golden age' : age < 0 ? 'dark age' : 'era' })
 }
@@ -52,7 +52,7 @@ found.push({ id: 4, scene: `bg-era-${Math.min(era(state), 5)}`, owner: 0, symbol
 }
 if (met.length && !state.picks?.some((p) => p.kind === 'nation' && met.includes(p.nation))) {
 const [first] = met, alone = met.length === 1, ruler = alone && leaderOf(first)
-found.push({ id: 3, face: `url(portrait-${state.nations[first].type}.webp)`, scene: `bg-nation-${state.nations[first].type}`, owner: first, symbol: 'capital', headline: ruler ? ruler.name : alone ? nationName(first) : `You met ${met.map((i) => nationName(i)).join(' and ')}`, sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? nationName(first) : '', time: alone ? 12000 : 6000, open: alone ? () => openLeader(first) : openNations, post: alone && state.nations[first].post === 0 && !state.nations[first].postNo ? { nation: first, label: `${state.nations[first].postKind > 1 ? 'Open an embassy' : 'Send a delegation'} (${state.nations[first].postPrice} gold)` } : null })
+found.push({ id: 3, face: `url(portrait-${state.nations[first].type}.webp)`, scene: `bg-nation-${state.nations[first].type}`, owner: first, symbol: 'capital', headline: ruler ? ruler.name : alone ? nationName(first) : `You met ${met.map((i) => nationName(i)).join(' and ')}`, sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? `${nationName(first)}${state.nations[first].post === 0 && !state.nations[first].postNo ? '. A delegation: they think better of you, and you hear more of what they do.' : ''}` : '', time: alone ? 12000 : 6000, open: alone ? () => openLeader(first) : openNations, post: alone && state.nations[first].post === 0 && !state.nations[first].postNo ? { nation: first, label: `${state.nations[first].postKind > 1 ? 'Open an embassy' : 'Send a delegation'} (${state.nations[first].postPrice} gold)` } : null })
 }
 for (const [kind, , , text] of state.news) {
 const minor = kind === 8 && !before.news?.some((n) => n[3] === text) && state.cityStates?.find((c) => text.startsWith(`You met ${c.name}, `))
@@ -80,6 +80,9 @@ if (city) {
 found.push({ id: 1, scene: 'm-first-city', owner: 0, symbol: 'city', headline: city.name, sentence: 'Your wanderers have a home.', numbers: [`Capital of ${nationName(0)}`, points].filter(Boolean).join(' \u00b7 '), time: 6000, hex: city.hex })
 }
 if (localStorage.moments === 'off' && !asked) return
+const shown = [...found.map((m) => ({ 1: /^You founded /, 2: /^(A village gave you|Eureka:|Inspired:) / })[m.id]), /^You met /].filter(Boolean)
+for (const [, , , text] of game.news) if (shown.some((told) => told.test(text))) game.dropped.add(text)
+drawNews()
 if (asked) {
 endMoment()
 return present(found.find((m) => m.id === 16))
@@ -93,7 +96,7 @@ const newsForWaiting = () => {
 const late = game.waiting.filter((m) => m.rank > 1)
 game.waiting = game.waiting.filter((m) => m.rank <= 1)
 if (!late.length) return
-game.news.push(...late.map((m) => [0, m.hex ?? -1, 0, [m.headline, m.sentence].filter(Boolean).join('. ')]))
+game.news.push(...late.filter((m) => m.id !== 15 || !game.news.some((line) => line[3].startsWith(m.headline))).map((m) => [0, m.hex ?? -1, 0, [m.headline, m.sentence].filter(Boolean).join('. ')]))
 drawNews()
 }
 
@@ -290,7 +293,7 @@ export const soundOn = () => localStorage.audio !== 'off'
 export const wake = () => {
 const s = game.state
 game.heard = false
-if (s && soundOn()) sound.start({ seed: s.seed, nation: s.nations[0].type, era: Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era)), over: !!s.ending })
+if (s && soundOn() && !navigator.webdriver) sound.start({ seed: s.seed, nation: s.nations[0].type, era: Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era)), over: !!s.ending })
 }
 
 export const hear = (state, before) => {
@@ -312,7 +315,7 @@ sound.play('army')
 }
 
 export const listen = () => {
-if (!game.world || game.heard || !soundOn()) return
+if (!game.world || game.heard || !soundOn() || navigator.webdriver) return
 game.heard = true
 const seen = new Set(), ground = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0 }
 const shows = (hex) => {

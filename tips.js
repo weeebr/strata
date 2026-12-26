@@ -1,5 +1,7 @@
+import { wonderWords } from './wonder-words.js'
 import { aboutResource } from './pins.js'
 import { atWar, minorOf, stat, water } from './page.js'
+import { effect } from './panels.js'
 import { neighbours } from './play.js'
 import { openPedia } from './pedia.js'
 import { ruleNames, rulePages } from './pedia-rules.js'
@@ -29,7 +31,7 @@ b.builderCharges && `builders have ${b.builderCharges} more job${b.builderCharge
 b.growth && `cities grow ${b.growth}% faster`,
 b.homeDefence && `+${b.homeDefence} defence in your land`,
 b.promote && 'your soldiers gain a level when it is finished',
-b.slot && `+${b.slot} military card slot`,
+...wonderWords(b),
 b.routeBonus && `trade routes from this city bring +${b.routeBonus} gold for every bonus resource of its land`,
 b.people && `every city of yours gains ${b.people} citizen when it is finished`,
 b.allHousing && `+${b.allHousing} room for citizens in every city of yours`,
@@ -92,7 +94,7 @@ const whose = t.owner < 0 ? 'Unclaimed' : t.owner ? nationName(t.owner) + ' land
 const rough = t.hills || t.feature >= 1 && t.feature <= 3 || t.feature === 6
 const land = t.terrain > 2 && t.terrain < 8
 const can = land && !cityAt(hex) ? improvable(t) : []
-const site = t.site === 1 ? '. Village: walk in for a gift' : t.site ? `. Raider camp: clear it for ${rules.tuning.campGold} gold` : ''
+const site = t.site === 1 ? '. Tribal village, friendly: walk in for a gift' : t.site ? `. Raider camp, dangerous: raiders set out from here; clear it for ${rules.tuning.campGold} gold` : ''
 const lines = [line(yields(t.yields) || 'Yields nothing'), line(`${whose}${t.visible ? '' : ', out of sight'}${site}`)]
 if (poison(state(), hex)) lines.push(line(poison(state(), hex)))
 if (rules.features[t.feature]?.name === 'Ice') lines.push(line('Nothing can cross the ice'))
@@ -212,7 +214,9 @@ const option = c && c.options?.find(([n]) => n === i)
 const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], option[3]))} in ${c.name} (${option[1]} production)`) : ''
 if (i >= 100) {
 const b = rules.buildings[i - 100]
-return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), line(perks(b, rules.tuning)), time], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
+const best = b.district && Math.max(0, ...(c?.sites?.[i] ?? []).map((s) => s[b.gives + 1]))
+const district = b.district ? [line(effect(i).replace(/, costs.*$/, '')), best ? line(`Best free tile: +${best} ${yieldNames[b.gives]}`) : '', line(`Opens ${rules.buildings.filter((x) => x.in === b.name && !x.district && !x.nation).map((x) => x.name).join(', ') || 'no building yet'}`)] : []
+return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), line(perks(b, rules.tuning)), ...district, time], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
 }
 const u = rules.units[i]
 const facts = `${u.strength ? `${stat('strength', 'Strength')} ${u.strength}\u2003` : ''}${u.ranged ? `${stat('ranged', 'Ranged strength')} ${u.ranged}\u2003` : ''}${stat('moves', 'Moves')} ${u.move}`

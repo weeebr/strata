@@ -1,19 +1,21 @@
 import { place } from './hud.js'
 import { lensView } from './lens.js'
+import { badgeOf, drawBadge, siteSigns } from './pins.js'
 import { $, css, game, selectedUnit } from './page.js'
 
 const lands = { Ocean: '#7995a3', Coast: '#97b3b8', Lake: '#97b3b8', Grassland: '#a6ae79', Plains: '#c8b77e', Desert: '#dcc894', Tundra: '#b2ad96', Snow: '#e8e4d8', Mountains: '#ab9a83' }
-const parchment = '#d9c9a2', ink = '#4d3b25', pictures = new Map(), patterns = {}
+const parchment = '#d9c9a2', ink = '#4d3b25', patterns = {}
+const stamps = new Map()
 
 export const drawFlat = () => {
 const sheet = $('flat'), on = localStorage.flat === 'on' && !!game.world
 sheet.hidden = !on
 if (!on) return
 const ratio = devicePixelRatio, lens = lensView(), { near, X, Z } = game.world
-sheet.width = innerWidth * ratio
-sheet.height = innerHeight * ratio
+const width = Math.floor(innerWidth * ratio), height = Math.floor(innerHeight * ratio)
+if (sheet.width !== width || sheet.height !== height) Object.assign(sheet, { width, height })
 const pen = sheet.getContext('2d')
-pen.scale(ratio, ratio)
+pen.setTransform(ratio, 0, 0, ratio, 0, 0)
 pen.fillStyle = parchment
 pen.fillRect(0, 0, innerWidth, innerHeight)
 pen.lineCap = 'round'
@@ -26,10 +28,13 @@ return depth > 0 && x > -120 && x < innerWidth + 120 && y > -120 && y < innerHei
 const at = game.world.place(tile.hex), corners = game.world.corners(tile.hex)
 return { tile, at, corners, size: corners.reduce((sum, [x, y]) => sum + Math.hypot(x - at[0], y - at[1]), 0) / 6 }
 })
-const trace = (points) => {
-pen.beginPath()
+const around = (points) => {
 for (const [x, y] of points) pen.lineTo(x, y)
 pen.closePath()
+}
+const trace = (points) => {
+pen.beginPath()
+around(points)
 }
 for (const { tile, corners, size } of seen) {
 const land = game.rules.terrains[tile.terrain].name
@@ -46,12 +51,12 @@ pen.fillStyle = lens.colour[tile.hex]
 pen.fill()
 pen.globalAlpha = 1
 }
-pen.save()
-pen.clip()
-pen.lineWidth = size * .26
-pen.strokeStyle = 'rgb(77 59 37 / .11)'
-pen.stroke()
-pen.restore()
+const inner = inset(corners, size * .13).reverse()
+pen.moveTo(...inner[0])
+around(inner)
+pen.fillStyle = 'rgb(77 59 37 / .11)'
+pen.fill('evenodd')
+trace(corners)
 pen.lineWidth = 1
 pen.strokeStyle = 'rgb(77 59 37 / .28)'
 pen.stroke()
@@ -61,12 +66,17 @@ drawRoads(pen, seen, near)
 const towns = new Set([...game.state.cities, ...game.state.cityStates ?? []].map((c) => c.hex))
 for (const { tile, at: [x, y], size } of seen) {
 const feature = game.rules.features[tile.feature]?.name
-if (game.rules.terrains[tile.terrain].name === 'Mountains') signs.Mountains(pen, x, y, size)
-else if (tile.hills) signs.Hills(pen, x, y, size)
-if (signs[feature]) signs[feature](pen, x, y, size)
-if (towns.has(tile.hex)) drawTown(pen, x, y, size, tile.owner >= 0 ? css(game.colours[tile.owner]) : '#c9b79a')
-else if (tile.improvement >= 0) drawImprovement(pen, x + size * .36, y + size * .08, size, game.rules.improvements[tile.improvement].name)
-if (tile.resource >= 0 && !towns.has(tile.hex)) drawResource(pen, x - size * .36, y - size * .28, size * .24, game.rules.resources[tile.resource].name)
+const ground = game.rules.terrains[tile.terrain].name === 'Mountains' ? 'Mountains' : tile.hills && 'Hills'
+for (const name of [ground, feature]) if (signs[name]) stamp(pen, name, x, y, size, signs[name])
+if (towns.has(tile.hex)) {
+const colour = tile.owner >= 0 ? css(game.colours[tile.owner]) : '#c9b79a'
+stamp(pen, `town ${colour}`, x, y, size, (brush, px, py, wide) => drawTown(brush, px, py, wide, colour))
+} else if (tile.improvement >= 0) {
+const name = game.rules.improvements[tile.improvement].name
+stamp(pen, `works ${name}`, x + size * .36, y - size * .12, size, (brush, px, py, wide) => drawImprovement(brush, px, py, wide, name))
+}
+if (tile.resource >= 0 && !towns.has(tile.hex)) drawBadge(pen, x, y + size * .52, size * .27, badgeOf(game.rules.resources[tile.resource].name))
+if (tile.site) drawBadge(pen, x, y + size * .52, size * .29, siteSigns[tile.site])
 }
 for (const { tile, at: [x, y], corners, size } of seen) {
 if (tile.owner < 0) continue
@@ -91,6 +101,36 @@ pen.stroke()
 }
 pen.fillStyle = pattern(pen, 'grain')
 pen.fillRect(0, 0, innerWidth, innerHeight)
+}
+
+const stamp = (pen, key, x, y, size, draw) => {
+const ratio = devicePixelRatio, big = Math.ceil(1.25 ** Math.ceil(Math.log(size) / Math.log(1.25))), id = `${key} ${big} ${ratio}`
+let sheet = stamps.get(id)
+if (!sheet) {
+if (stamps.size > 600) stamps.clear()
+sheet = document.createElement('canvas')
+sheet.width = sheet.height = Math.ceil(big * 2.4 * ratio)
+const brush = sheet.getContext('2d')
+brush.setTransform(ratio, 0, 0, ratio, 0, 0)
+brush.lineCap = brush.lineJoin = 'round'
+draw(brush, big * 1.2, big * 1.2, big)
+stamps.set(id, sheet)
+}
+const wide = sheet.width / ratio * size / big
+pen.drawImage(sheet, x - size * 1.2, y - size * 1.2, wide, wide)
+}
+
+const inset = (corners, depth) => {
+const turn = Math.sign(corners.reduce((sum, [x, y], i) => sum + x * corners[(i + 1) % 6][1] - corners[(i + 1) % 6][0] * y, 0))
+const edges = corners.map(([x, y], i) => {
+const [tx, ty] = corners[(i + 1) % 6], long = Math.hypot(tx - x, ty - y) || 1
+return [x - (ty - y) / long * depth * turn, y + (tx - x) / long * depth * turn, tx - x, ty - y]
+})
+return edges.map(([x, y, dx, dy], i) => {
+const [px, py, ex, ey] = edges[(i + 5) % 6], cross = ex * dy - ey * dx
+const k = cross ? ((x - px) * dy - (y - py) * dx) / cross : 0
+return cross ? [px + ex * k, py + ey * k] : [x, y]
+})
 }
 
 const pattern = (pen, name) => {
@@ -264,29 +304,4 @@ Quarry: () => [[-.14, .02], [.02, .02], [-.06, -.12]].forEach(([px, py]) => shap
 }[name]
 if (draw) return draw()
 shape(pen, x, y, size, [[-.13, .12], [-.13, -.03], [0, -.14], [.13, -.03], [.13, .12]], '#e6d7b4')
-}
-
-export const drawResource = (pen, x, y, radius, name) => {
-const slug = name.toLowerCase().replaceAll(' ', '-')
-if (!pictures.has(slug)) {
-const image = new Image()
-image.onload = () => place()
-image.src = `r-${slug}.webp`
-pictures.set(slug, image)
-}
-const image = pictures.get(slug)
-dot(pen, x, y, radius + 2, '#c9a45c')
-if (image.complete && image.naturalWidth) {
-pen.save()
-pen.beginPath()
-pen.arc(x, y, radius, 0, Math.PI * 2)
-pen.clip()
-pen.drawImage(image, x - radius, y - radius, radius * 2, radius * 2)
-pen.restore()
-}
-pen.beginPath()
-pen.arc(x, y, radius + 2, 0, Math.PI * 2)
-pen.lineWidth = 1
-pen.strokeStyle = ink
-pen.stroke()
 }

@@ -1,6 +1,7 @@
 import { district } from './world-districts.js'
 import { workModels, townStyles, townGroups } from './works.js'
 import { slotFloats, blocks, coast, lake, plains, desert, tundra, snow, mountains, forest, rainforest, marsh, oasis, animals, twins, fruit, ores, pack, white, chimneys } from './world-tables.js'
+import { village, raiders } from './world-sites.js'
 
 export const sceneryWorld = (live) => {
 const { rules, hexes, tiles, heightOf, chance, X, Z, stream, land, near, courses, wooded, glade, noise, r, radius, blockOf, gl, layGround } = live
@@ -63,6 +64,7 @@ if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || reso
 if (work === 'Offshore Oil Rig') put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 })
 if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.4, .2, .5, 1], [.36, -.26, -2.2, .85], [.18, .42, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size * 1.75, heading + turn, { mode: 8, y: .012, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .9, turn) }
 if (work === 'Offshore Wind Farm') for (const [dx, dz] of [[-.4, .12], [.02, -.34], [.38, .16]]) { put('pile', X[h] + dx, Z[h] + dz, 1, 0, { y: 0 }); put('turbine', X[h] + dx, Z[h] + dz, .95, -1.25, { y: .07, phase: roll(dx > 0 ? 2 : 1, 62) }) }
+if (work === 'Fishery') for (const [dx, dz] of [[-.32, .14], [.3, -.2], [.08, .36]]) put('net', X[h] + dx, Z[h] + dz, 1.9, heading, { y: .006 })
 if (work === 'Fishing Boats') put('net', X[h] - .06, Z[h] - .02, 2.7, heading, { y: .006 })
 else if (t.owner >= 0 && t.terrain === coast && !work && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
 if (roll(0, 22) < .16) for (let i = 0; i < 3; i++) put('bird', X[h] + i * .09, Z[h] + i * .05, .9, 0, { mode: 4, range: .5 + i * .06, y: .55 + i * .05, phase: roll(1, 22) + i * .004 })
@@ -179,8 +181,12 @@ return out
 for (const [ax, az, bx, bz, rail] of live.tracks) if (rail && (ax === X[h] && az === Z[h] || bx === X[h] && bz === Z[h])) { const dx = bx - ax, dz = bz - az, pieces = Math.ceil(Math.hypot(dx, dz) / .2); for (let i = 0; i < pieces; i++) put('sleeper', ax + dx * (i + .5) / pieces, az + dz * (i + .5) / pieces, 1, -Math.atan2(dz, dx)) }
 if (live.tunnels.has(h)) { const sides = near[h].filter((n) => n >= 0 && tiles[n] && tiles[n].terrain > lake && tiles[n].terrain !== mountains).map((n) => Math.atan2(Z[n] - Z[h], X[n] - X[h])); for (const a of sides.some((a) => Math.sin(a) > .5) ? sides : [...sides, Math.PI / 2]) put('portal', X[h] + Math.cos(a) * .85, Z[h] + Math.sin(a) * .85, 1.45, -a + Math.PI / 2) }
 if (t.terrain === mountains) { if (roll(0, 46) < .4 && !land.has(h)) put('eagle', X[h], Z[h], 1, 0, { mode: 4, range: .6, y: 1.75 }); return out }
-if (t.site === 1) { for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; if (i % 8 !== 4) put('palisade', X[h] + Math.cos(a) * .6, Z[h] + Math.sin(a) * .6, 1.25, -a + Math.PI / 2) } for (const [dx, dz, s] of [[-.27, -.2, 2.3], [.27, -.22, 2], [-.32, .2, 1.7]]) put('warTent', X[h] + dx, Z[h] + dz, s, Math.atan2(-dx, -dz) - Math.PI / 2); put('fire', X[h] + .08, Z[h] + .08, 2.4); put('logs', X[h] + .3, Z[h] + .18, 1.2, 1); for (const side of [-1, 1]) { const x = X[h] + side * .14, z = Z[h] + .56; put('banner', x, z, 2, 0, { tint: pack(0x3a1d1a), mode: 2, from: [x, 0, z, -9] }) } for (const flag of out.get('banner')) flag[10] = flag[1]; for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 47, .3); roam('walker', x, z, .7, .16) } }
-if (t.site === 2) { for (let i = 0; i < 4; i++) { const a = i * 1.571 + .4; put('warTent', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.15, -a) } put('fire', X[h] + .28, Z[h], 1.4) }
+if (t.site) {
+put.ground = heightOf
+const smoke = (x, z, up, size, white) => { for (let j = 0; j < 5; j++) put('plume', x, z, size - j * size * .09, 0, { y: heightOf(x, z) + up + j * size * .035, phase: j / 5, range: white }) }
+if (t.site === 1) village([X[h], Z[h]], put, smoke, roam, spot)
+else raiders([X[h], Z[h]], put, smoke)
+}
 const stands = (kinds, count) => {
 const open = [0, 1, 2, 3, 4, 5].filter((d) => !wooded(tiles[near[h][d]]))
 const inside = (x, z, spare) => open.every((d) => (x - X[h]) * Math.cos(d * Math.PI / 3) + (z - Z[h]) * Math.sin(d * Math.PI / 3) < .866 - spare)
@@ -381,7 +387,7 @@ if (dirty.size && (!left || performance.now() - gathered > 250)) { gather(); gat
 if (live.reshadow && !left && !dirty.size) { live.reshadow = false; live.sceneChanged = true }
 }
 
-const unlaid = new Set(), bare = new Set(), urgent = new Set(), tops = new Float32Array(hexes).fill(NaN)
+const unlaid = new Set(), bare = new Set(), urgent = new Set(), tops = new Float32Array(hexes).fill(NaN), rims = []
 live.reshadow = false, live.clock = 0, live.stirred = 0, live.sceneChanged = true, live.last = 0, live.awake = true, live.spots = new Map(), live.stopped = false
-Object.assign(live, { sacked, period, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, mounts, busy, urgent, gather, flying, settle, raising: new Map(), was: new Map() })
+Object.assign(live, { sacked, period, age, grade, tops, rims, unlaid, bare, refit, scenery, clutter, dirty, mounts, busy, urgent, gather, flying, settle, raising: new Map(), was: new Map() })
 }

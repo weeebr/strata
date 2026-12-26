@@ -2,6 +2,7 @@ import { draw, drawPick } from './hud.js'
 import { say } from './link.js'
 import { openEmpire } from './empire.js'
 import { governorWaits } from './governors.js'
+import { drawGreat } from './great.js'
 import { dedicationDue, showMoment } from './moments.js'
 import { $, game, idle, ownCities, ownUnits, selectedCity, selectedUnit, verbs } from './page.js'
 import { afloat } from './sea.js'
@@ -88,6 +89,12 @@ if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, 
 game.passed.add(`envoy:${s.turn}`)
 choose({ kind: 'tile', hex: court.hex }, court.found ? court.hex : -1)
 } }
+const ripe = s.persons?.find((p) => !p.recruit && !game.passed.has(`great${p.kind}:${s.turn}`))
+if (ripe) return { label: 'Recruit great person', run: () => {
+game.passed.add(`great${ripe.kind}:${s.turn}`)
+drawGreat()
+$('great').showModal()
+} }
 if (governorWaits() && !game.passed.has(`governor:${s.turn}`)) return { label: 'Appoint governor', run: () => {
 game.passed.add(`governor:${s.turn}`)
 game.empire = 'governors'
@@ -114,10 +121,11 @@ const seen = game.passed.has(`government:${game.state.turn}`)
 if (!seen && c.new.governments.length && c.governments.length > 1) return { label: 'Choose government', run: () => openGovernment(true) }
 const fillable = c.slots.some(([kind, card]) => card < 0 && c.cards.some((i) => fits(kind, i) && !c.slots.some((slot) => slot[1] === i)))
 const owed = fillable && !$('government').open && !game.passed.has(`cards:${game.state.turn}`)
-if (c.slots.length && c.free && (owed || !seen && c.new.cards.some((i) => c.slots.some(([kind]) => fits(kind, i))))) return { label: 'Choose cards', run: () => openGovernment() }
+if (c.slots.length && c.free && owed) return { label: 'Choose cards', run: () => openGovernment() }
 }
 
 $('government').addEventListener('close', () => {
 if ($('government').returnValue) game.passed.add(`cards:${game.state.turn}`)
+for (const i of culture()?.new.cards ?? []) game.passed.add(`seen:${i}`)
 draw()
 })

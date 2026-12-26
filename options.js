@@ -34,6 +34,18 @@ field.value = ''
 sound.play('select')
 await openSaves()
 },
+nameover: async ({ run }, button) => {
+if (button.textContent !== button.dataset.sure) return button.textContent = button.dataset.sure
+await request('/name', { run })
+sound.play('select')
+await openSaves()
+},
+namedrop: async ({ run }, button) => {
+if (button.textContent !== button.dataset.sure) return button.textContent = button.dataset.sure
+await request('/name', { run, drop: true })
+sound.play('select')
+await openSaves()
+},
 quick: () => {
 localStorage.quick = localStorage.quick === '1' ? '0' : '1'
 draw()

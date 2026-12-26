@@ -9,7 +9,7 @@ let hits = [], at = -1
 const names = () => {
 const text = new Map()
 const add = (hex, name) => game.tiles[hex] && text.set(hex, `${text.get(hex) ?? tileName(game.tiles[hex])}, ${name}`)
-for (const tile of game.tiles) if (tile) add(tile.hex, tile.site ? tile.site === 1 ? 'Village' : 'Raider camp' : '')
+for (const tile of game.tiles) if (tile) add(tile.hex, tile.site ? tile.site === 1 ? 'Tribal village' : 'Raider camp' : '')
 for (const [hex, name] of game.state.wonders ?? []) add(hex, name)
 for (const city of game.state.cities) add(city.hex, `City, ${city.name}, ${city.owner ? nationName(city.owner) : 'Yours'}`)
 for (const unit of game.state.units) add(unit.hex, `${unitName(unit)}, ${unit.owner ? nationName(unit.owner) : 'Yours'}`)

@@ -86,7 +86,7 @@ await rest()
 const { climates, hexSlot, hexData, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData } = live
 sceneryWorld(live)
 await rest()
-const { sacked, period, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, settle } = live
+const { sacked, period, age, grade, tops, rims, unlaid, bare, refit, scenery, clutter, dirty, settle } = live
 let wasModern = []
 const sow = (h) => {
 const t = tiles[h], name = rules.improvements[t.improvement]?.name, code = live.razed.has(h) ? 150 : name === 'Farm' && live.reached[t.owner] >= 5 ? 106 : { Farm: 100, Polder: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[name]
@@ -143,7 +143,7 @@ hexData[hexSlot(c.hex) + 2] = 1 + Math.min(age(c), 3) + 4 * grade(c); hexData[he
 }
 for (const t of tiles) if (t && turned.includes(t.owner) && rules.improvements[t.improvement]?.name === 'Farm' && !live.cityAt.has(t.hex)) { sow(t.hex); touched.add(t.hex) }
 const known = [...rebuilt].filter((h) => tiles[h])
-if (flowed) { reflow(); tops.fill(NaN); shots.clear() }
+if (flowed) { reflow(); tops.fill(NaN); rims.length = 0; shots.clear() }
 for (const h of new Set([...live.tunnels, ...state.tunnels ?? []])) if (live.tunnels.has(h) !== !!state.tunnels?.includes(h)) touched.add(h)
 live.tunnels = new Set(state.tunnels)
 if (`${state.roads}/${state.rails}` !== live.paved) {
@@ -163,7 +163,7 @@ for (const h of new Set([...live.walks.keys(), ...walks.keys()])) if (String(liv
 live.walks = walks
 for (const h of known) touched.add(h)
 for (const h of relit) { touched.add(h); if (!live.cityAt.has(h)) sow(h) }
-for (const h of known) { unlaid.add(h); tops[h] = NaN }
+for (const h of known) { unlaid.add(h); tops[h] = NaN; rims.length = 0 }
 if (known.length) shots.clear()
 if (touched.size > many) for (const h of touched) bare.add(h)
 else for (const h of touched) { bare.delete(h); refit(h) }
@@ -308,10 +308,13 @@ if (!cover || cover.classList.contains('lifted')) return
 cover.classList.add('lifted')
 setTimeout(() => cover.remove(), 320)
 }
+const flat = document.getElementById('flat')
 const render = () => {
 const begun = performance.now()
 if (live.hexDirty) { sendHexes(); live.hexDirty = false }
-aim(); measure(); cull()
+aim()
+if (flat && !flat.hidden) { stats.frames++; lift(); return }
+measure(); cull()
 const timed = timer && !query && ++frames % 20 === 0
 if (timed) { query = gl.createQuery(); gl.beginQuery(timer.TIME_ELAPSED_EXT, query) }
 gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND)
@@ -400,14 +403,14 @@ const k = Math.min(1, (now - tour) / 3500), left = (1 - k) ** 3
 live.camera.away = live.goal.away + left * 16; live.camera.tilt = live.goal.tilt + left * .22; busy = true
 if (k === 1) tour = null
 }
-if (unlaid.size || bare.size || dirty.size) {
+if ((unlaid.size || bare.size || dirty.size) && !(fast && flat && !flat.hidden)) {
 settle(loading ? 22 : 6)
 stats.pending = unlaid.size + bare.size + dirty.size + waiting()
 busy = true
 }
 render()
 live.awake = busy
-quick = fast && active && !loading
+quick = fast && active && !loading && (!flat || flat.hidden)
 let changed = live.seenWidth !== canvas.clientWidth
 for (let i = 0; i < 16; i++) changed ||= seenView[i] !== live.view[i]
 if (changed || live.play?.walkers.size) { seenView.set(live.view); live.seenWidth = canvas.clientWidth; onView() }
@@ -445,7 +448,7 @@ const at = live.project(X[h], (tiles[h] ? (Number.isNaN(tops[h]) ? tops[h] = Mat
 shots.set(key, at)
 return at
 },
-corners: (h) => [0, 1, 2, 3, 4, 5].map((k) => { const x = X[h] + Math.cos((k + .5) * Math.PI / 3), z = Z[h] + Math.sin((k + .5) * Math.PI / 3); return live.project(x, Math.max(0, heightOf(x, z)), z) }),
+corners: (h) => (rims[h] ??= [0, 1, 2, 3, 4, 5].map((k) => { const x = X[h] + Math.cos((k + .5) * Math.PI / 3), z = Z[h] + Math.sin((k + .5) * Math.PI / 3); return [x, Math.max(0, heightOf(x, z)), z] })).map((rim) => live.project(...rim)),
 focus: (h, away = live.goal.away, dx, dy) => { if (live.play && performance.now() < live.play.until) live.held = [h, away, dx, dy]; else live.glide(h, away, dx, dy) },
 frame: (h, others, width, height, dx, dy, close) => {
 const { turn, ...back } = live.goal, c = Math.cos(turn), s = Math.sin(turn)

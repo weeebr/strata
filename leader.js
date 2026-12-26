@@ -61,7 +61,7 @@ n.plans && [n.plans[0] >= 0 && `They study ${game.rules.techs[n.plans[0]].name}.
 ...(s.gossip ?? []).filter(([, nation]) => nation === i).slice(-5).reverse().map(([turn, , text]) => `Turn ${turn}: ${text}`),
 ].filter(Boolean)
 const actions = !n.alive ? '' : [
-n.post < n.postKind && !s.ending ? act('delegate', n.postKind > 1 ? 'Open an embassy' : 'Send a delegation', n.postNo || `${n.postPrice} gold. You hear more of what they do.`, !!n.postNo) : '',
+n.post < n.postKind && !s.ending ? act('delegate', n.postKind > 1 ? 'Open an embassy' : 'Send a delegation', n.postNo || `${n.postPrice} gold. They think better of you and you hear more of what they do.`, !!n.postNo) : '',
 !s.ending && !game.pair ? act('deal', n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal', n.war ? 'Opens the table with peace on it.' : 'Trade gold, resources and agreements.') : '',
 !s.ending && !game.pair && !n.war && !n.friend && game.rules.tuning.friendTurns ? act('befriend', 'Declare friendship', `${game.rules.tuning.friendTurns} turns in which neither declares war. They agree if they like you enough.`) : '',
 n.canAsk ? act('plead', 'Ask not to settle near', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
@@ -81,7 +81,7 @@ paint($('leader-body'), fill('leader', {
 art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
 agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${agree(name, n.wants, n.wants?.replace(/^(\w+)s /, '$1 '))}. ` : ''}${name} ${n.habit}.` }) : '',
 facts: (facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '') + (heard.length ? fill('leader-heard', { rows: heard.map((text) => fill('leader-line', { text })).join('') }) : ''),
-reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: value > 0 ? `+${value}` : value })).join('') }) : '',
+reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: text === 'Grievances against you' ? value > -10 ? 'A few' : value > -20 ? 'Many' : 'Bitter' : value > 0 ? `+${value}` : value })).join('') }) : '',
 realm, actions,
 show: n.alive && spot ? fill('show', { hex: spot.hex }) : '',
 }))

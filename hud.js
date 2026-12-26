@@ -1,8 +1,10 @@
+import { drawDecide } from './decide.js'
 import { drawGreat } from './great.js'
+import { drawSpies } from './spy.js'
 import { drawEmpire, itemArt } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
-import { $, css, fill, fine, floats, game, icon, idle, inTurns, itemName, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, stat, still, tips, turnsFor, unitState, yields, unitIcon } from './page.js'
+import { $, css, fill, fine, floats, game, icon, idle, inTurns, itemName, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, stat, still, tips, turnsFor, unitState, yields, unitIcon, choosable, picking } from './page.js'
 import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileText, unitPanel, drawWaits } from './panels.js'
 import { envoySigns, minorAt, minorPanel, stateStyle } from './city-states.js'
 import { pinParts, pinRow } from './rename.js'
@@ -15,6 +17,7 @@ import { drawLeader } from './leader.js'
 import { drawNations, hasEnded, standings } from './screens.js'
 import { drawDeal } from './deal.js'
 import standIns from './pictures.js'
+import signs from './signs.js'
 import { studyPanel } from './study.js'
 import { culture, drawGovernment, drawResearch, turnsToLearn } from './tree.js'
 import { drawFrame, drawMinimap } from './minimap.js'
@@ -41,6 +44,7 @@ if ($('government').open) drawGovernment()
 if ($('nations').open) drawNations()
 if ($('empire').open) drawEmpire()
 if ($('great').open) drawGreat()
+if ($('spy').open) drawSpies()
 if ($('leader').open) drawLeader()
 if ($('deal').open) drawDeal()
 drawWaits()
@@ -88,7 +92,7 @@ const boost = (e) => e ? e[2] ? 'lit' : 'open' : ''
 const year = calendar(s)
 const used = ownCities().reduce((all, city) => all + city.routes.length, 0), cap = used + (s.freeRoutes ?? 0)
 const tally = (cap ? fill('tally-routes', { icon: icon('route'), used, cap }) : '') + (s.envoys ? fill('tally-envoys', { icon: icon('envoy'), left: s.envoys }) : '')
-const civic = learning ? fill('study-civic', { name: learning, turns: studied?.[3] > 0 ? studied[3] : '', art: artOf('c', learning), done: studied ? Math.min(1, studied[2] / studied[1]).toFixed(2) : 0, boost: boost(c.inspirations?.[c.current]) }) : c && !s.ending ? fill('study-civic-none', { name: c.open.length ? 'Choose civic' : 'All civics known' }) : ''
+const civic = learning ? fill('study-civic', { name: learning, turns: studied?.[3] > 0 ? studied[3] : '', art: signs[learning] ?? artOf('c', learning), done: studied ? Math.min(1, studied[2] / studied[1]).toFixed(2) : 0, boost: boost(c.inspirations?.[c.current]) }) : c && !s.ending ? fill('study-civic-none', { name: c.open.length ? 'Choose civic' : 'All civics known' }) : ''
 paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: s.beyond || !(s.ways & 4) ? fill('turn-on', { turn: s.turn, year, age }) : left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, year, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), tally, dry: s.gold + s.income < 0 ? ' bad-text' : '', goldTitle: s.gold + s.income < 0 ? 'Your treasury runs dry. Once you owe 10 gold, a soldier outside your cities leaves for every 10 gold.' : 'gold: income and upkeep', gold: narrow.matches && s.gold >= 10000 ? `${Math.floor(s.gold / 1000)}k` : s.gold, income: narrow.matches && s.gold >= 10000 ? '' : `${s.income < 0 ? '' : '+'}${s.income}` }))
 const { near, mine } = standings()
 const wars = [...s.nations.filter((n) => n.alive), ...s.cityStates ?? []].filter((n) => n.war).length
@@ -154,11 +158,12 @@ paint($('war'), askPanel())
 }
 if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
-const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
 $('side').classList.toggle('city', city?.owner === 0 && !managing)
 $('side').classList.toggle('full', game.full && !managing)
+$('side').classList.toggle('choice', !managing && ['research', 'civics', 'pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind))
 const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
 const fresh = $('side').key !== key
 $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
@@ -216,11 +221,12 @@ for (const h of city.strikes ?? []) add(h, 2)
 add(city.hex, 4)
 }
 if (game.sel?.kind === 'tile' || game.sel?.kind === 'pick') add(game.sel.hex, 4)
-if (game.sel?.kind === 'offer' || game.sel?.kind === 'land') {
+if (picking.includes(game.sel?.kind)) {
 const town = ownCities().find((c) => c.id === game.sel.id)
-for (const h of town[game.sel.kind === 'offer' ? 'offer' : 'buyable']) add(h, 128)
+for (const h of choosable(town)) add(h, 128)
 }
 add(game.hover, game.aim < 0 ? 8 : 12)
+for (const [key, item] of labels) if (key.startsWith('tile')) item.el.classList.toggle('aimed', key === `tile${game.hover}`)
 game.world.mark(flags)
 }
 
@@ -264,9 +270,9 @@ const kind = game.rules.units[u.type], row = inside.get(u.hex)
 const picked = game.sel?.kind === 'unit' && game.sel.id === u.id
 label('u' + u.id, u.hex, row ? town : .85, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(unitIcon(kind)), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
 }
-if (['offer', 'land'].includes(game.sel?.kind)) {
-const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id)
-for (const hex of town?.[land ? 'buyable' : 'offer'] ?? []) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: land ? fill('yield', { i: 2, name: 'gold', icon: icon('gold'), value: game.state.tilePrice }) : yields(game.tiles[hex].yields) }), { within: true })
+if (picking.includes(game.sel?.kind)) {
+const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id), bonus = new Map(town?.sites?.[game.sel.item]?.map(([hex, ...values]) => [hex, values]))
+for (const hex of choosable(town)) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: land ? fill('yield', { i: 2, name: 'gold', icon: icon('gold'), value: game.state.tilePrice }) : game.sel.kind === 'site' ? yields(bonus.get(hex)) || 'no bonus' : yields(game.tiles[hex].yields) }), { within: true })
 }
 const managed = game.sel?.kind === 'city' && game.manage === game.sel.id && ownCities().find((c) => c.id === game.sel.id)
 if (managed) for (const tile of game.tiles) {
@@ -379,7 +385,7 @@ const dx = other >= 0 ? game.world.place(hex)[0] >= game.world.place(other)[0] ?
 const item = { el, hex, up: .9, dx, rises: true }
 floats.add(item)
 place()
-el.firstChild.animate(still.matches ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: 'translateY(6px) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .08 }, { transform: 'translateY(-4px)', opacity: 1, offset: .65 }, { transform: 'translateY(-28px)', opacity: 0 }], { duration: 1800 }).onfinish = () => {
+el.firstChild.animate(still.matches ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: 'translateY(6px) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .08 }, { transform: 'translateY(-4px)', opacity: 1, offset: .65 }, { transform: 'translateY(-28px)', opacity: 0 }], { duration: kind === 'refusal' ? Math.max(2400, 60 * value.length) : 1800 }).onfinish = () => {
 el.remove()
 floats.delete(item)
 }
