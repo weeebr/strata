@@ -6,7 +6,7 @@ const own = 0xffffff, steel = 0x3a3f45, footing = 0x9d917c
 const foot = (p, w, d) => { p.paint(footing, 'stone'); p.box(0, -.15, 0, w * 1.08, .165, d * 1.08) }
 const body = (p, x, y, z, w, h, d, wall) => { p.paint(wall, 'stone'); p.box(x, y, z, w, h, d) }
 const rows = (p, x, z, w, d, from, to, step, glass, lit) => {
-if (p.coarse) return
+if (!p.step) return
 for (let y = from, n = 0; y + step * .55 <= to; y += step, n++) {
 for (const k of [-1, 1]) {
 p.paint(n % 3 === 1 && k > 0 ? lit : glass, n % 3 === 1 && k > 0 ? 'glow' : undefined)
@@ -82,7 +82,7 @@ for (const [w, from, top, d] of [[.084, .05, .27, .074], [.066, .27, .35, .058],
 body(p, 0, from, 0, w, top - from, d, sheer)
 rows(p, 0, 0, w, d, from + .008, top - .002, .025, 0x35526c, 0xffe2a0)
 band(p, 0, top, 0, w, d, trim)
-p.paint(walls[0]); if (!p.coarse) for (const i of [-1, 1]) for (const k of [-1, 1]) p.box(i * w / 2, from, k * d / 2, .008, top - from, .008)
+p.paint(walls[0]); if (p.step) for (const i of [-1, 1]) for (const k of [-1, 1]) p.box(i * w / 2, from, k * d / 2, .008, top - from, .008)
 }
 p.paint(dark); p.box(0, 0, .048, .036, .044, .006)
 p.paint(own, 'owner'); p.box(0, .05, .052, .05, .012, .008)

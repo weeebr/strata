@@ -53,7 +53,7 @@ const other = count === 3 && `${figure}Ready`, draw = models[figure].draw
 if (other) models[other] ??= sculpted((m) => { m.stance = 1; draw(m) })
 squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other : figure, count === 2 ? (i ? -.07 : .07) : i < 2 ? deep / 2 : -deep, count === 2 ? (i ? gap : -gap) * .6 : i < 2 ? (i ? gap : -gap) / 2 : 0, mounted ? 1.25 : 1.85])
 }
-for (const plan of Object.values(squads)) for (const [figure] of plan) if (!models[figure].sculpted) models[figure].far = null
+for (const plan of Object.values(squads)) for (const [figure] of plan) if (!models[figure].sculpted) models[figure].whole = true
 for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', 'mason', 'pilgrim', 'crew'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
 const { draw } = models[figure], civil = /^(mason|pilgrim)/.test(figure)
 for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = civil ? { ...gear, tunic } : gear; draw(m) })
@@ -62,4 +62,4 @@ for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbow
 const { draw } = models[figure], light = /^(horse|courser|pikeman|crossbowman|skirmisher)/.test(figure)
 for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? gear : { skin: gear.skin, hair: gear.hair }; draw(m) })
 }
-for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].far = null
+for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].whole = true

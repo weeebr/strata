@@ -53,6 +53,7 @@ d="M7.400 14.400c1.600-1 3 .6 4.600.4s2.900-1.4 4.600-.4l2.2 3.800a1 1 0 01-.9 1
 />
 <circle fill="currentColor" stroke="none" cx="12" cy="11.6" r="1" />
 </symbol>
+<symbol id="i-faith" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".3" d="M12 2c1 4 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 1 3 2 4 2-2 3-6 2-10z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2c1 4 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 1 3 2 4 2-2 3-6 2-10zM12 13c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 1-3 3-5z"/></symbol>
 <symbol id="i-culture" viewBox="0 0 24 24">
 <path
 fill="currentColor"

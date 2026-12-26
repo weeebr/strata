@@ -10,7 +10,7 @@ export const izba = (tier, v) => lot((p) => {
 const wall = [0x5e3f28, 0xf0ebdc, v ? 0x9fbcc4 : 0xe6c46c][tier], roof = [0x2f5c44, 0x2f7a55, 0x2c6b50][tier], eave = .072 + tier * .016
 foot(p, .12, .1)
 p.paint(wall); p.box(0, -.02, 0, .11, eave + .02, .088)
-if (!tier && !p.coarse) { p.paint(0x3f2a1b); for (let k = 1; k < 4; k++) p.box(0, k * .018, 0, .116, .004, .094); for (const x of [-.057, .057]) for (let k = 0; k < 4; k++) p.box(x, k * .018 + .006, .046, .012, .011, .012) }
+if (!tier && p.step) { p.paint(0x3f2a1b); for (let k = 1; k < 4; k++) p.box(0, k * .018, 0, .116, .004, .094); for (const x of [-.057, .057]) for (let k = 0; k < 4; k++) p.box(x, k * .018 + .006, .046, .012, .011, .012) }
 p.paint(roof, 'roof'); p.gable(0, eave, 0, .132, .1, .12)
 p.paint(snowTrim); for (const k of [-1, 1]) p.tube([[k * .062, eave + .004, .064, .0045], [0, eave + .097, .064, .0045]], 4)
 if (v) { p.paint(wall, 'stone'); p.box(-.036, -.02, -.02, .048, eave + .085, .048); tent(p, -.036, eave + .065, -.02, .042, .095, roof) }
@@ -24,7 +24,7 @@ const wall = [0xb05a3c, 0xc2674a, v ? 0xd98a78 : 0xc96a4e][tier], trim = [0xe9dc
 foot(p, .122, .102)
 p.paint(wall, 'stone'); p.box(0, -.02, 0, .112, high + .02, .092)
 p.paint(trim, 'stone'); p.box(0, high, 0, .126, .01, .106); p.box(0, high * .55, .048, .12, .006, .012)
-if (!p.coarse) for (let k = -3; k <= 3; k++) { p.box(k * .017, high + .01, .047, .008, .016, .006); p.box(k * .017, high + .01, -.047, .008, .016, .006) }
+if (p.step) for (let k = -3; k <= 3; k++) { p.box(k * .017, high + .01, .047, .008, .016, .006); p.box(k * .017, high + .01, -.047, .008, .016, .006) }
 if (v) chhatri(p, -.026, high + .01, -.012, .024, trim, wall)
 else { p.paint(wall, 'stone'); p.box(.026, high + .01, -.018, .048, .042, .044); p.paint(trim, 'stone'); p.box(.026, high + .052, -.018, .058, .007, .054) }
 p.paint(trim, 'stone'); p.box(-.02, high * .56, .052, .038, .036, .014); p.paint(dark); p.box(-.02, high * .56 + .006, .061, .024, .024, .003); p.paint(wall, 'roof'); p.cone(-.02, high * .56 + .036, .052, .028, 0, .024, 4)
@@ -38,7 +38,7 @@ const stone = [0xa8603c, 0xc0724c, 0xead9bc][tier], trim = 0xf0e4ca, high = .24 
 p.raise(1.2); foot(p, .3, .24)
 p.paint(stone, 'stone'); p.box(0, -.02, 0, .28, .048, .21); p.box(0, .028, -.01, .13, .085, .12)
 p.paint(trim, 'stone'); p.box(0, .113, -.01, .148, .01, .138)
-const spire = (x, z, r, tall) => { p.paint(stone, 'stone'); p.tube([[x, .115, z, r], [x, .115 + tall * .3, z, r * .95], [x, .115 + tall * .6, z, r * .74], [x, .115 + tall * .85, z, r * .46], [x, .115 + tall, z, r * .24]], 8); if (!p.coarse) { p.paint(trim, 'stone'); for (const k of [.3, .6, .85]) p.tube([[x, .115 + tall * k, z, r * (k < .5 ? 1.04 : k < .7 ? .82 : .54)], [x, .115 + tall * k + .008, z, r * (k < .5 ? 1.02 : k < .7 ? .8 : .52)]], 8) } p.paint(gold); p.ball(x, .115 + tall + r * .16, z, r * .38, r * .2, r * .38, 8, 4); p.cone(x, .115 + tall + r * .3, z, .007, 0, .05, 4) }
+const spire = (x, z, r, tall) => { p.paint(stone, 'stone'); p.tube([[x, .115, z, r], [x, .115 + tall * .3, z, r * .95], [x, .115 + tall * .6, z, r * .74], [x, .115 + tall * .85, z, r * .46], [x, .115 + tall, z, r * .24]], 8); if (p.step) { p.paint(trim, 'stone'); for (const k of [.3, .6, .85]) p.tube([[x, .115 + tall * k, z, r * (k < .5 ? 1.04 : k < .7 ? .82 : .54)], [x, .115 + tall * k + .008, z, r * (k < .5 ? 1.02 : k < .7 ? .8 : .52)]], 8) } p.paint(gold); p.ball(x, .115 + tall + r * .16, z, r * .38, r * .2, r * .38, 8, 4); p.cone(x, .115 + tall + r * .3, z, .007, 0, .05, 4) }
 spire(0, -.03, .062 + tier * .004, high)
 if (tier) for (const x of [-.052, .052]) spire(x, .012, .028, high * .48)
 for (const x of [-.11, .11]) chhatri(p, x, .028, .045, .026 + tier * .002, trim, stone)

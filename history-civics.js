@@ -6,6 +6,7 @@ export default {
 'State Workforce': 'Early states called on their people to work part of the year on public projects. Canals, walls and temples rose this way. Records of rations show how it was organised.',
 'Early Empire': 'Akkad under Sargon brought many cities under one ruler. Governors, garrisons and tribute held such realms. They often broke apart as fast as they grew.',
 'Mysticism': 'People have sought contact with what lies beyond the visible world. Mystery cults promised knowledge to the initiated. Seers and dreamers held respected places.',
+'Reformed Church': 'In 1517 Martin Luther set out his theses at Wittenberg against the sale of indulgences. Reformers across Europe broke with Rome, and printing carried their words quickly. Rulers and towns took sides, and the map of faith was redrawn.',
 'Games and Recreation': 'Board games such as the royal game of Ur are thousands of years old. Festivals, contests and play gave rest from labour. Rulers learned their value.',
 'Political Philosophy': 'Greek thinkers asked what makes a government just. Plato and Aristotle compared forms of rule. In China, Confucius and others asked the same in their own way.',
 'Military Training': 'Drill turns a crowd into an army. Recruits learn to march, obey and use their weapons together. Good training often beats greater numbers.',

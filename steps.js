@@ -89,14 +89,15 @@ if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, 
 game.passed.add(`envoy:${s.turn}`)
 choose({ kind: 'tile', hex: court.hex }, court.found ? court.hex : -1)
 } }
-const ripe = s.persons?.find((p) => !p.recruit && !game.passed.has(`great${p.kind}:${s.turn}`))
+const ripe = s.persons?.find((p) => !p.recruit && !game.passed.has(`great:${p.person}`))
 if (ripe) return { label: 'Recruit great person', run: () => {
-game.passed.add(`great${ripe.kind}:${s.turn}`)
+game.passed.add(`great:${ripe.person}`)
 drawGreat()
 $('great').showModal()
 } }
-if (governorWaits() && !game.passed.has(`governor:${s.turn}`)) return { label: 'Appoint governor', run: () => {
-game.passed.add(`governor:${s.turn}`)
+const titles = s.council && `governor:${s.council.titles + s.council.taken.toString(2).split('1').length - 1}`
+if (governorWaits() && !game.passed.has(titles)) return { label: 'Appoint governor', run: () => {
+game.passed.add(titles)
 game.empire = 'governors'
 openEmpire()
 drawMain()

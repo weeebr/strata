@@ -58,7 +58,7 @@ for (const s of [1, -1]) { p.paint(0x6d7072, 'stone'); p.face3([s * .115, .016, 
 p.paint(0x85806f, 'stone'); p.box(-.04, -.02, -.2, .12, .07, .06); p.paint(0x33363a); p.box(-.04, -.02, -.169, .03, .048, .003); p.paint(0x3a3c40); p.cone(.075, 0, -.19, .004, .003, .15, 4); p.paint(0xffffff, 'owner'); p.box(.093, .12, -.19, .036, .026, .003)
 }),
 fissure: shape((p) => {
-const pool = (x, z, r, y, colour, sides = p.coarse ? 9 : 26) => {
+const pool = (x, z, r, y, colour, sides = !p.step ? 9 : 26) => {
 const rim = Array.from({ length: sides }, (_, i) => { const t = i / sides * Math.PI * 2, far = r * (1 + .17 * Math.sin(t * 3 + x * 31) + .09 * Math.sin(t * 7 + z * 17) + .05 * Math.sin(i * 12.99)); return [x + Math.cos(t) * far, z + Math.sin(t) * far * .88] })
 p.paint(colour); rim.forEach(([ax, az], i) => { const [bx, bz] = rim[(i + 1) % sides]; p.face3([x, y, z], [ax, y, az], [bx, y, bz], [0, 1, 0]); p.face3([ax, y, az], [ax, y - .014, az], [bx, y - .014, bz], [ax - x, .3, az - z]); p.face3([ax, y, az], [bx, y - .014, bz], [bx, y, bz], [ax - x, .3, az - z]) })
 }
@@ -197,7 +197,7 @@ p.paint(0xffffff); for (let i = 0; i < 9; i++) p.cone((i / 8 - .5) * .9, 0, .03 
 spray: shape((p) => { p.paint(0xeaf6fb, 'glow'); p.ball(0, .006, 0, .036, .02, .036, 6, 3); p.ball(.018, 0, .016, .022, .014, .018, 5, 3); p.ball(-.02, .002, -.014, .024, .014, .022, 5, 3) }),
 tsingy: shape((p) => {
 const rand = (k) => { const v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v) }
-const steps = p.coarse ? 2 : 4
+const steps = !p.step ? 2 : 4
 for (let row = -5, k = 1; row <= 5; row++) {
 const swing = (rand(row + 40) - .5) * .3, stature = .7 + rand(row * 3 + 80) * .55
 for (let along = -1 + rand(row + 70) * .2; along < 1; k++) {
@@ -217,7 +217,7 @@ p.paint(shade, 'karst'); p.face3(a, b, c, normal); p.face3(a, c, d, normal)
 }
 if (broken) for (let i = 0; i < steps; i++) { p.paint(0xdedac8, 'karst'); p.face3(stations[i].left[2], stations[i + 1].left[2], stations[i + 1].right[2], [0, 1, 0]); p.face3(stations[i].left[2], stations[i + 1].right[2], stations[i].right[2], [0, 1, 0]) }
 for (const [end, way] of [[stations[0], -1], [stations[steps], 1]]) for (let band = 0; band < 2; band++) { p.paint(shade, 'karst'); p.face3(end.left[band], end.right[band], end.right[band + 1], [ax * way, .2, az * way]); p.face3(end.left[band], end.right[band + 1], end.left[band + 1], [ax * way, .2, az * way]) }
-if (!p.coarse && k % 3 === 0) { p.paint([0x3f6e34, 0x55843c, 0x2f5a30][k / 3 % 3], 'leaf'); p.ball(mx + (rand(k + 1800) - .5) * .1, .05 + rand(k + 2100) * .05, mz + .086, .045, .06, .045, 5, 3) }
+if (p.step && k % 3 === 0) { p.paint([0x3f6e34, 0x55843c, 0x2f5a30][k / 3 % 3], 'leaf'); p.ball(mx + (rand(k + 1800) - .5) * .1, .05 + rand(k + 2100) * .05, mz + .086, .045, .06, .045, 5, 3) }
 }
 }
 }),

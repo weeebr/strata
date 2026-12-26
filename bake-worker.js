@@ -4,13 +4,13 @@ const waiting = []
 
 onmessage = ({ data }) => {
 if (!waiting.length) setTimeout(next)
-if (data[1] === 'far') waiting.unshift(data)
+if (data[1] === 0) waiting.unshift(data)
 else waiting.push(data)
 }
 
 const next = () => {
-const [name, level] = waiting.shift()
+const [name, step] = waiting.shift()
 if (waiting.length) setTimeout(next)
-const mesh = level === 'close' ? models[name] : models[name][level]
-postMessage([name, level, mesh && { bytes: mesh.bytes, count: mesh.count }])
+const mesh = step === 2 ? models[name] : models[name].whole && step < 2 ? null : models[name].at(step)
+postMessage([name, step, mesh && { bytes: mesh.bytes, count: mesh.count }])
 }

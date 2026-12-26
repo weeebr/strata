@@ -5,12 +5,21 @@ import { endMoment } from './moments.js'
 import { $, fill, game, icon, paint, verbs } from './page.js'
 import standIns from './pictures.js'
 import { choose } from './play.js'
+import { pantheonChoice } from './religion.js'
 import { confirmThen } from './screens.js'
 
 const wide = matchMedia('(min-width: 768px) and (min-height: 501px)')
 
 export const drawDecide = () => {
 const dialog = $('decide')
+const asked = wide.matches && !game.state.ending && game.asking && pantheonChoice()
+dialog.classList.toggle('many', !!asked)
+if (asked) {
+dialog.style.setProperty('--scene', 'url(m-gift.webp)')
+paint(dialog, fill('decide', asked))
+if (!dialog.open) dialog.showModal()
+return true
+}
 const found = game.sel?.kind === 'pick' && game.state.picks?.[game.sel.id]
 const pick = found && found.kind !== 'nation' && wide.matches && !game.state.ending && found
 if (!pick) {
@@ -42,6 +51,7 @@ if (button.closest('#moment') && !game.state.refused) endMoment()
 }
 
 $('decide').addEventListener('close', () => {
+if (!$('decide').open) game.asking = null
 if ($('decide').open || !wide.matches || game.sel?.kind !== 'pick') return
 game.warned.add(`pick${game.sel.id}:${game.state.turn}`)
 choose(game.back, -1)

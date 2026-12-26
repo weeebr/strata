@@ -272,7 +272,7 @@ label('u' + u.id, u.hex, row ? town : .85, `badge${row ? ' housed' : ''}${picked
 }
 if (picking.includes(game.sel?.kind)) {
 const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id), bonus = new Map(town?.sites?.[game.sel.item]?.map(([hex, ...values]) => [hex, values]))
-for (const hex of choosable(town)) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: land ? fill('yield', { i: 2, name: 'gold', icon: icon('gold'), value: game.state.tilePrice }) : game.sel.kind === 'site' ? yields(bonus.get(hex)) || 'no bonus' : yields(game.tiles[hex].yields) }), { within: true })
+for (const hex of choosable(town)) if (game.tiles[hex]) label(`tile${hex}`, hex, .4, 'goal', fill('goal', { text: land ? fill('yield', { i: 2, name: 'gold', icon: icon('gold'), value: game.state.tilePrice }) : game.sel.kind === 'site' ? yields(bonus.get(hex)) || '<svg viewBox="0 0 16 16" width="14" height="14" role="img" aria-label="No bonus" style="vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2"><circle cx="8" cy="8" r="5"/></svg>' : yields(game.tiles[hex].yields) }), { within: true })
 }
 const managed = game.sel?.kind === 'city' && game.manage === game.sel.id && ownCities().find((c) => c.id === game.sel.id)
 if (managed) for (const tile of game.tiles) {
@@ -382,7 +382,7 @@ el.className = 'damage'
 el.innerHTML = fill(kind, { value })
 $('labels').append(el)
 const dx = other >= 0 ? game.world.place(hex)[0] >= game.world.place(other)[0] ? 44 : -44 : 0
-const item = { el, hex, up: .9, dx, rises: true }
+const item = { el, hex, up: .9, dx, rises: true, within: kind === 'refusal' }
 floats.add(item)
 place()
 el.firstChild.animate(still.matches ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: 'translateY(6px) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .08 }, { transform: 'translateY(-4px)', opacity: 1, offset: .65 }, { transform: 'translateY(-28px)', opacity: 0 }], { duration: kind === 'refusal' ? Math.max(2400, 60 * value.length) : 1800 }).onfinish = () => {

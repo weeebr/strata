@@ -21,6 +21,7 @@ import './find.js'
 import { setLens } from './lens.js'
 import { produce, reorder, toggleQueue } from './queue.js'
 import { drawEmpire, openEmpire } from './empire.js'
+import { faithAct } from './religion.js'
 import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch, openStudy } from './tree.js'
 import { reward } from './reward.js'
 
@@ -222,6 +223,7 @@ const id = selectedUnit().id
 confirmThen('Disband this unit? It is gone for good.', 'Disband', () => say([verbs.disband, id, 0]))
 },
 produce: ({ b }, button, event) => produce(+b, event),
+keeptile: () => choose({ kind: 'city', id: game.sel.id, owner: 0 }, -1),
 othertile: ({ b }) => choose({ kind: 'site', id: selectedCity().id, item: selectedCity().plots[b][0], owner: 0 }, -1),
 move: ({ b }) => reorder(+b),
 buy: () => say([verbs.buy, selectedCity().id, 0]),
@@ -240,7 +242,7 @@ game.due = 0
 next.run()
 },
 repeat: ({ b }) => say([verbs.route, selectedCity().id, +b]),
-envoy: ({ b }) => say([verbs.envoy, +b, 0]),
+envoy: ({ b }) => say([verbs.envoy, +b, 0]), faith: faithAct,
 governor: ({ b }) => {
 const [verb, a, c] = b.split(':')
 return verb === 'fold' ? (game.fold ^= 1 << a, drawEmpire()) : say([verbs[verb], +a, +c]).then(() => !game.state.refused && reward($('empire-body').querySelectorAll('.governors > section')[+a]))

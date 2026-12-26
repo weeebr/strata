@@ -413,11 +413,10 @@ const own = acts.find((a) => a.k === 'hit' && (a.by === 0 || a.foe === 0)), cue 
 const ends = own ? [own.at, own.from >= 0 ? own.from : own.at] : [], middle = own && { x: (X[ends[0]] + X[ends[1]]) / 2, z: (Z[ends[0]] + Z[ends[1]]) / 2 }
 const inside = (h, side, edge) => { const [sx, sy] = live.project(X[h], lift(X[h], Z[h]), Z[h]); return sx > side && sy > edge && sx < canvas.clientWidth - side && sy < canvas.clientHeight - edge }
 const seen = cue !== undefined
-if (seen && !ends.every((h) => inside(h, 56, 96))) Object.assign(live.goal, middle)
-const close = seen && live.goal.away > 5.5 ? { from: performance.now() + Math.max(0, cue - 200), until: performance.now() + cue + 650, ...middle } : null
-const lasts = Math.max(tail * 1000, ms + 60, close ? cue + 650 : 0)
+if (seen && !(live.steered && document.body.classList.contains('sim')) && !ends.every((h) => inside(h, 56, 96))) Object.assign(live.goal, middle)
+const lasts = Math.max(tail * 1000, ms + 60)
 live.seenWidth = -1
-live.play = { fights: new Set(acts.flatMap((a) => a.k === 'hit' ? [a.at, a.from] : [])), close, promise, resolve, onHit, hits, timers, walkers, acts, until: performance.now() + ms }
+live.play = { fights: new Set(acts.flatMap((a) => a.k === 'hit' ? [a.at, a.from] : [])), promise, resolve, onHit, hits, timers, walkers, acts, until: performance.now() + ms }
 for (const [act, at] of cues) timers.push(setTimeout(() => { const i = live.play.hits.indexOf(act); if (i >= 0) live.play.hits.splice(i, 1); if (!phone) live.shakeAt = performance.now(), live.shakeHard = !!act.dead; live.play.onHit?.(act) }, at))
 timers.push(setTimeout(() => { resolve(); if (live.held) { live.glide(...live.held); live.held = null } }, ms), setTimeout(quiet, lasts))
 live.muster()

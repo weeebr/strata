@@ -217,9 +217,8 @@ const width = canvas.clientWidth, height = canvas.clientHeight, pixels = Math.mi
 const w = Math.max(1, Math.round(width * pixels)), h = Math.max(1, Math.round(height * pixels))
 if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
 ratio = width / Math.max(1, height); boxW = width; boxH = height
-const near = live.play?.close, now = performance.now(), k = near ? smooth(clamp((now - near.from) / 200, 0, 1)) * smooth(clamp((near.until - now) / 250, 0, 1)) : 0
-const tall = ratio < .75, cx = live.camera.x + k * (tall ? .9 : .5) * ((near?.x ?? live.camera.x) - live.camera.x), cz = live.camera.z + k * (tall ? .9 : .5) * ((near?.z ?? live.camera.z) - live.camera.z)
-viewer = eye().map((v, i) => { const to = [cx, .15, cz][i]; return to + (v - [live.camera.x, .15, live.camera.z][i]) * (1 - (tall ? .38 : .3) * k) })
+const cx = live.camera.x, cz = live.camera.z
+viewer = eye()
 const jolt = performance.now() - live.shakeAt, shake = live.shakeAt && jolt < 130 ? Math.sin(jolt * .09) * (1 - jolt / 130) * (live.shakeHard ? .04 : .022) : 0
 const f = 1 / Math.tan(.31) * Math.min(1, ratio / .75), low = .3, high = 140
 live.view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look([viewer[0] + shake, viewer[1], viewer[2]], [cx + shake, .15, cz]))
@@ -362,7 +361,7 @@ texture(5, gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA
 digRivers()
 for (const name in models) {
 const k = live.kinds[name] ??= { still: 0, moving: 0, acting: 0, lacks: new Set(), starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
-k.close = k.mid = k.far = null; k.instances = gl.createBuffer(); k.actor = gl.createBuffer(); k.acting = 0
+k.steps = []; k.instances = gl.createBuffer(); k.actor = gl.createBuffer(); k.acting = 0
 if (k.raw) { gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); gl.bufferData(gl.ARRAY_BUFFER, k.raw, gl.DYNAMIC_DRAW) }
 }
 mistArray = gl.createVertexArray()
@@ -371,7 +370,8 @@ timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); query = null
 }
 await allocate(first)
 
-live.levelOf = (reach) => live.camera.away > farAway * reach ? 'far' : live.camera.away > midAway * reach ? 'mid' : 'close'
+live.look = 1
+live.levelOf = (reach) => Math.max(0, live.look + 1 - (live.camera.away > farAway * reach ? 2 : live.camera.away > midAway * reach ? 1 : 0))
 const { formOf, waiting, stop: stopBaking } = meshes({ gl, kinds: live.kinds, stride, buffer, attribute, aimSlots, arrived: () => { live.sceneChanged = true; live.wake() } })
 live.formOf = formOf
 
@@ -466,13 +466,14 @@ if (on) live.drifting = { at: performance.now(), x: live.goal.x, z: live.goal.z 
 else { Object.assign(live.goal, { x: live.drifting.x, z: live.drifting.z }); Object.assign(live.camera, live.goal); live.drifting = null }
 live.wake()
 },
-arrive: (h, away = live.goal.away) => { live.held = null; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); tour = still ? null : performance.now(); live.wake() },
-jump: (h, away) => { live.held = null; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); live.wake() },
-pan: (dx, dy) => { live.held = null; slide(dx, dy) },
-zoom: (factor) => { live.held = null; live.goal.away = clamp(live.goal.away * factor, 4, 34); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
+arrive: (h, away = live.goal.away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); tour = still ? null : performance.now(); live.wake() },
+jump: (h, away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); live.wake() },
+steered: () => !!live.steered,
+pan: (dx, dy) => { live.held = null; live.steered ||= !!(dx || dy); slide(dx, dy) },
+zoom: (factor) => { live.held = null; live.steered = true; live.goal.away = clamp(live.goal.away * factor, 4, 34); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
 spin: (angle) => { live.held = null; live.goal.turn += angle; live.wake() },
 rest: (on) => { live.resting = on },
-memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.close?.vertices ?? 0) + (k.far && k.far !== k.close ? k.far.vertices : 0), 0) * stride / 1024), instances: Object.values(live.kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * (k.close?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),
+memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(live.kinds).reduce((n, k) => k.steps.reduce((sum, form) => sum + (form?.vertices ?? 0), n), 0) * stride / 1024), instances: Object.values(live.kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * (k.steps[2]?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),
 stop: () => { live.stopped = true; stopBaking(); listening.abort(); if (!live.compiling) gl.getExtension('WEBGL_lose_context')?.loseContext() },
 }
 }

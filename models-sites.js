@@ -22,4 +22,4 @@ warShield: shape((p) => { p.paint(red); p.ball(0, .08, 0, .058, .058, .012, 10, 
 charred: shape((p) => { p.paint(0x2e2520); p.cone(0, -.035, 0, .21, .17, .047, 9); p.paint(0x1d1714); for (let i = 0; i < 6; i++) p.ball(Math.cos(i * 2.4) * .13, .012, Math.sin(i * 2.4) * .13, .022, .012, .022, 5, 3) }),
 hearthStones: shape((p) => { p.paint(0x9d968a, 'stone'); round(8, .065, (x, z) => p.ball(x, .004, z, .02, .016, .02, 5, 3)) }),
 }
-for (const form of Object.values(modelsSites)) form.far = null
+for (const form of Object.values(modelsSites)) form.whole = true

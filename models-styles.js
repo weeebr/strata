@@ -12,7 +12,7 @@ const slab = (p, x, z, w, h, d, wall, trim) => {
 p.paint(wall, 'stone'); p.box(x, -.02, z, w, h + .02, d)
 p.paint(trim, 'stone'); for (const k of [-1, 1]) { p.box(x, h, z + k * (d / 2 - .004), w, .014, .008); p.box(x + k * (w / 2 - .004), h, z, .008, .014, d) }
 }
-const beams = (p, y, w, d) => { if (p.coarse) return; p.paint(timber); for (let k = -2; k <= 2; k++) p.box(k * w * .2, y, d / 2 + .006, .007, .007, .014) }
+const beams = (p, y, w, d) => { if (!p.step) return; p.paint(timber); for (let k = -2; k <= 2; k++) p.box(k * w * .2, y, d / 2 + .006, .007, .007, .014) }
 
 export const hip = (p, y, w, d, rise, colour, lift = .022) => {
 const c = (i, k) => [i * w / 2, y + lift, k * d / 2], e = (i, k) => [i * w / 2, y, k * d / 2], r = (i) => [i * w * .2, y + rise, 0]
@@ -196,7 +196,7 @@ const north = (tier, v) => lot((p) => {
 const wall = [0x7a5836, 0x8a4a32, 0x9c3f30][tier], roof = [0x77724c, 0x7d776d, 0x5f6b7e][tier]
 foot(p, .13, .095)
 p.paint(wall); p.box(0, -.02, 0, .12, .085 + tier * .015, .088)
-if (!p.coarse) { p.paint(timber); for (let k = 1; k < 4; k++) p.box(0, k * .02, 0, .124, .004, .092) }
+if (p.step) { p.paint(timber); for (let k = 1; k < 4; k++) p.box(0, k * .02, 0, .124, .004, .092) }
 const eave = .064 + tier * .015
 p.paint(roof, 'roof'); p.gable(0, eave, 0, .14, .085, .118)
 p.paint(0xf1ece0); for (const x of [-.071, .071]) for (const k of [-1, 1]) p.tube([[x, eave, k * .06, .004], [x, eave + .086, 0, .004], [x, eave + .1, -k * .014, .002]], 4)

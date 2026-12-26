@@ -7,7 +7,7 @@ const mudHouse = (p, x, z, w, h, d, wall, roof) => {
 p.paint(wall); p.box(x, -.02, z, w, h + .02, d)
 p.paint(roof); p.box(x, h, z, w * .9, .004, d * .9)
 p.paint(wall); for (const k of [-1, 1]) { p.box(x, h, z + k * (d / 2 - .005), w, .012, .01); p.box(x + k * (w / 2 - .005), h, z, .01, .012, d) }
-p.paint(timber); if (!p.coarse) for (const k of [-1, 0, 1]) p.box(x + k * w * .28, h * .78, z + d / 2 + .006, .008, .008, .014)
+p.paint(timber); if (p.step) for (const k of [-1, 0, 1]) p.box(x + k * w * .28, h * .78, z + d / 2 + .006, .008, .008, .014)
 door(p, z + d / 2, h * .66, w * .22, x + w * .14)
 p.paint(dark); p.box(x - w * .24, h * .44, z + d / 2, w * .1, h * .2, .005)
 }
@@ -25,7 +25,7 @@ p.paint(timber); for (const x of [-w * .59, w * .59]) for (const k of [-1, 1]) p
 p.paint(dark); p.box(w * .2, lift, d / 2, w * .18, wallHigh * .9, .008)
 }
 const band = (p, x, z) => { p.paint(own, 'owner'); p.box(x, .022, z, .022, .028, .004) }
-const jar = (p, x, z, colour) => { if (p.coarse) return; p.paint(colour); p.ball(x, .012, z, .011, .013, .011, 6, 4); p.cone(x, .02, z, .006, .008, .008, 6) }
+const jar = (p, x, z, colour) => { if (!p.step) return; p.paint(colour); p.ball(x, .012, z, .011, .013, .011, 6, 4); p.cone(x, .02, z, .006, .008, .008, 6) }
 
 const dawn = {
 mud: (p, c, v) => {

@@ -35,11 +35,11 @@ if (berg) {
 const ox = (rand(n + 230) - .5) * .06, oz = (rand(n + 260) - .5) * .06
 const crown = toward(rim.filter((_, i) => i % 2 === 0), .55, ox, oz)
 slab(crown, high, high + .022, 0xf6f9fb, 0xbcd3dd, cx + ox, cz + oz, high + .05 + rand(n + 290) * .03)
-} else if (!brash && !p.coarse) {
+} else if (!brash && p.step) {
 const ox = (rand(n + 230) - .5) * .1, oz = (rand(n + 260) - .5) * .1
 slab(toward(rim, .3 + rand(n + 290) * .16, ox, oz), high, high + .001, 0xf4f8fa, null, cx + ox, cz + oz, high + .012)
 }
-if (p.coarse) return
+if (!p.step) return
 for (let k = 0; k < (brash ? 3 : 1); k++) {
 const [ax, az] = rim[Math.floor(rand(n * 13 + k + 350) * rim.length)], a = rand(n * 13 + k + 380) * Math.PI * 2, size = .018 + rand(n * 13 + k + 410) * .03
 const bx = ax + (ax - cx) * .12, bz = az + (az - cz) * .12

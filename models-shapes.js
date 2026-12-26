@@ -6,7 +6,7 @@ export const timber = 0x6b4a2f, plaster = 0xe7d9bd, stone = 0xb3a996, dark = 0x3
 export const linen = 0xbfae8c, leather = 0x80603f, hide = 0x9a7a55, wool = 0x6f5c46, wood = 0x7a5836, steel = 0xa7abad, bronze = 0xb08a4c, hairDark = 0x3f2e20, canvas = 0xb3a586
 
 export const crag = (p, x, z, wide, high, seed, shade, band) => {
-const rand = (k) => Math.abs(Math.sin(seed * 12.99 + k * 78.23)) * 43758.5 % 1, sides = p.coarse ? 4 : 6
+const rand = (k) => Math.abs(Math.sin(seed * 12.99 + k * 78.23)) * 43758.5 % 1, sides = !p.step ? 4 : 6
 const ring = (up, out, k) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2 + seed + (rand(i + k) - .5) * .5, r = wide * out * (.75 + .5 * rand(i + k + 7)); return [x + Math.cos(a) * r, up * high * (.82 + .36 * rand(i + k + 14)), z + Math.sin(a) * r] })
 const rows = [ring(-.2, 1.05, 1), ring(.34, .98, 20), ring(.52, .86, 40), ring(.86, .5, 60)], top = [x + wide * (rand(90) - .5) * .5, high * 1.12, z + wide * (rand(91) - .5) * .5]
 for (let i = 0; i < sides; i++) {
@@ -28,7 +28,7 @@ const centre = [0, 1, 2].map((k) => lumps.reduce((sum, lump) => sum + lump[k] * 
 const reach = Math.max(...lumps.map(([x, , z, wide]) => Math.hypot(x - centre[0], z - centre[2]) + wide))
 const low = Math.min(...lumps.map(([, y, , , high]) => y - high)), top = Math.max(...lumps.map(([, y, , , high]) => y + high))
 lumps.forEach(([x, y, z, wide, high], i) => {
-const count = p.coarse ? 1 : Math.max(2, Math.round(total * wide * wide / weight)), spread = p.coarse ? 0 : .68, size = p.coarse ? 1.15 : count > 5 ? .55 : .7
+const count = !p.step ? 1 : Math.max(2, Math.round(total * wide * wide / weight)), spread = !p.step ? 0 : .68, size = !p.step ? 1.15 : count > 5 ? .55 : .7
 p.paint(shades[Math.min(2, Math.floor(i * 3 / lumps.length))], 'leaf')
 for (let k = 0; k < count; k++) {
 const up = 1 - 2 * (k + .5) / count, ring = Math.sqrt(1 - up * up), a = k * 2.39996 + i * 1.7
@@ -80,9 +80,9 @@ p.move(); p.paint(skin); p.ball(.0045, .1635, 0, .0115, .0136, .0108, 6, 3)
 p.paint(hair); p.tube([[-.001, .158, 0, .0096, .012], [.0025, .17, 0, .0148, .0145], [.003, .1795, 0, .0004]], 4)
 }
 export const sculpted = (draw, close = 'near', middle = 'mid', distant = 'far') => {
-let near, far
-const made = () => near ??= bake(draw, close)
-return { get bytes() { return made().bytes }, get count() { return made().count }, get mid() { return bake(draw, middle) }, get far() { return far ??= bake(draw, distant) }, sculpted: true, draw }
+let full
+const made = () => full ??= bake(draw, close)
+return { get bytes() { return made().bytes }, get count() { return made().count }, at: (step) => step === 2 ? made() : step === 3 ? null : bake(draw, step ? middle : distant), sculpted: true, draw }
 }
 export const herded = (draw) => sculpted(draw, 'herd', 'herd', 'herdFar')
 export const person = (gear, look = {}) => shape((p) => { figure(p, look); gear(p) })
@@ -103,8 +103,8 @@ p.tube([[0, 0, -t * 2, r * .17], [0, 0, t * 2, r * .17]], 4, true, true)
 })
 }
 export const lot = (draw) => shape((p) => { p.raise(1.45); p.at(0, 0, 0, 0, .98, () => draw(p)) })
-export const courses = (p, y, w, h, d, colour) => { if (p.coarse) return; p.paint(colour, 'roof'); for (const k of [1, -1]) for (const t of [.04, .36, .68]) { const at = (x, u) => [x, y + h * u + .0025, k * d / 2 * (1 - u)]; p.face3(at(-w / 2, t), at(w / 2, t), at(w / 2, t + .09), [0, 1, k]); p.face3(at(-w / 2, t), at(w / 2, t + .09), at(-w / 2, t + .09), [0, 1, k]) } }
-export const windows = (p, spots, wide, high, shutter = 0x5d4a3a) => { if (p.coarse) return; for (const [x, y, z, nx, nz] of spots) { p.paint(0xf0e6d0); p.pane(x + nx * .002, y - high * .16, z + nz * .002, wide * 1.45, high * 1.32, nx, nz); p.paint(0xffc45c, 'glow'); p.pane(x + nx * .004, y, z + nz * .004, wide, high, nx, nz); p.paint(shutter); for (const side of [-1, 1]) p.pane(x + nx * .0045 + nz * side * wide * .86, y - high * .06, z + nz * .0045 - nx * side * wide * .86, wide * .34, high * 1.12, nx, nz) } }
+export const courses = (p, y, w, h, d, colour) => { if (!p.step) return; p.paint(colour, 'roof'); for (const k of [1, -1]) for (const t of [.04, .36, .68]) { const at = (x, u) => [x, y + h * u + .0025, k * d / 2 * (1 - u)]; p.face3(at(-w / 2, t), at(w / 2, t), at(w / 2, t + .09), [0, 1, k]); p.face3(at(-w / 2, t), at(w / 2, t + .09), at(-w / 2, t + .09), [0, 1, k]) } }
+export const windows = (p, spots, wide, high, shutter = 0x5d4a3a) => { if (!p.step) return; for (const [x, y, z, nx, nz] of spots) { p.paint(0xf0e6d0); p.pane(x + nx * .002, y - high * .16, z + nz * .002, wide * 1.45, high * 1.32, nx, nz); p.paint(0xffc45c, 'glow'); p.pane(x + nx * .004, y, z + nz * .004, wide, high, nx, nz); p.paint(shutter); for (const side of [-1, 1]) p.pane(x + nx * .0045 + nz * side * wide * .86, y - high * .06, z + nz * .0045 - nx * side * wide * .86, wide * .34, high * 1.12, nx, nz) } }
 export const house = (wall, roof, w, h, d, more = () => {}) => lot((p) => {
 p.paint(0xa2967f, 'stone'); p.box(0, -.15, 0, w * 1.07, .167, d * 1.07)
 p.paint(wall, 'stone'); p.box(0, .015, 0, w, h - .015, d); p.paint(roof, roof === 0xffffff ? 'ownerRoof' : 'roof'); p.gable(0, h, 0, w * 1.18, Math.min(h * .72, .062), d * 1.26)
@@ -145,7 +145,7 @@ p.paint(0x9c917d, 'stone'); p.cone(-r * .46, -.01, r * .5, .026, .024, .036, 7)
 for (const [x, z, high] of [[.86, .18, .034], [-.9, .05, .026], [.5, .72, .022]]) { p.paint(0x6b5540); p.box(x * r, 0, z * r, .01, high * 1.6, .01); p.paint(0x5f7a40); p.ball(x * r, high * 2.3, z * r, high * 1.1, high * 1.2, high * 1.1, 8, 5) }
 for (const [x, z, cloth] of [[.52, .42, 0xc9763f], [.7, .6, 0xe0cfa4], [-.72, .52, 0xa9503a]]) { p.paint(0x74532f); p.box(x * r, 0, z * r, .038, .024, .028); for (const side of [-.019, .019]) p.box(x * r + side, 0, z * r, .004, .052, .004); p.paint(cloth, 'roof'); p.gable(x * r, .05, z * r, .052, .016, .042) }
 }
-export const yard = (p, x, z, w, d) => { if (p.coarse) return; p.paint(0x9a8d76, 'stone'); p.box(x, -.02, z + d / 2, w, .045, .012); p.box(x - w / 2, -.02, z, .012, .045, d); p.paint(0x5f7a40); p.ball(x, .016, z, .022, .02, .022, 7, 4) }
-export const shed = (p, x, z, turn, roof) => p.coarse || p.at(x, 0, z, turn, 1, () => { p.paint(0xbfa57c, 'stone'); p.box(0, -.04, 0, .062, .09, .048); p.paint(roof, 'roof'); p.gable(0, .05, 0, .074, .028, .064) })
+export const yard = (p, x, z, w, d) => { if (!p.step) return; p.paint(0x9a8d76, 'stone'); p.box(x, -.02, z + d / 2, w, .045, .012); p.box(x - w / 2, -.02, z, .012, .045, d); p.paint(0x5f7a40); p.ball(x, .016, z, .022, .02, .022, 7, 4) }
+export const shed = (p, x, z, turn, roof) => !p.step || p.at(x, 0, z, turn, 1, () => { p.paint(0xbfa57c, 'stone'); p.box(0, -.04, 0, .062, .09, .048); p.paint(roof, 'roof'); p.gable(0, .05, 0, .074, .028, .064) })
 export const steps = (p) => { for (let i = 0; i < 3; i++) { p.paint(i % 2 ? 0xc9bda2 : 0xded3b9, 'stone'); p.box(0, -.01, .012 - i * .016, .12 - i * .014, .012 + i * .008, .018) } }
 export const columns = (p, w, d, y, h, nx, nz) => { for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) if (!i || !k || i === nx - 1 || k === nz - 1) p.cone(-w / 2 + i * w / (nx - 1), y, -d / 2 + k * d / (nz - 1), .013, .011, h, 5) }
