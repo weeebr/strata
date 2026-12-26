@@ -7,7 +7,7 @@ import { written, compose } from './sound-write.js'
 
 export const createSound = () => {
 let ctx = null, out = null, convolver = null, forged = null, hall = null, music = null, stage = null, land = null, piece = null, worker = null, timer = 0, offline = false
-const parts = { music: 1, moments: 1, land: 1 }
+const parts = { music: 2, moments: .7, land: 1 }
 let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, told = false, quiet = false, warred = false
 let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
@@ -298,7 +298,7 @@ sides.connect(out)
 mix = Object.fromEntries(Object.entries(parts).map(([name, gain]) => [name, bus(null, gain)]))
 music = bus(mix.music, .75)
 stage = bus(mix.moments, 1)
-land = bus(mix.land, 1.35)
+land = bus(mix.land, .85)
 prepare(ctx.sampleRate, !offline)
 reverb()
 loud()

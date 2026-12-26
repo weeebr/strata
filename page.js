@@ -45,7 +45,7 @@ export const yields = (values, all) => values.map((v, i) => all || v ? fill('yie
 export const paint = (el, html) => {
 if (el.shown === html) return
 const held = el.contains(document.activeElement) && document.activeElement.dataset
-const scrolled = el.querySelector('.scroll')?.scrollTop
+const scrolled = html.includes('class="scroll') && el.querySelector('.scroll')?.scrollTop
 el.shown = html
 el.innerHTML = html
 if (scrolled) el.querySelector('.scroll')?.scrollTo(0, scrolled)

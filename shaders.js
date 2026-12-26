@@ -78,7 +78,7 @@ place.y -= max(k - .68, 0.) * .4; if (k > .84) shown = 0.; flash = step(0., sinc
 }
 else if (mode == 15) {
 float k = since < 0. ? 0. : since < .1 ? -since / .1 : since < .14 ? -1. + (since - .1) / .02 : max(0., 1. - (since - .14) / .12);
-p.x += k * .022; tip = k * .14; if (mod(floor(r / 2.), 2.) > .5) { swing = since < .1 ? .65 * smoothstep(0., .08, since) : since < .14 ? mix(.65, -1.25, (since - .1) / .04) : -1.25 * (1. - smoothstep(.24, .6, since)); float kick = step(.13, since) * max(0., 1. - (since - .13) / .16); place.y += .018 * sin(kick * 3.1416); tip = -.12 * kick; } else if (part == 10) p.x -= .032 * (since < .1 ? clamp(since / .1, 0., 1.) : max(0., 1. - (since - .1) / .04));
+p.x += k * .034; tip = k * .14; float back = since - lasts * .45; back = back < 0. ? 0. : back < .05 ? back / .05 : max(0., 1. - (back - .05) / .3); if (mounted > .5) { p.x -= back * .075; tip -= back * .13; } if (mod(floor(r / 2.), 2.) > .5) { swing = since < .1 ? .65 * smoothstep(0., .08, since) : since < .14 ? mix(.65, -1.25, (since - .1) / .04) : -1.25 * (1. - smoothstep(.24, .6, since)); float kick = step(.13, since) * max(0., 1. - (since - .13) / .16); place.y += .018 * sin(kick * 3.1416); tip = -.12 * kick; } else if (part == 10) p.x -= .032 * (since < .1 ? clamp(since / .1, 0., 1.) : max(0., 1. - (since - .1) / .04));
 }
 else if (mode == 16) {
 float c = since / lasts; vec3 way = place - i_from.xyz; float span = max(length(way.xz), .001), a = atan(way.y + cos(c * 3.1416) * 3.1416 * r, span);

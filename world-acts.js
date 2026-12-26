@@ -279,6 +279,13 @@ flying.add(act.hex); dirty.add('banner'); urgent.add('banner')
 const from = Math.max(when, t + clashed)
 ring(act.hex, from + .2 * pace)
 for (let i = 0; i < 5; i++) { const a = i * 1.2566 + .4, bx = X[act.hex] + Math.cos(a) * .62, bz = Z[act.hex] + Math.sin(a) * .62, at = from + i * .07 * pace; puff('blast', bx, bz, 1.7, at, .3 * pace, .12); puff('dust', bx, bz, 1.3, at + .05 * pace, .55 * pace, .05); puff('soot', X[act.hex] + Math.cos(a) * .36, Z[act.hex] + Math.sin(a) * .36, 1.2, at + .14 * pace, .8 * pace, .2) }
+if (live.cityAt.get(act.hex)?.built?.some((b) => /Walls$/.test(rules.buildings[b]?.name))) for (let i = 0; i < 20; i++) {
+const a = i * 2.39996, far = .96 + (i % 4) * .07, at = from + (i % 5) * .06 * pace, x = X[act.hex] + Math.cos(a) * .76, z = Z[act.hex] + Math.sin(a) * .76, ox = X[act.hex] + Math.cos(a) * far, oz = Z[act.hex] + Math.sin(a) * far
+flight('ashlar', [x, lift(x, z) + .16 + (i % 3) * .05, z], [ox, lift(ox, oz), oz], .55 + (i % 3) * .15, at, .55 * pace, .12, i / 20)
+if (i % 2 === 0) puff('dust', ox, oz, 1.6, at + .5 * pace, .7, .02)
+}
+for (let i = 0; i < 12; i++) { const a = i * 2.39996, far = .12 + (i % 4) * .11; puff('soot', X[act.hex] + Math.cos(a) * far, Z[act.hex] + Math.sin(a) * far, 2.4 - (i % 3) * .35, from + .15 * pace + i * .14, 1.4, .18 + (i % 3) * .08) }
+tail = Math.max(tail, from - t + 3.1)
 banners(act.hex, act.from, 0, from, .32 * pace)
 banners(act.hex, act.owner, 1, from + .32 * pace, .38 * pace)
 for (let i = 0; i < 12; i++) { const a = i * 2.39996, near = i < 8, [out, back] = near ? [.16, .98] : [1.05, .3], spot = (d, turn) => { const x = X[act.hex] + Math.cos(turn) * d, z = Z[act.hex] + Math.sin(turn) * d; return [x, lift(x, z), z] }; flight(near ? 'worker' : 'swordsman', spot(out, a), spot(back, a + (near ? .35 : 0)), near ? 1.35 : 1.2, from + (near ? .05 + i * .05 : .4 + (i - 8) * .08) * pace, (near ? 1.3 : .9) * pace, .012, chance(act.hex, i)) }
@@ -337,12 +344,18 @@ puff('blast', vx, vz, 2.6, strike, .34, .2)
 puff('dust', vx, vz, 2, strike + .04, .4, .05)
 } else if (siege || gun) {
 for (let i = 0; i < 2; i++) flight('shot', from, [vx + (i - .5) * .12, y, vz], 2.4, when + (contact - .3 * pace) + i * .03, .3 * pace, gun ? .08 : .6, i)
-if (gun) puff('muzzle', ax + (vx - ax) * .14, az + (vz - az) * .14, 2.4, strike - .22 * pace, .35, .05)
-if (gun) puff('blast', ax + (vx - ax) * .12, az + (vz - az) * .12, 1.1, strike - .22 * pace, .14, .06)
+if (gun) for (const f of list) {
+if (!f.mounted || !f.figure || f.at >= alive) continue
+const [hx, , hz] = stand(f, ax, az, face), fire = strike - .22 * pace, x = hx + Math.cos(face) * .2, z = hz - Math.sin(face) * .2
+puff('blast', x, z, 2.7, fire, .2 * pace, .1)
+puff('clash', x, z, 2, fire, .14 * pace, .06)
+for (let i = 0; i < 3; i++) puff('muzzle', x + Math.cos(face) * i * .11, z - Math.sin(face) * i * .11, 3.2 - i * .5, fire + .05 + i * .05, .75, .08 + i * .03)
+}
+if (gun) puff('soot', vx, vz, 2.6, strike + .06, .8, .08)
 } else if (rifle) for (let i = 0; i < 5; i++) {
 const x = ax + (vx - ax) * .13 + (chance(act.at, i, 84) - .5) * .42, z = az + (vz - az) * .13 + (chance(act.at, i, 85) - .5) * .42, at = strike - .2 * pace + i * .025 * pace
 puff('muzzle', x, z, 1.7, at, .4, .12)
-puff('blast', x, z, 1, at, .14, .13)
+puff('blast', x, z, 1.4, at, .15, .13)
 } else for (let i = 0; i < 9; i++) {
 const dx = (chance(act.at, i, 82) - .5) * .32, dz = (chance(act.at, i, 83) - .5) * .32
 flight('arrow', [from[0] + dx * .6, from[1], from[2] + dz * .6], [vx + dx, y, vz + dz], 1.6, strike - .3 * pace + (i % 5) * .012, .3 * pace, .32, i / 9)

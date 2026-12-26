@@ -9,8 +9,8 @@ if (run !== state.run || state.turn !== before.turn) close()
 run = state.run
 if (game.sim) return close()
 const done = [
-...state.techs.filter((i) => !before.techs.includes(i)).map((i) => ({ kind: 'Technology', attr: 'tech', thing: game.rules.techs[i] })),
-...(state.civics?.known ?? []).filter((i) => before.civics && !before.civics.known.includes(i)).map((i) => ({ kind: 'Civic', attr: 'civic', thing: game.rules.civics[i] })),
+...state.techs.filter((i) => !before.techs.includes(i)).map((i) => ({ kind: 'Technology', attr: 'tech', thing: game.rules.techs[i], id: i, branch: 'techs' })),
+...(state.civics?.known ?? []).filter((i) => before.civics && !before.civics.known.includes(i)).map((i) => ({ kind: 'Civic', attr: 'civic', thing: game.rules.civics[i], id: i, branch: 'civics' })),
 ]
 if (!done.length) return
 flash(done)
@@ -23,18 +23,14 @@ setTimeout(tick)
 
 const tick = () => {
 if (game.sim || !waiting.length) return close()
-const busy = document.querySelector('dialog[open]:not(#research, #government), :popover-open, #moment:not([hidden]), #choice:not([hidden]), #still:not([hidden])')
+for (const { branch, id } of waiting) document.querySelector(`#research[data-branch="${branch}"] .node[data-b="${id}"]`)?.classList.add('fresh')
+const busy = document.querySelector('dialog[open], :popover-open, #moment:not([hidden]), #choice:not([hidden]), #still:not([hidden])')
 if (busy) {
 if (card) card.hidden = true
 return
 }
 if (!card) show()
 card.hidden = false
-const choice = document.querySelector('#research[open], #government[open]'), host = choice ?? document.body
-if (card.parentElement !== host) {
-host.append(card)
-left = Math.max(left, 3000)
-}
 if ((left -= 300) <= 0) close()
 }
 

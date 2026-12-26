@@ -46,6 +46,11 @@ const { things, words } = civicGifts(civic)
 return things.map(medal).join('') + words.map((text) => fill('node-gift', { text })).join('')
 }
 
+export const civicCard = (civic) => {
+const { things, words } = civicGifts(civic)
+return { gives: things.map(medal).join(''), reward: words.length ? fill('node-reward', { text: words[0], more: words.length > 1 ? `+${words.length - 1}` : '', title: words.join(', ') }) : '' }
+}
+
 export const techMarks = (name, most = 4) => techGifts(name).slice(0, most).map(medal).join('')
 
 export const queuePlaces = (list, path, known, current) => {

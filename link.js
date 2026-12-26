@@ -196,6 +196,7 @@ export const say = async (words, carried) => {
 if (game.sim) return
 const [verb, a] = words
 if (hasEnded(0)) return refuse(`Your turn has ended. Waiting for ${otherName()}.`)
+if ([verbs.move, verbs.attack, verbs.strike, 'go'].includes(verb) && words[2] >= 0) sound.play('button')
 if (game.busy) {
 if ([verbs.move, verbs.attack, verbs.strike, 'go'].includes(verb)) words[2] >= 0 && queue(verb === verbs.strike ? 'city' : 'unit', a, words[2])
 return
