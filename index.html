@@ -3,19 +3,19 @@
 <head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Strata</title>
+<title>Terra Nova</title>
 <meta
 name="description"
 content="Lead a nation from its first city to the stars: found cities, research, hold your own against two rivals. Free, in your browser, no account."
 />
 <meta name="theme-color" content="#19130e" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Strata" />
+<meta property="og:title" content="Terra Nova" />
 <meta
 property="og:description"
 content="Lead a nation from its first city to the stars: found cities, research, hold your own against two rivals. Free, in your browser, no account."
 />
-<meta property="og:image" content="https://weeebr.github.io/strata/cover.png" />
+<meta property="og:image" content="https://weeebr.github.io/terra-nova/cover.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/png" href="icon-192.png" />
 <link rel="apple-touch-icon" href="icon.png" />
@@ -98,7 +98,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <canvas id="overlay" aria-hidden="true"></canvas>
 <div id="splash">
 <div>
-<h1>Strata</h1>
+<h1>Terra Nova</h1>
 <p>Loading the game.</p>
 </div>
 </div>
@@ -145,7 +145,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <button data-act="pedia" title="Encyclopedia (F1)" aria-label="Encyclopedia (F1)"><svg class="icon"><use href="#i-help" /></svg><span class="word-under">Guide</span><i class="waiting" hidden></i></button>
 </div>
 <button id="bar-more" class="square" popovertarget="bar" aria-label="Screens" title="Screens"><svg class="icon"><use href="#i-empire" /></svg></button>
-<button id="sound" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="false"><svg class="icon"><use href="#i-mute" /></svg></button>
+<button id="sound" data-act="sound" aria-label="Sound" aria-pressed="false"><svg class="icon"><use href="#i-mute" /></svg></button>
 <button class="square" popovertarget="menu" aria-label="Menu" title="Menu (Esc)"><svg class="icon"><use href="#i-menu" /></svg></button>
 </nav>
 <div id="volume" class="panel loud" popover="manual"><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
@@ -182,7 +182,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <div id="tip" popover="manual" role="tooltip"></div>
 <dialog id="home" aria-label="Main menu">
 <div>
-<h1>Strata</h1>
+<h1>Terra Nova</h1>
 <p>Lead a nation from the first city to the last turn.</p>
 <div class="ways">
 <section>
@@ -379,7 +379,7 @@ them.
 </dialog>
 <dialog id="options"><header><h1>Options</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header>
 <div class="mixes"><label class="loud">Volume <input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></label><label>Music <input type="range" min="0" max="1" step="0.05" data-mix="music" /></label><label>Effects <input type="range" min="0" max="1" step="0.05" data-mix="moments" /></label><label>Ambience <input type="range" min="0" max="1" step="0.05" data-mix="land" /></label></div>
-<div class="switches"><button id="quick-mode" data-act="quick">Animations: Normal</button><button id="pins-mode" data-act="resources">Resource icons: On</button><button id="moments-mode" data-act="moments">Moments: Full</button><button id="follow" data-act="follow" aria-pressed="true">Jump to next event</button><button id="hints" data-act="hints" aria-pressed="true">Hints</button><button data-act="rehint">Show hints again</button><button id="keys-menu" data-act="keys">Keys</button></div>
+<div class="switches"><button id="graphics-mode" data-act="graphics">Graphics: Medium</button><button id="quick-mode" data-act="quick">Animations: Normal</button><button id="pins-mode" data-act="resources">Resource icons: On</button><button id="moments-mode" data-act="moments">Moments: Full</button><button id="follow" data-act="follow" aria-pressed="true">Jump to next event</button><button id="hints" data-act="hints" aria-pressed="true">Hints</button><button data-act="rehint">Show hints again</button><button id="keys-menu" data-act="keys">Keys</button></div>
 </dialog>
 <dialog id="keys">
 <header>

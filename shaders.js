@@ -213,6 +213,7 @@ vec2 p = v_pos.xz, inside = abs(p) / u_extent; float open = max(inside.x, inside
 float a = texture(u_noise, p * .045 + u_time * vec2(.0016, .0009)).r, b = texture(u_noise, p * .13 - u_time * vec2(.0021, -.0013)).g, puff = a * .65 + b * .35;
 float cover = 1. - smoothstep(.34, .86, open + (puff - .5) * .35);
 if (cover < .01) discard;
-vec3 c = mix(vec3(.47, .56, .64), vec3(.93, .95, .96), smoothstep(.3, .7, puff)) * (.94 + .12 * b);
-o = vec4(mix(c, vec3(.72, .79, .84), smoothstep(26., 80., distance(u_eye, v_pos))), cover);
+vec3 c = mix(vec3(.56, .61, .66), vec3(.84, .85, .84), smoothstep(.24, .76, puff)) * (.96 + .08 * b);
+c = mix(c, vec3(.70, .75, .79), smoothstep(26., 80., distance(u_eye, v_pos)));
+o = vec4(mix(vec3(.33, .39, .46), c, smoothstep(.1, .9, cover)), smoothstep(0., .86, cover));
 }`]

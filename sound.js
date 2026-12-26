@@ -153,7 +153,14 @@ old.wet.disconnect()
 }
 if (kind === 'relief') warred = false
 if (kind !== 'race') racing = 0
-const file = !offline && choose(kind, era)
+const file = offline ? undefined : choose(kind, era)
+if (file?.rest) {
+piece = bus(music, 1)
+piece.kind = kind
+queue = []
+musicAt = at + file.rest
+return
+}
 if (file) {
 piece = bus(music, 1)
 piece.kind = kind

@@ -42,19 +42,19 @@ m.paint(0xffffff, 'owner').sheet((u, v) => [.07 + u * .34, 3.18 - v * .2, .02 * 
 }
 
 export const warCart = (m) => {
-draught(m, .3, .72, { coat: 0x8d8376, mane: 0x3a322a, seed: 9 })
-draught(m, -.3, .72, { coat: 0x776a5c, mane: 0x2a241e, seed: 12 })
+draught(m, .3, .72, { coat: 0xc69a66, mane: 0x3a2414, seed: 9 })
+draught(m, -.3, .72, { coat: 0x8a5c3a, mane: 0x241408, seed: 12 })
 beam(m, [0, .6, -.7], [0, 1.1, 1.1], .045)
 beam(m, [-.42, 1.24, 1.0], [.42, 1.24, 1.0], .045, 0x4a331f)
 for (const z of [-.72, -1.42]) { beam(m, [-.68, .38, z], [.68, .38, z], .045, 0x4a331f); for (const x of [-.66, .66]) solidWheel(m, x, .38, z, .34) }
-m.paint(0x8a6540, 'wood').box([0, .62, -1.08], .98, .14, 1.15)
+m.paint(0x8a5428, 'matte').box([0, .62, -1.08], .98, .14, 1.15)
 const front = (u, v) => [lerp(-.5, .5, u), .66 + v * (.6 + .12 * Math.sin(u * Math.PI)), -.5 + .06 * Math.sin(u * Math.PI)]
-m.paint(0xb58a54, 'leather').sheet(front, 12, 6)
+m.paint(0xd2a860, 'matte').sheet(front, 12, 6)
 m.paint(0xffffff, 'owner').sheet((u, v) => front(u, .3 + v * .3).map((c, i) => i === 2 ? c + .012 : c), 12, 3)
-for (const x of [-.5, .5]) m.paint(0x8a6540, 'wood').box([x, .86, -1.1], .06, .38, 1.1)
+for (const x of [-.5, .5]) m.paint(0xa86c34, 'matte').box([x, .86, -1.1], .06, .38, 1.1)
 for (const x of [-.3, -.1]) m.paint(palette.wood, 'wood').tube([[x + .5, .7, -1.55, .018], [x + .55, 2.0, -1.75, .014]], { sides: 5 })
 for (const [at, hands] of [[[.18, .66, -.92], [[.14, 1.12, .42], [-.1, 1.12, .42]]], [[-.2, .66, -1.3], [[.2, 1.1, .2], [-.3, 1.5, .1]]]]) m.at(at, {}, () => {
-figure(m, { ...aboard, hands, tunic: 0xcbb48c, trim: 0x5a4028, face: { beard: .8, skin: 0xa86c4a, hair: 0x14100c } })
+figure(m, { ...aboard, hands, tunic: 0x8a3a2a, trim: 0xd2a860, face: { beard: .8, skin: 0xa86c4a, hair: 0x14100c } })
 bowlHelmet(m, [0, 1.69, .03], { colour: palette.bronze })
 })
 spear(m, [-.5, 1.5, -1.9], [-.5, 2.6, -.6], { head: .24 })

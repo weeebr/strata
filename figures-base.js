@@ -123,7 +123,8 @@ const x = p[2] * scale * girth, y = p[1] * scale, z = -p[0] * scale * girth, piv
 floats.set([x, y, z, part === 'still' ? 0 : part === 'strike' ? pivot : Math.max(0, part === 'graze' ? x - pivot : pivot - y)], at / 4)
 signed.set([n[2] * 127, n[1] * 127, -n[0] * 127, parts[part]].map(Math.round), at + 16)
 const worn = 1 + (noise(p[0] * 23 + p[2] * 11, p[1] * 23 - p[2] * 7) - .5) * .16, foot = k === 5 ? 1 : .9 + .1 * clamp(p[1] / .55)
-for (let j = 0; j < 3; j++) plain[at + 20 + j] = k === 10 ? Math.round(255 * open) : Math.min(255, Math.round(255 * Math.pow(Math.max(0, c[j] * open * open * shade * worn * foot), 1 / 2.2)))
+const tone = level.startsWith('herd') ? c : blocks(c, k)
+for (let j = 0; j < 3; j++) plain[at + 20 + j] = k === 10 ? Math.round(255 * open) : Math.min(255, Math.round(255 * Math.pow(Math.max(0, tone[j] * open * open * shade * worn * foot), 1 / 2.2)))
 plain[at + 23] = codes[k]
 }
 return { bytes, count }
@@ -149,4 +150,17 @@ export const sash = (m, [x, y, z]) => {
 m.paint(0xffffff, 'owner')
 m.loft([[x, y + .07, z, .146, .116], [x, y + .17, z, .14, .11]], { sides: 30, caps: false })
 m.sheet((u, v) => [x + .03 + (u - .5) * (.1 + .05 * v), y + .09 - v * .34, z + .12 + v * .055 + .012 * Math.sin(u * 9)], 8, 8)
+}
+
+const blocks = (colour, kind) => {
+const [r, g, b] = colour.map((v) => Math.pow(Math.max(0, v), 1 / 2.2)), light = .3 * r + .59 * g + .11 * b, earthy = r > g && g > b && g > r * .55
+let out = [r, g, b]
+switch (kind) {
+case 1: if (earthy && light > .3 && light < .68) out = [r * .15 + .76, g * .15 + .75, b * .15 + .68]; break
+case 2: if (r - b < .2) out = [light * 1.05, light * 1.09, light * 1.16]; break
+case 3: case 11: if (earthy && light < .62) out = [r * .55, g * .52, b * .52]; break
+case 4: if (earthy) out = [(r * .7 + light * .3) * .84, (g * .7 + light * .3) * .84, (b * .7 + light * .3) * .84]; break
+case 5: out = [r * 1.12, g * 1.19, b * 1.3]; break
+}
+return out.map((v) => Math.pow(v, 2.2))
 }

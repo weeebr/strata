@@ -123,14 +123,14 @@ m.paint(paper, 'cloth').tube([[x + .08, y + .12, z, .03], [x + .2, y + .3, z - .
 }
 
 const engineer = (m) => {
-const body = man(m, { ...relaxed, hands: [[.24, 1.1, .34], [-.34, 1.5, .26]], elbows: [[1, -.6, -.5], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: 0xa8743c, trim: gilt, hem: .62, sleeves: 1, face: { beard: .5 } })
-m.paint(0x2f6fc0, 'cloth').sheet((u, v) => [-.08 + u * .72, .7 + v * .66, .52 - v * .12], 4, 4)
-m.paint(white, 'cloth')
-for (const [u, v, far, high] of [[.04, .84, .46, 0], [.04, 1.06, .46, 0], [.16, .76, 0, .5], [.44, .76, 0, .5]]) m.tube([[u, v, .55 - (v - .7) * .18, .014], [u + far, v + high, .55 - (v + high - .7) * .18, .014]], { sides: 4 })
-for (const x of [-.66, -.08]) m.paint(gilt, 'metal').tube([[-.36, 2.22, .24, .04], [x, .42, .46, .018]], { sides: 6 })
-m.paint(gilt, 'metal').ball([-.36, 2.22, .24], .09, .09, .07)
+const body = man(m, { ...relaxed, hands: [[.2, 1.12, .38], [-.36, 1.5, .26]], elbows: [[1, -.6, -.5], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: 0x6e3222, trim: gilt, hem: .66, sleeves: 1, trousers: 0x2f2a26, boots: 0x2a1c10, sandals: false, face: { beard: .5 } })
+m.paint(0xe8ddc0, 'cloth').sheet((u, v) => [.02 + u * .46, .92 + v * .36, .5 - v * .14], 4, 4)
+for (const y of [.92, 1.28]) m.paint(0x3a6c9a, 'cloth').tube([[.01, y, .5 - (y - .92) * .39, .035], [.49, y, .5 - (y - .92) * .39, .035]], { sides: 8 })
+m.paint(0x5a3a20, 'matte').tube([[-.4, .08, .3, .035], [-.36, 2.3, .26, .03]], { sides: 6 })
+for (const [dx, dz] of [[.24, 0], [0, .24]]) m.paint(0x5a3a20, 'matte').tube([[-.36 - dx, 2.3, .26 - dz, .028], [-.36 + dx, 2.3, .26 + dz, .028]], { sides: 5 })
 const [x, y, z] = body.head
-m.paint(0xffffff, 'owner').loft([[x, y + .06, z, .2, .21], [x, y + .1, z, .12, .13], [x, y + .17, z, .02, .02]], { sides: 18 })
+m.paint(0xc9a860, 'matte').loft([[x, y + .065, z, .21, .22], [x, y + .085, z, .19, .2], [x, y + .095, z, .11, .115], [x, y + .18, z, .085, .09], [x, y + .2, z, .02, .02]], { sides: 18 })
+m.paint(0xffffff, 'owner').tube([[x, y + .1, z, .112, .117], [x, y + .125, z, .106, .11]], { sides: 18, caps: false })
 }
 
 const merchant = (m) => {

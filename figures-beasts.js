@@ -97,18 +97,18 @@ for (const s of [1, -1]) m.paint(0x342b24, 'leather').tube([[s * .09, 1.07, .54,
 }
 
 export const manAtArms = (m) => {
-const body = man(m, { hands: [[.05, 1.1, .38], [-.05, 1.24, .36]], elbows: [[1, -.6, -.2], [-1, -.5, -.2]], grips: [[0, 1, .08], [0, 1, .08]], tunic: 0x555d68, trim: 0x2c3038, trousers: 0x3c424c, boots: 0x2a2e34, sleeves: 1, hem: .56, face: { beard: .4 } })
-mail(m, body.shoulders, { drop: .24, colour: 0x59616d })
-for (const at of body.shoulders) m.paint(0x8b939f, 'metal').ball([at[0], at[1] + .04, at[2]], .12, .085, .11, { sides: 9, rings: 5 })
+const body = man(m, { hands: [[.05, 1.1, .38], [-.05, 1.24, .36]], elbows: [[1, -.6, -.2], [-1, -.5, -.2]], grips: [[0, 1, .08], [0, 1, .08]], tunic: 0x6e2a22, trim: 0x2c2420, trousers: 0x25282e, boots: 0x15161a, sleeves: 1, hem: .66, sandals: false, face: { beard: .4 } })
+mail(m, body.shoulders, { drop: .1, colour: 0x3a404a })
+for (const at of body.shoulders) m.paint(0x3e4450, 'metal').ball([at[0], at[1] + .04, at[2]], .11, .08, .1, { sides: 9, rings: 5 })
 m.wrist('strike', [], () => {
-m.paint(0xf1f3f8, 'metal').tube([[0, 1.36, .39, .095, .024], [0, 2.4, .47, .085, .022], [0, 2.62, .49, .003]], { sides: 8 })
+m.paint(0xc4c8d0, 'metal').tube([[0, 1.36, .39, .075, .022], [0, 2.4, .47, .066, .02], [0, 2.62, .49, .003]], { sides: 8 })
 m.paint(palette.gold, 'metal').tube([[-.24, 1.33, .39, .03], [.24, 1.33, .39, .03]], { sides: 8 })
 m.paint(palette.darkLeather, 'leather').tube([[0, 1.02, .37, .03], [0, 1.33, .39, .03]], { sides: 8 })
 })
-kettle(m, add(body.head, [0, .012, 0]), { colour: 0x8b939f })
-m.paint(0xffffff, 'owner').tube([[body.head[0], body.head[1] + .15, body.head[2], .025], [body.head[0], body.head[1] + .34, body.head[2] - .08, .075], [body.head[0], body.head[1] + .28, body.head[2] - .26, .012]], { sides: 7 })
-m.paint(0xffffff, 'owner').sheet((u, v) => [(u - .5) * (.26 + .1 * v), 1.34 - v * .7, .15 + .02 * Math.sin(u * 8) * v], 10, 12)
-owned(m, body, 21, .5)
+kettle(m, add(body.head, [0, .012, 0]), { colour: 0x707884 })
+m.paint(0xffffff, 'owner').tube([[body.head[0], body.head[1] + .15, body.head[2], .02], [body.head[0], body.head[1] + .29, body.head[2] - .07, .045], [body.head[0], body.head[1] + .24, body.head[2] - .2, .01]], { sides: 7 })
+m.paint(0xffffff, 'owner').sheet((u, v) => [(u - .5) * .12, 1.3 - v * .3, .17], 4, 5)
+owned(m, body, 21, .24)
 }
 
 export const skirmisher = (m) => {
@@ -121,13 +121,12 @@ sash(m, body.hips)
 }
 
 export const infantry = (m) => {
-const body = man(m, { feet: [[.14, .22], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x66643f, trim: 0x4a482c, trousers: 0x66643f, boots: 0x2a2018, sleeves: 1, hem: .7 }), [x, y, z] = body.head
+const body = man(m, { feet: [[.14, .22], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x626a44, trim: 0x44492c, trousers: 0x4a5034, boots: 0x1c1610, sleeves: 1, hem: .7 }), [x, y, z] = body.head
 firearm(m, .82, 0x2a2e32)
 m.paint(0x4a5236, 'metal').loft([[x, y + .045, z, .14, .152], [x, y + .085, z, .128, .14], [x, y + .15, z, .09, .1], [x, y + .175, z, .02, .02]], { sides: 18 })
 m.paint(0x5a5238, 'cloth').loft([[0, 1.02, -.18, .14, .09], [0, 1.24, -.22, .16, .11], [0, 1.4, -.17, .12, .08]], { sides: 12 })
-for (const at of body.shoulders) m.paint(0xffffff, 'owner').ball([at[0], at[1] + .05, at[2]], .09, .06, .1, { sides: 8, rings: 4 })
 m.paint(0xffffff, 'owner').loft([[x, y + .05, z, .146, .158], [x, y + .085, z, .136, .148]], { sides: 18, caps: false })
-owned(m, body, 23, .38)
+owned(m, body, 23, .2)
 }
 
 export const commando = (m) => {
@@ -141,9 +140,10 @@ owned(m, body, 23, .2)
 }
 
 export const launcher = (m) => {
-const body = man(m, { feet: [[.14, .24], [-.16, -.2]], hands: [[-.14, 1.4, .34], [-.2, 1.34, .04]], elbows: [[1, -.9, -.2], [-1, -.8, -.4]], grips: [[0, 1, .2], [0, 1, .2]], arms: ['still', 'still'], tunic: 0x66643f, trim: 0x4a482c, trousers: 0x66643f, boots: 0x2a2018, sleeves: 1, hem: .7 }), [x, y, z] = body.head
-m.paint(0x3f4632, 'metal').tube([[-.17, 1.5, -.62, .085], [-.17, 1.5, -.5, .062], [-.17, 1.5, .44, .062], [-.17, 1.5, .52, .078]], { sides: 12 })
-m.paint(0x55603a, 'metal').tube([[-.17, 1.5, .52, .06], [-.17, 1.5, .62, .095], [-.17, 1.5, .86, .002]], { sides: 12 })
+const body = man(m, { feet: [[.14, .24], [-.16, -.2]], hands: [[-.14, 1.4, .34], [-.2, 1.34, .04]], elbows: [[1, -.9, -.2], [-1, -.8, -.4]], grips: [[0, 1, .2], [0, 1, .2]], arms: ['still', 'still'], tunic: 0x58603a, trim: 0x34391f, trousers: 0x3a4028, boots: 0x17120d, sleeves: 1, hem: .7 }), [x, y, z] = body.head
+m.paint(0x7c8450, 'matte').tube([[-.19, 1.52, -.62, .12], [-.19, 1.52, -.48, .085], [-.19, 1.52, .44, .085], [-.19, 1.52, .54, .11]], { sides: 12 })
+m.paint(0x525a30, 'matte').tube([[-.19, 1.52, .54, .075], [-.19, 1.52, .68, .12], [-.19, 1.52, .86, .065]], { sides: 12 })
+m.paint(0xd0b878, 'matte').tube([[-.19, 1.52, .86, .065], [-.19, 1.52, .98, .002]], { sides: 12 })
 m.paint(0x22251c, 'metal').box([-.09, 1.57, .1], .045, .07, .14, .008)
 m.paint(0x4a5236, 'metal').loft([[x, y + .045, z, .14, .152], [x, y + .085, z, .128, .14], [x, y + .15, z, .09, .1], [x, y + .175, z, .02, .02]], { sides: 18 })
 m.paint(0x5a5238, 'cloth').loft([[0, 1.02, -.18, .14, .09], [0, 1.24, -.22, .16, .11], [0, 1.4, -.17, .12, .08]], { sides: 12 })

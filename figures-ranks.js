@@ -16,12 +16,12 @@ owned(m, body, 7)
 }
 
 export const pikeman = (m) => {
-const body = man(m, { feet: [[.14, .3], [-.15, -.24]], hands: [[.1, 1.22, .38], [-.24, 1.04, -.04]], elbows: [[1, -.7, 0], [-1, -.3, -.7]], grips: [[0, .5, 1], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x6d6f6a, trousers: 0x514434, boots: 0x3f2a1a, sleeves: 1, face: { beard: .4 } })
+const body = man(m, { feet: [[.14, .3], [-.15, -.24]], hands: [[.1, 1.22, .38], [-.24, 1.04, -.04]], elbows: [[1, -.7, 0], [-1, -.3, -.7]], grips: [[0, .5, 1], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x6a2c22, trim: 0xc9b48a, trousers: 0x2c2720, boots: 0x1e150f, sleeves: 1, sandals: false, face: { beard: .4 } })
 m.wrist('strike', [], () => spear(m, [-.4, .3, -1.02], [.39, 2.68, 1.93], { head: .4, butt: false, metal: palette.steel, thick: 1.35 }))
 m.paint(0xffffff, 'owner').sheet((u, v) => [.31 - u * .075 + .02 * Math.sin(u * 6), 2.45 - u * .23 - v * .24 * (1 - u * .5), 1.64 - u * .29], 8, 4)
-kettle(m, add(body.head, [0, .012, 0]))
-mail(m, body.shoulders, { drop: .14 })
-owned(m, body, 12, .48)
+kettle(m, add(body.head, [0, .012, 0]), { colour: 0x8c9096, wide: .1 })
+mail(m, body.shoulders, { drop: .1, colour: 0x34383e })
+owned(m, body, 12, .24)
 }
 
 export const crossbowman = (m) => {

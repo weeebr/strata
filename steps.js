@@ -27,6 +27,10 @@ if (settler) return {
 label: 'Found city',
 run: () => say([verbs.found, settler.id, 0]),
 }
+const near = (hex) => game.at >= 0 && game.world ? gap(hex, game.at) : 0
+const city = ownCities().filter((c) => c.item < 0 && c.options.length).sort((a, b) => near(a.hex) - near(b.hex))[0]
+const making = city && { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex) }
+if (making && s.turn === 1) return making
 if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => choose({ kind: 'research' }, -1) }
 const civic = civicStep()
 if (civic) return civic
@@ -56,9 +60,7 @@ $('great').showModal()
 } }
 const ask = pending()[0]
 if (ask) return { label: ask.label, sel: ask.sel, hex: ask.hex, run: () => ask.open ? ask.open() : choose(ask.sel, ask.hex) }
-const near = (hex) => game.at >= 0 && game.world ? gap(hex, game.at) : 0
-const city = ownCities().filter((c) => c.item < 0 && c.options.length).sort((a, b) => near(a.hex) - near(b.hex))[0]
-if (city) return { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex) }
+if (making) return making
 const trader = routeStep()
 if (trader) return { label: 'Send trade route', sel: { kind: 'city', id: trader.id }, hex: trader.hex, run: () => {
 game.routesAsked = s.freeRoutes

@@ -6,18 +6,19 @@ import { soundOn, wake } from './moments.js'
 import { $, game, sound, tips } from './page.js'
 import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
+import { chosen } from './world-graphics.js'
 import { drawSound, drawSwitches, load, openSaves } from './screens.js'
 
 $('keep').insertAdjacentHTML('afterbegin', '<div class="actions" id="named"><input maxlength="40" placeholder="Name this save" aria-label="Name of the save"><button data-act="namesave">Save game</button></div>')
 
 const draw = () => {
 $('pins-mode').textContent = `Resource icons: ${pinned() ? 'On' : 'Off'}`
+$('graphics-mode').textContent = `Graphics: ${{ low: 'Low', medium: 'Medium', high: 'High' }[chosen()]}`
 $('quick-mode').textContent = `Animations: ${localStorage.quick === '1' ? 'Quick' : 'Normal'}`
 }
 
 Object.assign(actions, {
-sound: (data, button) => {
-if (button?.id === 'sound' && !$('volume').matches(':popover-open')) return $('volume').showPopover()
+sound: () => {
 const on = soundOn() && localStorage.volume !== '0'
 if (!on && localStorage.volume === '0') localStorage.volume = 0.8
 localStorage.audio = on ? 'off' : 'on'
@@ -36,6 +37,11 @@ $('menu').hidePopover()
 drawSwitches()
 draw()
 $('options').showModal()
+},
+graphics: () => {
+localStorage.graphics = { low: 'medium', medium: 'high', high: 'low' }[chosen()]
+game.world?.graphics()
+draw()
 },
 resources: () => {
 localStorage.resources = pinned() ? 'off' : 'on'

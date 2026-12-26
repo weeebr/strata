@@ -9,6 +9,7 @@ import { root3, patch, fastGap, frameGap, calmGap, lateMs, stirFor, idleGap, res
 import { groundWorld } from './world-ground.js'
 import { sceneryWorld } from './world-scenery.js'
 import { actWorld } from './world-acts.js'
+import { graphics, deepen, judge } from './world-graphics.js'
 
 export const createWorld = async (canvas, { radius, seed, colours, rules, onView }) => {
 const live = {}
@@ -16,7 +17,7 @@ live.colours = colours
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' })
 const first = link(gl)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-const phone = matchMedia('(pointer: coarse)').matches, maxPixels = phone ? 1.1e6 : 1.6e6, shadowSize = phone ? 1024 : 2048
+const phone = matchMedia('(pointer: coarse)').matches; live.gfx = graphics(phone)
 const extent = root3 * radius + 2.6
 const q = [], r = [], offset = []
 for (let a = -radius; a <= radius; a++) { offset.push(q.length - Math.max(-radius, -a - radius)); for (let b = Math.max(-radius, -a - radius); b <= Math.min(radius, -a + radius); b++) { q.push(a); r.push(b) } }
@@ -218,7 +219,7 @@ const eye = () => { const flat = Math.cos(live.camera.tilt) * live.camera.away; 
 live.view = sunView; let viewer = [0, 0, 0], ratio = 1; live.quality = 1; let boxW = canvas.clientWidth, boxH = canvas.clientHeight
 const shots = new Map()
 const aim = () => {
-const width = canvas.clientWidth, height = canvas.clientHeight, pixels = Math.min(devicePixelRatio, Math.sqrt(maxPixels / Math.max(1, width * height))) * live.quality
+const width = canvas.clientWidth, height = canvas.clientHeight, pixels = Math.min(devicePixelRatio, live.gfx.sharp, Math.sqrt(live.gfx.pixels / Math.max(1, width * height))) * live.quality
 const w = Math.max(1, Math.round(width * pixels)), h = Math.max(1, Math.round(height * pixels))
 if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
 ratio = width / Math.max(1, height); boxW = width; boxH = height
@@ -249,11 +250,11 @@ const use = ({ p, places }) => {
 gl.useProgram(p)
 const set = (name, how, a, b, c) => { if (places[name]) gl[how](places[name], a, b, c) }
 set('u_view', 'uniformMatrix4fv', false, live.view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
-set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
+set('u_look', 'uniform1f', live.gfx.look); set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
 set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_lens', 'uniform1i', 7); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5); set('u_leaves', 'uniform1i', 6)
 set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_tanstone', 'uniform4fv', land.span('Torres del Paine')); set('u_palestone', 'uniform4fv', land.span('Yosemite')); set('u_chalk', 'uniform4fv', land.span('Cliffs of Dover')); set('u_horn', 'uniform4fv', land.span('Matterhorn')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', localStorage.grid === 'on' ? 1 : clamp(1.5 - live.camera.away / 16, .12, .42))
 }
-const tiny = { tuft: 10.5, meadow: 10.5, flower: 10.5, stones: 10.5, bush: 10.5, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, trader: 30, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, reeds: 28, hedge: 32 }
+const tiny = { tuft: 10.5, meadow: 10.5, flower: 10.5, stones: 10.5, bush: 10.5, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, trader: 30, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, reeds: 28, hedge: 32, logStack: 30, stumps: 30, woodpile: 30, planks: 30, railing: 30 }
 const ground = (all) => {
 gl.bindVertexArray(groundArray)
 for (let b = 0, from = -1; b <= inView.length; b++) {
@@ -265,7 +266,7 @@ if (!open && from >= 0) { if (runs[b] > from) { gl.drawElements(gl.TRIANGLES, ru
 const draw = (k, form, first, count) => { gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); aimSlots(first); gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, count); stats.triangles += form.vertices / 3 * count }
 const things = (shadows) => {
 for (const name in live.kinds) {
-const k = live.kinds[name], detail = live.quality < .8 ? .8 : 1
+const k = live.kinds[name], detail = (live.quality < .8 ? .8 : 1) * live.gfx.reach
 if (name === 'shade' || name === 'plume' || shadows && name === 'ownRing' || !(shadows ? k.still : k.acting || k.still + k.moving && live.camera.away < (tiny[name] ?? 99) * detail)) continue
 const form = formOf(name, live.levelOf(detail))
 if (!form) continue
@@ -301,6 +302,7 @@ heavy = stats.gpuMs > budgetMs
 }
 gl.deleteQuery(query); query = null
 }
+const regrade = () => { live.gfx = graphics(phone); live.look = live.gfx.look; deepen(gl, shadowMap, live.gfx.shadow); live.sceneChanged = true; live.wake() }
 let late = 0, onTime = 0, changedAt = 0, raisedAt = -1e9, patienceMs = 4000
 const adapt = (step, now) => {
 if (step > lateMs) late++; else onTime++
@@ -312,6 +314,7 @@ live.quality = Math.max(.6, live.quality * .9); changedAt = now; samples = 0; st
 live.quality = Math.min(1, live.quality * 1.07); changedAt = raisedAt = now; samples = 0; stats.gpuMs = null
 }
 stats.quality = live.quality
+if (judge(live, stats.gpuMs, samples)) regrade()
 late = onTime = 0
 }
 
@@ -334,7 +337,7 @@ gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND)
 if (live.sceneChanged) {
 live.sceneChanged = false
 gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, null)
-gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame); gl.viewport(0, 0, shadowSize, shadowSize); gl.clear(gl.DEPTH_BUFFER_BIT)
+gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame); gl.viewport(0, 0, live.gfx.shadow, live.gfx.shadow); gl.clear(gl.DEPTH_BUFFER_BIT)
 use(programs.terrainDepth); ground(true); use(programs.modelDepth); things(true)
 gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, shadowMap)
 }
@@ -364,7 +367,7 @@ live.painted = null
 texture(3, gl.NEAREST, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8UI, hexSize, hexSize, 0, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, hexData)
 texture(7, gl.NEAREST, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, hexSize, hexSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, tints)
 shadowMap = texture(4, gl.LINEAR, gl.CLAMP_TO_EDGE)
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, shadowSize, shadowSize, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null)
+deepen(gl, shadowMap, live.gfx.shadow)
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
 shadowFrame = gl.createFramebuffer()
 gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -386,7 +389,7 @@ timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); query = null
 }
 await allocate(first)
 
-live.look = 1
+live.look = live.gfx.look
 live.levelOf = (reach) => Math.max(0, live.look + 1 - (live.camera.away > farAway * reach ? 2 : live.camera.away > midAway * reach ? 1 : 0))
 const { formOf, waiting, stop: stopBaking } = meshes({ gl, kinds: live.kinds, stride, buffer, attribute, aimSlots, arrived: () => { live.sceneChanged = true; live.wake() } })
 live.formOf = formOf
@@ -403,7 +406,7 @@ let moving = false
 for (const k of axes) moving ||= Math.abs(live.goal[k] - live.camera[k]) > .002
 const fast = moving || !!tour || !!live.play || live.clock - live.markedAt < .5, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
 const stirred = live.clock - live.stirred < stirFor, quiet = !active && !fast && !stirred && !loading && !live.drifting
-const gap = quiet ? idleGap : fast ? fastGap : loading || stirred || live.drifting ? frameGap : calmGap
+const gap = quiet ? idleGap * live.gfx.rest : fast ? fastGap : loading || stirred || live.drifting ? frameGap : calmGap * live.gfx.rest
 if (live.resting || document.hidden || gl.isContextLost() || now - live.last < gap || (still && !live.awake)) return
 const over = document.querySelector('dialog:modal')
 if (stats.frames && over && over.id !== 'home' && over.offsetWidth >= canvas.clientWidth && over.offsetHeight >= canvas.clientHeight) return
@@ -490,7 +493,8 @@ pan: (dx, dy) => { live.held = null; live.steered ||= !!(dx || dy); slide(dx, dy
 zoom: (factor) => { live.held = null; live.steered = true; live.goal.away = clamp(live.goal.away * factor, 4, 45); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
 spin: (angle) => { live.held = null; live.goal.turn += angle; live.wake() },
 rest: (on) => { live.resting = on },
-memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(live.kinds).reduce((n, k) => k.steps.reduce((sum, form) => sum + (form?.vertices ?? 0), n), 0) * stride / 1024), instances: Object.values(live.kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * (k.steps[2]?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),
+graphics: regrade,
+memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(live.kinds).reduce((n, k) => k.steps.reduce((sum, form) => sum + (form?.vertices ?? 0), n), 0) * stride / 1024), instances: Object.values(live.kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * (k.steps[2]?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: live.gfx.shadow * live.gfx.shadow * 4 / 1024 }),
 stop: () => { live.stopped = true; stopBaking(); listening.abort(); if (!live.compiling) gl.getExtension('WEBGL_lose_context')?.loseContext() },
 }
 }

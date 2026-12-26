@@ -44,6 +44,22 @@ ribbon.hidden = !kept.length
 document.body.style.setProperty('--nav', `${nav.offsetWidth}px`)
 }
 
+let leaving
+const away = () => {
+if ($('volume').matches(':active')) leaving = setTimeout(away, 300)
+else if ($('volume').matches(':popover-open')) $('volume').hidePopover()
+}
+for (const part of [$('sound'), $('volume')]) {
+part.addEventListener('pointerenter', () => {
+clearTimeout(leaving)
+if (!$('volume').matches(':popover-open')) $('volume').showPopover()
+})
+part.addEventListener('pointerleave', (e) => {
+clearTimeout(leaving)
+if (e.pointerType === 'mouse') leaving = setTimeout(away, 300)
+})
+}
+
 addEventListener('pointerdown', (e) => {
 if ($('volume').matches(':popover-open') && !e.target.closest('#volume, #sound')) $('volume').hidePopover()
 }, true)

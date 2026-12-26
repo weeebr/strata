@@ -1,4 +1,4 @@
-import { agree, $, actor, css, cues, eras, fill, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName, inTurns } from './page.js'
+import { agree, $, actor, css, cues, eras, fill, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName, inTurns, yieldNames } from './page.js'
 import { drawHint, drawNews, effect, newsFolded } from './panels.js'
 import { pointers } from './input.js'
 import { closeStudied, markStudied, showStudied, studied } from './done-card.js'
@@ -61,7 +61,7 @@ if (minor) found.push({ id: 21, told: /^You met /, scene: `cs-${minor.type.toLow
 const marvel = state.news.find(([, , , text]) => text.startsWith('Your people found a natural wonder: '))
 if (marvel) {
 const [, hex, value] = marvel, { name, own, beside } = game.rules.naturalWonders[value]
-const gives = (yields) => yields?.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
+const gives = (yields) => yields?.map((n, i) => n && `+${n} ${yieldNames[i]}`).filter(Boolean).join(', ')
 const painting = standIns[`scene-nw-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
 found.push({ id: 17, told: /^Your people found a natural wonder: /, stage: !!painting, scene: painting, symbol: 'scout', owner: 0, hex, headline: name, sentence: sights[name] ?? 'Your people found a natural wonder.', numbers: [gives(own) && `${gives(own)} on it`, gives(beside) && `${gives(beside)} beside it`].filter(Boolean).join(' \u00b7 '), time: 9000 })
 }

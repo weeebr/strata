@@ -426,7 +426,7 @@ const k = live.kinds[name], data = new Float32Array(list.length * slotFloats), r
 list.forEach((i, at) => { data.set(i, at * slotFloats); raw[at * slotFloats + 8] = i[8] })
 k.acting = list.length
 gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW)
-live.formOf(name, live.levelOf(live.quality < .8 ? .8 : 1))
+live.formOf(name, live.levelOf((live.quality < .8 ? .8 : 1) * live.gfx.reach))
 }
 live.last = Math.min(live.last, performance.now() - 16)
 live.wake()

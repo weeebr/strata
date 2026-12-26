@@ -34,10 +34,10 @@ const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
 for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
 const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .2))
 const low = Math.max(...sides.map(([, cy], k) => (cy + sides[(k + 1) % 6][1] + y) / 3))
-const coin = Math.round(Math.min(27, Math.max(15, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .165)))
+const coin = Math.round(Math.min(20, Math.max(12, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .128)))
 const under = y + Math.max(size * .54 + coin * 1.1, Math.min(size * 1.06 + coin * 1.1, low - y - coin * 1.05))
 if (pin) drawPin(pen, x, under, coin, tile, shown)
-if (tile.site && localStorage.flat !== 'on') drawBadge(pen, x, under, coin, siteSigns[tile.site])
+if (tile.site && localStorage.flat !== 'on') drawBadge(pen, x, under, coin * 1.3, siteSigns[tile.site])
 const flat = localStorage.flat === 'on'
 if (!counting || flat && (tile.site || towns.has(tile.hex) || game.state.cityStates?.some((c) => c.hex === tile.hex))) continue
 const lift = flat && tile.resource >= 0 ? size * .6 : 0

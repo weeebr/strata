@@ -1,6 +1,6 @@
 import { lerp } from './kit.js'
 import { track, khaki, shadow } from './figures-beasts.js'
-import { man } from './figures-base.js'
+import { man, sash } from './figures-base.js'
 
 export const machineGun = (m) => {
 for (const [x, z] of [[-.34, .34], [.34, .34], [0, -.4]]) m.paint(0x2c2e30, 'metal').tube([[x, .03, z, .035], [0, .46, .1, .035]], { sides: 6 })
@@ -66,22 +66,21 @@ export const atGun = (m) => m.at([0, 0, 0], { ry: 1.05 }, () => {
 for (const s of [-1, 1]) gunWheel(m, s, .5, .3)
 m.paint(shadow, 'metal').box([0, .3, 0], .9, .1, .12, .02)
 trails(m, .3, .46, 1.3)
-for (const s of [-1, 1]) m.paint(0x7d8162, 'metal').at([s * .26, .62, .16], { ry: s * .32 }, () => m.box([0, 0, 0], .54, .42, .05, .015))
-m.paint(0x7d8162, 'metal').box([0, .7, .2], .2, .34, .05, .015)
-m.paint(0x565a3e, 'metal').tube([[0, .6, -.5, .13], [0, .62, .25, .12], [0, .64, .3, .07], [0, .68, 1.75, .055]], { sides: 10 })
-m.paint(0x23262a, 'metal').tube([[0, .68, 1.7, .095], [0, .69, 1.94, .095]], { sides: 10 })
-m.paint(0xffffff, 'owner'); for (const s of [-1, 1]) m.at([s * .28, .66, .2], { ry: s * .32 }, () => m.box([0, 0, 0], .28, .18, .014, .004))
-m.paint(0xffffff, 'owner').tube([[0, .65, .8, .08], [0, .66, 1.05, .076]], { sides: 10, caps: false })
+for (const s of [-1, 1]) m.paint(0x868a50, 'matte').at([s * .29, .66, .16], { ry: s * .32 }, () => m.box([0, 0, 0], .6, .6, .08, .015))
+m.paint(0x868a50, 'matte').box([0, .76, .2], .24, .46, .08, .015)
+m.paint(0x565a34, 'matte').tube([[0, .66, -.5, .17], [0, .68, .25, .16], [0, .7, .3, .11], [0, .76, 1.75, .09]], { sides: 10 })
+m.paint(0x23261c, 'matte').tube([[0, .76, 1.68, .14], [0, .77, 1.98, .14]], { sides: 10 })
+m.paint(0xd4bd88, 'matte'); for (const [x, y] of [[-.46, .12], [0, .12], [.46, .12], [-.23, .3], [.23, .3]]) m.box([x * 1.2, y, .72], .5, .17, .24, m.level.ao ? .06 : 0)
+m.paint(0xffffff, 'owner').tube([[0, .71, .9, .12], [0, .72, 1.06, .118]], { sides: 10, caps: false })
 })
 
 export const aaGun = (m) => {
-m.paint(0x8a7a54, 'cloth'); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; m.ball([Math.cos(a) * .66, .07, Math.sin(a) * .66], .17, .09, .17) }
-for (const [x, z] of [[-.5, .4], [.5, .4], [-.5, -.4], [.5, -.4]]) m.paint(shadow, 'metal').tube([[x, .05, z, .07], [0, .34, 0, .09]], { sides: 7 })
-m.paint(khaki, 'metal').tube([[0, .3, 0, .28], [0, .64, 0, .22]], { sides: 12 })
+m.paint(0xd4bd88, 'matte'); for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2; m.at([Math.cos(a) * .72, .12, Math.sin(a) * .72], { ry: -a }, () => m.box([0, 0, 0], .24, .24, .38, m.level.ao ? .06 : 0)) }
+m.paint(0x565a34, 'matte').tube([[0, .06, 0, .42], [0, .34, 0, .3], [0, .66, 0, .26]], { sides: 12 })
 m.at([0, 0, 0], { ry: .9 }, () => {
-for (const x of [-.17, .17]) { m.paint(0x565a3e, 'metal').tube([[x, .7, -.3, .12], [x, 1.0, .15, .1]], { sides: 9 }); m.paint(0x2c2e30, 'metal').tube([[x, 1.0, .15, .06], [x, 2.05, 1.05, .045]], { sides: 8 }).tube([[x, 2.0, 1.0, .085], [x, 2.17, 1.15, .085]], { sides: 8 }) }
-for (const x of [-.36, .36]) m.paint(0x7d8162, 'metal').box([x, .9, .1], .07, .46, .46, .02)
-m.paint(0xffffff, 'owner'); for (const x of [-.4, .4]) m.box([x, .92, .1], .02, .26, .3, .005)
+for (const x of [-.17, .17]) { m.paint(0x565a34, 'matte').tube([[x, .7, -.3, .15], [x, 1.0, .15, .13]], { sides: 9 }); m.paint(0x23261c, 'matte').tube([[x, 1.0, .15, .085], [x, 2.05, 1.05, .07]], { sides: 8 }).tube([[x, 2.0, 1.0, .12], [x, 2.17, 1.15, .12]], { sides: 8 }) }
+for (const x of [-.4, .4]) m.paint(0x868a50, 'matte').box([x, .92, .1], .09, .6, .62, .02)
+m.paint(0xffffff, 'owner'); for (const x of [-.45, .45]) m.box([x, .96, .1], .02, .2, .24, .005)
 })
 }
 
@@ -251,4 +250,14 @@ for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .5, c = Math.cos(a), s
 m.paint(0x6fb0d4, 'metal').ball([0, y + .17, -.02], .09, .085, .24)
 m.paint(silver, 'metal').ball([0, y - .15, -.06], .085, .075, .25)
 m.paint(0x23262c, 'matte').box([0, y + .155, .42], .09, .02, .46, .004)
+})
+
+export const pilot = (m) => m.at([0, 0, 0], { ry: -1.2 }, () => {
+const body = man(m, { feet: [[.16, .14], [-.16, -.08]], hands: [[.19, 1.16, .4], [-.19, 1.16, .4]], elbows: [[1, -.8, -.4], [-1, -.8, -.4]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'still'], tunic: 0x565a34, trim: 0x34351f, trousers: 0x2c2d20, boots: 0x17120d, sleeves: 1, hem: .7 }), [x, y, z] = body.head
+m.paint(0xd8d0b8, 'matte').box([0, 1.24, .5], .56, .12, .36, .03)
+m.paint(0x9fe6ff, 'glow').box([0, 1.31, .5], .36, .02, .24, .004)
+for (const s of [-1, 1]) m.paint(0x23262a, 'matte').tube([[s * .16, 1.22, .56, .014], [s * .24, 1.52, .66, .008]], { sides: 5 }).ball([x + s * .11, y + .02, z], .045, .065, .055)
+m.paint(0x23262a, 'matte').tube([[x - .11, y + .04, z, .016], [x, y + .16, z, .016], [x + .11, y + .04, z, .016]], { sides: 6 })
+m.paint(0xffffff, 'owner').loft([[x, y + .06, z, .11, .12], [x, y + .12, z, .09, .1], [x, y + .135, z, .02, .02]], { sides: 14 })
+sash(m, body.hips)
 })

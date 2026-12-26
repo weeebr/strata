@@ -1,13 +1,11 @@
 import { wonderWords } from './wonder-words.js'
 import { badgeAt, badgeOf, connected, lightBadge, neededFor, resourceLine } from './pins.js'
-import { minorOf, stat, water } from './page.js'
+import { minorOf, stat, water, yieldNames } from './page.js'
 import { effect } from './panels.js'
 import { openPedia } from './pedia.js'
 import { ruleNames, rulePages } from './pedia-rules.js'
 import { sourceLines } from './why.js'
 import { civicTip, techRows } from './tip-gifts.js'
-
-const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
 
 const look = { delay: 150, rest: 900, press: 450, gap: 8 }
 
@@ -36,7 +34,7 @@ b.people && `every city of yours gains ${b.people} citizen when it is finished`,
 b.allHousing && `+${b.allHousing} room for citizens in every city of yours`,
 b.freeCivics && `teaches ${b.freeCivics} civics at once`,
 b.boostCivics && 'brings one civic inspiration',
-b.envoys && `+${b.envoys} envoys`, b.great && Object.entries(b.great).map(([kind, n]) => `+${n} Great ${kind} point${n > 1 ? 's' : ''} a turn`).join(', '), b.art && Object.entries(b.art).map(([kind, n]) => `${n} great work${n > 1 ? 's' : ''} by a Great ${kind}`).join(', '),
+b.envoys && `+${b.envoys} envoys`, b.great?.length ? `+2 ${yieldNames[b.gives]} ${b.good}, +4 ${b.great}` : b.great && Object.entries(b.great).map(([kind, n]) => `+${n} Great ${kind} point${n > 1 ? 's' : ''} a turn`).join(', '), b.art && Object.entries(b.art).map(([kind, n]) => `${n} great work${n > 1 ? 's' : ''} by a Great ${kind}`).join(', '),
 b.routeIn && `+${b.routeIn} science for every trade route that ends here`,
 b.routeLuxury && `your routes abroad bring +${b.routeLuxury} gold for every luxury at the far end`,
 b.far && `+15% production, gold and culture in your cities more than ${b.far} tiles from the capital`,
@@ -201,7 +199,7 @@ if (i >= rules.firstBuilding) {
 const b = rules.buildings[i - rules.firstBuilding]
 const best = b.district && Math.max(0, ...(c?.sites?.[i] ?? []).map((s) => s[b.gives + 1]))
 const district = b.district ? [line(effect(i).replace(/, costs.*$/, '')), best ? line(`Best free tile: +${best} ${yieldNames[b.gives]}`) : '', line(`Opens ${rules.buildings.filter((x) => x.in === b.name && !x.district && !x.nation).map((x) => x.name).join(', ') || 'no building yet'}`)] : []
-return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), line(perks(b, rules.tuning)), ...district, time], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
+return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), b.good ? '' : line(perks(b, rules.tuning)), ...district, time], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
 }
 const u = rules.units[i]
 const facts = `${u.strength ? `${stat('strength', 'Strength')} ${u.strength}\u2003` : ''}${u.ranged ? `${stat('ranged', 'Ranged strength')} ${u.ranged}\u2003` : ''}${stat('moves', 'Moves')} ${u.move}`
@@ -225,11 +223,6 @@ const force = n.might > me.might * 1.25 ? bad('Their army is stronger') : me.mig
 const moon = n.launch > 0 ? fill('tip-bad-line', { text: `${n.launch > 1 ? 'Half way to' : 'Started'} the Moon Landing` }) : ''
 const ship = n.arrival >= 0 ? fill('tip-bad-line', { text: `Their ship arrives in ${soon(n.arrival)}` }) : n.space ? line(`Space race: ${n.space} of 4 projects`) : ''
 return { title: x.name, lines: [line(stands), moon, ship, line(`${force} (${n.might} to your ${me.might})`), line(x.text)], more: [`Points ${n.score} to your ${me.score}; technologies ${n.techs} to your ${me.techs}`] }
-}
-
-const speaker = () => {
-const on = localStorage.audio !== 'off'
-return { title: on ? 'Sound is on' : 'Sound is off', lines: [line(on ? 'Click to switch it off' : 'Music and the sounds of your land. Click to switch on')], more: ['Volume is in the menu'] }
 }
 
 const winning = (near) => ({ title: 'Nations', lines: [line(`Nations, and how close each is to winning.${near ? '' : ' Nobody is about to win.'}`), fine() ? line('Key: V') : ''], more: [] })
@@ -277,7 +270,7 @@ return { title, lines: [line(text)], more: [] }
 
 const label = (el) => ({ title: el.querySelector('span').innerHTML, lines: el.dataset.why ? [bad(el.dataset.why)] : [], more: [] })
 const rule = (i) => ({ title: ruleNames[i], lines: [line(rulePages(rules.tuning)[i].text)], more: [] })
-const kinds = { resource, tile, unit, city, foe, stat: statTip, tech, item, nation, rival, speaker, winning, next, main, order, label, term, rule, source, civic: (id) => civicTip(id, spearEdge) }
+const kinds = { resource, tile, unit, city, foe, stat: statTip, tech, item, nation, rival, winning, next, main, order, label, term, rule, source, civic: (id) => civicTip(id, spearEdge) }
 
 const area = (hex) => {
 const [x, y] = place(hex, .2), next = place(hex + 1, .2)
@@ -374,7 +367,7 @@ rule: () => `Rules:${id}`,
 return of[kind]?.()
 }
 
-const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=civic], [data-act=produce], #pick-nation label, #nations-body article, #sound, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term], [data-rule], #side.city .yields .yield'
+const targets = '[data-key], #stats > *, #open-research, [data-act=study], [data-act=civic], [data-act=produce], #pick-nation label, #nations-body article, #nations-button, #main, #side .orders button:has(> .icon), #deal [data-act=term], [data-rule], #side.city .yields .yield'
 
 const read = (el) => {
 const d = el.dataset
@@ -386,7 +379,6 @@ const me = selected()
 if (me && them?.owner && rules.units[me.type].class !== 'civil') return ['foe', them.hex]
 return [c ? 'city' : 'unit', id]
 }
-if (el.id === 'sound') return ['speaker', 0]
 if (el.matches('#side .yields .yield')) return ['source', [...el.parentElement.children].indexOf(el)]
 if (d.act === 'term') return ['term', +d.b]
 if (el.id === 'main') return el.querySelector('small') ? ['next', 0] : fine() ? ['main', 0] : null

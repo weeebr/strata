@@ -14,7 +14,7 @@ owned(m, body, 15, .42)
 }
 
 export const janissary = (m) => {
-const body = man(m, { feet: [[.14, .22], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x9c2f2a, trim: 0xd0a648, trousers: 0x2f4a6e, boots: 0xc9912e, sleeves: 1, hem: .4, face: { beard: .5 } }), [x, y, z] = body.head
+const body = man(m, { feet: [[.14, .22], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x8e2f28, trim: 0xd0a648, trousers: 0x27324c, boots: 0x1e150f, sleeves: 1, hem: .66, sandals: false, face: { beard: .5 } }), [x, y, z] = body.head
 firearm(m, 1.05, palette.iron)
 m.paint(palette.gold, 'metal').tube([[x, y + .055, z, .108], [x, y + .11, z, .1]], { sides: 16, caps: false })
 m.paint(0xf2eee2, 'cloth').tube([[x, y + .1, z, .096, .09], [x, y + .28, z - .01, .084, .07], [x, y + .34, z - .06, .06, .052], [x, y + .3, z - .16, .048, .036], [x, y + .08, z - .2, .056, .022], [x, y - .08, z - .2, .044, .012]], { sides: 14 })
@@ -71,9 +71,10 @@ sash(m, body.hips)
 }
 
 export const immortal = (m) => {
-const body = man(m, { hands: [[.3, 1.05, .2], [-.3, 1.16, .26]], elbows: [[1, -.3, -.6], [-1, -.7, -.4]], grips: [[0, 1, 0], [0, 1, 0]], tunic: 0x6a2c5e, trim: 0xe0b44a, trousers: 0x2f5a6e, boots: 0xc9912e, hem: .24, sleeves: 1, face: { beard: .9, long: .5, hair: 0x14100c } }), [x, y, z] = body.head
+const body = man(m, { hands: [[.3, 1.05, .2], [-.3, 1.16, .26]], elbows: [[1, -.3, -.6], [-1, -.7, -.4]], grips: [[0, 1, 0], [0, 1, 0]], tunic: 0x55264c, trim: 0xe0b44a, trousers: 0xd9cdb0, boots: 0x241a12, hem: .66, sleeves: 1, sandals: false, face: { beard: .9, long: .5, hair: 0x14100c } }), [x, y, z] = body.head
 m.wrist('strike', [], () => { spear(m, [-.3, .14, .26], [-.3, 2.18, .26], { head: .26, butt: false, metal: palette.steel }); m.paint(palette.gold, 'metal').ball([-.3, .12, .26], .055, .06, .055) })
-m.wrist('left', [], () => board(m, [.36, 1.02, .29], { wide: .46, high: .92, round: .55, field: 0xffffff, rim: 0xe0b44a, boss: palette.bronze, ry: .2, curve: .1 }))
+m.wrist('left', [], () => board(m, [.36, 1.02, .29], { wide: .44, high: .76, round: .55, field: 0xd2a866, rim: 0xe0b44a, boss: palette.bronze, ry: .2, curve: .1 }))
+m.wrist('left', [], () => m.paint(0xffffff, 'owner').ball([.39, 1.02, .4], .07, .07, .03))
 m.paint(0xe0b44a, 'cloth').loft([[x, y + .045, z - .008, .112, .122], [x, y + .11, z - .012, .108, .116], [x, y + .175, z - .02, .08, .085], [x, y + .185, z - .022, .012, .012]], { sides: 18 })
 m.paint(0xffffff, 'owner').tube([[x, y + .06, z - .006, .116, .127], [x, y + .085, z - .008, .114, .124]], { sides: 18, caps: false })
 bow(m, [.1, 1.22, -.22], { dir: [0, 0, -1], up: [1, .5, 0], size: .55 })

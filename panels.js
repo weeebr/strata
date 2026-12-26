@@ -132,11 +132,11 @@ const aiming = game.drop?.id === u.id
 if (aiming) orders.unshift(fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: game.drop.verb === 'patrol' ? 'Cancel the patrol' : game.drop.verb === 'paradrop' ? 'Cancel the jump' : game.drop.verb === 'airlift' ? 'Cancel the flight' : 'Cancel the drop' }))
 if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
 if (!['civil', 'air'].includes(kind.class) && !u.fortified && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
+if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'halt', sign: 'stop', b: u.hex, label: 'Stop' }))
+if (!['civil', 'air'].includes(kind.class) && !u.exploring) orders.push(fill(u.noExplore ? 'order-off' : 'order', { verb: 'explore', label: 'Explore', why: u.noExplore }))
 if (u.asleep || u.canSleep) orders.push(fill('order-on', { verb: 'sleep', sign: u.asleep ? 'wake' : u.health < 100 ? 'heal' : 'sleep', b: u.asleep ? 1 : 0, label: u.asleep ? 'Wake' : u.health < 100 ? 'Heal' : 'Sleep' }))
 else if (u.canAlert && !u.exploring) orders.push(fill('order-on', { verb: 'sleep', sign: 'wake', b: 2, label: 'Alert: sleep until an enemy comes near' }))
 else if (u.noSleep && !u.exploring) orders.push(fill('order-off', { verb: 'sleep', label: u.health < 100 ? 'Heal' : 'Sleep', why: u.noSleep }))
-if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'halt', sign: 'stop', b: u.hex, label: 'Stop' }))
-if (!['civil', 'air'].includes(kind.class) && !u.exploring) orders.push(fill(u.noExplore ? 'order-off' : 'order', { verb: 'explore', label: 'Explore', why: u.noExplore }))
 if (u.escort >= 0 || u.canLink) orders.push(fill('order', { verb: 'link', label: u.escort >= 0 ? 'Unlink escort' : 'Escort formation' }))
 if (idle(u)) orders.push(fill('order', { verb: 'skip', label: 'Skip turn' }))
 if (kind.name !== 'Settler' || ownCities().length) orders.push(u.health < 100 && kind.class !== 'civil' ? fill('order-off', { verb: 'disband', label: 'Disband', why: 'A wounded unit cannot be disbanded' }) : fill('disband'))
@@ -320,7 +320,7 @@ return name && game.rules.naturalWonders.find((w) => w.name === name)
 
 export const tileText = (t, headed) => {
 const r = game.rules, wonder = naturalAt(t.hex)
-const gives = (list) => list.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
+const gives = (list) => list.map((n, i) => n && `+${n} ${yieldNames[i]}`).filter(Boolean).join(', ')
 const marvel = wonder ? `. Natural wonder${wonder.own ? `: ${gives(wonder.own)} on it` : ''}${wonder.beside ? `${wonder.own ? ',' : ':'} ${gives(wonder.beside)} beside it` : ''}` : ''
 const site = (t.site ? t.site === 1 ? ', Tribal village' : ', Raider camp' : '') + marvel
 return (t.resource >= 0 ? resourceLine(t, 'card-resource') : '') + fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
