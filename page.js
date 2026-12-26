@@ -56,11 +56,12 @@ export const minorOf = (owner) => game.state.cityStates?.find((c) => c.seat === 
 export const atWar = (owner) => owner === game.state.nations.length || !!(game.state.nations[owner] ?? minorOf(owner))?.war
 export const minorTerms = (minor) => `You lose your envoys there.${minor.led > 0 ? ` ${nationName(minor.led)} ${agree(nationName(minor.led), 'leads', 'lead')} it and will hold 100 grievances against you.` : ''}${minor.sent.some(([n]) => n !== minor.led) ? ' Others with envoys there will hold 50 grievances against you.' : ''}`
 export const warReasons = (n) => {
+const wait = game.state.nations[n]?.formalIn, later = wait ? ` A formal war opens in ${inTurns(wait)}.` : ''
 const list = [...game.state.nations[n]?.casus ?? []].sort((a, b) => a[2] - b[2])
 if (!list.length) return ''
 const [[, name, held, others]] = list
-if (list.length === 1) return fill('war-only', { text: `A ${name.toLowerCase()}: ${nationName(n)} ${agree(nationName(n), 'gains', 'gain')} ${held} grievances against you, every other nation that knows you both ${others}.` })
-return fill('war-reasons', { rows: list.map(([code, name, held, others], i) => fill(i ? 'war-reason' : 'war-reason-first', { code, name, held, others })).join(''), them: nationName(n) })
+if (list.length === 1) return fill('war-only', { text: `A ${name.toLowerCase()}: ${nationName(n)} ${agree(nationName(n), 'gains', 'gain')} ${held} grievances against you, every other nation that knows you both ${others}.${later}` })
+return fill('war-reasons', { rows: list.map(([code, name, held, others], i) => fill(i ? 'war-reason' : 'war-reason-first', { code, name, held, others })).join(''), them: nationName(n) }) + (later && fill('war-only', { text: later.trim() }))
 }
 export const warPick = () => +($('confirm-more').querySelector('input:checked')?.value ?? 0)
 export const warQuestion = (n) => minorOf(n) ? `Declare war on the city-state ${minorOf(n).name}? ${minorTerms(minorOf(n))}` : `Declare war on ${nationName(n)}${leaderOf(n) ? `, ruled by ${leaderOf(n).name}` : ''}?`
