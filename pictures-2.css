@@ -435,7 +435,7 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .card[data-name="Defence of the Motherland"] { --pic: url(card-bastions.webp); }
 .card[data-name="Collectivisation"] { --pic: url(card-corvee.webp); }
 #tree .node-opens > i.medal b[style*="unit-berserker."], #tree .node-opens > i.medal b[style*="unit-crossbowman."], #tree .node-opens > i.medal b[style*="unit-hoplite."], #tree .node-opens > i.medal b[style*="unit-legionary."], #tree .node-opens > i.medal b[style*="unit-musketman."], #tree .node-opens > i.medal b[style*="unit-swordsman."] { background-size: 150%; background-position: 50% 40%; }
-#new #pick-nation > label::after { content: ""; width: 42px; height: 42px; background: var(--art) 50% 10% / 200% no-repeat, var(--nation); box-shadow: 0 0 0 2px var(--nation), 0 0 0 3.5px var(--brass); }
+#new #pick-nation > label::after { content: ""; width: 42px; height: 42px; background: var(--art) 50% 16% / 200% no-repeat, var(--nation); box-shadow: 0 0 0 2px var(--nation), 0 0 0 3.5px var(--brass); }
 #new #pick-nation > label:has(input[value="-1"])::after { content: "?"; background: var(--nation); }
 #pick-nation > label:has(input[value="6"]) { --nation: #3a4a9f; --letter: "F"; --name: "France"; --art: url(portrait-6.webp); }
 #nations-body article .dot[data-nation="6"], [data-nation="France"] { --art: url(portrait-6.webp); --banner: #3a4a9f; }

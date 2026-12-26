@@ -100,7 +100,7 @@ if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${u.move ?? k
 if (kind.strength) facts.push(['Strength', kind.strength])
 if (kind.ranged) facts.push(['Ranged', `${kind.ranged}, range ${kind.range || kind.volley}`])
 if (kind.class !== 'civil' && u.level) facts.push(['Level', u.level])
-if (u.owner === 0 && ['Builder', 'Military Engineer'].includes(kind.name)) facts.push(['Charges', u.charges])
+if (u.owner === 0 && ['Builder', 'Military Engineer'].includes(kind.name)) facts.push(['Jobs left', u.charges])
 if (u.owner === 0 && u.lent) facts.push(['On loan', u.lent === 1 ? '1 more turn' : `${u.lent} more turns`])
 const table = factLine(facts) + meter(u.health, 100)
 if (u.owner !== 0) return fill('unit-other', { head, nation: u.owner === game.state.nations.length ? 'Raiders belong to no nation and attack anyone they meet.' : nationName(u.owner), table })
@@ -116,7 +116,7 @@ if (site >= 0) {
 const turns = turnsAlong(u, route(u.hex, site))
 orders.push(fill('order-on', { verb: 'goto', sign: 'goto', b: site, label: `Go to a tile to build, ${turns ? inTurns(turns) : 'this turn'}` }))
 }
-for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair (no charge)' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
+for (const i of u.improve ?? []) orders.push(fill('order-on', { verb: 'improve', sign: `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, b: i, label: `${game.state.burnt?.includes(u.hex) ? 'Repair (free)' : 'Build'} ${game.rules.improvements[i].name.toLowerCase()} ${yields(game.rules.improvements[i].yield)}` }))
 for (const [i, why] of u.wants ?? []) orders.push(fill('order-lack', { verb: i < 0 ? 'pave' : 'improve', sign: i < 0 ? 'improve-railroad' : `improve-${game.rules.improvements[i].name.toLowerCase().replace(/ /g, '-')}`, label: i < 0 ? 'Lay a railroad' : `Build ${game.rules.improvements[i].name.toLowerCase()}`, why }))
 for (const [hex, kind] of u.pave ?? []) {
 const { X, Z } = game.world, side = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'][(Math.round(Math.atan2(Z[hex] - Z[u.hex], X[hex] - X[u.hex]) / Math.PI * 3) + 6) % 6]
@@ -248,7 +248,7 @@ if (b.defence) parts.push(`+${b.defence} city defence, the city can strike`)
 if (b.air) parts.push(`room for ${b.air}${b.after ? ' more' : ''} aircraft`)
 if (b.level) parts.push(`new units start at level ${b.level}`)
 if (b.waterFood) parts.push(`+${b.waterFood} food on water tiles`)
-if (b.builderCharges) parts.push(`builders work ${b.builderCharges} more tile`)
+if (b.builderCharges) parts.push(`builders have ${b.builderCharges} more job${b.builderCharges === 1 ? '' : 's'}`)
 if (b.growth) parts.push(`cities grow ${b.growth}% faster`)
 if (b.homeDefence) parts.push(`+${b.homeDefence} defence in your land`)
 if (b.tiles) parts.push(`${b.tileYield.map((v, i) => v && `+${v} ${yieldNames[i]}`).filter(Boolean).join(' and ')} on every ${b.tiles.replace('|', ' and ')} tile ${b.empire ? 'your cities work' : 'this city works'}`)

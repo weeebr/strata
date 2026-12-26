@@ -23,7 +23,7 @@ b.defence && `+${b.defence} city defence, the city can shoot`,
 b.air && `room for ${b.air}${b.after ? ' more' : ''} aircraft`,
 b.level && `new soldiers start at level ${b.level}`,
 b.waterFood && `+${b.waterFood} food on worked water`,
-b.builderCharges && `builders work ${b.builderCharges} more tile`,
+b.builderCharges && `builders have ${b.builderCharges} more job${b.builderCharges === 1 ? '' : 's'}`,
 b.growth && `cities grow ${b.growth}% faster`,
 b.homeDefence && `+${b.homeDefence} defence in your land`,
 b.promote && 'your soldiers gain a level when it is finished',
@@ -46,7 +46,7 @@ scout: 'Sees far. Walks past enemy soldiers.',
 melee: 'Front line: takes ground and cities.',
 spear: `+${spearEdge} strength against mounted.`,
 mounted: 'Fast, slips past enemies, can move on after attacking.',
-ranged: `Shoots ${u.range} ${u.range === 1 ? 'tile' : 'tiles'}, takes no return damage. Weaker against cities; walls halve the damage.`,
+ranged: `Shoots ${u.range} ${u.range === 1 ? 'tile' : 'tiles'}, takes no return damage. Woods and hills block the shot. Weaker against cities; walls halve the damage.`,
 siege: 'City breaker: full damage to walls, weak against units.',
 air: 'Flies from your city: strikes within its range or moves to another city with room. Anti-air and patrolling fighters answer.',
 })[u.class]
@@ -262,10 +262,10 @@ if (!c?.from) return null
 return { title: `${['Food', 'Production', 'Gold', 'Science', 'Culture'][k]} ${c.yield[k]} a turn`, lines: sourceLines(c, k).map((text) => line(text)), more: [] }
 }
 
-const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one charge of the Builder.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one charge.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one charge.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
+const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one of the Builder\'s jobs.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one job.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one job.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
 const order = (el) => {
 const { verb = 'disband', why } = el.dataset
-const does = { found: 'A new city on this tile. Uses the Settler.', fortify: 'Digs in and defends better until given a new order.', skip: 'Does nothing this turn.', explore: 'Walks into unknown land by itself.', disband: 'The unit is gone for good.', clear: 'The city gets the food or production at once. Uses one charge of the Builder.', harvest: 'The city gets it at once. The resource is gone for good. Uses one charge.', plant: 'New woods on open flat or hill land. Uses one charge.', link: 'Soldier and civilian move as one: ordering either moves both. Press again to part them.', halt: 'The unit stays where it is and waits for orders.' }[verb]
+const does = { found: 'A new city on this tile. Uses the Settler.', fortify: 'Digs in and defends better until given a new order.', skip: 'Does nothing this turn.', explore: 'Walks into unknown land by itself.', disband: 'The unit is gone for good.', clear: 'The city gets the food or production at once. Uses one of the Builder\'s jobs.', harvest: 'The city gets it at once. The resource is gone for good. Uses one job.', plant: 'New woods on open flat or hill land. Uses one job.', link: 'Soldier and civilian move as one: ordering either moves both. Press again to part them.', halt: 'The unit stays where it is and waits for orders.' }[verb]
 const key = { found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'E', upgrade: 'U' }[verb]
 return { title: el.querySelector('span').innerHTML, lines: [why ? bad(why) : does ? line(does) : '', key ? line(`Key: ${key}`) : ''], more: [] }
 }

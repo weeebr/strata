@@ -16,7 +16,7 @@ if (!game.sim) askAhead(state)
 if (game.sim || before?.run !== state.run || state.ending) return state.ending && game.moment?.id === 20 || clearMoments()
 if (state.turn > before.turn) newsForWaiting()
 if (state.gold + state.income < 0 && before.gold + before.income >= 0) {
-game.news.push([0, -1, 0, 'Your treasury runs dry. Once you owe 10 gold, a soldier outside your cities leaves for every 10 gold.'])
+game.news.push([0, -1, 0, 'Your treasury runs dry. Each turn you cannot pay, a soldier outside your cities leaves.'])
 drawNews()
 }
 const era = (s) => Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era))

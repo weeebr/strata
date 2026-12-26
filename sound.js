@@ -112,6 +112,8 @@ send.gain.value = room
 end.connect(send).connect(mix.moments.wet)
 }
 return { source, volume, start: (at = ctx.currentTime) => {
+if (!name.startsWith('step:') && recent[`shot ${name}`]?.some((was) => Math.abs(was - at) < .15)) volume.gain.value = 0
+else recent[`shot ${name}`] = [...recent[`shot ${name}`]?.filter((was) => was > at - 2) ?? [], at]
 sounding.push(at + buffer.duration)
 source.start(at)
 } }
@@ -434,7 +436,7 @@ const length = brief && !closing ? 2 * beat + .6 : entry.length
 const past = recent[name] = (recent[name] ?? []).filter((s) => s > now - 2)
 const big = length > 2
 const after = ['unit lost', 'victory near', 'hurt'].includes(name) ? marks.blowAt + .35 : ['camp', 'village', 'city lost', 'city taken', 'capital lost'].includes(name) ? marks.landAt : 0
-let t = Math.max(now, after, past.length ? past.at(-1) + (big ? length * .8 : Math.max(.13, length * .6)) : now)
+let t = Math.max(now, after, past.length ? past.at(-1) + (big ? length * .8 : Math.max(.15, length * .6)) : now)
 if (big && !closing) t = Math.max(t, bigAt)
 if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : 3.5 : .7) || past.length > 4 || ending && big)) return
 past.push(t)
