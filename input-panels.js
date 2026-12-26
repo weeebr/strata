@@ -27,6 +27,13 @@ node.offsetTop > $("tree").scrollTop + $("tree").clientHeight / 2,
 next?.scrollIntoView({ block: "center" });
 });
 setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees()), 2500);
+const warmFaces = ([[style, family], ...rest]) => {
+const pen = document.createElement("canvas").getContext("2d");
+pen.font = `${style} 16px ${getComputedStyle(document.documentElement).getPropertyValue(family)}`;
+pen.measureText("Aa 1 \u2192 \u2605");
+if (rest.length) (window.requestIdleCallback ?? setTimeout)(() => warmFaces(rest), { timeout: 500 });
+};
+setTimeout(() => warmFaces(["400", "700", "italic 400", "italic 700"].flatMap((style) => [[style, "--sans"], [style, "--serif"]]).concat([["600", "--sans"]])), 800);
 setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => {
 for (const sheet of [$("research"), $("government")]) {
 if (sheet.open) continue;

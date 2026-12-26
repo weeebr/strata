@@ -11,7 +11,7 @@ return taken
 }
 export const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Information', 'Future']
 export const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
-export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, delegate: 49, ask: 47, patrol: 48, paradrop: 50, levy: 51, retire: 52, airlift: 53 }
+export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, delegate: 49, ask: 47, patrol: 48, paradrop: 50, levy: 51, retire: 52, airlift: 53, appoint: 54, promote: 55, assign: 56, recruit: 57, pass: 58, patron: 59, use: 60 }
 export const water = [0, 1, 2, 8]
 export const spacing = 40
 export const noUnlocks = 'Leads to later technologies'

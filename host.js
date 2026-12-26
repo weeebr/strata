@@ -10,6 +10,7 @@ const countOf = (run) => run.commands?.length ?? run.count ?? 0
 const lastOf = (run) => run.commands?.at(-1) ?? run.last ?? null
 const revOf = (run) => `${countOf(run)}.${countOf(run) ? lastOf(run).split(' ').at(-3) : run.setup.start}`
 const turnOf = (command) => +command.split(' ').at(-4)
+const labelOf = (text) => String(text ?? '').replace(/[<>&"'\\{}]/g, '').trim().slice(0, 40)
 const clamp = (value, low, high) => Math.min(Math.max(Math.trunc(value), low), high)
 
 class Unstartable extends Error {}
@@ -90,7 +91,7 @@ await written('put', 'files', 'last', run.id)
 const previous = current
 current = run
 if (previous && previous.id !== run.id && !previous.commands.length && !previous.setup.two) await drop(previous)
-const others = (await runs()).filter((other) => other.id !== run.id)
+const others = (await runs()).filter((other) => other.id !== run.id && !other.setup.label)
 const reached = (other) => countOf(other) ? turnOf(lastOf(other)) : 1
 for (const other of others.slice(20).reverse().sort((a, b) => reached(a) - reached(b)).slice(0, Math.max(others.length - (kept - 1), 0))) {
 await drop(other)
@@ -116,7 +117,7 @@ return opening
 const randomSeed = () => 1 + Math.floor(Math.random() * 99999)
 
 const resumeLast = async (alone) => {
-const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !(alone && setup.two))
+const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !setup.label && !(alone && setup.two))
 const run = await hydrate(saved.find((entry) => entry.id === last) ?? saved[0])
 if (run) {
 await replay(run)
@@ -249,6 +250,13 @@ if (current) await written('put', 'files', 'quick', { run: current.id, count: cu
 return { saved: !!current }
 }
 
+const nameSave = async (body) => {
+const label = labelOf(body.label)
+if (!label || !current || current.setup.two) throw new RangeError('This game cannot be saved under a name.')
+await save({ id: await freeId(), setup: { ...current.setup, label }, commands: [...current.commands] })
+return { saved: label }
+}
+
 const resume = async (body) => {
 const mark = body.quick && await store.get('files', 'quick')
 if (body.quick && !mark) throw new RangeError('There is no quick save yet. F5 makes one.')
@@ -261,6 +269,8 @@ const count = turn === 1 ? 0 : source.commands.findIndex((command) => turnOf(com
 source = { id: await freeId(), setup: { ...source.setup, from: { run: source.id, turn } }, commands: source.commands.slice(0, count) }
 } else if (mark && (current?.id !== source.id || mark.count !== source.commands.length)) {
 source = { id: await freeId(), setup: { ...source.setup, from: { run: source.id, turn: mark.count ? turnOf(source.commands[mark.count - 1]) : 1 } }, commands: source.commands.slice(0, mark.count) }
+} else if (source.setup.label) {
+source = { id: await freeId(), setup: { ...source.setup, label: undefined, from: { run: source.id, turn: source.commands.length ? turnOf(source.commands.at(-1)) : 1 } }, commands: source.commands }
 } else if (current?.id === source.id) return look()
 if (source.setup.two) source.setup = { ...source.setup, left: false, two: { ...source.setup.two, gone: true } }
 await replay(source)
@@ -283,10 +293,11 @@ const taken = ({ setup, commands }) => commands.findLast((command) => /^@[01] (a
 
 const list = async () => {
 const rows = []
+let games = 0
 for (const run of await runs()) {
-if (!lastOf(run) && run.setup.idle || run.setup.two && !taken(await hydrate(run))) continue
+if (!run.setup.label && (games === 10 || !lastOf(run) && run.setup.idle) || run.setup.two && !taken(await hydrate(run))) continue
+if (!run.setup.label) games++
 rows.push(run)
-if (rows.length === 10) break
 }
 return rows.map((run) => {
 const { id, setup, used } = run
@@ -296,7 +307,7 @@ const result = ending ? `${+words.at(-1) ? 'lost' : 'won'} ${endings[ending]}` :
 const at = new Date(used), two = (value) => String(value).padStart(2, '0')
 const turn = words ? +words.at(-4) : 1
 const text = `Turn ${turn}${setup.options & 8 ? '' : ` of ${setup.turns}`} on ${table.worlds[setup.world].name}, ${setup.rivals} ${setup.rivals === 1 ? 'rival' : 'rivals'}, ${['Easy', 'Hard'][Math.min(setup.level, 1)]}, map ${setup.seed}. ${result[0].toUpperCase()}${result.slice(1)}, last played ${at.getDate()} ${at.toLocaleDateString('en-GB', { month: 'short' })}, ${two(at.getHours())}:${two(at.getMinutes())}.${setup.from ? ` Continued from turn ${setup.from.turn}.` : ''}`
-return { run: id, two: false, nation: setup.two?.seat ? table.nations[setup.guest].name : setup.name, level: setup.level, turn, seed: setup.seed, world: setup.world, rivals: setup.rivals, speed: setup.speed, text, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
+return { run: id, label: setup.label, two: false, nation: setup.two?.seat ? table.nations[setup.guest].name : setup.name, level: setup.level, turn, seed: setup.seed, world: setup.world, rivals: setup.rivals, speed: setup.speed, text, result, date: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`, from: setup.from, current: current?.id === id }
 })
 }
 
@@ -321,14 +332,14 @@ if (data?.strata !== format || !Array.isArray(data.runs) || Object.keys(data).le
 const found = []
 for (const { id, setup, commands, used, state, marks = [] } of data.runs) {
 if (!compatible(setup)) throw new Unstartable('This file is from another version of the game and cannot be opened here.')
-const { seed, nation, world, rivals, level, speed, options, turns, start, from, guest, seat, two, picks } = setup
+const { seed, nation, world, rivals, level, speed, options, turns, start, from, guest, seat, two, picks, label } = setup
 if (![seed, nation, world, rivals, level, speed, options, turns].every(Number.isInteger) || speed < 0 || speed > 4 || seed < 1 || seed > 2147483647 ||
 !table.nations[nation] || !table.worlds[world] || picks !== undefined && !(Array.isArray(picks) && picks.length <= 16 && picks.every(Number.isInteger)) || rivals < 0 || rivals > 100 || ![0, 1].includes(level) ||
 !Array.isArray(commands) || !commands.length || !commands.every((line) => typeof line === 'string' && order.test(line)) ||
 !/^\d+$/.test(id) || !Number.isFinite(used) ||
 !Array.isArray(marks) || !state && marks.length ||
 ![...state ? [state] : [], ...marks].every((row) => Number.isInteger(row?.count) && row.count >= 1 && row.count <= commands.length && typeof row.data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(row.data))) throw new RangeError('Invalid save.')
-const clean = { format, seed, nation, world, rivals, level, speed, options, turns, name: table.nations[nation].name, start, rules: digest, program, ...picks && { picks } }
+const clean = { format, seed, nation, world, rivals, level, speed, options, turns, name: table.nations[nation].name, start, rules: digest, program, ...picks && { picks }, ...labelOf(label) && { label: labelOf(label) } }
 if (two) {
 if (![0, 1].includes(seat) || !Number.isInteger(guest) || !table.nations[guest]) throw new RangeError('Invalid seats.')
 Object.assign(clean, { guest, seat, two: { seat, nations: [nation, guest], gone: true } })
@@ -393,6 +404,7 @@ const routes = {
 '/play': play,
 '/resume': resume,
 '/quicksave': quicksave,
+'/name': nameSave,
 '/export': pack,
 '/import': unpack,
 }

@@ -1,5 +1,6 @@
 import { connected, neededFor } from './pins.js'
 import { $, fill, game, icon, inTurns, itemName, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, townName, turnsFor, yieldNames, yields } from './page.js'
+import { governorSheet } from './governors.js'
 import { routeOffers, routeSort } from './routes.js'
 import { spendRows } from './spend.js'
 import standIns from './pictures.js'
@@ -12,7 +13,7 @@ $('empire').showModal()
 export const drawEmpire = () => {
 const tab = game.empire ?? 'gold'
 $('empire-tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.b === tab)))
-paint($('empire-body'), { cities, gold, resources, relations }[tab]())
+paint($('empire-body'), { cities, gold, resources, relations, governors: governorSheet }[tab]())
 }
 
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-')

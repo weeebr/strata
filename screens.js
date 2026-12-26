@@ -365,7 +365,7 @@ $('saves').showModal()
 try {
 const runs = await request('/runs')
 paint($('saves-body'), !runs.length ? fill('saves-empty') : runs.map((r) => fill('save', { world: localStorage['shot:' + r.run] ? fill('save-map', { src: localStorage['shot:' + r.run] }) : fill('save-land', { world: r.world }), nation: fill('nation', { colour: css(fixedColours[r.nation] ?? raiderColour) }), name: r.nation, turn: r.turn,
-about: `${{ 1: 'Duel', 2: 'Compact', 3: 'Tiny', 5: 'Small', 7: 'Standard', 9: 'Large', 11: 'Huge' }[r.rivals]} map, ${['Online', 'Quick', 'Standard', 'Epic', 'Marathon'][r.speed]} speed. ${r.result[0].toUpperCase() + r.result.slice(1)}, ${new Date(r.date.replace(' ', 'T')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${r.date.slice(11)}${r.from ? `, continued from turn ${r.from.turn}` : ''}`,
+about: `${r.label ? `“${r.label}”. ` : ''}${{ 1: 'Duel', 2: 'Compact', 3: 'Tiny', 5: 'Small', 7: 'Standard', 9: 'Large', 11: 'Huge' }[r.rivals]} map, ${['Online', 'Quick', 'Standard', 'Epic', 'Marathon'][r.speed]} speed. ${r.result[0].toUpperCase() + r.result.slice(1)}, ${new Date(r.date.replace(' ', 'T')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${r.date.slice(11)}${r.from ? `, continued from turn ${r.from.turn}` : ''}`,
 resume: r.current ? fill('save-current') : fill('save-resume', { run: r.run }), rewind: r.turn > 1 ? fill('save-rewind', { turn: r.turn, before: r.turn - 1, run: r.run }) : '' })).join(''))
 } catch (error) {
 paint($('saves-body'), fill('saves-error', { text: error.message }))

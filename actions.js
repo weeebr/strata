@@ -1,4 +1,5 @@
 import { endActions } from './story.js'
+import { drawGreat } from './great.js'
 import { answered, replies } from './replies.js'
 import { backPedia, followPedia, openPedia, pickKind, pickPedia } from './pedia.js'
 import { float, draw, drawMarks, drawSide, place } from './hud.js'
@@ -133,6 +134,10 @@ game.gift = game.state.table.terms.every(([side, kind]) => !side && kind < 4)
 say([verbs.deal, 0, 0]).then(() => game.state.table?.reply === 1 && answered(game.state.table.nation, game.gift ? 'thanks' : 'accepted'))
 },
 ...replies,
+great: () => { $('menu').hidePopover(); drawGreat(); $('great').showModal() },
+greatrecruit: ({ b }) => say([verbs.recruit, +b, 0]),
+greatpass: ({ b }) => say([verbs.pass, +b, 0]),
+greatbuy: ({ b }) => say([verbs.patron, +b, 0]),
 sends: () => {
 const key = `${selectedCity().id}:${game.state.turn}`
 game.sending = game.sending === key ? '' : key
@@ -237,6 +242,10 @@ next.run()
 },
 repeat: ({ b }) => say([verbs.route, selectedCity().id, +b]),
 envoy: ({ b }) => say([verbs.envoy, +b, 0]),
+governor: ({ b }) => {
+const [verb, a, c] = b.split(':')
+return say([verbs[verb], +a, +c])
+},
 levy: ({ b }) => say([verbs.levy, +b, 0]),
 delegate: async ({ b }, button) => {
 answered(+b, 'thanks')
@@ -260,10 +269,7 @@ if (!one) return
 choose(b[0] === 'c' ? { kind: 'city', id: one.id } : { kind: 'unit', id: one.id, type: one.type, owner: 0 }, one.hex)
 game.world.focus(one.hex)
 },
-log: () => {
-$('menu').hidePopover()
-openLog()
-},
+log: () => { $('menu').hidePopover(); openLog() },
 place: ({ b }, button) => {
 for (const open of document.querySelectorAll('dialog[open]')) open.close()
 game.world.focus(+b)

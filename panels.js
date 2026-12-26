@@ -117,6 +117,10 @@ const verb = Object.keys(verbs).find((key) => verbs[key] === done), name = what 
 const gain = [food && `+${food} food`, production && `+${production} production`].filter(Boolean).join(', ')
 orders.push(fill('order-on', { verb, sign: verb, b: name, label: name === 'fallout' ? 'Clean up fallout' : verb === 'plant' ? 'Plant woods' : `${verb === 'clear' ? 'Clear' : 'Harvest'} ${name} (${gain})` }))
 }
+if (u.person >= 0) {
+const person = game.rules.persons[u.person], label = `${person.name}: ${person.text}`
+orders.push(u.noUse ? fill('order-lack', { verb: 'use', sign: 'labour', label, why: u.noUse }) : fill('order-on', { verb: 'use', sign: 'labour', b: 0, label }))
+}
 if (u.pillage) orders.push(fill('order-on', { verb: 'pillage', sign: 'pillage', b: 0, label: 'Pillage' }))
 if (u.labour) orders.push(fill('order-on', { verb: 'labour', sign: 'labour', b: 0, label: `Work in the city: +${u.labour} production` }))
 for (const [verb, what, have] of [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]]) if (u[verb]?.length) orders.push(fill('order-on', { verb: 'aim', sign: verb, b: verb, label: `Drop ${what} (${game.state.devices[have]} ready)` }))
@@ -300,7 +304,8 @@ const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) 
 const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? sourceTable(c) : '')
 const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
 const reach = c.nextTile > 0 ? fill('small', { text: `The border takes new land in ${inTurns(c.nextTile)}.` }) : ''
-const about = `${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
+const seated = game.state.council?.seats.findIndex((x) => x.city === c.id) ?? -1
+const about = `${seated < 0 ? '' : fill('small', { text: `${game.rules.governors[seated].name}, ${game.rules.governors[seated].title}: ${game.state.council.seats[seated].left ? `arrives in ${inTurns(game.state.council.seats[seated].left)}` : 'in office'}` })}${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
 const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => itemName(100 + b)).join(', ')}` }) : ''
 const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '', ownCities().length > 1 ? fill('city-steps') : '', game.state.ending ? c.name : fill(game.renaming === `c${c.id}` ? 'rename-field' : 'rename-name', { key: `c${c.id}`, name: c.name }))
 $('side').style.setProperty('--era-pic', `url(bg-era-${Math.min(5, Math.max(0, ...game.state.techs.map((t) => game.rules.techs[t].era)))}.webp)`)

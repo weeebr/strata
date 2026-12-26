@@ -1,3 +1,4 @@
+import { drawGreat } from './great.js'
 import { drawEmpire, itemArt } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
@@ -39,6 +40,7 @@ if ($('research').open) drawResearch()
 if ($('government').open) drawGovernment()
 if ($('nations').open) drawNations()
 if ($('empire').open) drawEmpire()
+if ($('great').open) drawGreat()
 if ($('leader').open) drawLeader()
 if ($('deal').open) drawDeal()
 drawWaits()

@@ -65,6 +65,7 @@ export const culture = () => game.rules.civics && game.state.civics
 export const fits = (kind, card) => kind === 2 || game.rules.cards[card].kind === (kind ? 'economic' : 'military')
 export const openGovernment = (governing) => {
 game.passed.add(`government:${game.state.turn}`)
+$('government').returnValue = ''
 game.governing = !!governing
 game.draft = undefined
 game.cardKind = ''
@@ -128,7 +129,7 @@ const seen = draft[game.slot] >= 0 ? r.cards[draft[game.slot]] : null
 const said = seen ? fill('laidsay', { name: seen.name, text: seen.text }) : ''
 if (first) return paint($('government-body'), fill('first-government', { gov: first.name, text: first.text, signs: signs(first), civic: first.civic,
 cards: r.cards.map((x, i) => x.civic === first.civic ? card(i, { pressed: 'false', mood: '', off: true }) : '').join('') }))
-paint($('government-body'), game.governing ? fill('ladder', { tiers, back: (locked ? unlock : '') + fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: c.slots.map(([slot]) => fill('sign', { kind: ['m', 'e', 'w'][slot], icon: slotSigns[slot] })).join(''), change, rows, said, sum, unlock, off: String(draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
+paint($('government-body'), game.governing ? fill('ladder', { tiers, back: (locked ? unlock : '') + fill('govern', { text: 'Back to cards' }) }) : fill('council', { gov: held?.name ?? '', text: held?.text ?? '', signs: c.slots.map(([slot]) => fill('sign', { kind: ['m', 'e', 'w'][slot], icon: slotSigns[slot] })).join(''), change, rows, said, sum, unlock, off: String(!(c.free && now.includes(-1)) && draft.every((card, i) => card === now[i])), kinds, hand: hand || fill('small', { text: 'No card yet.' }) }))
 const confirm = $('government-body').querySelector('[data-act=seat]')
 if (confirm) confirm.disabled = confirm.dataset.off === 'true'
 }

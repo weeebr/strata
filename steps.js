@@ -1,5 +1,7 @@
 import { draw, drawPick } from './hud.js'
 import { say } from './link.js'
+import { openEmpire } from './empire.js'
+import { governorWaits } from './governors.js'
 import { dedicationDue, showMoment } from './moments.js'
 import { $, game, idle, ownCities, ownUnits, selectedCity, selectedUnit, verbs } from './page.js'
 import { afloat } from './sea.js'
@@ -85,6 +87,12 @@ const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.f
 if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, hex: court.hex, run: () => {
 game.passed.add(`envoy:${s.turn}`)
 choose({ kind: 'tile', hex: court.hex }, court.found ? court.hex : -1)
+} }
+if (governorWaits() && !game.passed.has(`governor:${s.turn}`)) return { label: 'Appoint governor', run: () => {
+game.passed.add(`governor:${s.turn}`)
+game.empire = 'governors'
+openEmpire()
+drawMain()
 } }
 if (civic) return civic
 return { label: 'End turn', run: () => say([verbs.end, 0, 0]) }

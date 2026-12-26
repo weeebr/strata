@@ -105,6 +105,7 @@ probe.innerHTML = [12, 14, 16, 18, 22, 28].flatMap((size) => ["var(--serif)", "v
 document.body.append(probe);
 probe.offsetWidth;
 probe.remove();
+await Promise.race([gesture, new Promise((done) => setTimeout(done, 4000))]);
 const made = (await import("./sound.js")).createSound();
 if (localStorage.audio !== "off") made.prepare();
 await gesture;

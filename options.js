@@ -4,7 +4,9 @@ import { request } from './link.js'
 import { $, game, sound } from './page.js'
 import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
-import { drawSwitches, load } from './screens.js'
+import { drawSwitches, load, openSaves } from './screens.js'
+
+$('keep').insertAdjacentHTML('afterbegin', '<div class="actions" id="named"><input maxlength="40" placeholder="Name this save" aria-label="Name of the save"><button data-act="namesave">Save game</button></div>')
 
 const draw = () => {
 $('pins-mode').textContent = `Resource icons: ${pinned() ? 'On' : 'Off'}`
@@ -24,6 +26,13 @@ sound.play('select')
 place()
 if ($('lenses').matches(':popover-open')) $('lenses').hidePopover()
 draw()
+},
+namesave: async () => {
+const field = $('named').querySelector('input')
+await request('/name', { label: field.value.trim() || `${$('crest').textContent}, turn ${game.state.turn}` })
+field.value = ''
+sound.play('select')
+await openSaves()
 },
 quick: () => {
 localStorage.quick = localStorage.quick === '1' ? '0' : '1'

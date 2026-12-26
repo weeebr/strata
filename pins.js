@@ -25,12 +25,12 @@ return `${r.name}: ${r.kind} resource${gives && `, ${gives}`}. ${link}.${use}`
 }
 
 const kinds = {
-bonus: ['#6e9b3a', (pen, r) => pen.arc(0, 0, r, 0, Math.PI * 2)],
-luxury: ['#d8a21e', (pen, r) => {
+bonus: ['#4f8a74', (pen, r) => pen.arc(0, 0, r, 0, Math.PI * 2)],
+luxury: ['#b8913f', (pen, r) => {
 for (let k = 0; k < 6; k++) pen.lineTo(Math.sin(k * Math.PI / 3) * r * 1.12, -Math.cos(k * Math.PI / 3) * r * 1.12)
 pen.closePath()
 }],
-strategic: ['#a8433a', (pen, r) => pen.roundRect(-r * .94, -r * .94, r * 1.88, r * 1.88, r * .28)],
+strategic: ['#83302a', (pen, r) => pen.roundRect(-r * .94, -r * .94, r * 1.88, r * 1.88, r * .28)],
 }
 
 export const drawPin = (pen, x, y, radius, t) => {
@@ -42,7 +42,7 @@ picture = Object.assign(new Image(), { src: `r-${slug}.webp`, onload: () => plac
 pictures.set(slug, picture)
 }
 if (!picture.complete || !picture.naturalWidth) return
-const rim = Math.max(2, radius * .22), half = Math.ceil((radius + rim) * 1.2)
+const rim = Math.max(1.5, radius * .13), half = Math.ceil((radius + rim) * 1.2)
 let sprite = sprites.get(key)
 if (!sprite) {
 const [colour, outline] = kinds[kind]
@@ -52,26 +52,27 @@ ink.scale(ratio, ratio)
 ink.translate(half, half)
 ink.beginPath()
 ink.moveTo(-radius * .4, radius * .8)
-ink.lineTo(0, radius + rim * 2.6)
+ink.lineTo(0, radius + rim * 4)
 ink.lineTo(radius * .4, radius * .8)
 ink.closePath()
 ink.fillStyle = colour
 ink.fill()
+const bevel = ink.createLinearGradient(-radius, -radius, radius, radius)
+bevel.addColorStop(0, '#d9ceb0')
+bevel.addColorStop(.35, colour)
+bevel.addColorStop(1, '#1c130d')
+ink.fillStyle = bevel
 ink.beginPath()
 outline(ink, radius + rim)
 ink.shadowColor = '#000000a0'
 ink.shadowBlur = 4
 ink.fill()
 ink.shadowBlur = 0
-ink.lineWidth = 1
-ink.strokeStyle = '#ffffffa6'
-ink.stroke()
 ink.beginPath()
 outline(ink, radius)
-ink.fillStyle = '#f3ead2'
-ink.fill()
 ink.clip()
-ink.drawImage(picture, -radius, -radius, radius * 2, radius * 2)
+const wide = kind === 'luxury' ? radius * 2.24 : radius * 2
+ink.drawImage(picture, -wide / 2, -wide / 2, wide, wide)
 sprites.set(key, sprite)
 }
 if (dim) pen.globalAlpha = .55

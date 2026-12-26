@@ -143,7 +143,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 <button data-act="saves">Saved games</button><button id="retire-menu" data-act="retire" hidden>Retire</button>
 <hr />
 <button data-act="pedia">Encyclopedia</button>
-<button data-act="roll">Cities and units</button>
+<button data-act="roll">Cities and units</button><button data-act="great">Great people</button>
 <button data-act="log">News</button>
 <hr />
 <button popovertarget="lenses">Map lenses</button>
@@ -317,6 +317,7 @@ them.
 <button data-act="empiretab" data-b="gold">Gold</button>
 <button data-act="empiretab" data-b="resources">Resources</button>
 <button data-act="empiretab" data-b="relations">Relations</button>
+<button data-act="empiretab" data-b="governors">Governors</button>
 </div>
 <button class="quiet square" data-act="dismiss" aria-label="Close">
 <svg class="icon"><use href="#i-close" /></svg>
@@ -351,7 +352,7 @@ them.
 <input id="import-file" type="file" accept=".json" hidden />
 </div>
 <div id="saves-body"></div>
-</dialog>
+</dialog><dialog id="great" closedby="any" aria-labelledby="great-title"><header><h1 id="great-title">Great people</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="great-body"></div></dialog>
 <dialog id="log">
 <header>
 <h1>News</h1>

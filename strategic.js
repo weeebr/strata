@@ -275,7 +275,7 @@ image.src = `r-${slug}.webp`
 pictures.set(slug, image)
 }
 const image = pictures.get(slug)
-dot(pen, x, y, radius + 2, '#f3ead2')
+dot(pen, x, y, radius + 2, '#c9a45c')
 if (image.complete && image.naturalWidth) {
 pen.save()
 pen.beginPath()

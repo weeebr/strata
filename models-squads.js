@@ -15,6 +15,7 @@ export const squads = {
 Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['timberCart', -.08, -.08, 1.15]],
 Medic: [['ambulance', 0, 0, 1.35]], 'Supply Convoy': [['supplyTruck', .08, .13, 1.15], ['supplyTruck', -.12, -.15, 1.15]], 'Anti-Air Gun': [['aaGun', .04, .08, 1.45], ['infantry', -.16, -.12, 1.5]], 'Mobile SAM': [['samTruck', 0, 0, 1.4]],
 'Observation Balloon': [['balloon', 0, 0, 1.75], ['crew', -.2, .18, 1.45]], Drone: [['drone', .04, 0, 1.55], ['infantry', -.18, .14, 1.45]],
+'Great General': [['horseman', .05, 0, 1.5], ['crew', -.18, .15, 1.45]], 'Great Engineer': [['mason', .04, 0, 2]], 'Great Merchant': [['barrow', .12, -.1, 1.7], ['pilgrim', -.08, .1, 1.9]], 'Great Scientist': [['pilgrim', 0, 0, 2.05]], 'Great Writer': [['pilgrim', 0, 0, 2.05]], 'Great Artist': [['pilgrim', 0, 0, 2.05]], 'Great Musician': [['pilgrim', 0, 0, 2.05]],
 Settler: [['wagon', -.06, 0, 1.2], ['pilgrim', .18, .24, 1.85], ['pilgrim', -.16, -.24, 1.85]],
 Builder: [['barrow', .16, -.1, 1.7], ['mason', .08, .12, 1.9], ['mason', -.08, -.13, 1.9]],
 Scout: [['ranger', -.02, .04, 1.95], ['hound', .18, -.11, 1.6]],

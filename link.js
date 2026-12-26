@@ -110,7 +110,7 @@ game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
 game.motion?.then(place)
 for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
 const fresh = state.news.filter(([kind, , , text, cue], i) => kind !== 14 && (kind !== 11 && cue !== 'nuke' || state.news.findIndex((o) => o[3] === text) === i)).map(([kind, hex, value, text, cue]) => [kind, hex, value, /[.!?\u201d)]$/.test(text) ? text : `${text}.`, cue])
-if (!game.sim) for (const entry of fresh) entry[3] = entry[3].replace(/^.+ is yours\. (?=Cards and government)/, '')
+if (!game.sim) for (const entry of fresh) entry[3] = entry[3].replace(/^.+ is yours\. Cards and government are free to change this turn\. ?/, '')
 const unmet = 'An unknown nation finished ', far = fresh.filter(([, , , text]) => text.startsWith(unmet))
 if (far.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !far.includes(entry)), [far[0][0], far[0][1], far[0][2], `${unmet}${far.map(([, , , text]) => text.slice(unmet.length).split(/\.| before /)[0]).join(', ')}.`])
 if (state.turn === 1 && state.ambitions?.length && ![...fresh, ...game.news].some(([kind]) => kind === 17)) fresh.push([17, -2, 0, `Three great deeds in this world, ${state.ambitions[0].points} points each to the first nation: ${state.ambitions.map((a) => `${a.name} (${a.text})`).join(', ')}.`])
@@ -123,13 +123,13 @@ game.told.add(u.type)
 const { name, upgrade } = game.rules.units[u.type], mine = game.rules.nations[state.nations[0].type].name
 fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.find((x) => x.nation === mine && x.replaces === upgrade)?.name ?? upgrade} for ${u.upgrade} gold.`])
 }
-game.news.push(...fresh.filter(([kind, hex, , text]) => game.sim || (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
+game.news.push(...fresh.filter(([kind, hex, , text]) => game.sim || text && (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
 const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
 if (struck) {
 game.world.focus(struck[1])
 game.struck = true
 }
-const lines = fresh.map((entry) => [state.turn, entry[1], entry[3], bad(entry), entry[0]]).filter(([turn, , text]) => before?.run === state.run || !game.log.some(([t, , s]) => t === turn && s === text))
+const lines = fresh.filter(([, , , text]) => text).map((entry) => [state.turn, entry[1], entry[3], bad(entry), entry[0]]).filter(([turn, , text]) => before?.run === state.run || !game.log.some(([t, , s]) => t === turn && s === text))
 if (lines.length) {
 game.log = [...game.log, ...lines].slice(-400)
 if (!game.sim) keep(state.run, game.log)
