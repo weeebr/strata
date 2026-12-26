@@ -28,6 +28,10 @@ for (const y of [.62, 1.2, 2.08]) m.paint(0x17100c, 'leather').box([0, y, y > 2 
 for (const x of [-.3, 0, .3]) for (const z of [-.3, .3]) m.paint(0x8a6238, 'wood').box([x, 2.64, z], .14, .2, .14, .01)
 m.paint(0xffffff, 'owner').sheet((u, v) => [lerp(-.2, .2, u), 2.45 - v * .5, .37 + .015 * Math.sin(u * 6)], 6, 8)
 beam(m, [.05, 2.6, 0], [.05, 3.2, 0], .025)
+m.paint(0x4a331f, 'wood'); for (let y = .7; y < 1.8; y += .22) m.box([0, y, 0], .84, .025, .84, .004)
+for (const x of [-.3, -.02]) for (const s of [1, -1]) m.paint(0x8c7458, 'leather').sheet((u, v) => [s * (.425 + .012 * Math.sin(v * 9)), 1.78 - v * .62, x + u * .26], 3, 6)
+for (const x of [-.11, .11]) beam(m, [x, .2, -.62], [x, 1.86, -.44], .022)
+for (let k = 0; k < 8; k++) beam(m, [-.11, .34 + k * .2, -.605 + k * .0217], [.11, .34 + k * .2, -.605 + k * .0217], .014)
 m.paint(0xffffff, 'owner').sheet((u, v) => [.07 + u * .34, 3.18 - v * .2, .02 * Math.sin(u * 6)], 6, 4)
 }
 

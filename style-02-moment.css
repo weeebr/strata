@@ -311,7 +311,7 @@ flex: none;
 width: 96px;
 height: 96px;
 border: 3px solid var(--nation);
-background: var(--face) 50% 12% / cover, var(--face-t, none) 50% 12% / cover;
+background: var(--face) 50% 10% / 200%, var(--face-t, none) 50% 10% / 200%;
 }
 #moment[data-id="3"] .picture .icon,
 #moment[data-id="13"]:not(.stage) .picture .icon {

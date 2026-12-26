@@ -36,7 +36,7 @@
 #empire .ledger.relations :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(150px, 1.4fr) 90px 120px minmax(200px, 2fr) 70px 70px; }
 #empire .ledger.relations .state.war { color: #ff9a7a; }
 #empire .ledger.relations .town b { display: flex; align-items: center; gap: var(--s3); font-size: 20px; }
-#empire .ledger.relations .dot { flex: none; width: 52px; height: 52px; border: 3px solid var(--nation); border-radius: 50%; background: var(--face) 50% 18% / 135%; box-shadow: 0 0 0 1px #c9a45c, 0 3px 8px #000a; }
+#empire .ledger.relations .dot { flex: none; width: 52px; height: 52px; border: 3px solid var(--nation); border-radius: 50%; background: var(--face) 50% 10% / 200%; box-shadow: 0 0 0 1px #c9a45c, 0 3px 8px #000a; }
 #empire .ledger.relations .ledger-row small { font-size: 15px; }
 #empire .ledger-row .work { display: flex; align-items: center; gap: var(--s2); min-width: 0; text-align: left; }
 #empire .ledger-row .work b { display: block; font-size: 15px; line-height: 1.2; }

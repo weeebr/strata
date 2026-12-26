@@ -204,7 +204,7 @@ pointer-events: none;
 button[data-act="answer"],
 :is(#confirm, #leader)[open] button,
 #moment.stage button {
-animation: arrive 0.45s !important;
+animation: arrive 0.25s !important;
 }
 @media (max-width: 700px), (max-height: 700px) {
 #side[data-scene]:not([data-scene=""]) .body::before {

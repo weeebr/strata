@@ -155,13 +155,14 @@ actions[act]?.(button.dataset, button, e);
 
 $("new-form").addEventListener("submit", (e) => {
 e.preventDefault();
-const form = new FormData(e.target);
-$("new").close();
+if (game.busy) return;
+const form = new FormData(e.target), go = e.target.querySelector("button.act");
 localStorage.level = form.get("level");
 localStorage.rivals = form.get("rivals");
 localStorage.speed = form.get("speed");
-const start = () =>
-load("/new", {
+const start = async () => {
+go.disabled = true;
+await load("/new", {
 seed: +form.get("seed") || 0,
 nation:
 +form.get("nation") < 0
@@ -176,6 +177,9 @@ options:
 ((7 & ~form.getAll("way").reduce((all, way) => all | +way, 0)) << 1) |
 ((form.get("towns") ? +form.get("towns") + 1 : 0) << 4),
 });
+go.disabled = false;
+$("new").close();
+};
 if (["playing", "lost"].includes(game.pair?.phase))
 return confirmThen(
 `Leave your game with ${partner()} and start a new one?`,

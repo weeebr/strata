@@ -64,8 +64,8 @@
 }
 @media (min-width: 1101px) and (max-height: 800px) {
 #nations-body#nations-body article[data-nation] { padding-block: var(--s1); }
-#nations-body#nations-body article[data-nation] .dot { width: 46px; height: 54px; }
+#nations-body#nations-body article[data-nation] .dot { width: 68px; height: 68px; border-radius: 50%; border: 2px solid #c9a45c; box-shadow: 0 0 0 3px var(--nation), 0 3px 10px #000a; margin: 3px; }
 #nations-body#nations-body article[data-nation] > .acts { grid-template-rows: 40px 28px; }
-#nations-body#nations-body article[data-nation] .acts > button { min-height: 0; padding-block: 0; }
-#nations-body#nations-body article[data-nation] .talk { margin-top: -16px; }
+#nations-body#nations-body article[data-nation] .acts > button { min-height: 40px; padding-block: 3px 1px; }
+#nations-body#nations-body article[data-nation] .talk { margin-top: 0; padding-top: 1px; line-height: 22px; }
 }

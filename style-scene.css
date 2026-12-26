@@ -76,8 +76,13 @@ height: auto;
 aspect-ratio: 1;
 margin-bottom: var(--s4);
 border-radius: var(--r2);
-background: var(--face) center / cover, var(--face-t, none) center / cover;
+background: var(--face) 50% 10% / 200%, var(--face-t, none) 50% 10% / 200%;
 box-shadow: 0 0 0 3px var(--age), 0 12px 40px #000c;
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+#feed #moment.stage[data-id="5"] .picture {
+width: 40vh;
+}
 }
 #moment.stage[data-id="5"] .picture .icon {
 display: none;
@@ -109,7 +114,7 @@ width: 96px;
 height: 96px;
 margin-bottom: var(--s3);
 border-radius: 50%;
-background: var(--face) center / cover, var(--face-t, none) center / cover;
+background: var(--face) 50% 10% / 200%, var(--face-t, none) 50% 10% / 200%;
 box-shadow: 0 0 0 3px var(--nation), 0 8px 24px #000c;
 }
 #moment.stage[data-id="13"] .picture .icon {

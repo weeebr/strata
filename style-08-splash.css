@@ -105,6 +105,9 @@ font: 400 44px/1.1 var(--serif);
 margin: var(--s1) 0 0;
 color: var(--quiet);
 }
+body.loading {
+background: #19130e;
+}
 body:not(.loading) #splash,
 body.loading :is(#minimap, #lens, #legend, #overlay),
 body.loading #main:disabled,

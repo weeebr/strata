@@ -29,7 +29,7 @@ background: linear-gradient(
 #120d09e6 42%,
 #120d0955 72%,
 #120d0900
-);
+) #120d09;
 text-align: left;
 text-shadow: 0 1px 6px #000c;
 }
@@ -48,6 +48,9 @@ text-align: inherit;
 }
 #end-body {
 grid-area: 1 / 2;
+display: flex;
+flex-direction: column;
+justify-content: safe center;
 padding: var(--s4) 32px;
 background: #19130ef2;
 border-left: 1px solid #c9a45c73;
@@ -382,7 +385,7 @@ display: none;
 }
 #end > header::before {
 content: "";
-flex: 0 1 260px;
+flex: 1 1 260px;
 min-height: 0;
 margin: calc(-1 * var(--s4)) -40px auto;
 background: url(bg-end-lost.webp) center 40% / cover, var(--t-bg-end-lost, none) center 40% / cover;
