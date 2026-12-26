@@ -182,6 +182,18 @@ m.paint(steel, 'metal').loft([[0, 2.1, 0, .34, .26], [0, 2.55, .04, .62, .4], [0
 m.box([0, 3.18, .04], .44, .36, .4, .1)
 m.paint(0x66e0ff, 'glow'); m.box([0, 3.35, .25], .3, .07, .02, .005); m.ball([0, 2.68, .42], .12, .12, .06)
 m.paint(0xffffff, 'owner').sheet((u, v) => [(u - .5) * .36, 2.42 - v * .34, .42 - v * .03], 4, 4)
+for (const x of [-.55, .55]) {
+m.paint(steel, 'metal').box([x * 1.75, 3.35, -.04], .42, .34, .6, .08)
+m.paint(shadow, 'metal')
+for (const i of [-1, 1]) for (const k of [0, 1]) m.tube([[x * 1.75 + i * .09, 3.29 + k * .15, .2, .055], [x * 1.75 + i * .09, 3.29 + k * .15, .34, .055]], { sides: 8 })
+m.paint(0xd23b2a); for (const i of [-1, 1]) for (const k of [0, 1]) m.ball([x * 1.75 + i * .09, 3.29 + k * .15, .34], .042, .042, .03)
+m.paint(shadow, 'metal').tube([[x * 1.95, 1.93, 1.0, .12], [x * 1.95, 1.93, 1.55, .075]], { sides: 10 })
+m.paint(0x66e0ff, 'glow').ball([x * 1.95, 1.93, 1.56], .055, .055, .04)
+m.paint(shadow, 'metal').tube([[x * .5, 3.05, -.36, .11], [x * .6, 3.6, -.46, .07]], { sides: 8 })
+m.paint(0xffb347, 'glow').ball([x * .6, 3.62, -.46], .05, .05, .05)
+}
+m.paint(steel, 'metal').box([0, 2.55, -.42], .6, .7, .26, .08)
+m.paint(shadow, 'metal').tube([[0, 3.35, -.04, .02], [0, 3.8, -.08, .006]], { sides: 5 })
 }
 
 export const mustang = aloft((m) => {

@@ -147,6 +147,12 @@ if (!street(x, z) && !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < .
 }
 if (era >= 2) for (let k = 0; k < 6; k++) for (const d of era > 2 ? [.3, .52] : [.24]) { const a = k * Math.PI / 3 + .065 / d, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (d < reach && free(x, z, .012)) put('lamp', x, z, 1) }
 if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put(has('Renaissance Walls') ? 'bastion' : 'turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1) * (.86 + roll(d, 67) * .28), has('Renaissance Walls') ? -c + Math.PI / 2 : 0, { tint }) }
+if (era < 3 && !burnt && !has('Walls')) for (const [g, turn] of [[0, .52], [1, 3.66], [2, 2.6]].slice(0, size > 0 ? 3 : 2)) {
+const cx = X[h] + Math.cos(turn) * .74, cz = Z[h] + Math.sin(turn) * .74, c = -Math.sin(turn), s = Math.cos(turn)
+if (stream(h, cx, cz) <= .2 || heightOf(cx, cz) <= .02 || taken.some(([tx, tz, o]) => Math.hypot(tx - cx, tz - cz) < .11 + o)) continue
+for (let i = 0; i < 24; i++) { const u = (i % 8 - 3.5) * .036, v = (Math.floor(i / 8) - 1) * .06; put('grain', cx + c * u - s * v, cz + s * u + c * v, 1.05 - g * .12, i, { tint: white }) }
+for (const k of [-1, 1]) put('fence', cx - s * .125 * k, cz + c * .125 * k, .8, -Math.atan2(s, c))
+}
 if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h] - .12, .6, 1) }
 if (era < 3 && !burnt) for (const [kind, dx, dz, scale] of [['cart', -.17, .3, 1.2], ['barrels', .19, .27, 1.3], ['market', .28, .44, .62]].slice(0, 2 + Math.min(1, size))) { const x = X[h] + dx, z = Z[h] + dz; if (kind !== 'market' || !has('Market')) if (heightOf(x, z) > .02 && stream(h, x, z) > .14) put(kind, x, z, scale, roll(Math.round(dx * 90), 68) * 6, { tint }) }
 if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 5; k++) { const [x, z] = spot(k, 37, .48); put('fire', x, z, 2.4, 0, { y: heightOf(x, z) + (k % 2 ? .13 : .02) }); for (let j = 0; k < 3 && j < 5; j++) put('plume', x, z, 2.9 - j * .22, 0, { y: heightOf(x, z) + .26 + j * .1, phase: j / 5 + k * .43 }) }
@@ -210,6 +216,7 @@ for (const [dx, dz, turn] of [[.24, .24, 0], [-.3, -.22, 3.14]]) if (stream(h, X
 for (let i = 0; i < 3; i++) { const x = X[h] + .12 + i * .14, z = Z[h] + .46; if (stream(h, x, z) > .14) put('hay', x, z, .5, i) }
 }
 else if (work === 'Farm' || work === 'Plantation') {
+if (live.reached[t.owner] >= 2) { const [mx, mz] = along(-.5, -.42); if (stream(h, mx, mz) > .15) put('windmill', mx, mz, .8, heading, { tint: ink(t.owner) }) }
 const lay = Math.floor(roll(1, 50) * 3), [home, stack, idle] = [[[.55, .02], [.05, .05], [-.4, -.3]], [[-.5, .2], [.2, -.25], [.3, .35]], [[.1, -.55], [-.25, .15], [.35, .2]]][lay]
 const [bx, bz] = along(...home); if (stream(h, bx, bz) > .15) { put(roll(2, 50) < .25 ? 'windmill' : 'gabled', bx, bz, 1.05, heading, { tint: ink(t.owner) }); const [sx, sz] = along(home[0] - .17, home[1] + .14); put('storehouse', sx, sz, .7, heading) }
 for (let i = 0; i < 4; i++) { const [x, z] = along(stack[0] + (i % 2) * .15, stack[1] + Math.floor(i / 2) * .14); if (stream(h, x, z) > .12) put('hay', x, z, .42, i) }
@@ -228,6 +235,7 @@ const [wx, wz] = along(-.05, .1); roam('worker', wx, wz, .7, .26)
 if (work === 'Pasture') {
 for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (i !== 3) put('fence', X[h] + Math.cos(a) * .7, Z[h] + Math.sin(a) * .7, .96, -a + Math.PI / 2) }
 const [bx, bz] = along(-.05, .48); put('barn', bx, bz, 1.5, heading); const [tx, tz] = along(.34, .3); put('hay', tx, tz, .8); const [ux, uz] = along(-.36, -.16); put('logs', ux, uz, 1.1, heading)
+if (live.reached[t.owner] >= 4) { const [sx, sz] = along(.4, -.34); put('grainSilo', sx, sz, 1.3, heading); const [kx, kz] = along(-.2, .38); put('tractor', kx, kz, 1.4, heading + 1) }
 if (!animals[resource]) for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : i % 2 ? 'cowPied' : 'cow', x, z, 1.15, .12) }
 }
 if (work === 'Mine') {
@@ -235,7 +243,7 @@ const [mx, mz] = along(.1, -.1); const early = !(live.reached[t.owner] >= 3); if
 for (const [dx, dz, size] of [[-.4, -.22, 1.5], [-.22, -.46, 1.1], [.42, -.3, 1]]) { const [x, z] = along(dx, dz); put('spoil', x, z, ores[resource] ? size * .55 : size, heading + dx) }
 const [rx, rz] = along(.16, .14); if (!early) put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
 }
-if (work === 'Quarry') { const [qx, qz] = along(0, -.08); put('quarryFace', qx, qz, 1.45, heading); put('crane', X[h] + .22, Z[h] + .14, 1.5, heading); const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2) }
+if (work === 'Quarry') { const [qx, qz] = along(0, -.08); put('quarryFace', qx, qz, 1.45, heading); put('crane', X[h] + .22, Z[h] + .14, 1.5, heading); const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2); if (live.reached[t.owner] >= 4) { const [kx, kz] = along(.3, -.34); put('headframe', kx, kz, 1.5, heading); put('tractor', X[h] - .34, Z[h] - .3, 1.3, heading) } }
 if (work === 'Oil Well') for (const [dx, dz, size] of [[-.22, -.12, 1.15], [.28, .2, .9]]) { const [x, z] = along(dx, dz); put('derrick', x, z, size, heading + dx) }
 if (work === 'Wind Farm') for (const [dx, dz] of [[-.4, .08], [.02, -.34], [.38, .14]]) put('turbine', X[h] + dx, Z[h] + dz, 1, -1.25, { phase: roll(dx > 0 ? 2 : 1, 62) })
 if (work === 'Solar Farm') for (let i = 0; i < 6; i++) put('solarPanel', X[h] + (i % 2 ? .24 : -.24), Z[h] + (Math.floor(i / 2) - 1) * .26, 1.2, 0)
@@ -252,10 +260,11 @@ if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
 if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)
 if (work === 'Border Wall') { const rim = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].owner !== t.owner ? d : -1).filter((d) => d >= 0); for (const d of rim.length ? rim : [1]) { const a = d * Math.PI / 3; put('borderWall', X[h] + Math.cos(a) * .8, Z[h] + Math.sin(a) * .8, 1.05, -a + Math.PI / 2, { tint: ink(t.owner) }) } }
 if (work === 'Camp') {
-for (let i = 0; i < 4; i++) { const a = heading + i * 1.35, x = X[h] + Math.cos(a) * .4, z = Z[h] + Math.sin(a) * .4; if (stream(h, x, z) > .12) put('tent', x, z, i ? 1.7 : 2.1, -a + Math.PI) }
+for (let i = 0; i < 4; i++) { const a = heading + i * 1.35, x = X[h] + Math.cos(a) * .4, z = Z[h] + Math.sin(a) * .4; if (stream(h, x, z) > .12) live.reached[t.owner] >= 4 ? put('gabled', x, z, i ? .7 : .85, -a + Math.PI, { tint: ink(t.owner) }) : put('tent', x, z, i ? 1.7 : 2.1, -a + Math.PI) }
+if (live.reached[t.owner] >= 2) { const [wx, wz] = along(.45, -.35); put('watch', wx, wz, .9, heading, { tint: ink(t.owner) }) }
 put('fire', X[h], Z[h], 2.2); const [kx, kz] = along(.05, .6); put('rack', kx, kz, 1.9, heading); const [lx, lz] = along(-.55, -.15); put('rack', lx, lz, 1.9, heading + 1.4); const [gx, gz] = along(.18, -.12); put('logs', gx, gz, 1.1, heading); roam('walker', X[h] + .16, Z[h] + .1, .65, .14)
 }
-if (work === 'Lumber Mill') { const [x, z] = along(0, 0); put('sawmill', x, z, 1.55, heading); const [wx, wz] = along(0, .35); roam('worker', wx, wz, .68, .15) }
+if (work === 'Lumber Mill') { const [x, z] = along(0, 0); put('sawmill', x, z, 1.55, heading); const [wx, wz] = along(0, .35); roam('worker', wx, wz, .68, .15); if (live.reached[t.owner] >= 4) { put('works', X[h] - .34, Z[h] - .26, .55, heading, { tint: ink(t.owner) }); put('tractor', X[h] + .32, Z[h] + .28, 1.3, heading + 2) } }
 if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 3 : 5); i++) { const [x, z] = spot(i, 53, .36); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, .66 + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }
 if (resource === 'Wheat') for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 55, .6); if (stream(h, x, z) > .14) put('sheaf', x, z, 1.5, roll(i, 57) * 6) }
 if (resource === 'Wheat' && !work) trees(['grain'], 11, .7, 1)

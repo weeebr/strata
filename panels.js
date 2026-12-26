@@ -12,27 +12,14 @@ import { arrival, turnsAlong, wayTo } from './way.js'
 import { poison } from './tips.js'
 import { sourceTable } from './why.js'
 import standIns from './pictures.js'
-import { itemArt } from './empire.js'
+import { newsMark } from './log.js'
+import { spendPanel } from './spend.js'
 
 export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
 
 export const factLine = (facts) => fill('facts', { list: facts.map(([name, value]) => fill('fact', { name, value })).join('') })
 
 export const panelHead = (owner, symbol, title, under, extra, shown = title) => fill('owner-head', { nation: nationStyle(owner), icon: icon(symbol), title, shown, extra, under })
-
-export const spendPanel = () => {
-const s = game.state, list = spendRows()
-return fill('ask-panel', { head: fill('head', { title: 'Spend your gold' }), text: list ? `You have ${s.gold} gold.` : 'Choose something for a city to build. Gold can then finish it at once.', rows: list })
-}
-
-export const spendRows = () => {
-const s = game.state
-const rows = ownCities().flatMap((c) => [
-(c.buyable.length || s.tilePrice > s.gold) && { act: 'spendland', b: c.id, price: s.tilePrice, can: s.tilePrice <= s.gold, art: '--pic:url(i-farm.webp)', text: `${c.name}: buy land` },
-c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, art: itemArt(c.item), text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn` : `${c.name}: buy ${itemName(c.item)} now` },
-]).filter(Boolean).sort((a, b) => a.price - b.price)
-return rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, art: r.art, text: r.text, price: r.price, coin: icon('gold'), note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) })).join('')
-}
 
 export const askPanel = () => {
 const { kind, id } = game.sel
@@ -479,7 +466,7 @@ if (!game.state.ending) game.state.nations.forEach((n, i) => {
 if (i && n.study >= 0 && game.state.ways & 1 && !game.state.beyond) offers.unshift([19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'wins', 'win')} by ${game.rules.techs.find((t) => t.victory).name} in ${inTurns(n.study)}: take ${game.state.cities.find((c) => c.hex === n.studyAt)?.name ?? game.rules.nations[n.type].cities[0]} to stop it.`])
 })
 const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => (b[4] === 'nuke') - (a[4] === 'nuke') || bad(b) - bad(a) || [0, 1, 3, 21, 24, 28, 30].includes(a[0]) - [0, 1, 3, 21, 24, 28, 30].includes(b[0]))].filter((entry) => !game.dropped.has(entry[3]))
-const list = sorted.map((entry) => fill(newsOpens(entry) ? 'news-line' : 'news-line-off', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: newsAct(entry), hex: entry[1], text: entry[3] }))
+const list = sorted.map((entry) => fill(newsOpens(entry) ? 'news-line' : 'news-line-off', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: newsAct(entry), hex: entry[1], face: newsMark(entry[0], entry[3]), text: entry[3] }))
 const top = sorted[0]?.[3] ?? '', count = list.length
 if (top !== game.newsTop) {
 game.newsTop = top

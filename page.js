@@ -53,7 +53,7 @@ if (held) el.querySelector(`[data-act="${held.act}"]${['b', 'verb', 'run'].map((
 }
 export const leaderOf = (n) => game.rules.nations[game.state.nations[n]?.type]?.leader
 export const warTerms = (kind) => ({ surprise: 'A surprise war: all who know you both will hold it against you.', formal: 'A formal war: it costs less than a surprise.' })[kind] ?? `${kind}: you have cause, so it costs you less than a formal war.`
-export const minorColours = { Scientific: '#3f8fd2', Cultural: '#8a55b5', Trade: '#b9861f', Industrial: '#d9702a', Militaristic: '#b5322c' }
+export const minorColours = { Scientific: '#3f8fd2', Cultural: '#8a55b5', Trade: '#b9861f', Industrial: '#a4531f', Militaristic: '#b5322c' }
 export const minorOf = (owner) => game.state.cityStates?.find((c) => c.seat === owner)
 export const atWar = (owner) => owner === game.state.nations.length || !!(game.state.nations[owner] ?? minorOf(owner))?.war
 export const minorTerms = (minor) => `You lose your envoys there.${minor.led > 0 ? ` ${nationName(minor.led)} ${agree(nationName(minor.led), 'leads', 'lead')} it and will hold 100 grievances against you.` : ''}${minor.sent.some(([n]) => n !== minor.led) ? ' Others with envoys there will hold 50 grievances against you.' : ''}`

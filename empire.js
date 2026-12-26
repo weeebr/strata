@@ -1,7 +1,6 @@
-import { $, fill, game, icon, inTurns, itemName, nationName, ownCities, ownUnits, paint, townName, turnsFor, water, yieldNames, yields } from './page.js'
+import { $, fill, game, icon, inTurns, itemName, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, townName, turnsFor, water, yieldNames, yields } from './page.js'
 import { routeOffers, routeSort } from './routes.js'
-import { spendRows } from './panels.js'
-import { dotOf } from './screens.js'
+import { spendRows } from './spend.js'
 import standIns from './pictures.js'
 
 export const openEmpire = () => {
@@ -80,10 +79,13 @@ return fill('empire-routes', { note: free ? `${free} free` : '', rows: (rows || 
 
 const relations = () => {
 const s = game.state
-const rows = s.nations.map((n, i) => [n, i]).filter(([n, i]) => i && n.type >= 0 && n.score >= 0 && n.alive).map(([n, i]) => {
+const met = s.nations.map((n, i) => [n, i]).filter(([n, i]) => i && n.type >= 0 && n.score >= 0 && n.alive)
+const most = (key) => Math.max(1, s.nations[0][key], ...met.map(([n]) => n[key]))
+const rows = met.map(([n, i]) => {
 const deals = (s.pacts ?? []).filter((p) => p[1] === i && p[2]).length
-const agreed = [n.ally ? `${['Research', 'Cultural', 'Economic', 'Military'][n.ally[0]]} Alliance, level ${n.ally[1]}, for ${inTurns(n.ally[2])}` : n.friend && `Friends for ${inTurns(n.friend)}`, n.truce && `Will not attack for ${inTurns(n.truce)}`, n.open ? `Borders open for ${inTurns(n.open)}` : n.borders && 'Borders closed to you', deals && `${deals} ${deals > 1 ? 'deals' : 'deal'} running`, n.offered && 'Offers peace'].filter(Boolean).join('. ')
-return fill('empire-relation', { nation: i, type: n.type, dot: dotOf(i), name: nationName(i), status: n.war ? 'At war' : n.ally ? 'Allied' : n.friend ? 'Friends' : 'At peace', war: n.war ? ' war' : '', mood: n.holds >= 100 ? 'Angry with you' : n.holds ? 'Wary of you' : 'Calm', agreed: agreed || 'Nothing agreed', score: n.score, might: n.might })
+const agreed = [n.holds >= 100 ? 'Angry with you' : n.holds ? 'Wary of you' : 'Calm', n.ally ? `${['Research', 'Cultural', 'Economic', 'Military'][n.ally[0]]} Alliance, level ${n.ally[1]}, for ${inTurns(n.ally[2])}` : n.friend && `Friends for ${inTurns(n.friend)}`, n.truce && `Will not attack for ${inTurns(n.truce)}`, n.open ? `Borders open for ${inTurns(n.open)}` : n.borders && 'Borders closed to you', deals && `${deals} ${deals > 1 ? 'deals' : 'deal'} running`, n.offered && 'Offers peace'].filter(Boolean).join('. ')
+const gauges = [['Points', 'score'], ['Strength', 'might']].map(([label, key]) => fill('empire-gauge', { label, value: n[key], share: n[key] / most(key) * 100, you: s.nations[0][key] / most(key) * 100 })).join('')
+return fill('empire-relation', { nation: i, colour: nationStyle(i), art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name: nationName(i), ruler: leaderOf(i)?.name ?? '', status: n.war ? 'At war' : n.ally ? 'Allied' : n.friend ? 'Friends' : 'At peace', war: n.war ? ' war' : '', agreed, gauges })
 }).join('')
 return rows ? fill('empire-relations', { rows, score: s.nations[0].score, might: s.nations[0].might }) : fill('empire-none', { text: 'You have met nobody yet.' })
 }

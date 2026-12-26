@@ -118,10 +118,11 @@ $('find').showPopover()
 },
 offer: () => choose({ kind: 'offer', id: selectedCity().id }, -1),
 land: () => choose({ kind: 'land', id: selectedCity().id }, -1),
-deal: async ({ b }) => {
+befriend: ({ b }) => actions.deal({ b, lay: 400 }),
+deal: async ({ b, lay }) => {
 await say([verbs.table, +b, 0])
 if (!game.state.table) return
-if (game.state.nations[+b].war) await say([verbs.term, 500, 1])
+if (lay || game.state.nations[+b].war) await say([verbs.term, lay || 500, 1])
 $('nations').close()
 if (innerWidth > 700 && !$('leader').open) {
 openLeader(+b)
@@ -134,7 +135,8 @@ term: ({ b, n }) => say([verbs.term, +b, +n]),
 dealask: () => say([verbs.deal, 0, 1]),
 dealdo: () => {
 game.agreed = dealWords()
-say([verbs.deal, 0, 0]).then(() => game.state.table?.reply === 1 && answered(game.state.table.nation, 'thanks'))
+game.gift = game.state.table.terms.every(([side, kind]) => !side && kind < 4)
+say([verbs.deal, 0, 0]).then(() => game.state.table?.reply === 1 && answered(game.state.table.nation, game.gift ? 'thanks' : 'accepted'))
 },
 ...replies,
 sends: () => {

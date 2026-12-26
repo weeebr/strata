@@ -63,6 +63,7 @@ n.plans && [n.plans[0] >= 0 && `They study ${game.rules.techs[n.plans[0]].name}.
 const actions = !n.alive ? '' : [
 n.post < n.postKind && !s.ending ? act('delegate', n.postKind > 1 ? 'Open an embassy' : 'Send a delegation', n.postNo || `${n.postPrice} gold. You hear more of what they do.`, !!n.postNo) : '',
 !s.ending && !game.pair ? act('deal', n.war ? n.offered ? 'Accept peace' : 'Offer peace' : 'Make a deal', n.war ? 'Opens the table with peace on it.' : 'Trade gold, resources and agreements.') : '',
+!s.ending && !game.pair && !n.war && !n.friend && game.rules.tuning.friendTurns ? act('befriend', 'Declare friendship', `${game.rules.tuning.friendTurns} turns in which neither declares war. They agree if they like you enough.`) : '',
 n.canAsk ? act('plead', 'Ask not to settle near', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
 n.canAskArms ? act('muster', 'Ask to move their army away', 'They promise or refuse. A broken promise gives you a reason for war.') : '',
 !n.war && n.canDenounce ? act('denounce', 'Denounce', `${n.friend ? 'Ends friendship. ' : ''}Five turns later a war costs you less${n.cause ? ` and can be a ${n.cause}` : ''}.`) : '',

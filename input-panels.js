@@ -177,7 +177,8 @@ options:
 +!form.get("raiders") |
 ((7 & ~form.getAll("way").reduce((all, way) => all | +way, 0)) << 1) |
 ((form.get("towns") ? +form.get("towns") + 1 : 0) << 4) |
-(+form.get("era") << 20),
+(+form.get("era") << 20) |
+["age", "temperature", "rainfall", "sea", "resources"].reduce((all, name, at) => all | (+form.get(name) << (10 + at * 2)), 0),
 });
 go.disabled = false;
 $("new").close();
