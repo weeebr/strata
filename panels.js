@@ -2,7 +2,7 @@ import { wonderWords } from './wonder-words.js'
 import { resourceLine } from './pins.js'
 import { drawKept, newsAct, newsOpens } from './kept.js'
 import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, stat, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon, choosable } from './page.js'
-import { routePanel } from './routes.js'
+import { routeLines } from './routes.js'
 import { preaching } from './religion.js'
 import { builtList, rises } from './district-list.js'
 import { drawDeal } from './deal.js'
@@ -299,7 +299,7 @@ const rows = [...c.options.filter(([i]) => fits(i) && !held.some(([h]) => h === 
 if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
 return rows.length ? fill('group', { title, note: title === 'Units' && c.shop?.some(([, , why]) => why.startsWith('Only one')) ? fill('small', { text: 'One soldier bought this turn' }) : '', open: String(!game.folded.has(title)), rows: game.folded.has(title) ? '' : rows.join('') }) : ''
 }).join('')
-const trade = routePanel(c)
+const trade = routeLines(c)
 const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') + fill('citizens', { chosen: String(game.manage === c.id) }) })
 const numbers = fill('yields-why', { list: yields(c.yield, true), open: String(!!game.why) }) + (game.why ? sourceTable(c) : '')
 const land = game.state.ending ? '' : fill(c.buyable.length ? 'land' : 'land-off', { offer: c.offer.length ? fill('offer-button') : '', price: game.state.tilePrice, coin: icon(yieldNames[2]), refusal: c.tileRefusal })
@@ -309,8 +309,8 @@ const about = `${c.creed >= 0 ? fill('small', { text: `Follows ${game.rules.fait
 const built = builtList(c)
 const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '', ownCities().length > 1 ? fill('city-steps') : '', game.state.ending ? c.name : fill(game.renaming === `c${c.id}` ? 'rename-field' : 'rename-name', { key: `c${c.id}`, name: c.name }))
 $('side').style.setProperty('--era-pic', `url(bg-era-${Math.min(5, Math.max(0, ...game.state.techs.map((t) => game.rules.techs[t].era)))}.webp)`)
-if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: trade.sends + list + trade.running, built, focus })
-return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: trade.sends + list + trade.running, about, built, focus })
+if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: trade.send + list + trade.running, built, focus })
+return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: trade.send + list + trade.running, about, built, focus })
 }
 
 export const naturalAt = (hex) => {
@@ -350,7 +350,7 @@ const nearest = (hexes) => hexes.toSorted((a, b) => gap(a, unit.hex) - gap(b, un
 const inView = (site) => game.tiles.find((t) => t?.visible && site(t.site) && spotOf(t.hex))?.hex
 const near = (from, reach) => game.state.units.filter(hostile).some((u) => gap(u.hex, from) < reach)
 const rows = {
-stop: [game.stop?.text ?? '', () => game.stop && (selectedUnit() ? '#side .orders' : '#main')],
+stop: [game.stop?.text ?? '', () => game.stop && (selectedUnit() ? '#side' : '#main')],
 danger: ['A soldier inside the city helps defend it.', () => {
 const soldiers = ownUnits().filter((u) => game.rules.units[u.type].class !== 'civil')
 const town = ownCities().find((c) => near(c.hex, 8) && !soldiers.some((u) => u.hex === c.hex))
@@ -364,7 +364,7 @@ resource: ['A Builder on this tile makes its resource yours.', () => {
 if (mine?.name !== 'Builder') return
 return nearest(buildSites().filter((x) => x.known && x.resource).map((x) => x.hex))
 }],
-trade: ['A trade route brings food, production or gold every turn.', () => city?.owner === 0 && !!city.targets?.length && game.state.freeRoutes > 0 && '#side [data-act=sends]'],
+trade: ['A trade route brings food, production or gold every turn.', () => city?.owner === 0 && !!city.targets?.length && game.state.freeRoutes > 0 && '#side [data-act=trade]'],
 housing: ['Housing is short, so this city grows slowly. Farms or a Granary make room.', () => city?.owner === 0 && city.housing - city.people <= 1 && '#side .pulse'],
 wonder: ['Only one nation can finish each wonder.', () => {
 const item = list && city.options.find(([i]) => i >= game.rules.firstBuilding && game.rules.buildings[i - game.rules.firstBuilding].wonder)?.[0]
@@ -406,10 +406,10 @@ left: Math.min(...parts.map((r) => r.left)), top: Math.min(...parts.map((r) => r
 right: Math.max(...parts.map((r) => r.right)), bottom: Math.max(...parts.map((r) => r.bottom)),
 }
 const spot = spotOf(at), w = el.offsetWidth, h = el.offsetHeight
-const panel = typeof at === 'string' && document.querySelector(at).closest('#side')?.getBoundingClientRect(), aside = panel && panel.right + 10 + w <= Math.min(document.documentElement.clientWidth, dial.left) - 8
+const panel = typeof at === 'string' && document.querySelector(at).closest('#side')?.getBoundingClientRect(), aside = panel && at !== '#side' && panel.right + 10 + w <= Math.min(document.documentElement.clientWidth, dial.left) - 8
 const above = (panel || spot).top - h - 10 >= 8
 let top = aside ? Math.max(8, Math.min(innerHeight - h - 8, (spot.top + spot.bottom - h) / 2)) : above ? (panel || spot).top - h - 10 : spot.bottom + 10
-let left = aside ? panel.right + 10 : Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, (spot.left + spot.right - w) / 2))
+let left = aside ? panel.right + 10 : Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, at === '#side' ? spot.right - w : (spot.left + spot.right - w) / 2))
 const onDial = left < dial.right && left + w > dial.left && top < dial.bottom && top + h > dial.top
 if (onDial && dial.left - w - 8 >= 8) left = dial.left - w - 8
 else if (onDial) top = dial.top - h - 10

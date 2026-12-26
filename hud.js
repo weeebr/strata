@@ -20,6 +20,7 @@ import { drawDeal } from './deal.js'
 import standIns from './pictures.js'
 import signs from './signs.js'
 import { studyPanel } from './study.js'
+import { tradePanel } from './routes.js'
 import { culture, drawGovernment, drawResearch, turnsToLearn } from './tree.js'
 import { drawFrame, drawMinimap } from './minimap.js'
 import { drawFlat } from './strategic.js'
@@ -106,20 +107,26 @@ $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('
 }
 
 export const advance = () => {
-if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.world.fighting?.() || !game.ordered && (game.moment && !game.moment.done || game.waiting.length) || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
-game.due = 0
+if (!game.state || game.busy || game.walking || game.world.fighting?.() || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
 const s = game.state
-if (game.sim || s.ending || localStorage.follow === 'off' || hasEnded(0)) return
+if (game.sim || s.ending || hasEnded(0)) return
+const study = toStudy()
+if (!study && (!game.due || performance.now() < game.due || !game.ordered && (game.moment && !game.moment.done || game.waiting.length))) return
+game.due = 0
+if (study) game.passed.add(`auto:${study.label}:${s.turn}`)
+else {
+if (localStorage.follow === 'off') return
 const unit = selectedUnit()
 if (unit?.owner === 0 && unit.id === game.worked && unit.moves > 0 && unit.goal < 0 && !unit.asleep && !unit.rest && !unit.exploring && !game.passed.has(`stay${unit.id}:${s.turn}`) && !game.passed.has(`next${unit.id}:${s.turn}`)) return
 if (s.envoys && game.sel?.kind === 'tile' && s.cityStates?.some((c) => c.hex === game.sel.hex && c.mine !== undefined)) return
-const step = nextStep()
+}
+const step = study ?? nextStep()
 if (step.label === 'End turn' || step.sel?.kind === 'deal' || step.sel?.kind === 'pick' && game.warned.has(`pick${step.sel.id}:${s.turn}`)) return
 const settler = step.label === 'Found city' && !step.sel && ownUnits().find((u) => u.found)
 const sel = settler ? { kind: 'unit', id: settler.id, type: settler.type, owner: 0 } : step.sel
-if (!sel) return
-if (['research', 'civics'].includes(sel.kind)) {
-const key = `auto:${step.label}:${s.turn}`
+if (!sel || !study && ['research', 'civics'].includes(sel.kind)) return
+if (sel.kind === 'trade') {
+const key = `auto:trade:${s.turn}`
 if (game.passed.has(key)) return
 game.passed.add(key)
 }
@@ -131,6 +138,13 @@ game.glided = performance.now()
 draw()
 const at = hex >= 0 ? hex : narrow.matches ? game.at : -1
 if (at >= 0) game.world.focus(at, undefined, 0, narrow.matches ? ($('side').getBoundingClientRect().top + 56 - innerHeight) / 2 : 0)
+}
+
+const toStudy = () => {
+const s = game.state, c = culture()
+if (!(s.research < 0 && s.studies.length) && !(c?.current < 0 && c.open.length) || game.moment && $('moment').classList.contains('stage')) return
+const step = nextStep()
+if (['research', 'civics'].includes(step.sel?.kind) && !game.passed.has(`auto:${step.label}:${s.turn}`)) return step
 }
 
 const siloOrders = (t) => {
@@ -160,12 +174,12 @@ paint($('war'), askPanel())
 }
 if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
-const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+const html = drawDecide() || war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : game.sel?.kind === 'trade' ? tradePanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
 $('side').classList.toggle('city', city?.owner === 0 && !managing)
 $('side').classList.toggle('full', game.full && !managing)
-$('side').classList.toggle('choice', !managing && ['research', 'civics', 'pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind))
+$('side').classList.toggle('choice', !managing && ['research', 'civics', 'trade', 'pick', 'offer', 'land', 'site', 'spend'].includes(game.sel?.kind))
 const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
 const fresh = $('side').key !== key
 $('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
@@ -180,7 +194,8 @@ game.world.focus(game.sel.hex, undefined, narrow.matches ? 0 : panel.right / 2, 
 }
 game.towned = game.sel?.of === 'town' && `${key}:${game.state.turn}`
 frameTiles()
-if (fresh && narrow.matches && city && !game.full) game.world.focus(city.hex, undefined, 0, ($('side').getBoundingClientRect().top + 56 - innerHeight) / 2)
+const sender = city ?? (game.sel?.kind === 'trade' && game.state.cities.find((c) => c.id === game.sel.id))
+if (fresh && narrow.matches && sender && !game.full) game.world.focus(sender.hex, undefined, 0, ($('side').getBoundingClientRect().top + 56 - innerHeight) / 2)
 if (!fine.matches && window.CloseWatcher && !!html !== !!game.watcher) {
 if (html) {
 game.watcher = new CloseWatcher()

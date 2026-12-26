@@ -42,7 +42,7 @@ for (const button of $('side').querySelectorAll('.orders button')) button.animat
 return
 }
 if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
-const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id
+const open = narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id
 step.run()
 if (keyed && step.label === 'Choose production') $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
 if (keyed && step.label === 'Send envoy') $('side').querySelector('[data-act=envoy]')?.focus()
@@ -253,12 +253,11 @@ closeChoice()
 game.queuing = undefined
 if (sel?.kind === 'city') localStorage.lens = ''
 if (sel?.kind !== 'city' || sel.id !== game.manage) game.manage = -1
-if (sel?.kind !== 'city' || sel.id !== game.sel?.id) game.sending = ''
 if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? `select ${game.rules.units[game.state.units.find((u) => u.id === sel.id)?.type]?.name}` : 'select')
 const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
 if (left && !['pick', 'deal'].includes(left.sel.kind) && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
 clearTimeout(game.glide)
-game.due = !sel && ['offer', 'land', 'site', 'spend', 'pick', 'research', 'civics'].includes(game.sel?.kind) ? performance.now() + 250 : 0
+game.due = !sel && ['offer', 'land', 'site', 'spend', 'pick', 'research', 'civics', 'trade'].includes(game.sel?.kind) ? performance.now() + 250 : 0
 game.full = full
 game.back = ['offer', 'land', 'site', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
 game.sel = sel

@@ -2,7 +2,7 @@ import { actions } from './actions.js'
 import { openEmpire } from './empire.js'
 import { place } from './hud.js'
 import { request } from './link.js'
-import { soundOn, wake } from './moments.js'
+import { endMoment, soundOn, wake } from './moments.js'
 import { $, game, sound, tips } from './page.js'
 import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
@@ -12,9 +12,9 @@ import { drawSound, drawSwitches, load, openSaves } from './screens.js'
 $('keep').insertAdjacentHTML('afterbegin', '<div class="actions" id="named"><input maxlength="40" placeholder="Name this save" aria-label="Name of the save"><button data-act="namesave">Save game</button></div>')
 
 const draw = () => {
-$('pins-mode').textContent = `Resource icons: ${pinned() ? 'On' : 'Off'}`
-$('graphics-mode').textContent = `Graphics: ${{ low: 'Low', medium: 'Medium', high: 'High' }[chosen()]}`
-$('quick-mode').textContent = `Animations: ${localStorage.quick === '1' ? 'Quick' : 'Normal'}`
+const now = { graphics: chosen(), quick: localStorage.quick ?? '0', moments: localStorage.moments ?? 'full' }
+for (const button of $('options').querySelectorAll('.pick button')) button.setAttribute('aria-pressed', button.dataset.b === now[button.dataset.act])
+$('pins-mode').setAttribute('aria-pressed', pinned())
 }
 
 Object.assign(actions, {
@@ -38,8 +38,8 @@ drawSwitches()
 draw()
 $('options').showModal()
 },
-graphics: () => {
-localStorage.graphics = { low: 'medium', medium: 'high', high: 'low' }[chosen()]
+graphics: ({ b }) => {
+localStorage.graphics = b
 game.world?.graphics()
 draw()
 },
@@ -69,8 +69,13 @@ await request('/name', { run, drop: true })
 sound.play('select')
 await openSaves()
 },
-quick: () => {
-localStorage.quick = localStorage.quick === '1' ? '0' : '1'
+quick: ({ b }) => {
+localStorage.quick = b
+draw()
+},
+moments: ({ b }) => {
+localStorage.moments = b
+if (b === 'off') endMoment()
 draw()
 },
 })
@@ -84,10 +89,6 @@ localStorage[`mix_${part}`] = slider.value
 sound.volume(+slider.value, part)
 })
 }
-
-$('options').addEventListener('click', (e) => {
-if (e.target.closest('[data-act=rehint]')) $('options').close()
-})
 
 addEventListener('keydown', async (e) => {
 if (e.key !== 'F5' && e.key !== 'F8' || e.ctrlKey || e.metaKey || e.altKey) return

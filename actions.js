@@ -16,7 +16,7 @@ import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
 import { chart, confirmThen, drawNations, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner } from './screens.js'
 import { drawSim, pauseSim, pulse, simulate, stopSim } from './sim-watch.js'
-import { nextStep } from './steps.js'
+import { routeSenders } from './routes.js'
 import { dealWords, drawDeal } from './deal.js'
 import './find.js'
 import { setLens } from './lens.js'
@@ -130,10 +130,10 @@ say([verbs.deal, 0, 0]).then(() => game.state.table?.reply === 1 && answered(gam
 ...replies,
 ...greatActions,
 ...spyActions,
-sends: () => {
-const key = `${selectedCity().id}:${game.state.turn}`
-game.sending = game.sending === key ? '' : key
-draw()
+trade: ({ b }) => {
+$('empire').close()
+game.routesAsked = game.state.freeRoutes
+choose({ kind: 'trade', id: +b }, game.state.cities.find((c) => c.id === +b).hex)
 },
 routesort: ({ b }) => {
 game.routeSort = +b
@@ -197,7 +197,6 @@ game.empire = b
 drawEmpire()
 $('empire-body').scrollTo(0, 0)
 },
-empireroute: ({ b }) => say([verbs.route, ...b.split(':').map(Number)]),
 empirecity: ({ b }) => {
 $('empire').close()
 const city = game.state.cities.find((c) => c.id === +b)
@@ -222,15 +221,13 @@ buyrow: ({ b }) => say([verbs.shop, selectedCity().id, +b]),
 focus: ({ b }) => say([verbs.focus, selectedCity().id, +b]),
 then: () => toggleQueue(),
 route: async ({ b }) => {
-const chained = game.routesAsked > 0 && game.routesAsked === game.state.freeRoutes
-game.sending = ''
-await say([verbs.route, selectedCity().id, +b])
-if (!chained || game.state.refused) return
-game.routesAsked = 0
-const next = nextStep()
-if (next.label !== 'Send trade route') return
-game.due = 0
-next.run()
+const from = game.sel.id
+await say([verbs.route, from, +b])
+if (game.state.refused || game.sel?.kind !== 'trade') return
+const senders = game.state.freeRoutes ? routeSenders() : []
+const city = senders.find((c) => c.id === from) ?? senders[0]
+game.routesAsked = city ? game.state.freeRoutes : 0
+choose(city ? { kind: 'trade', id: city.id } : null, city ? city.hex : -1)
 },
 repeat: ({ b }) => say([verbs.route, selectedCity().id, +b]),
 envoy: ({ b }) => say([verbs.envoy, +b, 0]), faith: faithAct,
@@ -302,27 +299,18 @@ if (!game.tiles[hex]) return open?.()
 game.world.focus(hex)
 if (id === 13) select(hex)
 },
-moments: () => {
-localStorage.moments = { full: 'short', short: 'off', off: 'full' }[localStorage.moments ?? 'full']
-if (localStorage.moments === 'off') endMoment()
-drawSwitches()
-},
 hints: () => {
 localStorage.hintsOff = localStorage.hintsOff === '1' ? '0' : '1'
+if (localStorage.hintsOff === '0') {
+localStorage.removeItem('hints')
+game.hint = null
+}
 drawSwitches()
 drawHint()
 },
 follow: () => {
 localStorage.follow = localStorage.follow === 'off' ? 'on' : 'off'
 drawSwitches()
-},
-rehint: () => {
-localStorage.removeItem('hints')
-localStorage.hintsOff = '0'
-game.hint = null
-$('menu').hidePopover()
-drawSwitches()
-drawHint()
 },
 leader: ({ b }) => openLeader(+b),
 fold: ({ b }) => {

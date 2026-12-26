@@ -1,4 +1,4 @@
-import { draw, drawPick } from './hud.js'
+import { draw } from './hud.js'
 import { say } from './link.js'
 import { openEmpire } from './empire.js'
 import { governorWaits } from './governors.js'
@@ -7,6 +7,7 @@ import { dedicationDue, showMoment } from './moments.js'
 import { $, game, idle, ownCities, ownUnits, selectedCity, selectedUnit, verbs } from './page.js'
 import { afloat } from './sea.js'
 import { errand, pending } from './panels.js'
+import { routeSenders } from './routes.js'
 import { openEnd } from './screens.js'
 import { advice } from './sites.js'
 import { culture, fits, openGovernment } from './tree.js'
@@ -62,11 +63,9 @@ const ask = pending()[0]
 if (ask) return { label: ask.label, sel: ask.sel, hex: ask.hex, run: () => ask.open ? ask.open() : choose(ask.sel, ask.hex) }
 if (making) return making
 const trader = routeStep()
-if (trader) return { label: 'Send trade route', sel: { kind: 'city', id: trader.id }, hex: trader.hex, run: () => {
+if (trader) return { label: 'Send trade route', sel: { kind: 'trade', id: trader.id }, hex: trader.hex, run: () => {
 game.routesAsked = s.freeRoutes
-choose({ kind: 'city', id: trader.id }, trader.hex)
-game.sending = `${trader.id}:${s.turn}`
-drawPick()
+choose({ kind: 'trade', id: trader.id }, trader.hex)
 } }
 const rank = (u) => u.health < 60 ? 0 : game.rules.units[u.type].class === 'scout' ? 1 : 2
 const waiting = ownUnits().filter(asks).sort((a, b) => rank(a) - rank(b) || near(a.hex) - near(b.hex))
@@ -118,7 +117,7 @@ export const striking = () => ownCities().filter((c) => c.strikes.length && !gam
 export const routeStep = () => {
 const free = game.state.freeRoutes ?? 0
 game.routesAsked = Math.min(game.routesAsked ?? 0, free)
-return free > game.routesAsked && ownCities().find((c) => c.targets?.length)
+return free > game.routesAsked && routeSenders()[0]
 }
 
 export const civicStep = () => {

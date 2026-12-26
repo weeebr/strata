@@ -2,7 +2,7 @@ import { connected, neededFor } from './pins.js'
 import { $, fill, game, icon, inTurns, itemName, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, townName, turnsFor, yieldNames, yields } from './page.js'
 import { governorSheet } from './governors.js'
 import { religionSheet } from './religion.js'
-import { routeOffers, routeSort } from './routes.js'
+import { routeSenders } from './routes.js'
 import { spendRows } from './spend.js'
 import standIns from './pictures.js'
 import { drawRoll } from './roll.js'
@@ -81,10 +81,8 @@ const list = ownCities()
 const own = list.flatMap((c) => c.routes.map(([to, turns, ...got]) => [`${c.name} \u2192 ${townName(to)}`, `${got.some(Boolean) ? '' : 'Cut off, brings nothing. '}${c.posted.includes(to) ? 'Through your trading post. ' : ''}${inTurns(turns)} left`, got]))
 const guests = list.map((c) => [c.name, 'traders from abroad', c.from[2][3] - c.routes.reduce((all, r) => all + r[4], 0)]).filter(([, , n]) => n).map(([name, note, n]) => [name, note, [0, 0, n, 0, 0]])
 const rows = [...own, ...guests].map(([label, note, got]) => fill('empire-line', { art: '--pic:url(m-caravan.webp)', label, note, amount: yields(got, true) })).join('')
-const free = game.state.freeRoutes
-const offers = free ? routeOffers(list) : []
-const open = offers.length ? routeSort() + offers.map((o) => fill('empire-send', { city: o.city.id, target: o.to, label: `${o.again ? 'Repeat: ' : ''}${o.city.name} \u2192 ${o.name}`, note: `${yields(o.got)} ${o.post ? 'Trading post · ' : ''}${o.why && `${o.why} · `}${inTurns(game.rules.tuning.routeTurns)}` })).join('') : ''
-return fill('empire-routes', { note: free ? `${free} free` : '', rows: (rows || fill('empire-none', { text: 'No trade routes yet.' })) + (open && fill('empire-open', { rows: open })) })
+const free = game.state.freeRoutes, city = free && routeSenders()[0]
+return fill('empire-routes', { note: free ? `${free} free` : '', rows: (rows || fill('empire-none', { text: 'No trade routes yet.' })) + (city ? fill('empire-send', { city: city.id }) : '') })
 }
 
 const relations = () => {

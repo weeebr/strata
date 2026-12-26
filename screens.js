@@ -389,7 +389,6 @@ export const drawSwitches = () => {
 const on = localStorage.hintsOff !== '1'
 $('hints').setAttribute('aria-pressed', on)
 $('follow').setAttribute('aria-pressed', localStorage.follow !== 'off')
-$('moments-mode').textContent = `Moments: ${{ full: 'Full', short: 'Short', off: 'Off' }[localStorage.moments ?? 'full']}`
 drawSound()
 }
 

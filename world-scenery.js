@@ -16,7 +16,7 @@ const scenery = new Array(hexes).fill(null), dirty = new Set()
 live.troops = new Map(), live.cityAt = new Map(), live.crowd = new Map(), live.army = [], live.play = null, live.drifting = null, live.markedAt = -9, live.markedKey = '', live.markedHex = 0, live.held = null
 const flying = new Set(), busy = new Set()
 const mounts = new Set(['fighter', 'mustang', 'hetairoi', 'blackArmy', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'mainTank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
-const flat = new Set(['shade', 'plume', 'grain', 'crop', 'ditch', 'dike', 'scorch', 'net', 'fire', 'pile', 'smack', 'boat', 'whale', 'tulipsYellow', 'tulipsRed', 'tulipsPink', 'lily', 'ruin', 'fissure', 'airstrip', 'fence', 'logs'])
+const flat = new Set(['shade', 'plume', 'grain', 'crop', 'ditch', 'dike', 'scorch', 'net', 'fire', 'pile', 'smack', 'boat', 'whale', 'tulipsYellow', 'tulipsRed', 'tulipsPink', 'lily', 'ruin', 'fissure', 'airstrip', 'fence', 'logs', 'sheaf', 'splash', 'tradeCourt', 'edgeStakes', 'districtBanners'])
 const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'hedge', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
 const sacked = new Set()
 live.razed = new Set(), live.kin = [], live.walks = new Map(), live.reached = [], live.minors = new Map()
@@ -206,13 +206,14 @@ const clear = (x, z) => stream(h, x, z) > .13 && heightOf(x, z) > .03 && !((reso
 for (let g = 0; g < count; g++) {
 const a = g * 2.39996 + roll(0, 40) * 6, d = .86 * Math.sqrt((g + .35) / count), cx = X[h] + Math.cos(a) * d + (roll(g, 41) - .5) * .52, cz = Z[h] + Math.sin(a) * d + (roll(g, 42) - .5) * .52
 if (glade(cx, cz) < .38) { if (clear(cx, cz) && inside(cx, cz, .1)) put('bush', cx, cz, .5 + roll(g, 47) * .35, g); continue }
-if (clear(cx, cz) && inside(cx, cz, .2)) cast([cx - .03, heightOf(cx, cz) + .006, cz + .02, 0, 2.6, 0, 0, 0, white, 0, 0, 0, 0])
+let stood = 0
 const tall = noise(cx * .8 + 17, cz * .8) + (roll(g, 50) - .5) * .3 > .47, kind = kinds[Math.floor(roll(g, 43) * kinds.length)]
 for (let i = 0; i < 5; i++) {
 const turn = i * 1.571 + roll(g, 46) * 6, far = i ? (.1 + roll(g * 4 + i, 48) * .13) * (tall ? 1 : .8) : 0, x = cx + Math.cos(turn) * far, z = cz + Math.sin(turn) * far
 const edge = !inside(x, z, .26)
-if (inside(x, z, .07 + roll(g * 4 + i, 49) * .12) && clear(x, z)) put(edge && i % 2 ? 'bush' : ['oak', 'elm', 'linden', 'birch'].includes(kind) ? `${kind}${['', 'Tall', 'Lean'][Math.floor(roll(g * 4 + i, 52) * 3)]}` : kind, x, z, (tall ? i ? 1 : 1.25 : i ? .8 : 1) * (edge ? .72 : 1) * (.82 + roll(g * 4 + i, 44) * .36), roll(g * 4 + i, 45) * 6)
+if (inside(x, z, .07 + roll(g * 4 + i, 49) * .12) && clear(x, z) && ++stood) put(edge && i % 2 ? 'bush' : ['oak', 'elm', 'linden', 'birch'].includes(kind) ? `${kind}${['', 'Tall', 'Lean'][Math.floor(roll(g * 4 + i, 52) * 3)]}` : kind, x, z, (tall ? i ? 1 : 1.25 : i ? .8 : 1) * (edge ? .72 : 1) * (.82 + roll(g * 4 + i, 44) * .36), roll(g * 4 + i, 45) * 6)
 }
+if (stood > 2) cast([cx - .03, heightOf(cx, cz) + .006, cz + .02, 0, .46 * stood, 0, 0, 0, white, 0, 0, 0, 0])
 }
 }
 const cool = t.terrain === tundra || t.terrain === snow || Math.abs(r[h]) > radius * .62

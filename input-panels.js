@@ -143,7 +143,6 @@ if (
 "focus",
 "then",
 "move",
-"route",
 ].includes(act) &&
 !selectedCity()
 )

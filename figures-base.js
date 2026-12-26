@@ -147,7 +147,7 @@ const shoulders = [1, -1].map((s) => add(chest, [s * .175, .12, 0]))
 const legs = feet.map(([x, z], i) => { const root = add(hips, [(i ? -1 : 1) * .092, -.03, 0]), ankle = [x, .09, z]; return [i ? 'left' : 'right', [root, joint(root, ankle, .435, .43, [(i ? -1 : 1) * .15, 0, 1]), ankle, add(ankle, [0, -.05, .12])].map((p) => m.point(p))] })
 const arms = hands.map((hand, i) => [moves[i], [shoulders[i], joint(shoulders[i], hand, .31, .275, elbows[i]), hand].map((p) => m.point(p))])
 let body
-m.wrist('still', [...legs, ...arms], () => { body = figure(m, { feet, hips, chest, hands, elbows, skin: flesh, bold: !!crown, stout: m.stance === 2 ? 1.45 : 1.3, width: m.stance === 2 ? 1.2 : 1.12, flare: .04, face: { turn: .08, ...face, hair: dress?.hair ?? face?.hair ?? 0x5a3a20, skin: flesh }, ...look, ...look.hem > .5 && { hem: Math.max(look.hem, .66), trousers: look.trousers ?? 0x4f4030 }, ...dress?.tunic && { tunic: dress.tunic, trim: dress.trim } }) })
+m.wrist('still', [...legs, ...arms], () => { body = figure(m, { feet, hips, chest, hands, elbows, skin: flesh, bold: !!crown, weave: crown ? 'matte' : 'cloth', stout: m.stance === 2 ? 1.45 : 1.3, width: m.stance === 2 ? 1.2 : 1.12, flare: .04, face: { turn: .08, ...face, hair: dress?.hair ?? face?.hair ?? 0x5a3a20, skin: flesh }, ...look, ...look.hem > .5 && { hem: Math.max(look.hem, .66), trousers: look.trousers ?? 0x4f4030 }, ...dress?.tunic && { tunic: dress.tunic, trim: dress.trim } }) })
 const [x, y, z] = body.head
 if (crown) m.at(body.head, { s: 1.34 }, () => m.at([-x, -y, -z], {}, () => crown(body.head, body)))
 return { ...body, hips }

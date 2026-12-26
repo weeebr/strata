@@ -3,21 +3,21 @@ import { palette, figure, joint } from './people.js'
 
 export const horse = (m, { coat = 0x6a3f24, mane = 0x1e150f, legs, neck = 0, head = 0, saddle = 0xffffff, harness = true, seed = 3 } = {}) => {
 const c = rgb(coat), dark = mul(c, .45), rand = random(seed)
-const skin = () => m.tint(c, 'leather')
+const skin = () => m.tint(c, 'matte')
 const body = [
 [0, 1.3, -.86, .09, .1], [0, 1.31, -.76, .24, .25], [0, 1.27, -.56, .295, .31], [0, 1.19, -.3, .27, .29], [0, 1.15, -.02, .28, .3],
 [0, 1.18, .26, .28, .32], [0, 1.23, .48, .25, .34], [0, 1.22, .66, .18, .26], [0, 1.2, .74, .06, .1],
 ]
 skin().tube(body, { sides: 40, colour: (p) => mul(c, .82 + .3 * noise(p[0] * 9 + p[2] * 4, p[1] * 9) + .12 * smooth(1.45, 1.6, p[1])) })
 const nb = [0, 1.36, .52], nt = [0, 1.92 + neck, .98 + neck * .4]
-skin().tube([[...nb, .15, .25], [...add(mix(nb, nt, .4), [0, .03, -.03]), .122, .21], [...add(mix(nb, nt, .75), [0, .02, -.03]), .09, .148], [...nt, .07, .1]], { sides: 30 })
+skin().tube([[...nb, .18, .3], [...add(mix(nb, nt, .4), [0, .03, -.03]), .155, .26], [...add(mix(nb, nt, .75), [0, .02, -.03]), .12, .19], [...nt, .095, .135]], { sides: 30 })
 m.tint(mul(rgb(mane), 1.1), 'hair').tube([[...add(nb, [0, .17, -.13]), .022, .05], [...add(mix(nb, nt, .4), [0, .18, -.1]), .032, .08], [...add(mix(nb, nt, .75), [0, .13, -.07]), .03, .07], [...add(nt, [0, .11, -.03]), .018, .03]], { sides: 8 })
 const poll = nt, muzzle = add(nt, [0, -.36 + head, .34 + head * .3])
-skin().tube([[...add(poll, [0, .02, -.03]), .08, .1], [...add(mix(poll, muzzle, .25), [0, .015, .02]), .095, .12], [...mix(poll, muzzle, .55), .065, .09], [...mix(poll, muzzle, .82), .05, .062], [...muzzle, .056, .066], [...add(muzzle, [0, -.035, .02]), .03, .035]], { sides: 28, colour: (p, u) => mix(c, dark, smooth(.55, .9, u)) })
+skin().tube([[...add(poll, [0, .02, -.03]), .11, .135], [...add(mix(poll, muzzle, .25), [0, .015, .02]), .132, .165], [...mix(poll, muzzle, .55), .09, .122], [...mix(poll, muzzle, .82), .074, .09], [...muzzle, .085, .095], [...add(muzzle, [0, -.045, .025]), .045, .05]], { sides: 28, colour: (p, u) => mix(c, dark, smooth(.55, .9, u)) })
 for (const s of [-1, 1]) {
-skin().tube([[...add(poll, [s * .05, .06, -.04]), .03, .018], [...add(poll, [s * .068, .13, -.045]), .022, .012], [...add(poll, [s * .075, .2, -.035]), .003]], { sides: 10 })
-m.paint(0x140d08, 'leather').ball(add(mix(poll, muzzle, .27), [s * .086, .028, .02]), .016, .02, .022)
-m.ball(add(muzzle, [s * .042, .004, .035]), .014, .018, .014)
+skin().tube([[...add(poll, [s * .07, .08, -.04]), .048, .028], [...add(poll, [s * .095, .18, -.045]), .036, .02], [...add(poll, [s * .11, .27, -.035]), .004]], { sides: 8 })
+m.paint(0x140d08, 'leather').ball(add(mix(poll, muzzle, .27), [s * .124, .028, .02]), .024, .03, .032)
+m.ball(add(muzzle, [s * .064, .004, .045]), .02, .026, .02)
 }
 const poses = legs ?? [[[.05, .55], [.05, 0]], [[-.02, .55], [-.02, 0]], [[-.05, .56], [0, 0]], [[.04, .56], [.08, 0]]]
 const roots = [[.15, 1.12, .5, true], [-.15, 1.12, .5, true], [.17, 1.18, -.6, false], [-.17, 1.18, -.6, false]]
@@ -25,21 +25,19 @@ roots.forEach(([x, y, z, front], i) => {
 const [[kz, ky], [fz, fy]] = poses[i], root = [x, y, z]
 const knee = [x * .92, ky, z + kz], fet = [x * .9, fy + .15, z + fz], hoof = [x * .9, fy + .05, z + fz + .04]
 const upper = mix(root, knee, .45), hock = front ? upper : add(upper, [0, 0, -.11])
-skin().tube([[...add(root, [-x * .2, .08, 0]), front ? .12 : .155, front ? .15 : .205], [...hock, front ? .08 : .092, front ? .095 : .115], [...knee, .058, .064]], { sides: 20 })
-m.tube([[...knee, .062, .068], [...mix(knee, fet, .4), .044, .05], [...fet, .052, .056], [...mix(fet, hoof, .6), .044]], { sides: 16, colour: (p) => mix(c, dark, smooth(.5, .25, p[1] - fy)) })
-m.paint(0x191310, 'leather').loft([[hoof[0], fy, hoof[2] + .012, .074, .082], [hoof[0], fy + .045, hoof[2], .064, .07], [hoof[0], fy + .08, hoof[2] - .012, .052, .056]], { sides: 18 })
+skin().tube([[...add(root, [-x * .2, .08, 0]), front ? .14 : .175, front ? .175 : .23], [...hock, front ? .1 : .112, front ? .118 : .14], [...knee, .074, .082]], { sides: 20 })
+m.tube([[...knee, .078, .086], [...mix(knee, fet, .4), .056, .064], [...fet, .066, .072], [...mix(fet, hoof, .6), .058]], { sides: 16, colour: (p) => mix(c, dark, smooth(.5, .25, p[1] - fy)) })
+m.paint(0x191310, 'leather').loft([[hoof[0], fy, hoof[2] + .015, .098, .11], [hoof[0], fy + .055, hoof[2], .084, .094], [hoof[0], fy + .1, hoof[2] - .012, .064, .07]], { sides: 18 })
 })
-const strand = (root, fall, wave, r) => {
-const side = [(rand() - .5) * wave, (rand() - .5) * wave * .4, (rand() - .5) * wave]
-m.tint(mul(rgb(mane), rand.range(.7, 1.6)), 'hair').tube([[...root, r], [...add(root, add(mul(fall, .5), side)), r * .9], [...add(root, add(fall, mul(side, 1.5))), r * .2]], { sides: 4, caps: false })
+const hair = rgb(mane), lock = (path) => m.tint(mul(hair, rand.range(.8, 1.35)), 'matte').tube(path, { sides: 5 })
+const fine = m.level.cut < .01
+for (let i = 0; i < 9; i += fine ? 1 : 3) {
+const t = i / 8, root = add(mix(nb, nt, t), [0, lerp(.25, .13, t), lerp(-.13, -.04, t)])
+lock([[...root, .05, .06], [...add(root, [.1 + rand() * .04, -.07 - rand() * .05, -.07]), .045, .05], [...add(root, [.13 + rand() * .05, -.24 - rand() * .08, -.1]), .008]])
 }
-for (let i = 0; i < 520; i++) {
-const t = rand(), root = add(mix(nb, nt, t), [(rand() - .5) * .05, lerp(.2, .09, t) - .03 * Math.sin(t * 3.14), lerp(-.1, -.02, t)])
-strand(root, [rand() < .8 ? .09 + rand() * .07 : -.08, -.14 - rand() * .14, -.07], .08, .008)
-}
-for (let i = 0; i < 60; i++) strand(add(poll, [(rand() - .5) * .07, .1, .0]), [(rand() - .5) * .08, -.12, .12], .05, .006)
-m.tint(mul(rgb(mane), 1.25), 'hair').tube([[0, 1.45, -.82, .06], [0, 1.34, -.98, .085], [0, 1.08, -1.05, .065], [0, .82, -1.03, .015]], { sides: 10 })
-for (let i = 0; i < 150; i++) strand([(rand() - .5) * .1, 1.36 + rand() * .08, -.92 - rand() * .07], [(rand() - .5) * .07, -.4 - rand() * .22, -.04 - rand() * .08], .06, .012)
+for (const x of fine ? [-.04, .04] : []) lock([[x, poll[1] + .13, poll[2] - .02, .04], [x * 1.6, poll[1] + .1, poll[2] + .1, .038], [x * 2.2, poll[1] - .03, poll[2] + .16, .006]])
+lock([[0, 1.45, -.82, .07], [0, 1.34, -1.0, .13], [0, 1.02, -1.1, .12], [0, .7, -1.08, .08], [0, .46, -1.02, .01]])
+for (const x of fine ? [-.08, .08] : []) lock([[x, 1.36, -.94, .05], [x * 1.7, 1.05, -1.08, .06], [x * 1.9, .66, -1.04, .008]])
 if (saddle !== null) {
 if (saddle === 0xffffff) m.paint(0xb3a893, 'owner'); else m.paint(saddle, 'cloth')
 const cloth = m.c, edge = rgb(palette.gold)
