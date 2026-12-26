@@ -26,7 +26,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 <link rel="stylesheet" data-href="./pictures-2.css" />
 <link rel="stylesheet" href="./sheets-2.css" />
 <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-3.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./sheets-4.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./sheets-4.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -108,7 +108,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 </button>
 <div id="legend" class="k-plate" hidden></div>
 <div id="lenses" class="panel" popover aria-label="Map lenses">
-<button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button> <button id="lens-resources" data-act="resources" aria-pressed="false">Resources</button>
+<button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button> <button id="lens-resources" data-act="resources" aria-pressed="true">Resource icons</button>
 <button data-act="lens" data-b="settle" title="Key 4">Settler</button>
 <button data-act="lens" data-b="political" title="Key 6" data-rule="Map lenses">Owners</button>
 <button data-act="lens" data-b="government" title="Key 5">Governments</button>
@@ -376,7 +376,7 @@ them.
 </dialog>
 <dialog id="options"><header><h1>Options</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header>
 <div class="mixes"><label>Music <input type="range" min="0" max="1" step="0.05" data-mix="music" /></label><label>Effects <input type="range" min="0" max="1" step="0.05" data-mix="moments" /></label><label>Ambience <input type="range" min="0" max="1" step="0.05" data-mix="land" /></label></div>
-<div class="switches"><button id="quick-mode" data-act="quick">Animations: Normal</button><button id="moments-mode" data-act="moments">Moments: Full</button><button id="follow" data-act="follow" aria-pressed="true">Jump to next event</button><button id="hints" data-act="hints" aria-pressed="true">Hints</button><button data-act="rehint">Show hints again</button><button id="keys-menu" data-act="keys">Keys</button></div>
+<div class="switches"><button id="quick-mode" data-act="quick">Animations: Normal</button><button id="pins-mode" data-act="resources">Resource icons: On</button><button id="moments-mode" data-act="moments">Moments: Full</button><button id="follow" data-act="follow" aria-pressed="true">Jump to next event</button><button id="hints" data-act="hints" aria-pressed="true">Hints</button><button data-act="rehint">Show hints again</button><button id="keys-menu" data-act="keys">Keys</button></div>
 </dialog>
 <dialog id="keys">
 <header>

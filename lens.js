@@ -1,6 +1,7 @@
 import { place } from './hud.js'
 import { $, css, game, nationName, paint, selectedUnit, sound, water } from './page.js'
 import { barsCity } from './panels.js'
+import { pinned } from './pins.js'
 import { neighbours } from './play.js'
 
 const governmentColours = ['#c9b79a', '#d9695f', '#e0b34c', '#6aa7d8', '#8fbf6a', '#b98bd0', '#4fbfb0', '#e08a4a', '#9aa4c8', '#d987a8', '#b8c25a', '#7f8c8d']
@@ -17,8 +18,8 @@ return game.painted
 }
 
 export const drawLens = (view) => {
-$('lens').setAttribute('aria-pressed', localStorage.yields === 'on' || localStorage.resources === 'on' || !!localStorage.lens)
-$('lens-resources').setAttribute('aria-pressed', localStorage.resources === 'on')
+$('lens').setAttribute('aria-pressed', localStorage.yields === 'on' || !!localStorage.lens)
+$('lens-resources').setAttribute('aria-pressed', pinned())
 for (const button of $('lenses').querySelectorAll('[data-act="lens"]')) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.lens ?? ''))
 $('lenses').querySelector('[data-act=flat]').setAttribute('aria-pressed', localStorage.flat === 'on')
 const legend = $('legend')

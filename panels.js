@@ -1,3 +1,4 @@
+import { aboutResource } from './pins.js'
 import { drawKept, newsAct, newsOpens } from './kept.js'
 import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, stat, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon } from './page.js'
 import { routePanel } from './routes.js'
@@ -270,7 +271,7 @@ const facts = [...(c.owner === 0 ? [] : [['Citizens', c.people]]), [stat('streng
 if (c.owner !== 0 || c.health < game.rules.tuning.cityHealth) facts.push(['Health', `${c.health}\u2009/\u2009${game.rules.tuning.cityHealth}`])
 if (c.wallMax) facts.push([c.urban ? 'Urban Defences' : 'Walls', `${c.wall}\u2009/\u2009${c.wallMax}`])
 if (c.owner !== 0) return fill('city-other', { head: panelHead(c.owner, 'city', c.name), nation: nationName(c.owner), facts: factLine(facts) + (game.state.nations[c.owner]?.alive && !game.pair && !game.state.ending ? fill('deal-open', { nation: c.owner, label: game.state.nations[c.owner].war ? game.state.nations[c.owner].offered ? 'Accept peace' : 'Offer peace' : 'Make a deal' }) : '') })
-const prod = c.yield[1], rate = c.rate ?? prod
+const rate = c.rate ?? c.yield[1]
 const launch = c.item >= 100 && game.rules.buildings[c.item - 100].victory && game.rules.tuning.launchTurns
 const wonder = c.item >= 100 && game.rules.buildings[c.item - 100].wonder
 const project = c.item >= 100 && !!game.rules.buildings[c.item - 100].convert
@@ -287,7 +288,7 @@ return price === undefined ? button : fill(refusal ? 'option-off' : 'option', { 
 }
 const groups = [['Buildings', (i) => i >= 100 && !game.rules.buildings[i - 100].wonder && !game.rules.buildings[i - 100].convert], ['Wonders', (i) => i >= 100 && game.rules.buildings[i - 100].wonder], ['Units', (i) => i < 100], ['Projects', (i) => i >= 100 && !!game.rules.buildings[i - 100].convert]]
 const best = game.state.advice?.works[c.id]?.[0]
-const work = ([i, cost, have]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, prod)))
+const work = ([i, cost, have, speed]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, speed)))
 const list = groups.map(([title, fits]) => {
 const rows = c.options.filter(([i]) => fits(i)).sort(([a], [b]) => (b === best) - (a === best)).map(work)
 if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
@@ -317,7 +318,7 @@ const r = game.rules, wonder = naturalAt(t.hex)
 const gives = (list) => list.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
 const marvel = wonder ? `. Natural wonder${wonder.own ? `: ${gives(wonder.own)} on it` : ''}${wonder.beside ? `${wonder.own ? ',' : ':'} ${gives(wonder.beside)} beside it` : ''}` : ''
 const site = (t.site ? t.site === 1 ? ', Village' : ', Raider camp' : '') + marvel
-return fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
+return (t.resource >= 0 ? fill('small', { text: aboutResource(t) }) : '') + fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
 }
 
 export const levelsUp = (u, hex) => {
@@ -401,7 +402,7 @@ const seen = JSON.parse(localStorage.hints ?? '[]')
 const turn = `${game.state.run}:${game.state.turn}`
 const id = game.stop ? spotOf(at = rows.stop[1]()) && 'stop' : game.hinted !== turn && hintIds.find((key) => !seen.includes(key) && spotOf(at = rows[key][1]()))
 if (id) {
-hint = game.hint = { id, left: 3000 + 300 * rows[id][0].split(' ').length }
+hint = game.hint = { id, left: Math.max(6000, 3000 + 300 * rows[id][0].split(' ').length) }
 if (id !== 'stop') {
 learn(id)
 game.hinted = turn
@@ -478,7 +479,7 @@ const list = sorted.map((entry) => fill(newsOpens(entry) ? 'news-line' : 'news-l
 const top = sorted[0]?.[3] ?? '', count = list.length
 if (top !== game.newsTop) {
 game.newsTop = top
-game.newsUntil = performance.now() + Math.min(10000, Math.max(4000, 2000 + 300 * top.split(/\s+/).length))
+game.newsUntil = performance.now() + Math.min(10000, Math.max(6000, 2000 + 300 * top.split(/\s+/).length))
 }
 const folded = newsFolded()
 if (count > 1 || count && tight.matches) list.push(fill('news-more', { label: game.allNews ? 'Show one line' : 'Show all news', face: game.allNews ? 'Less' : folded ? icon('news') + count : '+' + (count - 1) }))

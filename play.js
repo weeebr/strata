@@ -1,7 +1,7 @@
 import { askAt, closeChoice, eaten, inTown } from './choice.js'
 import { draw, drawMarks, drawPick, drawSide } from './hud.js'
 import { queue, say } from './link.js'
-import { endMoment } from './moments.js'
+import { endMoment, goldLeft } from './moments.js'
 import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign, trace } from './way.js'
@@ -108,7 +108,8 @@ const turned = game.dial?.turn !== game.state.turn
 if (turned || count > game.dial.most) game.dial = { turn: game.state.turn, most: count || 0 }
 $('main').style.setProperty('--share', game.dial.most ? (count || 0) / game.dial.most : 0)
 const counted = count ? fill('main-count', { label, count }) : label
-const html = wait?.next ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : rush ? fill('main-next', { label, next: `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
+const dry = label === 'End turn' && !game.state.ending ? goldLeft(game.state) : Infinity
+const html = wait?.next ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : dry <= 5 ? fill('main-next', { label, next: dry ? `Gold runs out in ${inTurns(dry)}` : 'No gold to pay your units' }) : rush ? fill('main-next', { label, next: `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
 if (turned || $('main').shown !== html) game.since = performance.now()
 $('main').classList.toggle('long', /\S{10}/.test(label))
 $('main').classList.toggle('turn-end', label === 'End turn')

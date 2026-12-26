@@ -1,3 +1,4 @@
+import { aboutResource } from './pins.js'
 import { atWar, minorOf, stat, water } from './page.js'
 import { neighbours } from './play.js'
 import { openPedia } from './pedia.js'
@@ -82,13 +83,6 @@ const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvemen
 : i.nation ? i.nation === mine() && !t.feature && (i.border || !t.hills)
 : i.name === 'Mine' ? t.hills && !t.feature : i.name === 'Lumber Mill' && t.feature === 1))
 
-const resource = (t) => {
-const r = rules.resources[t.resource]
-const users = rules.units.filter((u) => u.resource === r.name && (!u.nation || u.nation === mine())).map((u) => u.name)
-const use = r.kind === 'strategic' ? `needed for ${users.join(', ')}` : r.kind === 'luxury' ? `luxury, all cities +${rules.tuning.luxuryPercent}% once you hold it, ${rules.tuning.luxuryCap}% at most` : 'extra yield'
-return line(`${r.name}: ${use}`)
-}
-
 const tile = (hex) => {
 const t = tiles()[hex]
 if (!t || t.terrain === 0 && t.resource < 0 && !t.feature) return null
@@ -105,7 +99,7 @@ if (rules.features[t.feature]?.name === 'Ice') lines.push(line('Nothing can cros
 if (t.cliff && !cityAt(hex)) lines.push(line('Cliffs: no boarding or landing here'))
 const go = way(hex)
 if (go) lines.push(line(go))
-if (t.resource >= 0) lines.push(resource(t))
+if (t.resource >= 0) lines.push(line(aboutResource(t)))
 if (t.improvement >= 0) lines.push(line(`Has a ${rules.improvements[t.improvement].name}`))
 const more = can.map((i) => `Builder: ${i.name} ${plus(i.yield)}${known(i.tech) ? '' : ` (needs ${i.tech})`}`)
 if (t.terrain === 8) more.push('Nobody can cross')
@@ -137,7 +131,7 @@ const built = c.built.length ? 'Built: ' + c.built.map((b) => c.owner ? rules.bu
 const minor = minorOf(c.owner), rival = minor?.sent.find(([n]) => n === minor.led)
 if (c.owner) return { title, lines: [line(`${nationName(c.owner)}: ${c.people === 1 ? '1 citizen' : `${c.people} citizens`}`), line(`Defence ${c.power}, ${c.health} health`), minor && line(`Envoys of yours: ${minor.mine}${minor.led === 0 ? '. It follows you' : rival ? `. ${nationName(minor.led)} leads with ${rival[1]}` : ''}`)].filter(Boolean), more: [built] }
 const grows = c.surplus > 0 ? `Grows in ${soon(turns(c.need - c.food, c.surplus))} (${c.food} of ${c.need} food, ${signed(c.surplus)})` : c.surplus < 0 ? bad(`Starving: loses a citizen in ${soon(turns(c.food + 1, -c.surplus))}`) : bad('Not growing: no spare food')
-const makes = c.item < 0 ? bad('Making nothing: a third of production turns to gold') : `${itemName(c.item)} in ${soon(turns(c.cost - c.stock, c.yield[1]))} (${c.stock} of ${c.cost})`
+const makes = c.item < 0 ? bad('Making nothing: a third of production turns to gold') : `${itemName(c.item)} in ${soon(turns(c.cost - c.stock, c.rate ?? c.yield[1]))} (${c.stock} of ${c.cost})`
 const room = `Room for ${c.housing} citizens, has ${c.people}${c.people >= c.housing - 1 ? ': growth slowed' : ''}`
 return { title, lines: [line(grows), line(makes), line(yields(c.yield))], more: [room, `Defence ${c.power}, health ${c.health}`, built] }
 }
@@ -215,7 +209,7 @@ return { title: x.name, lines: [advised(s.advice?.tech, t), gives || line('Gives
 const item = (i) => {
 const c = sel()?.kind === 'city' && state().cities.find((x) => x.id === sel().id)
 const option = c && c.options?.find(([n]) => n === i)
-const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], c.yield[1]))} in ${c.name} (${option[1]} production)`) : ''
+const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], option[3]))} in ${c.name} (${option[1]} production)`) : ''
 if (i >= 100) {
 const b = rules.buildings[i - 100]
 return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), line(perks(b, rules.tuning)), time], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
@@ -323,6 +317,8 @@ const w = card.offsetWidth, h = card.offsetHeight, W = document.documentElement.
 const fit = (v, size, max) => Math.max(gap, Math.min(max - size - gap, v))
 const mid = (rect.left + rect.right) / 2, middle = (rect.top + rect.bottom) / 2, under = fit(mid - w / 2, w, W)
 const keep = ['#main', '#side:not([hidden])'].map(name => document.querySelector(name)?.getBoundingClientRect()).filter(box => box?.height && !(mid >= box.left && mid <= box.right && middle >= box.top && middle <= box.bottom))
+const legend = document.querySelector('#legend:not([hidden])')?.getBoundingClientRect()
+if (legend?.height) keep.push(legend)
 const beside = [[rect.right + gap, fit(rect.top, h, H)], [rect.left - gap - w, fit(rect.top, h, H)]], stacked = [[under, rect.top - gap - h], [under, rect.bottom + gap]]
 let [left, top] = (matchMedia('(max-width: 700px)').matches ? [...stacked, ...beside] : [...beside, ...stacked.reverse()])
 .find(([l, t]) => l >= gap && t >= gap && l + w <= W - gap && t + h <= H - gap && !keep.some(box => l < box.right && l + w > box.left && t < box.bottom && t + h > box.top))

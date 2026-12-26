@@ -1,6 +1,6 @@
 import { $, game, yieldNames } from './page.js'
 import { drawLens, lensView } from './lens.js'
-import { drawResource } from './strategic.js'
+import { drawPin, pinned } from './pins.js'
 import { place } from './hud.js'
 
 export const drawOverlay = () => {
@@ -13,7 +13,7 @@ $('yields-menu').setAttribute('aria-pressed', counting)
 $('lens-yields').setAttribute('aria-pressed', counting)
 }
 drawLens(view)
-const marked = localStorage.resources === 'on', wanted = !!view || counting || marked
+const marked = !!game.state && pinned() && localStorage.flat !== 'on', wanted = !!view || counting || marked
 if (!wanted && !canvas.painted) return
 canvas.painted = wanted
 if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
@@ -24,10 +24,13 @@ if (!wanted) return
 pen.setTransform(ratio, 0, 0, ratio, 0, 0)
 const projected = [], colours = ['#a6cd7a', '#eda36c', '#e9c35b', '#84c7e0', '#d6aadd']
 const project = h => projected[h] ??= game.world.place(h, .05)
+const towns = new Set(game.state?.cities.map((c) => c.hex))
 for (const tile of game.tiles) {
 if (!tile) continue
 const [x, y, depth] = project(tile.hex)
 if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
+const pin = marked && tile.resource >= 0 && !towns.has(tile.hex)
+if (!pin && !view && !counting) continue
 const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
 for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
 const tint = view?.colour[tile.hex]
@@ -48,7 +51,8 @@ pen.stroke()
 }
 }
 const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .2))
-if (marked && tile.resource >= 0) drawResource(pen, x, y - size * (counting ? 1.7 : .4), size * .55, game.rules.resources[tile.resource].name)
+const low = Math.max(...sides.map(([, cy], k) => (cy + sides[(k + 1) % 6][1] + y) / 3))
+if (pin && size > 0) drawPin(pen, x, counting ? y - size * 1.7 : y + (low - y) * .62, Math.round(Math.min(13, Math.max(7, size * .52))), tile)
 if (!counting) continue
 const items = tile.yields.map((value, i) => [i, value]).filter(([, value]) => value > 0)
 for (const [n, [i, value]] of items.entries()) {

@@ -35,7 +35,7 @@ if ((left -= 300) <= 0) close()
 }
 
 const show = () => {
-left = 4500 + 1000 * waiting.length
+left = 5000 + 1000 * waiting.length
 card = document.body.appendChild(document.createElement('aside'))
 card.id = 'studied'
 card.setAttribute('role', 'status')

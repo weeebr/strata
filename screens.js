@@ -1,3 +1,4 @@
+import { stateRows } from './city-states.js'
 import standIns from './pictures.js'
 import { endTurns } from './story.js'
 import { words } from './nation-words.js'
@@ -102,8 +103,7 @@ const standing = !n.alive ? ['Wiped out', ''] : !i && !game.sim ? ['You', ''] : 
 const detail = [!n.alive && leaderOf(i) && `\u201c${leaderOf(i).lines.defeat}\u201d`, n.offered && n.alive && !s.ending && 'offers peace', n.truce && `will not attack for ${inTurns(n.truce)}`, n.ally ? `${['Research', 'Cultural', 'Economic', 'Military'][n.ally[0]]} Alliance, level ${n.ally[1]}, for ${inTurns(n.ally[2])}` : n.friend && `friends for ${inTurns(n.friend)}`, n.open ? `borders open for ${inTurns(n.open)}` : n.borders && 'borders closed to you'].filter(Boolean).join(', ')
 return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), ruler: leaderOf(i)?.name ?? '', standing: standing[0], tone: standing[1], detail: detail.replace(/^./, (c) => c.toUpperCase()), score: n.score, might: n.might, techs: n.techs, actions: war + deal + show })
 }).join('')
-const stateRow = (c, row) => fill(row, { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: c.found ? fill('show', { hex: c.hex }) : '' })
-const fought = (s.cityStates ?? []).filter((c) => c.war).map((c) => stateRow(c, 'state-war')).join('')
+const fought = stateRows(true)
 const war = met || fought || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations: nations + fought, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
 const emergencies = (s.emergencies ?? []).map((e) => {
 const called = (i) => i ? nationName(i) : 'you'
@@ -111,7 +111,7 @@ const members = e.members.map(([i, why]) => `${called(i)}${['', ' (friend)', ' (
 const city = s.cities.find((c) => c.id === e.city)
 return fill('emergency-row', { name: e.name, who: `${e.target ? `${nationName(e.target)} took it` : 'You took it'} from ${called(e.victim)}. Against ${called(e.target)}: ${members || 'nobody yet'}.`, time: e.open ? `${inTurns(e.left)} left to free it.` : `Fighting starts next turn and lasts ${inTurns(e.left)}.`, stakes: `If freed, the members share ${e.gold} gold and heal 5 more in ${e.target ? 'their' : 'your'} land. If not, ${e.target ? `${nationName(e.target)}'s` : 'your'} city strikes hit members 2 harder.`, show: city ? fill('show', { hex: city.hex }) : '' })
 }).join('')
-const states = (s.cityStates ?? []).filter((c) => !c.war).map((c) => stateRow(c, 'state-row')).join('')
+const states = stateRows(false)
 paint($('nations-body'), fill('nations', { emergencies: emergencies ? fill('emergencies', { rows: emergencies }) : '', states: states ? fill('states', { rows: states }) : '', unmet: met ? '' : fill('nations-unmet'), ways: rows, war }))
 }
 

@@ -7,12 +7,12 @@ const takeOut = 31
 export const queueList = (c) => {
 const project = (item) => item >= 100 && !!game.rules.buildings[item - 100].convert
 const work = (item) => c.options.find(([i]) => i === item)
-let left = Math.max(0, c.cost - c.stock)
+let turns = turnsFor(Math.max(0, c.cost - c.stock), c.rate ?? c.yield[1])
 const rows = c.queue.map((item, i) => {
-const at = i + 1, [, cost, have] = work(item) ?? [], last = at === c.queue.length
-if (cost !== undefined) left += cost - have
+const at = i + 1, [, cost, have, speed] = work(item) ?? [], last = at === c.queue.length
+if (cost !== undefined) turns += turnsFor(cost - have, speed)
 return fill('queued', {
-at, item, name: itemName(item), time: project(item) ? 'repeats' : cost === undefined || project(c.item) ? '' : inTurns(turnsFor(left, c.rate ?? c.yield[1])),
+at, item, name: itemName(item), time: project(item) ? 'repeats' : cost === undefined || project(c.item) ? '' : inTurns(turns),
 up: at * 32 + at - 1, down: at * 32 + at + 1, out: at * 32 + takeOut,
 first: project(item) ? 'disabled' : '', last: last || project(c.queue[i]) ? 'disabled' : '',
 })

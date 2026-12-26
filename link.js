@@ -118,12 +118,12 @@ fresh.push(...lapsed(state, before))
 const span = game.rules.tuning.ageTurns, mine = state.nations[0]
 if (span && mine.age !== undefined && before?.run === state.run && Math.floor((state.turn - 1) / span) > Math.floor((before.turn - 1) / span)) fresh.push([17, -1, 0, `A new age: yours is ${['a dark one', 'a normal one', 'golden', 'heroic'][mine.age + 1]}.`])
 for (const u of state.units) {
-if (u.owner !== 0 || !u.upgrade || game.told.has(u.type)) continue
+if (u.owner !== 0 || !u.upgrade || game.told.has(u.type) || game.log.some(([, , text]) => text.startsWith(`Your ${game.rules.units[u.type].name} can be upgraded `))) continue
 game.told.add(u.type)
 const { name, upgrade } = game.rules.units[u.type], mine = game.rules.nations[state.nations[0].type].name
 fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.find((x) => x.nation === mine && x.replaces === upgrade)?.name ?? upgrade} for ${u.upgrade} gold.`])
 }
-game.news.push(...fresh.filter(([kind, hex, , text]) => game.sim || (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run !== state.run || !text.startsWith('Your scholars learned '))))
+game.news.push(...fresh.filter(([kind, hex, , text]) => game.sim || (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
 const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
 if (struck) {
 game.world.focus(struck[1])

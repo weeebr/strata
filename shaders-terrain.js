@@ -107,7 +107,7 @@ float kind = floor(city * .1) - 11., inside = smoothstep(.80, .68, length(l) + (
 if (kind < .5) {
 vec3 field = mix(vec3(.17, .34, .055), vec3(.30, .43, .085), smoothstep(.4, .6, mid.g)) * (.9 + .2 * fine.g);
 field = mix(field, vec3(.33, .23, .10), smoothstep(.55, .68, texture(u_noise, p.xz * 1.3).r));
-c = mix(c, field, inside * .9);
+c = mix(c, field, inside * (.9 - .7 * smoothstep(.25, .5, c.b)));
 } else if (kind < 1.5) {
 vec3 spoil = mix(vec3(.20, .15, .11), vec3(.38, .30, .21), smoothstep(.35, .65, mid.r)) * (.8 + .4 * fine.b);
 c = mix(c, spoil, smoothstep(.70, .45, ring + (mid.g - .5) * .35));

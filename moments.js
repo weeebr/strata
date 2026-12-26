@@ -1,4 +1,4 @@
-import { agree, $, actor, css, cues, eras, fill, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName } from './page.js'
+import { agree, $, actor, css, cues, eras, fill, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName, inTurns } from './page.js'
 import { drawHint, drawNews, effect, hideHint, newsFolded } from './panels.js'
 import { pointers } from './input.js'
 import { openLeader } from './leader.js'
@@ -11,12 +11,15 @@ import { sayings, sights } from './sayings.js'
 import { askAhead } from './ahead.js'
 import { strikeMoments } from './war.js'
 
+export const goldLeft = (s) => s.income < 0 ? Math.max(0, Math.floor(s.gold / -s.income)) : Infinity
+
 export const showMoment = (state, before, asked) => {
 if (!game.sim) askAhead(state)
 if (game.sim || before?.run !== state.run || state.ending) return state.ending && game.moment?.id === 20 || clearMoments()
 if (state.turn > before.turn) newsForWaiting()
-if (state.gold + state.income < 0 && before.gold + before.income >= 0) {
-game.news.push([0, -1, 0, 'Your treasury runs dry. Each turn you cannot pay, a soldier outside your cities leaves.'])
+const gold = goldLeft(state)
+if (gold <= 5 && goldLeft(before) > 5 || gold === 0 && goldLeft(before) > 0) {
+game.news.push([0, -1, 0, gold ? `Your treasury lasts ${inTurns(gold)} at ${state.income} gold a turn. After that, soldiers outside your cities leave.` : 'Your treasury runs dry. Each turn you cannot pay, a soldier outside your cities leaves.', 'gold'])
 drawNews()
 }
 const era = (s) => Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era))
@@ -103,7 +106,7 @@ const stage = !!(moment.picks || moment.id === 16 || moment.stage && !short && (
 if (stage) game.staged = game.state.turn
 localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
 const words = `${moment.headline} ${moment.sentence} ${moment.numbers}`.split(/\s+/).length
-game.moment = { ...moment, left: short ? 2500 : moment.picks ? moment.time : Math.min(10000, Math.max(moment.time, 2000 + 300 * words)) }
+game.moment = { ...moment, left: short ? 6000 : moment.picks ? moment.time : Math.min(10000, Math.max(6000, moment.time, 2000 + 300 * words)) }
 const el = $('moment')
 el.innerHTML = fill('moment')
 Object.assign(el.dataset, { id: moment.id, owner: moment.owner, age: moment.age ?? '' })

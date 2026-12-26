@@ -27,3 +27,12 @@ levy: minor.led !== 0 || minor.war || game.state.ending ? '' : minor.lent ? `<p>
 war: minor.war || game.state.ending ? '' : fill(minor.declare ? 'minor-peacetime' : 'minor-war', { seat: minor.seat, text: minor.declare }),
 })
 }
+
+export const stateRows = (atWar) => (game.state.cityStates ?? []).filter((c) => !!c.war === atWar).map((c) => {
+const step = [1, 3, 6].findIndex((need) => c.mine < need)
+return fill(atWar ? 'state-war' : 'state-row', {
+art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: c.found ? fill('show', { hex: c.hex }) : '',
+bonus: step >= 0 ? `At ${[1, 3, 6][step] === 1 ? '1 envoy' : `${[1, 3, 6][step]} envoys`}: ${c.gives[step]}` : c.gift ? `Suzerain: ${c.gift}` : '', quest: c.quest ? `It asks: ${c.quest}` : '',
+send: game.state.envoys && !game.state.ending ? fill('state-send', { i: c.i }) : '',
+})
+}).join('')

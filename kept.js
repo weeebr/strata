@@ -2,7 +2,7 @@ import { newsMark } from './log.js'
 import { bad, fill, game, icon, paint } from './page.js'
 
 const routine = [0, 1, 3, 21, 24, 28, 30]
-const most = 6
+const most = 2
 
 const rail = document.createElement('div')
 rail.role = 'group'
@@ -24,7 +24,7 @@ return []
 }
 
 export const drawKept = () => {
-const shown = game.state.ending ? [] : game.kept.filter((k) => k.run === game.state.run && !game.news.some((line) => line[3] === k.entry[3]))
+const shown = game.state.ending ? [] : game.kept.filter((k) => k.run === game.state.run && !game.news.some((line) => line[3] === k.entry[3])).slice(0, most - Math.min(1, game.news.length))
 rail.hidden = !shown.length
 paint(rail, shown.map(({ entry }) => fill(bad(entry) ? 'kept-bad' : 'kept', { act: newsAct(entry), hex: entry[1], text: entry[3], face: entry[4] === 'gold' ? icon('gold') : newsMark(entry[0], entry[3]) })).join(''))
 }

@@ -1,10 +1,13 @@
 import { actions } from './actions.js'
+import { place } from './hud.js'
 import { request } from './link.js'
 import { $, game, sound } from './page.js'
+import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
 import { drawSwitches, load } from './screens.js'
 
 const draw = () => {
+$('pins-mode').textContent = `Resource icons: ${pinned() ? 'On' : 'Off'}`
 $('quick-mode').textContent = `Animations: ${localStorage.quick === '1' ? 'Quick' : 'Normal'}`
 }
 
@@ -14,6 +17,13 @@ $('menu').hidePopover()
 drawSwitches()
 draw()
 $('options').showModal()
+},
+resources: () => {
+localStorage.resources = pinned() ? 'off' : 'on'
+sound.play('select')
+place()
+if ($('lenses').matches(':popover-open')) $('lenses').hidePopover()
+draw()
 },
 quick: () => {
 localStorage.quick = localStorage.quick === '1' ? '0' : '1'
@@ -31,7 +41,9 @@ sound.volume(+slider.value, part)
 })
 }
 
-$('options').addEventListener('click', (e) => e.target.closest('[data-act=rehint]') && $('options').close())
+$('options').addEventListener('click', (e) => {
+if (e.target.closest('[data-act=rehint]')) $('options').close()
+})
 
 addEventListener('keydown', async (e) => {
 if (e.key !== 'F5' && e.key !== 'F8' || e.ctrlKey || e.metaKey || e.altKey) return

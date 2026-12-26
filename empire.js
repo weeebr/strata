@@ -1,4 +1,5 @@
-import { $, fill, game, icon, inTurns, itemName, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, townName, turnsFor, water, yieldNames, yields } from './page.js'
+import { connected, neededFor } from './pins.js'
+import { $, fill, game, icon, inTurns, itemName, leaderOf, nationName, nationStyle, ownCities, ownUnits, paint, townName, turnsFor, yieldNames, yields } from './page.js'
 import { routeOffers, routeSort } from './routes.js'
 import { spendRows } from './spend.js'
 import standIns from './pictures.js'
@@ -97,10 +98,9 @@ for (const t of game.tiles) if (t?.resource >= 0) {
 seen.add(t.resource)
 if (t.owner !== 0) continue
 const [all, worked] = owned.get(t.resource) ?? [0, 0]
-const { sea, improvement } = game.rules.resources[t.resource], needed = water.includes(t.terrain) && sea || improvement
-const used = !needed || (t.improvement >= 0 && game.rules.improvements[t.improvement].name === needed) || s.cities.some((c) => c.hex === t.hex)
+const used = connected(t)
 owned.set(t.resource, [all + 1, worked + used])
-if (!used) unmet.set(t.resource, needed)
+if (!used) unmet.set(t.resource, neededFor(t))
 }
 const traded = (s.pacts ?? []).filter((p) => p[2] === 2)
 const tile = (r) => {

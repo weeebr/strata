@@ -79,7 +79,7 @@ const court = city.capital && size >= 2, look = townStyles[live.kin[city.owner]]
 const style = city.period === 2 && townGroups[look] === 'europe' && !['north', 'rus'].includes(look) ? 'tudor' : look
 const later = look && era > 2 && (townGroups[look] ?? { steppe: 'east', plains: 'europe', isle: 'america' }[look])
 const dwelling = (side) => early ? `${early}Old${city.period}${side}` : `${style}${tier}${side}`
-put(look && (era < 3 || (era === 3 && size && !court)) ? size ? early ? `${early}Old${city.period}Seat` : `${style}Seat${tier}` : dwelling('a') : court ? 'capitol' : size ? `seat${era}` : later ? `${later}${era}b` : era > 2 ? 'flats' : 'longhouse', X[h], Z[h], court ? [1.35, 1.5][size - 2] : size ? [1.3, 1.45, 1.6][size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
+put(look && (era < 3 || (era === 3 && size && !court)) ? size ? early ? `${early}Old${city.period}Seat` : `${style}Seat${tier}` : dwelling('a') : size && era > 3 && later ? `${later}Tall4` : court ? 'capitol' : size ? `seat${era}` : later ? `${later}${era}b` : era > 2 ? 'flats' : 'longhouse', X[h], Z[h], court && !(era > 3 && later) ? [1.35, 1.5][size - 2] : size ? (era > 3 && later ? [1.6, 1.8, 2] : [1.3, 1.45, 1.6])[size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
 if (era === 3 && size && !burnt) for (const [turn, far] of [[.55, .56], [2.5, .58]].slice(0, size > 1 ? 2 : 1)) { const x = X[h] + Math.cos(turn) * far, z = Z[h] - Math.sin(turn) * far; if (heightOf(x, z) > .02 && stream(h, x, z) > .17) { put('works', x, z, 1.25, turn, { tint }); taken.push([x, z, .1]) } }
 if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
 const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
@@ -169,7 +169,7 @@ for (const { points, spring } of courses[h] ?? []) if (spring) for (let i = 0; i
 const minor = !city && live.minors.get(h)
 if (minor) {
 const tint = pack({ Scientific: 0x3f8fd2, Cultural: 0x8a55b5, Trade: 0xe0ac2b, Industrial: 0xd9702a, Militaristic: 0xb5322c }[minor.type] ?? 0xcfc8ba)
-for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d === 1 ? 'gate' : 'wall', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.18, -a + Math.PI / 2, { tint }); put('rampartTower', X[h] + Math.cos(c) * .6, Z[h] + Math.sin(c) * .6, .8, 0, { tint }) }
+for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d === 1 ? 'rampartGate' : 'wall', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.18, -a + Math.PI / 2, { tint }); put('rampartTower', X[h] + Math.cos(c) * .6, Z[h] + Math.sin(c) * .6, .8, 0, { tint }) }
 put('seat1', X[h], Z[h] - .08, 1.35, 0, { tint })
 for (let i = 0; i < 7; i++) { const a = -.5 + i * .68, x = X[h] + Math.cos(a) * .35, z = Z[h] + Math.sin(a) * .35; if (Math.abs(x - X[h]) > .07 || z < Z[h]) put(['cottage', 'gabled', 'villa', 'timber'][i % 4], x, z, 1, -a, { tint }) }
 for (const side of [-1, 1]) { const x = X[h] + side * .24, z = Z[h] + .3; put('banner', x, z, 2.8, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }

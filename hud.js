@@ -79,7 +79,7 @@ const study = s.studies.find(([t]) => t === s.research)
 const left = s.turns - s.turn
 const c = culture()
 const own = s.nations[0].age, deeds = s.nations[0].deeds, { ageTurns, ageDark, ageGolden } = game.rules.tuning
-const score = ageTurns && deeds >= 0 ? `${deeds}/${deeds < ageDark ? ageDark : ageGolden}` : ''
+const score = ageTurns && deeds >= 0 ? deeds >= ageGolden ? `${deeds} deeds` : `${deeds}/${deeds < ageDark ? ageDark : ageGolden}` : ''
 const age = ageTurns && s.turn > ageTurns && own !== undefined ? fill('age-mark', { age: ['dark', 'normal', 'golden', 'heroic'][own + 1], name: `${['Dark Age', 'Normal Age', 'Golden Age', 'Heroic Age'][own + 1]} ${score}` }) : score && fill('age-count', { name: score, tip: `Deeds toward your next age, counted at turn ${ageTurns}: under ${ageDark} brings a dark age, ${ageGolden} or more a golden age.` })
 const studied = c?.open.find(([id]) => id === c.current), learning = c?.current >= 0 ? game.rules.civics[c.current].name : ''
 const boost = (e) => e ? e[2] ? 'lit' : 'open' : ''
