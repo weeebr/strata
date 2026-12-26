@@ -12,7 +12,7 @@ const soon = [
 ...[...state.studies.map(([t]) => `t-${rules.techs[t].name}`), ...(state.civics?.open ?? []).map(([c]) => `c-${rules.civics[c].name}`)].map((file) => standIns[file.toLowerCase().replace(/ /g, '-')] ?? file.toLowerCase().replace(/ /g, '-')),
 ...state.nations.flatMap((n) => n.type >= 0 ? [`portrait-${n.type}`, `bg-nation-${n.type}`, standIns[`figure-${n.type}`] ?? `figure-${n.type}`] : []),
 ...state.cities.flatMap((c) => {
-const wonder = c.owner === 0 && c.item >= 100 && rules.buildings[c.item - 100]
+const wonder = c.owner === 0 && c.item >= game.rules.firstBuilding && rules.buildings[c.item - game.rules.firstBuilding]
 if (!wonder?.wonder) return []
 const slug = wonder.name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '')
 return [standIns[`scene-w-${slug.replace(/[^a-z0-9.]+/g, '-')}`] ?? `b-${slug.replace(/ /g, '-')}`]

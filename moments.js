@@ -231,11 +231,11 @@ const points = game.rules.tuning.moonPoints + game.rules.tuning.scorePerWonder, 
 const home = state.cities.find((c) => c.owner === 0 && c.built.includes(value))
 const art = `b-${name.toLowerCase().replace(/'/g, '').replace(/ /g, '-')}`
 const painting = standIns[`scene-w-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
-const town = before.cities.find((c) => c.owner === 0 && c.item === 100 + value)
+const town = before.cities.find((c) => c.owner === 0 && c.item === game.rules.firstBuilding + value)
 const kept = town && state.cities.find((c) => c.hex === town.hex)?.stock
 if (victory) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
 : { id: 12, scene: 'm-space', owner: Math.max(0, owner), symbol: 'science', headline: `${who} ${agree(who, 'stands', 'stand')} on the Moon`, sentence: 'The whole world looked up, to them.', numbers: `+${points} points for ${owner > 0 ? who : 'them'} \u00b7 ${left}`, time: 6000 })
-else if (owner === 0) found.push({ id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 })
+else if (owner === 0) found.push({ id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(game.rules.firstBuilding + value)].filter(Boolean).join(' \u00b7 '), time: 8000 })
 else if (town && game.rules.buildings[value].wonder) found.push({ id: 6, scene: painting ?? art, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: `${town.name} keeps ${kept} of the production for other work.`, time: 6000 })
 }
 const lost = state.news.find(([k]) => k === 5)
@@ -301,7 +301,7 @@ if (touched) wake()
 for (const [kind, at, value, text, cue] of state.news) {
 const deed = kind !== 2 ? null : text.startsWith('You begin ') ? 'space begun' : text.includes(' to stop them') ? 'space rival' : text.startsWith('You were first with') ? 'wonder short' : text.includes(' was first with') ? 'lost' : text.includes('Your work on') ? '' : text.includes(' is stopped: ') ? 'victory near' : null
 const name = deed ?? (cue || kind === 16 ? cue : kind === 0 ? text.startsWith('You') && 'found city' : kind === 2 ? actor(text) === 0 ? game.rules.buildings[value]?.victory ? 'moon landing' : 'wonder' : /Moon/.test(text) ? 'moon' : 'lost' : kind === 6 ? actor(text) === 0 ? 'city taken' : text.includes('your city') && (before?.cities.some((c) => c.hex === at && c.capital && c.owner === 0) ? 'capital lost' : 'city lost') : kind === 7 ? /you/i.test(text) && 'war' : kind === 8 ? text.startsWith('Peace') ? 'peace' : text.startsWith('You met') ? 'city-state met' : text.endsWith(' now follows you.') && 'friendship' : cues[kind])
-if (name) sound.play(/ intercepted /.test(text) ? 'intercept' : kind === 1 ? value < 100 ? 'drilled' : game.rules.buildings[value - 100]?.site === 'coast' ? 'build coast' : 'build' : name)
+if (name) sound.play(/ intercepted /.test(text) ? 'intercept' : kind === 1 ? value < game.rules.firstBuilding ? 'drilled' : game.rules.buildings[value - game.rules.firstBuilding]?.site === 'coast' ? 'build coast' : 'build' : name)
 if (kind === 12 && !(actor(text) === 0 && state.news.some(([k]) => k === 6))) sound.play(actor(text) === 0 ? 'city taken' : 'lost')
 }
 if (before?.seed === state.seed && state.units.some((u) => u.owner === 0 && before.units.some((o) => o.id === u.id && o.level < u.level))) sound.play('promoted')

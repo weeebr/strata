@@ -78,7 +78,7 @@ const unitAt = (hex) => state().units.filter((u) => u.hex === hex).sort((a, b) =
 const cityAt = (hex) => state().cities.find((c) => c.hex === hex)
 const known = (name) => !name || state().techs.includes(rules.techs.findIndex((t) => t.name === name))
 const ownName = (name) => rules.nations[state().nations[0].type].own === name ? rules.nations[state().nations[0].type].ownName : name
-const itemName = (i) => i >= 100 ? ownName(rules.buildings[i - 100].name) : rules.units[i].name
+const itemName = (i) => i >= rules.firstBuilding ? ownName(rules.buildings[i - rules.firstBuilding].name) : rules.units[i].name
 
 const improvable = (t) => rules.improvements.filter((i, n) => n !== t.improvement && (t.resource >= 0 ? (water.includes(t.terrain) && rules.resources[t.resource].sea || rules.resources[t.resource].improvement) === i.name
 : i.name === 'Farm' ? !t.hills && (!t.feature || t.feature === 5) && (t.terrain === 3 || t.terrain === 4 || t.terrain === 5 && t.river >= 0)
@@ -129,7 +129,7 @@ const city = (id) => {
 const c = state().cities.find((x) => x.id === id), open = sel()
 if (!c || open?.kind === 'city' && open.id === id) return null
 const title = `${c.name}${c.capital ? ', capital' : ''}`
-const built = c.built.length ? 'Built: ' + c.built.map((b) => c.owner ? rules.buildings[b].name : itemName(100 + b)).join(', ') : ''
+const built = c.built.length ? 'Built: ' + c.built.map((b) => c.owner ? rules.buildings[b].name : itemName(rules.firstBuilding + b)).join(', ') : ''
 const minor = minorOf(c.owner), rival = minor?.sent.find(([n]) => n === minor.led)
 if (c.owner) return { title, lines: [line(`${nationName(c.owner)}: ${c.people === 1 ? '1 citizen' : `${c.people} citizens`}`), line(`Defence ${c.power}, ${c.health} health`), minor && line(`Envoys of yours: ${minor.mine}${minor.led === 0 ? '. It follows you' : rival ? `. ${nationName(minor.led)} leads with ${rival[1]}` : ''}`)].filter(Boolean), more: [built] }
 const grows = c.surplus > 0 ? `Grows in ${soon(turns(c.need - c.food, c.surplus))} (${c.food} of ${c.need} food, ${signed(c.surplus)})` : c.surplus < 0 ? bad(`Starving: loses a citizen in ${soon(turns(c.food + 1, -c.surplus))}`) : bad('Not growing: no spare food')
@@ -211,9 +211,9 @@ return { title: x.name, lines: [advised(s.advice?.tech, t), gives || line('Gives
 const item = (i) => {
 const c = sel()?.kind === 'city' && state().cities.find((x) => x.id === sel().id)
 const option = c && c.options?.find(([n]) => n === i)
-const time = option && !rules.buildings[i - 100]?.convert ? line(`${soon(turns(option[1] - option[2], option[3]))} in ${c.name} (${option[1]} production)`) : ''
-if (i >= 100) {
-const b = rules.buildings[i - 100]
+const time = option && !rules.buildings[i - rules.firstBuilding]?.convert ? line(`${soon(turns(option[1] - option[2], option[3]))} in ${c.name} (${option[1]} production)`) : ''
+if (i >= rules.firstBuilding) {
+const b = rules.buildings[i - rules.firstBuilding]
 const best = b.district && Math.max(0, ...(c?.sites?.[i] ?? []).map((s) => s[b.gives + 1]))
 const district = b.district ? [line(effect(i).replace(/, costs.*$/, '')), best ? line(`Best free tile: +${best} ${yieldNames[b.gives]}`) : '', line(`Opens ${rules.buildings.filter((x) => x.in === b.name && !x.district && !x.nation).map((x) => x.name).join(', ') || 'no building yet'}`)] : []
 return { title: `${itemName(i)}${b.wonder ? ', wonder' : ''}`, lines: [advised(c && state().advice?.works[c.id], i), line(perks(b, rules.tuning)), ...district, time], more: [b.wonder && 'Only one in the world; a rival can finish it first. Cannot be bought.', b.upkeep && `Costs ${b.upkeep} gold each turn`, b.device && state().income < b.upkeep && 'That is more than you earn: your treasury would shrink', b.device && b.text] }
@@ -372,7 +372,7 @@ foe: () => how('Battle'),
 city: () => how('Cities under attack'),
 tech: () => `Technologies:${id}`,
 civic: () => `Civics:${id}`,
-item: () => id >= 100 ? building(id - 100) : `Units:${id}`,
+item: () => id >= rules.firstBuilding ? building(id - rules.firstBuilding) : `Units:${id}`,
 unit: () => `Units:${state().units.find((u) => u.id === id)?.type}`,
 nation: () => `Nations:${id}`,
 rival: () => `Nations:${state().nations[id]?.type}`,

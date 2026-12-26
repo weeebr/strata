@@ -249,7 +249,7 @@ const cityState = (c, own) => {
 const hurt = c.health < game.rules.tuning.cityHealth ? fill('banner-hurt', { shield: stat('strength', 'Defence'), power: c.power }) : ''
 if (!own) return { ring: '', grows: '', work: '', hurt }
 const grows = c.surplus > 0 ? turnsFor(c.need - c.food, c.surplus) : c.surplus < 0 ? '!' : '\u2013'
-const built = game.rules.buildings[c.item - 100]
+const built = game.rules.buildings[c.item - game.rules.firstBuilding]
 const turns = c.item < 0 || built?.convert || c.stock >= c.cost ? '' : turnsFor(c.cost - c.stock, c.rate || c.yield[1])
 return {
 ring: ` class="ring${c.surplus < 0 ? ' starving' : ''}" style="--grow:${Math.round(c.food / c.need * 100)}%"`,

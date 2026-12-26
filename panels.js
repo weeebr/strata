@@ -224,7 +224,7 @@ export const unsettled = (u) => barsCity(u.hex) || (u.moves ? 'Too close to a ci
 export const growth = (c) => c.held && c.surplus >= 0 ? 'Occupied: it grows again once there is peace with its founders.' : c.surplus > 0 ? `Grows in ${inTurns(turnsFor(c.need - c.food, c.surplus))}${c.housing - c.people <= 1 ? '. Little room: growing slowly.' : ''}` : c.surplus < 0 ? 'Starving' : c.people >= c.housing ? 'No room to grow. A Granary or an Aqueduct makes room.' : 'No spare food. A farm would help.'
 
 export const effect = (item) => {
-if (item < 100) {
+if (item < game.rules.firstBuilding) {
 const u = game.rules.units[item]
 if (u.name === 'Settler') return 'Founds a new city. Needs 2 citizens.'
 if (u.name === 'Builder') return 'Builds improvements on your tiles.'
@@ -232,7 +232,7 @@ const role = { scout: 'Fast explorer', melee: 'Melee', spear: 'Good against moun
 if (!role) return u.text
 return `${role}, strength ${u.strength}${u.ranged ? `, ranged ${u.ranged}` : ''}, ${u.move} moves`
 }
-const b = game.rules.buildings[item - 100]
+const b = game.rules.buildings[item - game.rules.firstBuilding]
 const parts = []
 if (b.district) parts.push(b.good ? `+2 ${yieldNames[b.gives]} ${b.good}, +4 ${b.great}` : 'Room for its buildings')
 if (b.victory && game.rules.tuning.moonPoints) parts.push(`+${game.rules.tuning.moonPoints + game.rules.tuning.scorePerWonder} points`)
@@ -275,13 +275,13 @@ if (c.owner !== 0 || c.health < game.rules.tuning.cityHealth) facts.push(['Healt
 if (c.wallMax) facts.push([c.urban ? 'Urban Defences' : 'Walls', `${c.wall}\u2009/\u2009${c.wallMax}`])
 if (c.owner !== 0) return fill('city-other', { head: panelHead(c.owner, 'city', c.name), nation: nationName(c.owner), facts: factLine(facts) + (game.state.nations[c.owner]?.alive && !game.pair && !game.state.ending ? fill('deal-open', { nation: c.owner, label: game.state.nations[c.owner].war ? game.state.nations[c.owner].offered ? 'Accept peace' : 'Offer peace' : 'Make a deal' }) : '') })
 const rate = c.rate ?? c.yield[1]
-const launch = c.item >= 100 && game.rules.buildings[c.item - 100].victory && game.rules.tuning.launchTurns
-const wonder = c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || !!game.rules.buildings[c.item - 100].district)
-const project = c.item >= 100 && !!game.rules.buildings[c.item - 100].convert
-const why = c.buy ? `Buy now${c.item < 100 ? ', moves next turn' : ''}` : c.price > game.state.gold ? `Needs ${c.price - game.state.gold} more gold` : c.buyRefusal || 'Not possible this turn'
+const launch = c.item >= game.rules.firstBuilding && game.rules.buildings[c.item - game.rules.firstBuilding].victory && game.rules.tuning.launchTurns
+const wonder = c.item >= game.rules.firstBuilding && (game.rules.buildings[c.item - game.rules.firstBuilding].wonder || !!game.rules.buildings[c.item - game.rules.firstBuilding].district)
+const project = c.item >= game.rules.firstBuilding && !!game.rules.buildings[c.item - game.rules.firstBuilding].convert
+const why = c.buy ? `Buy now${c.item < game.rules.firstBuilding ? ', moves next turn' : ''}` : c.price > game.state.gold ? `Needs ${c.price - game.state.gold} more gold` : c.buyRefusal || 'Not possible this turn'
 const current = c.item < 0 ? fill('now-empty') : project ? fill('now-project', { item: c.item, name: itemName(c.item), note: `${effect(c.item)}. Runs until you choose something else.` }) : fill('now', { item: c.item, name: itemName(c.item), stock: Math.min(c.stock, c.cost), cost: c.cost, time: c.stock < c.cost ? inTurns(turnsFor(c.cost - c.stock, rate)) : c.people < 2 && game.rules.units[c.item]?.name === 'Settler' ? 'waits for a second citizen' : 'waits for room', meter: meter(c.stock, c.cost),
 launch: launch ? fill('small', { text: `This work cannot be rushed: at least ${launch} turns.` }) : '', buy: wonder || c.stock >= c.cost ? '' : fill(c.buy ? 'buy' : 'buy-off', { price: c.price, why, coin: icon(yieldNames[2]) }) })
-const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), surplus: signed(c.surplus), food: c.food, need: c.need, share: Math.max(0, Math.min(1, c.food / c.need)) })
+const pulse = fill('growth', { people: c.people, housing: c.housing, growth: growth(c), surplus: signed(c.surplus), food: c.food, need: c.need, share: Math.max(0, Math.min(1, c.food / c.need)), power: c.grid?.[1] ? ` · power ${c.grid[0]} of ${c.grid[1]}` : '' })
 const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
 const shop = new Map(c.shop?.map(([i, ...deal]) => [i, deal]))
 const row = (i, note, off) => {
@@ -289,11 +289,12 @@ const button = fill(off ? 'produce-off' : 'produce', { item: i, chosen: String(i
 const [price, refusal] = shop.get(i) ?? []
 return rises(c, i, price === undefined ? button : fill(refusal ? 'option-off' : 'option', { row: button, item: i, price, why: refusal || 'Buy now', coin: icon(yieldNames[2]) }))
 }
-const groups = [['Units', (i) => i < 100], ['Buildings', (i) => i >= 100 && !game.rules.buildings[i - 100].wonder && !game.rules.buildings[i - 100].convert], ['Wonders', (i) => i >= 100 && game.rules.buildings[i - 100].wonder], ['Projects', (i) => i >= 100 && !!game.rules.buildings[i - 100].convert]]
-const best = game.state.advice?.works[c.id]?.[0], place = (i) => ((b) => 2 * game.rules.buildings.findIndex((x) => x.name === (b.in ?? (b.district && b.name))) + !!b.in)(game.rules.buildings[i - 100])
-const work = ([i, cost, have, speed]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, speed)))
+const groups = [['Units', (i) => i < game.rules.firstBuilding], ['Buildings', (i) => i >= game.rules.firstBuilding && !game.rules.buildings[i - game.rules.firstBuilding].wonder && !game.rules.buildings[i - game.rules.firstBuilding].convert], ['Wonders', (i) => i >= game.rules.firstBuilding && game.rules.buildings[i - game.rules.firstBuilding].wonder], ['Projects', (i) => i >= game.rules.firstBuilding && !!game.rules.buildings[i - game.rules.firstBuilding].convert]]
+const best = game.state.advice?.works[c.id]?.[0], place = (i) => ((b) => 2 * game.rules.buildings.findIndex((x) => x.name === (b.in ?? (b.district && b.name))) + !!b.in)(game.rules.buildings[i - game.rules.firstBuilding])
+const work = ([i, cost, have, speed]) => row(i, game.rules.buildings[i - game.rules.firstBuilding]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, speed)))
 const list = groups.map(([title, fits]) => {
-const rows = [...c.options.filter(([i]) => fits(i)).map((o) => [o[0], work(o)]), ...[...c.wants ?? [], ...c.locks ?? []].filter(([i]) => fits(i)).map(([i, why]) => [i, row(i, why, true)])]
+const held = (c.locks ?? []).flatMap(([i, why]) => i >= 0 ? [[i, why]] : game.queuing === c.id ? [[-i, why]] : [])
+const rows = [...c.options.filter(([i]) => fits(i) && !held.some(([h]) => h === i)).map((o) => [o[0], work(o)]), ...[...c.wants ?? [], ...held].filter(([i]) => fits(i)).map(([i, why]) => [i, row(i, why, true)])]
 .sort(([a], [b]) => title === 'Buildings' ? !!c.plots?.[b] - !!c.plots?.[a] || place(a) - place(b) : (b === best) - (a === best)).map(([, html]) => html)
 if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
 return rows.length ? fill('group', { title, note: title === 'Units' && c.shop?.some(([, , why]) => why.startsWith('Only one')) ? fill('small', { text: 'One soldier bought this turn' }) : '', open: String(!game.folded.has(title)), rows: game.folded.has(title) ? '' : rows.join('') }) : ''
@@ -385,7 +386,7 @@ return nearest(buildSites().filter((x) => x.known && x.resource).map((x) => x.he
 trade: ['A trade route brings food, production or gold every turn.', () => city?.owner === 0 && !!city.targets?.length && game.state.freeRoutes > 0 && '#side [data-act=sends]'],
 housing: ['Housing is short, so this city grows slowly. Farms or a Granary make room.', () => city?.owner === 0 && city.housing - city.people <= 1 && '#side .pulse'],
 wonder: ['Only one nation can finish each wonder.', () => {
-const item = list && city.options.find(([i]) => i >= 100 && game.rules.buildings[i - 100].wonder)?.[0]
+const item = list && city.options.find(([i]) => i >= game.rules.firstBuilding && game.rules.buildings[i - game.rules.firstBuilding].wonder)?.[0]
 return item && `#side [data-act=produce][data-b="${item}"]`
 }],
 district: ['A new district rises with this building, on a tile the game picks.', () => list && `#side [data-act=produce][data-b="${city.options.find(([i]) => city.plots?.[i] && city.plots[i][0] !== i)?.[0]}"]`],

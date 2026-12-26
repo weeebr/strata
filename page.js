@@ -72,8 +72,8 @@ export const nationName = (n) => n === game.state.nations.length ? 'Raiders' : n
 export const article = (n) => game.rules.nations[game.state.nations[n]?.type]?.many || nationName(n) === 'Netherlands' ? 'the ' : ''
 export const agree = (name, one, many) => name === 'Raiders' || game.rules.nations.some((n) => n.many && n.name === name) ? many : one
 export const itemName = (item, nation = game.state.nations[0].type) => {
-if (item < 100) return game.rules.units[item].name
-const { name } = game.rules.buildings[item - 100], { own, ownName } = game.rules.nations[nation]
+if (item < game.rules.firstBuilding) return game.rules.units[item].name
+const { name } = game.rules.buildings[item - game.rules.firstBuilding], { own, ownName } = game.rules.nations[nation]
 return own === name ? ownName : name
 }
 export const turnsFor = (left, rate) => rate > 0 ? Math.max(1, Math.ceil(left / rate)) : 0

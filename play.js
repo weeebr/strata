@@ -100,7 +100,7 @@ $('main').setAttribute('aria-disabled', false)
 const wait = pairWait()
 const label = (wait ?? nextStep()).label
 const left = (c) => turnsFor(c.cost - c.stock, c.rate ?? c.yield[1])
-const rush = label === 'End turn' && !game.state.ending && ownCities().filter((c) => c.buy && c.item >= 0 && !(c.item >= 100 && game.rules.buildings[c.item - 100].wonder) && left(c) > 2).sort((a, b) => left(b) - left(a))[0]
+const rush = label === 'End turn' && !game.state.ending && ownCities().filter((c) => c.buy && c.item >= 0 && !(c.item >= game.rules.firstBuilding && game.rules.buildings[c.item - game.rules.firstBuilding].wonder) && left(c) > 2).sort((a, b) => left(b) - left(a))[0]
 const next = label === 'End turn' && game.state.turn < game.state.turns && coming().rows[0]
 const count = !game.state.ending && !wait && label !== 'End turn' && waitingCount()
 $('main').style.setProperty('--waiting', count || 0)
@@ -130,7 +130,7 @@ export const coming = () => {
 const s = game.state, cities = ownCities()
 const study = s.studies.find(([t]) => t === s.research)
 const rows = [
-...cities.filter((c) => c.item >= 0 && !game.rules.buildings[c.item - 100]?.convert).map((c) => [itemName(c.item), turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]), cities.length > 1 ? `${c.name}: ${itemName(c.item)}` : itemName(c.item)]),
+...cities.filter((c) => c.item >= 0 && !game.rules.buildings[c.item - game.rules.firstBuilding]?.convert).map((c) => [itemName(c.item), turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]), cities.length > 1 ? `${c.name}: ${itemName(c.item)}` : itemName(c.item)]),
 ...study ? [[game.rules.techs[s.research].name, turnsToLearn(s.research, study[1], study[2]), game.rules.techs[s.research].name]] : [],
 ...cities.filter((c) => c.nextTile > 0).map((c) => [`${c.name} takes new land`, c.nextTile, `${c.name} takes new land`]),
 ...cities.filter((c) => c.surplus > 0).map((c) => [`${c.name} grows`, turnsFor(c.need - c.food, c.surplus), `${c.name} grows`]),
@@ -322,7 +322,7 @@ if (warAsk(hex, unit)) return
 if (unit.targets?.some(([h]) => h === hex)) return say([verbs.attack, unit.id, hex])
 if (unit.reach?.includes(hex) || swapMate(unit, hex)) return say([verbs.move, unit.id, hex])
 const tile = game.tiles[hex], kind = game.rules.units[unit.type]
-if (!tile) return refuse('You have not seen that tile yet.')
+if (!tile && kind.class !== 'air') return say(['go', unit.id, hex])
 if (kind.class === 'air') return refuse('Aircraft strike within their range or move to your city with room.')
 const foe = foeAt(hex)
 if (foe !== undefined) {

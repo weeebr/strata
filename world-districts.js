@@ -16,7 +16,7 @@ Campus: { colour: 0x2f7fe0, edge: 'edgeWall', court: 'campusCourt', slots: slots
 'Commercial Hub': { colour: 0xf2b705, edge: 'edgeKerb', court: 'tradeCourt', slots: slots(['Market', 'Bank', 'Stock Exchange'], three('tradeMarket', 'tradeBank', 'tradeExchange')) },
 Harbour: { colour: 0x11a3a8, court: 'harbourWater', wet: true, slots: harbourSlots },
 Encampment: { colour: 0xd12f22, edge: 'edgePale', court: 'campCourt', slots: slots(['Barracks|Stable', 'Armory', 'Military Academy'], three('campBarracks', 'campArmory', 'campAcademy')) },
-'Industrial Zone': { colour: 0xf07a12, edge: 'edgeBrick', court: 'worksCourt', slots: slots(['Workshop', 'Factory', 'Power Plant|Nuclear Plant|Fusion Plant'], three('worksShop', 'worksFactory', 'worksPlant')) },
+'Industrial Zone': { colour: 0xf07a12, edge: 'edgeBrick', court: 'worksCourt', slots: slots(['Workshop', 'Factory', 'Power Plant|Nuclear Plant'], three('worksShop', 'worksFactory', 'worksPlant')) },
 'Theatre Square': { colour: 0x9a4fc9, edge: 'edgeWhite', court: 'stageCourt', slots: slots(['Amphitheater', 'Museum of Art|Archaeological Museum', 'Broadcast Centre'], three('stageAmphitheater', 'stageMuseum', 'stageBroadcast')) },
 'Entertainment Complex': { colour: 0xe0569b, edge: 'edgeHedge', court: 'funCourt', slots: slots(['Arena|Tlachtli', 'Zoo', 'Stadium'], three('funArena', 'funZoo', 'funStadium')) },
 'Water Park': { colour: 0x37c8e6, court: 'parkWater', wet: true, slots: parkSlots },

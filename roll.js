@@ -17,7 +17,7 @@ $('log-body').scrollTop = held
 }
 
 const art = (item) => {
-const file = `${item >= 100 ? 'b' : 'unit'}-${(item >= 100 ? game.rules.buildings[item - 100].name : itemName(item)).toLowerCase().replaceAll(' ', '-')}`
+const file = `${item >= game.rules.firstBuilding ? 'b' : 'unit'}-${(item >= game.rules.firstBuilding ? game.rules.buildings[item - game.rules.firstBuilding].name : itemName(item)).toLowerCase().replaceAll(' ', '-')}`
 return `--pic:url(${standIns[file] ?? file}.webp)`
 }
 
@@ -25,7 +25,7 @@ const cityRows = () => {
 const capital = ownCities().find((c) => c.capital) ?? ownCities()[0]
 return ownCities().map((c) => {
 const health = Math.round(c.health / game.rules.tuning.cityHealth * 100)
-const work = c.item < 0 ? 'Nothing' : game.rules.buildings[c.item - 100]?.convert || c.stock >= c.cost ? itemName(c.item) : `${itemName(c.item)}, ${inTurns(turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]))}`
+const work = c.item < 0 ? 'Nothing' : game.rules.buildings[c.item - game.rules.firstBuilding]?.convert || c.stock >= c.cost ? itemName(c.item) : `${itemName(c.item)}, ${inTurns(turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]))}`
 return {
 key: `c${c.id}`, name: c.name, sub: `${c.people === 1 ? '1 citizen' : `${c.people} citizens`}. ${growth(c).split('.')[0]}`, art: '', mark: icon('city'), thumb: c.item < 0 ? '' : fill('roll-thumb', { art: art(c.item) }), health,
 place: c === capital ? 'Capital' : placeFrom(c.hex, capital), far: gap(c.hex, capital.hex), state: work, rank: c.item < 0 ? 0 : 1, yields: c.yield,

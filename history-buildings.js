@@ -45,7 +45,6 @@ export default {
 'Nuclear Plant': 'A nuclear plant uses the heat of splitting atoms to raise steam and make electricity. The first to feed a public grid opened at Obninsk in 1954. It burns little fuel but leaves waste that must be guarded for a very long time.',
 'Network Hub': 'The internet grew from research networks of the late 1960s. At exchange points many networks meet and pass traffic to one another. Undersea cables carry it between continents.',
 'Laser Defence': 'Armed forces have tried lasers against drones, rockets and missiles. Each shot costs little, but cloud, dust and distance weaken the beam. Wide use still lies partly ahead.',
-'Fusion Plant': 'Fusion, the process that powers the Sun, could give energy from common fuels. Experiments have reached great heat and, briefly, a gain in energy. No power station yet runs on it.',
 'Floating Farm': 'Farming on water is old, as the floating gardens of Lake Inle show. Modern projects moor farms in harbours and grow crops or keep cattle on them. They may help where land is scarce or floods rise.',
 'AI Institute': 'Research into artificial intelligence took its name at a meeting at Dartmouth in 1956. Progress came in waves of hope and disappointment. Learning from large amounts of data has lately brought fast advances.',
 'Cell Works': 'Fuel cells and batteries store or release power by chemistry. The fuel cell was first shown in the 1830s and later served spacecraft. Better cells are central to clean transport and grids.',

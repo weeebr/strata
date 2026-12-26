@@ -131,7 +131,7 @@ r.techs[t].needs.forEach(climb)
 }
 climb(wonder.tech)
 const togo = [...path].filter((t) => !s.techs.includes(t)).length
-const site = ownCities().find((c) => c.item >= 100 && r.buildings[c.item - 100].victory)
+const site = ownCities().find((c) => c.item >= game.rules.firstBuilding && r.buildings[c.item - game.rules.firstBuilding].victory)
 const landing = site ? Math.max(1, turnsFor(site.cost - site.stock, site.rate ?? site.yield[1])) : 0
 const space = r.techs.findIndex((t) => t.victory), total = r.techs.length - 1
 const flying = met.filter((i) => s.nations[i].study >= 0).sort((a, b) => s.nations[a].study - s.nations[b].study)[0]

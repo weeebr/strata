@@ -5,7 +5,7 @@ import { $, fill, game, inTurns, itemName, selectedCity, turnsFor, verbs } from 
 const takeOut = 31
 
 export const queueList = (c) => {
-const project = (item) => item >= 100 && !!game.rules.buildings[item - 100].convert
+const project = (item) => item >= game.rules.firstBuilding && !!game.rules.buildings[item - game.rules.firstBuilding].convert
 const work = (item) => c.options.find(([i]) => i === item)
 let turns = turnsFor(Math.max(0, c.cost - c.stock), c.rate ?? c.yield[1])
 const rows = c.queue.map((item, i) => {

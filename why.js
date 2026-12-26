@@ -6,7 +6,7 @@ const sources = ['Worked land', 'Palace', 'Buildings', 'Trade routes', 'Cards an
 const unrest = () => game.state.civics?.unrest ? `Unrest: no science, culture or gold for ${inTurns(game.state.civics.unrest)}.` : ''
 
 export const sourceTable = (c) => {
-const project = c.item >= 100 && !!game.rules.buildings[c.item - 100].convert
+const project = c.item >= game.rules.firstBuilding && !!game.rules.buildings[c.item - game.rules.firstBuilding].convert
 const row = (name, values) => values.some(Boolean) ? fill('why-row', { name, cells: values.map((value) => fill('why-cell', { value })).join('') }) : ''
 const rows = sources.map((name, s) => row(name, c.from.map((f) => f[s] ? s ? signed(f[s]) : f[s] : '')))
 rows.push(row('Bonus', c.from.map((f) => f[7] ? `${signed(f[7])}%` : '')))
