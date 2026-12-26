@@ -47,6 +47,9 @@ border-block: 1px solid #c9a45c59;
 color: #f9eed8;
 font: italic 400 22px/1.4 var(--serif);
 }
+#war .meet .said:empty {
+display: none;
+}
 #war .meet .heard {
 margin: 0;
 color: #d8c8aa;

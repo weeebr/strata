@@ -22,7 +22,7 @@ drawNews()
 const era = (s) => Math.max(0, ...s.techs.map((t) => game.rules.techs[t].era))
 const mine = state.nations[0], gain = mine.score - before.nations[0].score
 const points = gain > 0 ? `+${gain} points` : ''
-const met = state.nations.map((n, i) => i).filter((i) => i && state.nations[i].type >= 0 && before.nations[i].type < 0)
+const met = state.nations.map((n, i) => i).filter((i) => i && state.nations[i].score >= 0 && !(before.nations[i].score >= 0))
 const city = !before.cities.some((c) => c.owner === 0) && state.cities.find((c) => c.owner === 0)
 const gift = state.news.find(([kind]) => kind === 9)
 const span = game.rules.tuning.ageTurns, ageNumber = (s) => Math.floor((s.turn - 1) / span) + 1

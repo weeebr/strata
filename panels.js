@@ -51,7 +51,7 @@ return fill(`${pick.kind === 'nation' ? 'meet-' : ''}answer${why ? '-off' : ''}`
 : city[kind === 'offer' ? 'offer' : 'buyable'].filter((hex) => game.tiles[hex]).map((hex) => fill('offered-tile', { act: kind === 'offer' ? 'border' : 'buytile', hex, verb: kind === 'offer' ? 'Take' : 'Buy', name: tileName(game.tiles[hex]), yields: yields(game.tiles[hex].yields) }))
 if (pick?.kind === 'nation') {
 const type = game.state.nations[pick.nation].type, ruler = leaderOf(pick.nation)
-return fill('meet-card', { art: standIns[`figure-${type}`] ?? `figure-${type}`, name: named || 'A distant people', ruler: ruler ? `${ruler.name}, ${ruler.years}` : '', greeting: ruler?.lines.met ?? 'Greetings, stranger.', text, rows: rows.join('') })
+return fill('meet-card', { art: standIns[`figure-${type}`] ?? `figure-${type}`, name: named || 'A distant people', ruler: ruler ? `${ruler.name}, ${ruler.years}` : '', greeting: game.state.nations[pick.nation].habit ? ruler?.lines.met ?? 'Greetings, stranger.' : '', text, rows: rows.join('') })
 }
 return fill('ask-panel', { head: pick ? askedHead(pick, title) : fill('head', { title }), text, rows: rows.join('') })
 }

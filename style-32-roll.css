@@ -12,6 +12,7 @@
 #log .roll-row.head i { height: 0; }
 #log #log-body .roll-row.head button { min-height: 28px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font-size: 12px; text-align: left; }
 #log #log-body .roll-row.head button[aria-pressed="true"] { text-decoration: underline; }
+@media (pointer: coarse) { #log #log-body .roll-row.head button { min-height: 44px; } }
 #log .roll-row .icon { width: 16px; height: 16px; }
 @media (min-width: 701px) and (min-height: 501px) {
 body dialog#log#log[open]:has(.roll) { inset: 0; width: min(940px, calc(100vw - 32px)); height: fit-content; max-height: min(640px, calc(100dvh - 32px)); margin: auto; border: 1px solid #c9a45c; border-radius: 14px; background: #120d09; box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 24px 60px #000c; }

@@ -8,7 +8,7 @@ const kinds = ['Units', 'Buildings', 'Wonders', 'Technologies', 'Civics', 'Gover
 
 const trail = [], warmed = []
 
-let history = {}
+let history = {}, made = {}
 
 export const warmPedia = () => warmed.push(...game.rules.units.slice(0, 16).map((u) => {
 const file = `unit-${u.name.toLowerCase().replace(/ /g, '-')}`
@@ -24,13 +24,13 @@ delete $('pedia').dataset.entry
 $('pedia').dataset.fresh = ''
 requestAnimationFrame(() => setTimeout(() => delete $('pedia').dataset.fresh))
 if (at) Object.assign($('pedia').dataset, { kind: at.split(':')[0], entry: at })
+drawPedia()
 $('pedia').showModal()
-import('./history.js').then((module) => {
+if (!history.Units) import('./history.js').then((module) => {
 history = module.default
 drawPedia()
 })
 if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur()
-drawPedia()
 if (matchMedia('(pointer: coarse)').matches) $('pedia-kinds').firstElementChild.focus({ focusVisible: false })
 }
 
@@ -76,6 +76,7 @@ paint($('pedia-page'), shown ? fill('pedia-entry', { back: trail.length ? fill('
 
 const entries = () => {
 const r = game.rules
+if (made.rules === r) return made.list
 const art = (file) => `url(${standIns[file] ?? file}.webp);--pic-t:var(--t-${standIns[file] ?? file}, none)`
 const slug = (prefix, name) => art(`${prefix}-${name.toLowerCase().replace(/ /g, '-')}`)
 const gain = (values) => values?.flatMap((n, y) => n ? [`${n > 0 ? '+' : ''}${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
@@ -84,7 +85,7 @@ const eraOf = (name) => (r.eras ?? eras)[name]
 const word = (text) => text ? text[0].toUpperCase() + text.slice(1) : ''
 const entry = (kind, x, i, rest) => ({ id: `${kind}:${i}`, kind, name: x.name, text: x.text ?? '', note: '', art: '', facts: [], links: [], ...rest })
 const age = (u) => (r.techs.find((t) => t.name === u.tech) ?? r.civics.find((c) => c.name === u.civic))?.era ?? 0
-return [
+made = { rules: r, list: [
 ...r.units.map((u, i) => [u, i]).sort(([a], [b]) => age(a) - age(b)).map(([u, i]) => entry('Units', u, i, {
 art: slug('unit', u.name), text: [role(u, r.tuning.spearEdge ?? 8), u.text].filter(Boolean).join(' '), note: [word(u.class), u.nation].filter(Boolean).join(' \u00b7 '),
 facts: [['Cost', `${u.cost} production`], ['Strength', u.strength], ['Ranged strength', u.ranged], ['Range', u.range || u.volley], ['Moves', u.move], ['Upkeep', u.upkeep && `${u.upkeep} gold`], ['Only for', u.nation], ['In battle', [u.shield && `+${u.shield} defending against shooting`, u.assault && `+${u.assault} storming a city`, u.steady && 'fights at full strength when wounded', u.openMove && `moves ${u.openMove} further from flat open ground`, u.dread && `enemies beside it lose ${u.dread} strength`, u.still && 'cannot move and shoot in one turn', u.heals && 'heals every turn', u.slaver && 'may take builders from the beaten', u.rested && `+${u.rested} attacking for each move not yet used`, u.comrade && `+${u.comrade} for every friend you have`].filter(Boolean).join('; ')]],
@@ -170,5 +171,6 @@ Cold: 'Long winters and much tundra.',
 'Broken coast': 'Bays, capes and narrow ways.',
 Islands: 'Many islands in a wide sea.',
 }[w.name] })), ...r.conditions.map((c) => ({ ...c, note: 'Condition of the land' }))].map((x, i) => entry('Worlds', x, i, { note: x.note })),
-]
+] }
+return made.list
 }
