@@ -21,7 +21,7 @@ if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('mome
 if (game.moment) endMoment()
 const step = pairWait() ?? nextStep()
 if (!step.sel && game.sel && game.sel.kind !== 'unit') choose(null)
-if (quick && ['End turn', 'Sleep until moved'].includes(step.label)) return
+if (quick && ['End turn', 'Sleep until moved', 'Fire'].includes(step.label)) return
 if (keyed && step.label === 'Sleep until moved') {
 choose(step.sel, step.hex)
 return refuse('Space skips this unit, Z puts it to sleep.')

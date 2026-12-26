@@ -1,0 +1,120 @@
+#studied {
+position: fixed;
+z-index: 4;
+top: 64px;
+left: 50%;
+translate: -50% 0;
+width: min(360px, 100vw - 24px);
+padding: 8px;
+display: grid;
+gap: 6px;
+border: 1px solid #c9a35c80;
+border-radius: var(--r2);
+background: #1a130df2;
+color: #f4eddf;
+box-shadow: 0 10px 30px #0009;
+animation: rise var(--move);
+}
+dialog > #studied {
+top: auto;
+bottom: 12px;
+}
+#studied[hidden] {
+display: none;
+}
+#studied section {
+display: grid;
+grid-template-columns: 80px minmax(0, 1fr);
+gap: 10px;
+}
+#studied .art {
+min-height: 60px;
+border-radius: var(--r2);
+background-size: cover;
+background-position: center;
+}
+#studied section > div {
+display: flex;
+flex-direction: column;
+gap: 3px;
+}
+#studied small {
+display: flex;
+align-items: center;
+gap: 4px;
+color: #d9b86c;
+font-size: 12px;
+}
+#studied small > .icon {
+width: 14px;
+height: 14px;
+}
+#studied b {
+font: 400 18px/1.15 var(--serif);
+}
+#studied q {
+font: italic 12px/1.35 var(--serif);
+color: #cfc5b3;
+}
+#studied p {
+display: flex;
+flex-wrap: wrap;
+gap: 4px;
+margin: 2px 0 0;
+}
+#studied .medal {
+position: relative;
+width: 28px;
+height: 28px;
+border-radius: 50%;
+overflow: hidden;
+background: #3a2c1e;
+display: grid;
+place-items: center;
+}
+#studied .medal > .icon {
+width: 18px;
+height: 18px;
+}
+#studied .medal > b {
+position: absolute;
+inset: 0;
+background-size: cover;
+background-position: center;
+}
+#studied .medal.policy {
+width: auto;
+height: auto;
+padding: 3px 8px;
+border-radius: 4px;
+background: #3f3322;
+border-left: 3px solid #d9b86c;
+font-size: 12px;
+}
+#studied .medal.policy > b {
+display: none;
+}
+#studied .medal.policy::after {
+content: attr(data-name);
+}
+#studied .node-gift {
+align-self: center;
+}
+#studied section:nth-child(2) {
+grid-template-columns: 40px minmax(0, 1fr);
+border-top: 1px solid #c9a35c40;
+padding-top: 6px;
+}
+#studied section:nth-child(2) .art {
+min-height: 40px;
+height: 40px;
+}
+#studied section:nth-child(2) small {
+display: none;
+}
+#studied section:nth-child(2) > div {
+flex-direction: row;
+flex-wrap: wrap;
+align-items: center;
+gap: 6px;
+}

@@ -132,7 +132,7 @@ export const templatesScreens = {
 'war-open': `<button data-act="war" data-b="{nation}"{off}>Declare war<small>{why}</small></button>`,
 'peace-pair': `<button data-act="peace" data-b="{nation}"{off}>{label}</button>`,
 'deal': `<header><div class="k-frame"><i style="--art:url(portrait-{type}.webp);--art-t:var(--t-portrait-{type}, none)"></i></div><div><small>{mood}</small><h2>{name}</h2><p role="status">{line}</p></div></header><div class="table k-open">{mine}{theirs}</div><div class="mutual">{mutual}</div><footer>{footer}</footer>`,
-'deal-own': `<button class="k-seal ask" data-act="dealask" {asked}>What would make it work?</button><button class="k-seal" data-act="dealdo" {ready}>Propose deal</button>`,
+'deal-own': `<button class="k-seal ask" data-act="dealask" {asked}>What would make it work?</button><button class="k-seal" data-act="dealdo" {ready}>{go}</button>`,
 'deal-theirs': `<button class="k-seal ask" data-act="dealno">Decline</button><button class="k-seal" data-act="dealdo">Agree</button>`,
 'deal-done': `<button class="k-seal" data-act="dismiss">Done</button>`,
 'deal-side': `<section><h3>{head}</h3><div class="put">{put}</div><div class="have">{have}</div></section>`,

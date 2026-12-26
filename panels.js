@@ -297,8 +297,10 @@ const [price, refusal] = shop.get(i) ?? []
 return price === undefined ? button : fill(refusal ? 'option-off' : 'option', { row: button, item: i, price, why: refusal || 'Buy now', coin: icon(yieldNames[2]) })
 }
 const groups = [['Buildings', (i) => i >= 100 && !game.rules.buildings[i - 100].wonder && !game.rules.buildings[i - 100].convert], ['Wonders', (i) => i >= 100 && game.rules.buildings[i - 100].wonder], ['Units', (i) => i < 100], ['Projects', (i) => i >= 100 && !!game.rules.buildings[i - 100].convert]]
+const best = game.state.advice?.works[c.id]?.[0]
+const work = ([i, cost, have]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, prod)))
 const list = groups.map(([title, fits]) => {
-const rows = c.options.filter(([i]) => fits(i)).map(([i, cost, have]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, prod))))
+const rows = c.options.filter(([i]) => fits(i)).sort(([a], [b]) => (b === best) - (a === best)).map(work)
 if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
 rows.push(...(c.wants ?? []).filter(([i]) => fits(i)).map(([i, why]) => row(i, why, true)))
 return rows.length ? fill('group', { title, open: String(!game.folded.has(title)), rows: game.folded.has(title) ? '' : rows.join('') }) : ''
@@ -474,7 +476,7 @@ const offers = game.state.ending ? [] : game.state.nations.flatMap((n, i) => (ga
 if (!game.state.ending) game.state.nations.forEach((n, i) => {
 if (i && n.study >= 0 && game.state.ways & 1 && !game.state.beyond) offers.unshift([19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'wins', 'win')} by ${game.rules.techs.find((t) => t.victory).name} in ${inTurns(n.study)}: take ${game.state.cities.find((c) => c.hex === n.studyAt)?.name ?? game.rules.nations[n.type].cities[0]} to stop it.`])
 })
-const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => (b[4] === 'nuke') - (a[4] === 'nuke') || bad(b) - bad(a))].filter((entry) => !game.dropped.has(entry[3]))
+const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => (b[4] === 'nuke') - (a[4] === 'nuke') || bad(b) - bad(a) || [0, 1, 3, 21, 24, 28, 30].includes(a[0]) - [0, 1, 3, 21, 24, 28, 30].includes(b[0]))].filter((entry) => !game.dropped.has(entry[3]))
 const list = sorted.map((entry) => fill(entry[1] === -1 && ![17, 19].includes(entry[0]) && !(entry[5] > 0) && !(entry[6] > 0) ? 'news-line-off' : 'news-line', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: entry[4] === 'gold' ? 'spend' : { 17: 'deeds', 19: 'nations' }[entry[0]] ?? (entry[1] === -1 && (entry[5] > 0 || entry[6] > 0) ? 'nations' : 'news'), hex: entry[1], text: entry[3] }))
 const top = sorted[0]?.[3] ?? '', count = list.length
 if (top !== game.newsTop) {

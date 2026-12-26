@@ -18,7 +18,7 @@ first: project(item) ? 'disabled' : '', last: last || project(c.queue[i]) ? 'dis
 })
 }).join('')
 const on = game.queuing === c.id
-const toggle = c.item < 0 || project(c.queue.at(-1) ?? c.item) ? '' : fill('then', { on: String(on), text: on ? 'Adding' : 'Add to queue' })
+const toggle = project(c.queue.at(-1) ?? c.item) ? '' : fill('then', { on: String(on), text: on ? 'Done adding' : c.item < 0 ? 'Queue several' : 'Add to queue' })
 return (rows ? fill('queue', { rows }) : '') + toggle
 }
 

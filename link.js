@@ -1,4 +1,6 @@
 import { turnPassed } from './turn.js'
+import { studied } from './done-card.js'
+import { declared } from './alive.js'
 import { createWorld } from './world.js'
 import { lapsed } from './emergency.js'
 import { draw, drawFirst, drawLabels, float, inSight, place, strike } from './hud.js'
@@ -40,7 +42,7 @@ if (alive?.files) {
 link.files ??= alive.files
 if (alive.stale || alive.files !== link.files) link.update ??= { turn: game.state?.turn, server: alive.stale }
 }
-const update = !!alive && !!link.update && !link.pending.size && game.state?.turn !== link.update.turn
+const update = !!alive && !!link.update && !link.pending.size && game.state?.turn !== link.update.turn && !game.news.some((line) => line[3]?.startsWith('The game was updated.'))
 $('link').hidden = !!alive && !late && !lost && !update
 paint($('link'), lost ? fill(game.pair.elsewhere ? 'link-elsewhere' : game.pair.left ? 'link-left' : 'link-lost', { name: otherName() }) : !alive ? 'The game\u2019s server is not answering. Trying again; your game is saved.' : late ? 'The game is still working on it.' : update ? fill(link.update.server ? 'link-server' : 'link-update') : '')
 if (alive) {
@@ -106,6 +108,7 @@ game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
 game.motion?.then(place)
 for (const [kind, hex, value] of state.news) if (kind === 14 && !blows) float(hex, value)
 const fresh = state.news.filter(([kind, , , text, cue], i) => kind !== 14 && (kind !== 11 && cue !== 'nuke' || state.news.findIndex((o) => o[3] === text) === i)).map(([kind, hex, value, text, cue]) => [kind, hex, value, /[.!?\u201d)]$/.test(text) ? text : `${text}.`, cue])
+if (!game.sim) for (const entry of fresh) entry[3] = entry[3].replace(/^.+ is yours\. (?=Cards and government)/, '')
 const unmet = 'An unknown nation finished ', far = fresh.filter(([, , , text]) => text.startsWith(unmet))
 if (far.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !far.includes(entry)), [far[0][0], far[0][1], far[0][2], `${unmet}${far.map(([, , , text]) => text.slice(unmet.length).split(/\.| before /)[0]).join(', ')}.`])
 if (state.turn === 1 && state.ambitions?.length && ![...fresh, ...game.news].some(([kind]) => kind === 17)) fresh.push([17, -2, 0, `Three great deeds in this world, ${state.ambitions[0].points} points each to the first nation: ${state.ambitions.map((a) => `${a.name} (${a.text})`).join(', ')}.`])
@@ -141,6 +144,7 @@ const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 
 if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: state.picks[town].kind }
 rewards(state, before)
 if (before?.run === state.run && state.turn > before.turn) turnPassed()
+if (before?.run === state.run) studied(state, before)
 game.drop = null
 game.armed = game.aim = -1
 if (game.motion) game.motion.then(() => game.state === state && showMoment(state, before))
@@ -225,6 +229,7 @@ sendQueued()
 return !state.refused
 }
 if (verb === verbs.end) game.news = []
+if (verb === verbs.war) declared(words[1])
 const moved = game.sel !== held
 if (verb === verbs.end && !moved && !(game.sel?.kind === 'unit' && game.sel.owner === 0)) game.sel = null
 if ([verbs.move, 'go'].includes(verb) && words[2] >= 0 && state.units.find((u) => u.id === a)?.hex !== unit.hex) game.passed.add(`moved${a}:${state.turn}`)

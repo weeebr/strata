@@ -173,7 +173,7 @@ const s = state(), cities = s.cities.filter((c) => c.owner === 0)
 const at = { gold: 2, science: 3, culture: 4 }[kind]
 if (!at) {
 const best = Math.max(-1, ...s.nations.slice(1).map((n) => n.score))
-const span = rules.tuning.ageTurns, deeds = s.nations[0].deeds, ageLines = span && deeds >= 0 ? [line(`${span - (s.turn - 1) % span} turns to the next age: ${Math.max(0, rules.tuning.ageGolden - deeds)} more deeds for a golden one`)] : []
+const { ageTurns: span, ageDark, ageGolden } = rules.tuning, deeds = s.nations[0].deeds, ageLines = span && deeds >= 0 ? [line(`Deeds this age: ${deeds}. Normal age from ${ageDark}, golden from ${ageGolden}. Next age in ${span - (s.turn - 1) % span} turns`), line('A deed for each village, camp or nation met, 2 for a city founded or taken or a new era of technology, 3 for a wonder')] : []
 const ways = [s.ways & 1 && 'Spaceflight first', s.ways & 2 && 'every capital', s.ways & 4 && `most points after turn ${s.turns}`].filter(Boolean)
 return { title: s.ways & 4 ? `Turn ${s.turn} of ${s.turns}` : `Turn ${s.turn}`, lines: [...ageLines, line(ways.length ? `To win: ${ways.join(', or ')}` : 'Nobody can win; the game goes on'), line(`Yours ${s.nations[0].score}${best >= 0 ? `, best rival met ${best}` : ''}`)], more: [`Points: city ${rules.tuning.scorePerCity}, citizen ${rules.tuning.scorePerCitizen}, technology ${rules.tuning.scorePerTech}, wonder ${rules.tuning.scorePerWonder}, ${rules.tuning.culturePerPoint} culture 1, ${rules.tuning.tilesPerPoint} tiles of land 1`] }
 }
