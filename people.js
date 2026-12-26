@@ -128,6 +128,12 @@ face = {}, headAt, bare = false, stout = 1, straps = true, flare = .12, bold = f
 const up = unit(sub(chest, hips)), right = [Math.cos(twist), 0, -Math.sin(twist)]
 const shoulders = [1, -1].map((s) => add(chest, [right[0] * s * .175 * width, .12, right[2] * s * .175 * width]))
 const knees = []
+const floor = (hex, low) => {
+const c = [16, 8, 0].map((at) => hex >> at & 255), up = Math.max(1, low * 255 / Math.max(1, .3 * c[0] + .59 * c[1] + .11 * c[2]))
+return c.reduce((out, v) => out * 256 + Math.min(255, Math.round(v * up)), 0)
+}
+if (trousers) trousers = floor(trousers, .34)
+if (boots) boots = floor(boots, .24)
 feet.forEach(([x, z, y = 0], i) => {
 const s = i ? -1 : 1, root = add(hips, [s * .092 * width, -.03, 0]), ankle = [x, y + .09, z]
 const knee = joint(root, ankle, .435, .43, [s * kneeOut, 0, 1])

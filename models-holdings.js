@@ -23,11 +23,14 @@ const rows = (count, deep, draw) => { for (let k = 0; k < count; k++) draw(-deep
 
 const wiggle = (k) => Math.abs(Math.sin(k * 78.233)) * 43758.5453 % 1
 
-const sun = (hex) => [16, 8, 0].reduce((all, at) => all | Math.min(255, Math.round((hex >> at & 255) * 1.3)) << at, 0)
+const sun = (hex) => [16, 8, 0].reduce((all, at) => all | Math.min(255, Math.round((hex >> at & 255) * 1.55)) << at, 0)
 
-const earthed = (hex) => [16, 8, 0].reduce((all, at) => all | Math.round((hex >> at & 255) * .62 + (0xb3a86e >> at & 255) * .38) << at, 0)
+const earthed = (hex) => [16, 8, 0].reduce((all, at) => all | Math.round((hex >> at & 255) * .86 + (0xb3a86e >> at & 255) * .14) << at, 0)
 
-const field = (draw) => shape((p) => draw({ ...p, step: p.step, paint: (colour, kind) => p.paint(sun(earthed(colour)), kind) }, .34, .2))
+const field = (draw) => shape((p) => p.at(0, .016, 0, 0, 1, () => {
+draw({ ...p, step: p.step, paint: (colour, kind) => p.paint(sun(earthed(colour)), kind) }, .34, .2)
+p.paint(0x6c7c38, 'leaf'); for (const k of [-1, 1]) { p.box(0, -.03, k * .103, .352, .042, .008); p.box(k * .172, -.03, 0, .008, .042, .198) }
+}))
 
 const animal = (p, x, z, turn, draw) => p.at(x, 0, z, turn, 1, draw)
 
@@ -38,22 +41,22 @@ p.paint(0xc0462c); p.box(.012, .029, 0, .005, .004, .002); p.paint(0x6b4a2f); p.
 
 export const modelsHoldings = {
 fieldWheat: field((p, long, deep) => {
-patch(p, long, deep, 0xc9a95c)
+patch(p, long, deep, 0x9a661c)
 rows(7, deep, (z, k) => {
-ridge(p, -long / 2 + .004, long / 2 - .004, z, deep / 13.6, .034, 0xf0cf74, 0xc9a44e)
-if (p.step > 1) for (let i = 0; i < 20; i++) { const x = -long / 2 + .012 + i * .0167 + wiggle(i + k * 17) * .007; p.paint(wiggle(i * 3 + k) > .5 ? 0xfbe39a : 0xe8c466); p.cone(x, .024, z + (wiggle(i + k) - .5) * .009, .0062, .001, .024 + wiggle(i * 7 + k) * .012, 3) }
+ridge(p, -long / 2 + .004, long / 2 - .004, z, deep / 13.6, .034, 0xaa7222, 0x8a5a1a)
+if (p.step > 1) for (let i = 0; i < 20; i++) { const x = -long / 2 + .012 + i * .0167 + wiggle(i + k * 17) * .007; p.paint(wiggle(i * 3 + k) > .5 ? 0xb8862c : 0xa86e1e); p.cone(x, .024, z + (wiggle(i + k) - .5) * .009, .0062, .001, .024 + wiggle(i * 7 + k) * .012, 3) }
 })
 }),
 fieldGreen: field((p, long, deep) => {
-patch(p, long, deep, 0xab9566)
+patch(p, long, deep, 0x8d7a48)
 rows(6, deep, (z, k) => {
 ridge(p, -long / 2 + .006, long / 2 - .006, z, deep / 17, .01, 0xb59e6e, 0x947c52)
-for (let i = 0; p.step && i < 17; i++) { const x = -long / 2 + .016 + i * .0193, high = .017 + wiggle(i + k * 14) * .009; p.paint(wiggle(i + k) > .5 ? 0x93ab58 : 0x7d9a4a, 'leaf'); p.cone(x, .006, z, .0108, .001, high, 4) }
+for (let i = 0; p.step && i < 17; i++) { const x = -long / 2 + .016 + i * .0193, high = .017 + wiggle(i + k * 14) * .009; p.paint(wiggle(i + k) > .5 ? 0x8fbc4a : 0x6f9e3a, 'leaf'); p.cone(x, .006, z, .0108, .001, high, 4) }
 })
 }),
 fieldEarth: field((p, long, deep) => {
-patch(p, long, deep, 0x9a7b54)
-rows(8, deep, (z) => ridge(p, -long / 2 + .004, long / 2 - .004, z, deep / 17, .016, 0xbc9b6e, 0x8a6b47))
+patch(p, long, deep, 0x8a5f3c)
+rows(8, deep, (z) => ridge(p, -long / 2 + .004, long / 2 - .004, z, deep / 17, .016, 0xb88a5c, 0x6e4a2e))
 }),
 fieldCabbage: field((p, long, deep) => {
 patch(p, long, deep, 0xab9168)
@@ -150,9 +153,9 @@ wheel(p, -.135, .062, .02, .082, 9); wheel(p, -.135, .062, .05, .082, 9); p.pain
 p.paint(0x6f93a6); p.box(-.14, -.012, .035, .11, .018, .075)
 }),
 oreHeap: shape((p) => {
-p.paint(0x77695a, 'stone'); p.cone(0, -.02, 0, .07, .018, .058, 8)
+p.paint(0x7d7264, 'stone'); p.cone(0, -.02, 0, .07, .018, .062, 8)
 p.paint(0x5f554a); for (const [x, y, z, r] of [[-.045, .012, .03, .019], [.02, .026, .034, .016], [.052, .004, -.012, .02], [-.012, .045, -.006, .014], [.012, .008, .062, .013]]) p.ball(x, y, z, r, r * .75, r, 5, 3)
-p.paint(0xc58a4a); for (const [x, y, z] of [[-.018, .042, .028], [.038, .024, .012], [-.04, .026, .004]]) p.ball(x, y, z, .009, .007, .009, 4, 3)
+p.paint(0xe59a40); for (const [x, y, z] of [[-.018, .042, .028], [.038, .024, .012], [-.04, .026, .004]]) p.ball(x, y, z, .009, .007, .009, 4, 3)
 }),
 pitProp: shape((p) => {
 p.paint(0x8a6a48); for (const x of [-.052, .052]) for (const z of [-.03, .03]) p.tube([[x * 1.35, -.02, z * 1.3, .008], [x * .5, .16, z * .5, .006]], 4)
@@ -161,11 +164,11 @@ p.paint(0x6b4c31); p.tube([[0, .185, -.012, .026], [0, .185, .012, .026]], 10, t
 p.paint(dark); p.box(.027, .07, 0, .003, .115, .003); p.paint(wood, 'wood'); p.cone(.027, .048, 0, .013, .017, .024, 8)
 }),
 adit2: shape((p) => {
-p.paint(0x8a7a64, 'stone'); p.ball(0, .012, -.07, .13, .1, .08, 9, 5); p.ball(.09, .004, -.045, .075, .062, .06, 7, 4); p.ball(-.092, .002, -.04, .07, .054, .055, 7, 4)
+p.paint(0xb5a890, 'stone'); p.ball(0, .012, -.07, .13, .11, .08, 9, 5); p.ball(.09, .004, -.045, .075, .062, .06, 7, 4); p.ball(-.092, .002, -.04, .07, .054, .055, 7, 4)
 p.paint(0x5f7a40); p.ball(-.015, .092, -.085, .07, .03, .045, 7, 4)
-p.paint(0x14100d); p.box(0, -.01, -.002, .074, .08, .03)
-p.paint(0xc79a62, 'wood'); for (const x of [-.044, .044]) p.box(x, -.02, .02, .017, .1, .018); p.box(0, .078, .02, .124, .019, .022)
-p.paint(0x9a7648, 'wood'); p.box(0, .1, .018, .1, .007, .034)
+p.paint(0x14100d); p.box(0, -.01, -.002, .086, .092, .032)
+p.paint(0xe0b06a, 'wood'); for (const x of [-.052, .052]) p.box(x, -.02, .02, .021, .112, .02); p.box(0, .09, .02, .148, .024, .026)
+p.paint(0x9e4f34, 'roof'); p.box(0, .116, .016, .14, .012, .056)
 p.paint(0xffc45c, 'glow'); p.box(.062, .054, .028, .009, .012, .007)
 }),
 quarrySteps: shape((p) => {

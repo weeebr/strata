@@ -34,7 +34,7 @@ Medic: [['ambulance', .12, -.14, 1.15], ['stretcher', -.12, .12, 1.6]], 'Supply 
 'Observation Balloon': [['balloon', 0, 0, 1.75], ['crew', -.2, .18, 1.45]], Drone: [['drone', .04, 0, 1.55], ['pilot', -.18, .14, 1.9]],
 'Great General': [['general', .02, 0, 1.6]], 'Great Engineer': [['engineer', .02, 0, 2.15]], 'Great Merchant': [['camel', .17, -.17, 1.25], ['merchant', -.04, .08, 2.05]], 'Great Scientist': [['scientist', 0, 0, 2.05]], 'Great Writer': [['writer', 0, 0, 2.05]], 'Great Artist': [['artist', 0, 0, 2.05]], 'Great Musician': [['musician', 0, 0, 2.05]],
 Apostle: [['prophet', .05, -.02, 2.0], ['preacher', -.12, .1, 1.85]], Inquisitor: [['inquisitor', 0, 0, 2.05]], Guru: [['guru', -.03, -.04, 2.0], ['listener', .17, .2, 1.6]],
-Missionary: [['preacher', .07, .12, 1.95], ['bannerman', -.11, -.13, 1.85]], 'Great Prophet': [['prophet', .05, -.02, 2.05], ['listener', .15, .22, 1.6], ['listener', -.14, .17, 1.6]],
+Missionary: [['preacherReady', .07, .12, 1.95], ['bannerman', -.11, -.13, 1.85]], 'Great Prophet': [['prophet', .05, -.02, 2.05], ['listener', .15, .22, 1.6], ['listener', -.14, .17, 1.6]],
 Settler: [['wagon', -.06, 0, 1.2], ['pilgrim', .18, .24, 1.85], ['pilgrim', -.16, -.24, 1.85]],
 Builder: [['barrow', .16, -.1, 1.7], ['mason', .08, .12, 1.9], ['mason', -.08, -.13, 1.9]],
 Scout: [['ranger', -.02, .04, 1.95], ['hound', .18, -.11, 1.6]],
@@ -58,7 +58,7 @@ Helicopter: [['helicopter', 0, 0, 1.65]], 'Mechanized Infantry': [['carrier', .0
 Tank: [['tank', 0, .17, 1.15], ['tank', -.12, -.18, 1.15]],
 Hetairoi: ['hetairoi', 2], 'Black Army': ['blackArmy', 2], 'P-51 Mustang': [['mustang', 0, 0, 1.2]],
 }
-for (const figure of ['mason', 'pilgrim', 'crew']) { const draw = models[figure].draw; models[`${figure}Ready`] = sculpted((m) => { m.stance = 1; draw(m) }) }
+for (const figure of ['mason', 'pilgrim', 'crew', 'preacher']) { const draw = models[figure].draw; models[`${figure}Ready`] = sculpted((m) => { m.stance = 1; draw(m) }) }
 for (const name of ['Settler', 'Builder', 'Catapult']) squads[name][squads[name].length - 1][0] += 'Ready'
 for (const [name, plan] of Object.entries(squads)) {
 if (typeof plan[0] !== 'string') continue
@@ -79,4 +79,4 @@ for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbow
 const { draw } = models[figure], light = /^(horse|courser|pikeman|crossbowman|skirmisher)/.test(figure)
 for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? gear : { skin: gear.skin, hair: gear.hair }; draw(m) })
 }
-for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar']) models[effect].whole = true
+for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar', 'spiceBush', 'outcrop']) models[effect].whole = true

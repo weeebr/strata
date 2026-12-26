@@ -13,7 +13,7 @@ const ring = (m, x, y, z, far, thick) => m.paint(gilt, 'metal').tube(Array.from(
 const walk = { feet: [[.17, .26], [-.17, -.22]], arms: ['still', 'still'], sleeves: 1, hem: .44, trousers: 0x8a7b62, boots: 0x4a331f, sandals: false }
 
 const preacher = (m) => {
-const body = man(m, { ...walk, hands: [[.34, 1.9, .2], [-.3, 1.16, .26]], elbows: [[1, -.6, -.2], [-1, -.6, -.3]], tunic: white, trim: saffron })
+const body = man(m, { ...walk, hands: [[.34, 1.9, .2], [-.3, 1.16, .26]], elbows: [[1, -.6, -.2], [-1, -.6, -.3]], tunic: m.stance === 1 ? 0x84422e : white, trim: saffron })
 cloak(m, { left: add(body.shoulders[1], -.08), right: add(body.shoulders[0], -.08), fall: .72, wide: .2, back: .3, seed: 7 })
 m.paint(saffron, 'cloth').loft([[0, 1.3, 0, .19, .15], [0, 1.45, -.005, .205, .135], [0, 1.53, -.01, .09, .08]], { sides: 30, caps: false })
 m.paint(0x7a2e22, 'leather').box([.35, 2.04, .2], .22, .28, .08, .015)

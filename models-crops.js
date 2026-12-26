@@ -2,9 +2,29 @@ import { shape } from './models-base.js'
 import { pole, crown } from './models-shapes.js'
 
 export const modelsCrops = {
-vine: shape((p) => { for (const [dz, shift] of [[-.045, 0], [.045, .016]]) { for (const x of [-.082, .082]) pole(p, [x + shift, -.02, dz], [x + shift, .062, dz], .0032, 0x6e5338); p.paint(0x8a6c48); p.box(shift, .044, dz, .164, .003, .003); p.move('sway', .02); for (let i = 0; i < 4; i++) { const x = shift - .057 + i * .038; p.paint([0x55702f, 0x6c863a, 0x4a642c][i % 3], 'leaf'); p.ball(x, .044 + (i % 2) * .008, dz, .025, .023, .014, 5, 3); p.paint(i % 2 ? 0x7b3f8a : 0x5e2f70); p.ball(x, .02, dz + .016, .012, .019, .01, 5, 3) } p.move() } }),
+vine: shape((p) => {
+pole(p, [-.03, -.02, 0], [-.03, .072, 0], .0034, 0x6e5338); pole(p, [0, -.01, 0], [.006, .034, .004], .006, 0x5a422c)
+for (const [x, y, z] of [[-.05, .044, -.006], [.056, .048, .008]]) pole(p, [.006, .032, .004], [x, y, z], .0036, 0x5a422c)
+p.move('sway', .02)
+crown(p, [0x58782e, 0x719038, 0x8ca446], [[-.044, .052, -.008, .032, .022], [.008, .062, .006, .038, .027], [.054, .05, .008, .028, .021]], 16)
+for (const [x, y, z] of [[-.045, .036, .022], [-.006, .04, .036], [.03, .032, .028], [.064, .036, .024], [.012, .034, -.032]]) { p.paint(x > 0 ? 0x6a3f78 : 0x563064); p.tube([[x, y - .026, z, .001], [x, y - .014, z, .0075], [x, y - .002, z, .0105], [x, y + .006, z, .004]], 5) }
+p.move()
+}),
 spice: shape((p) => { p.paint(0xcbb27e); p.cone(0, -.01, 0, .14, .135, .018, 10); [[0, -.055, 0xc0392b], [.062, .042, 0xe0952a], [-.062, .042, 0xe3c23a]].forEach(([x, z, c]) => { p.paint(0x6e4a30); p.cone(x, .005, z, .05, .058, .034, 9); p.paint(c); p.cone(x, .039, z, .053, 0, .07, 9) }); p.move('sway', .02); for (const [x, z] of [[-.12, -.05], [.12, -.06], [0, .12]]) { p.paint(0x55702f, 'leaf'); p.ball(x, .05, z, .045, .05, .045, 6, 4); p.paint(0xd23a22); for (let i = 0; i < 7; i++) { const a = i * 2.4; p.ball(x + Math.cos(a) * .036, .035 + (i % 4) * .018, z + Math.sin(a) * .036, .009, .016, .009, 4, 3) } } p.move() }),
-cotton: shape((p) => { p.move('sway', .02); p.paint(0x4a5c2e, 'leaf'); p.ball(0, .035, 0, .045, .038, .045, 6, 3); p.paint(0xfbf8f0); for (let i = 0; i < 7; i++) { const a = i * 2.4, r = i ? .04 : 0; p.ball(Math.cos(a) * r, .085 - r * .5, Math.sin(a) * r, .022, .021, .022, 5, 3) } }),
+cotton: shape((p) => {
+p.move('sway', .02)
+for (const [x, y, z] of [[-.04, .062, -.012], [.038, .07, -.02], [.014, .055, .042], [-.012, .09, .006]]) pole(p, [0, -.01, 0], [x, y, z], .003, 0x6a4a34)
+crown(p, [0x5a7434, 0x6e863e, 0x829a48], [[-.018, .034, 0, .034, .026], [.022, .04, .008, .032, .028]], 6)
+for (const [i, [x, y, z]] of [[-.04, .064, -.012], [.038, .072, -.02], [.014, .058, .042], [-.012, .092, .006], [-.034, .04, .03], [.046, .044, .018], [.006, .072, .022]].entries()) { p.paint(i % 3 ? 0xf3efe4 : 0xfdfbf6); p.ball(x, y, z, .0125, .011, .0125, 4, 3) }
+p.move()
+}),
+spiceBush: shape((p) => {
+pole(p, [0, -.01, 0], [0, .045, 0], .005, 0x6a4a34)
+p.move('sway', .02)
+crown(p, [0x58782e, 0x719038, 0x8aa846], [[0, .058, 0, .048, .04], [-.028, .04, .022, .028, .024]], 16)
+for (let i = 0; i < 11; i++) { const a = i * 2.4, r = .03 + (i % 3) * .012; p.paint(i % 4 ? 0xc43a22 : 0xe08a24); p.ball(Math.cos(a) * r, .036 + (i % 5) * .013, Math.sin(a) * r, .007, .011, .007, 4, 3) }
+p.move()
+}),
 maize: shape((p) => { p.move('sway', 0); for (let i = 0; i < 6; i++) { const a = i * 2.39996, r = .016 * Math.sqrt(i) * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, h = .12 + .02 * (i % 3); p.paint(0x7ea23c); p.cone(x, 0, z, .006, .004, h, 5); for (let k = 0; k < 3; k++) { const b = a + k * 2.1, y = .03 + k * .028; p.paint(0x6f9a34); p.vane([x, y, z], [x + Math.cos(b) * .045, y + .03, z + Math.sin(b) * .045], [x, y + .022, z]) } p.paint(0xe8c23c); p.cone(x + .01, h * .55, z, .011, .003, .038, 6); p.paint(0xd9c27a); p.cone(x, h, z, .004, .001, .024, 4) } }),
 rice: shape((p) => { p.paint(0x8a7046); p.cone(0, -.022, 0, .112, .1, .03, 7); p.paint(0x6d8f88); p.cone(0, .006, 0, .092, .092, .004, 7); p.move('sway', 0); for (let i = 0; i < 19; i++) { const row = [3, 4, 5, 4, 3], n = i < 3 ? 0 : i < 7 ? 1 : i < 12 ? 2 : i < 16 ? 3 : 4, at = i - [0, 3, 7, 12, 16][n], x = (at - (row[n] - 1) / 2) * .033, z = (n - 2) * .031, h = .04 + (i % 4) * .007; p.paint([0x8fbf3c, 0xa9cc46, 0x78ac36][i % 3]); for (let k = 0; k < 3; k++) p.cone(x + (k - 1) * .008, .008, z + (k % 2) * .007, .0055, .0006, h - (k % 2) * .012, 4); if (i % 5 === 2) { p.paint(0xd8c25a); p.ball(x, .008 + h, z, .006, .008, .006, 4, 3) } } }),
 citrus: shape((p) => { p.paint(0x6b4a2f); p.tube([[0, 0, 0, .011], [.004, .05, 0, .008]], 6); crown(p, [0x2c5a30, 0x3c7036, 0x55863c], [[0, .082, 0, .042, .03], [-.028, .072, .016, .028, .022], [.027, .078, -.014, .03, .024], [.008, .106, .008, .026, .022]]); for (let i = 0; i < 17; i++) { const a = i * 2.39996, y = .06 + (i % 6) * .01, r = .046 + (i % 3) * .006 - (i % 6) * .003; p.paint(i % 4 ? 0xff8a0a : 0xffc21a); p.ball(Math.cos(a) * r, y, Math.sin(a) * r, .0092, .0092, .0092, 6, 4) } }),
