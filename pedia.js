@@ -74,7 +74,7 @@ const found = [...new Set(names)].flatMap((name) => byName.has(name) ? [fill('pe
 return found.length ? fill('pedia-links', { label, links: found.join('') }) : ''
 }).join('')
 $('pedia-page').dataset.shown = shown?.id ?? ''
-paint($('pedia-page'), shown ? fill('pedia-entry', { back: trail.length ? fill('pedia-follow-back') : '', art: shown.art, name: shown.name, note: shown.note, saying: sayings[shown.name] ? fill('pedia-saying', { line: sayings[shown.name] }) : '', text: shown.text, facts, links, history: history[shown.kind]?.[shown.name] ? fill('pedia-history', { text: history[shown.kind][shown.name] }) : '' }) : '')
+paint($('pedia-page'), shown ? fill('pedia-entry', { back: trail.length ? fill('pedia-follow-back') : '', art: shown.art.replaceAll('medal-', ''), name: shown.name, note: shown.note, saying: sayings[shown.name] ? fill('pedia-saying', { line: sayings[shown.name] }) : '', text: shown.text, facts, links, history: history[shown.kind]?.[shown.name] ? fill('pedia-history', { text: history[shown.kind][shown.name] }) : '' }) : '')
 }
 
 const entries = () => {
