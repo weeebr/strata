@@ -103,8 +103,10 @@ probe.innerHTML = [12, 14, 16, 18, 22, 28].flatMap((size) => ["var(--serif)", "v
 document.body.append(probe);
 probe.offsetWidth;
 probe.remove();
-await gesture;
 const made = (await import("./sound.js")).createSound();
+if (localStorage.audio !== "off") made.prepare();
+await gesture;
+await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
 bindSound(made);
 if (localStorage.audio !== "off") made.warm();
 sound.volume(+(localStorage.volume ?? 0.8));

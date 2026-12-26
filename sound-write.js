@@ -56,7 +56,8 @@ const lines = { ...war.lines, ...[
 const kept = { ...band(era, lines, beats(lines.basses.replace(/@[\d.]+ /g, ''))), [n.lead]: lines[n.lead], 'cellos.5': '@.5 D3+A3:8 D3+A#3:8 D3+A3:8 C#3+A3:8' }
 return { beat: war.beat, lines: weights.war > .8 ? kept : { ...kept, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
 }
-const phrase = [n.motif, n.answer, wander(n, count), wander(n, count + 1)][count % 4]
+const form = count % 4, tier = Math.floor(era / 3)
+const phrase = [n.motif, wander(n, count), n.answer, `${n.motif} ${n.answer}`][form]
 const total = beats(phrase), bar = total / n.chords.length
 const [floor, pad] = harmony(n, total)
 if (kind === 'after') return { beat: 2, lines: { basses: `@.18 ${floor}`, cellos: `@.22 ${pad}` } }
@@ -82,26 +83,43 @@ horns: `r:${mine} @.65 ${theirs.motif}`,
 timpani: Array.from({ length: Math.floor(long / 2) }, (_, i) => `@${(.25 + .25 * i / long * 2).toFixed(2)} D2 A2`).join(' '),
 } }
 }
-if (kind === 'opening') return { beat: n.beat * 1.25, lines: { basses: `@.35 ${floor}`, cellos: `@.3 ${pad}`, [count % 4 < 2 ? n.lead : n.second]: `@.5 ${phrase}`, harp: `r:${total - 3} %.33 @.35 D3 A3 D4 F#4:2` } }
-const lead = [n.lead, 'violins', n.second][count % 3]
+const beat = n.beat * (kind === 'opening' ? 1.15 : 1)
 const harp = n.chords.map((chord) => {
 const [low, high] = chord.split(' ')
 const tones = [low.replace(/\d/, (o) => +o + 1), ...high.split('+')]
 return Array.from({ length: Math.round(bar * 2) }, (_, i) => `${tones[[0, 1, 2, 1][i % 4] % tones.length]}:.5`).join(' ')
 }).join(' ')
-const pulse = n.pulse && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') }
-const piece = age(era, { floor, pad, phrase, lead, second: n.second, harp, run: harp.replace(/:\.5/g, ':.25'), total, bar, pulse, beat: n.beat })
+const rhythm = { [`${n.pulse || 'leather'}.7`]: pattern(n.rhythm.split(' ').map((long, i) => `@${i ? .2 : .34} x:${long}`).join(' '), total, 4) }
+if (form === 0) return { beat, lines: {
+[n.lead]: `@.6 ${phrase}`,
+'cellos.5': `@.26 ${floor}`,
+...rhythm,
+...tier > 0 && { harp: `@.36 ${harp}` },
+...tier > 1 && { 'horns.5': `@.22 ${pad}`, 'basses.5': `@.3 ${floor}` },
+} }
+if (form === 2) return { beat: beat * 1.15, lines: {
+[n.second]: `@.4 ${phrase}`,
+'basses.5': `@.24 ${floor}`,
+...tier > 0 && { 'cellos.5': `@.22 ${pad}` },
+...tier > 1 && { 'violins.5': `@.18 ${lift(pad, 1)}`, harp: `r:${total - 3} %.33 @.3 D4 A4 D5 F#5:2` },
+} }
+const lead = form === 3 || tier > 1 ? n.lead : n.second
+const piece = age(era, { floor, pad, phrase, lead, second: n.second, harp, run: harp.replace(/:\.5/g, ':.25'), total, bar, pulse: n.pulse && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') }, beat })
 const under = {
-[`${n.pulse || 'leather'}.7`]: pattern(n.rhythm.split(' ').map((long, i) => `@${i ? .2 : .34} x:${long}`).join(' '), total, 4),
+...rhythm,
 'cellos.5': `@.34 ${pad}`,
 ...!piece.lines.basses && { 'basses.5': `@.3 ${floor}` },
-...count % 4 > 0 && { 'horns.5': `r:${bar} @.24 ${pad.split(' ').slice(1).join(' ')}` },
-...count % 4 > 1 && { 'violins.5': `@.26 ${lift(pad, 1)}`, [`${era % 8 > 1 ? 'violins' : 'oboe'}.6`]: `r:${bar} @.3 ${lift(wander(n, count + 7), era % 8 > 1 ? 1 : 0)}` },
-...count % 4 === 3 && { choir: `@.34 ${pad}`, 'harp.5': `@.3 ${harp}` },
+...tier > 0 && { 'horns.5': `r:${bar} @.24 ${pad.split(' ').slice(1).join(' ')}` },
 }
-const full = { ...under, ...piece.lines }
-if (kind !== 'growth' || count % 3 !== 2) return { beat: piece.beat, lines: full }
-return { beat: piece.beat, lines: Object.fromEntries(Object.entries(full).filter(([name]) => name !== lead && name !== 'trumpets' && name !== 'reed')) }
+const whole = form === 1 ? { ...under, [`${n.lead}.7`]: `r:${bar} @.24 ${phrase}` } : {
+...under,
+[n.lead]: `@.6 ${phrase}`,
+harp: `@.3 ${harp}`,
+[`${tier > 0 ? 'violins' : 'oboe'}.6`]: `r:${bar} @.3 ${lift(wander(n, count + 7), tier > 0 ? 1 : 0)}`,
+...tier > 0 && { 'violins.5': `@.26 ${lift(pad, 1)}`, timpani: `@.3 ${pattern('D2 r:3 A1 r:3', total, 8)}` },
+...tier > 1 && { choir: `@.34 ${pad}`, 'trumpets.5': `r:${total / 2} @.28 ${n.answer}` },
+}
+return { beat: piece.beat, lines: { ...whole, ...piece.lines } }
 }
 
 export const wander = (n, seed) => {

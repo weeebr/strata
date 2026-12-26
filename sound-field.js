@@ -21,7 +21,7 @@ const wind = crowd < 3 && shot(`wind:${weapon}`, .8 * level, side, .1)
 const blow = shot(`hit:${weapon}`, level, side, .14)
 const wall = city && shot('hit:stone', .45 * level, side, .14)
 const after = crowd < 4 && shot(`end:${result}`, .8 * level, side, .18)
-const fall = crowd < 3 && result !== 'stand' && shot(`end:${{ horse: 'horse', wheels: 'wheels', tank: 'tank', rotor: 'air', prop: 'air', jet: 'air' }[units[fallen]?.[0]] ?? 'foot'}`, .9 * level, side, .18)
+const fall = crowd < 3 && result !== 'stand' ? shot(`end:${{ horse: 'horse', wheels: 'wheels', tank: 'tank', rotor: 'air', prop: 'air', jet: 'air' }[units[fallen]?.[0]] ?? 'foot'}`, .9 * level, side, .18) : null
 if (wind) wind.start(now + wait)
 duck(now + wait)
 let over = false

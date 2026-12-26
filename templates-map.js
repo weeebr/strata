@@ -9,7 +9,7 @@ export const templatesMap = {
 'stats': `<span>{turn}</span><button class="yield y2{dry}" data-act="empire" title="{goldTitle}" aria-haspopup="dialog">{goldIcon}{gold} <small>{income}</small></button>{culture}`,
 'turn': `<b><span class="word">Turn </span>{turn}</b><span class="word"> / {turns}</span>{age}`,
 'age-mark': `<button class="age-mark" data-act="ages" data-age="{age}">{name}</button>`,
-'age-count': `<span class="age-mark" data-age="normal">{name}</span>`,
+'age-count': `<span class="age-mark" data-age="normal" title="{tip}">{name}</span>`,
 'dedication': `<button class="k-plate" data-act="vow" data-b="{i}" data-name="{name}" aria-pressed="{picked}"><i class="k-art" style="--art:url({art}.webp);--art-t:var(--t-{art}, none)"></i><b>{name}</b><small>{gift}</small></button>`,
 'turn-on': `<b><span class="word">Turn </span>{turn}</b>{age}`,
 'swap': `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13l-4-4M19 15H6l4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,

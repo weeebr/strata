@@ -1,14 +1,14 @@
 import { createLand } from './sound-land.js'
 import { createField } from './sound-field.js'
 import { cueFor } from './sound-cues.js'
-import { forge } from './sound-forge.js'
+import { createBank } from './sound-bank.js'
 import { orchestra, nations, scenes } from './sound-score.js'
 import { written, compose } from './sound-write.js'
 
 export const createSound = () => {
-let ctx = null, out = null, convolver = null, forged = null, hall = null, music = null, stage = null, land = null, piece = null, worker = null, timer = 0, offline = false
+let ctx = null, out = null, convolver = null, ready = null, hall = null, music = null, stage = null, land = null, piece = null, timer = 0, offline = false
 const parts = { music: 2.7, moments: .7, land: 1 }
-let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, told = false, quiet = false, warred = false
+let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, form = 0, told = false, quiet = false, warred = false
 let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
 const buffers = new Map(), own = new Map(), running = {}, recent = {}
@@ -140,13 +140,13 @@ setTimeout(() => [old.dry, old.wet].forEach((g) => g.disconnect()), (at - ctx.cu
 }
 if (kind === 'relief') warred = false
 if (kind !== 'race') racing = 0
-const { beat, lines } = compose(kind, { n: nations[nation], count: turn++, weights, era, theirs: rival(), racing: kind === 'race' ? racing++ : 0 })
+const { beat, lines } = compose(kind, { n: nations[nation], count: kind === 'opening' || kind === 'growth' ? form++ : turn++, weights, era, theirs: rival(), racing: kind === 'race' ? racing++ : 0 })
 piece = bus(music, .63 * ({ opening: 1.6, war: .7 }[kind] ?? 1))
 piece.kind = kind
 queue = written(lines, at, beat)
 const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)
 const calm = kind === 'opening' || kind === 'growth'
-musicAt = tail + (kind.startsWith('bed leader ') ? 0 : kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? (calm && turn % 4 ? 0 : 30 + Math.random() * 40))
+musicAt = tail + (kind.startsWith('bed leader ') ? 0 : kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? (calm && form % 4 ? 0 : 12 + Math.random() * 14))
 }
 
 const { critters, layer } = createLand({ get ctx() { return ctx }, get land() { return land }, get era() { return era }, weights, running, buffers, note })
@@ -196,77 +196,7 @@ if (offline) into.buffer = buffer
 else requestIdleCallback(() => into.buffer = buffer, { timeout: 2000 })
 }
 
-const prepare = (rate = 32000, kept = true) => {
-if (forged?.rate === rate) return forged.done
-worker?.terminate()
-worker = null
-buffers.clear()
-const source = `(${forge})()`, want = { rate, zones: Object.fromEntries(Object.entries(orchestra).map(([name, spec]) => [name, spec.zones])) }
-const text = source + JSON.stringify(want), stamp = text.length + ':' + [...text].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) | 0, 0)
-const mine = forged = { rate }
-const take = ({ key, rate, data }) => {
-const buffer = new AudioBuffer({ numberOfChannels: data.length, length: data[0].length, sampleRate: rate })
-data.forEach((x, i) => buffer.copyToChannel(x, i))
-buffers.set(key, buffer)
-if (key === 'hall') reverb()
-}
-return mine.done = new Promise((done) => {
-const make = (shelf) => {
-if (forged !== mine) return
-const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))
-const keep = (value, key) => {
-try {
-const store = shelf?.transaction('orchestra', 'readwrite').objectStore('orchestra')
-if (key === undefined) store?.clear()
-else store?.put(value, key)
-} catch {}
-}
-let count = 0
-keep()
-try {
-worker = new Worker(url)
-} catch {
-return done()
-}
-worker.onmessage = ({ data }) => {
-if (!data.done) {
-keep(data, count++)
-return take(data)
-}
-worker.terminate()
-worker = null
-URL.revokeObjectURL(url)
-keep(stamp, 'stamp')
-done()
-}
-worker.postMessage(want)
-}
-if (!kept) return make()
-try {
-const open = indexedDB.open('strata-orchestra')
-open.onupgradeneeded = () => open.result.createObjectStore('orchestra')
-open.onerror = () => make()
-open.onsuccess = () => {
-const store = open.result.transaction('orchestra').objectStore('orchestra'), read = store.get('stamp')
-read.onerror = () => make()
-read.onsuccess = () => {
-if (read.result !== stamp) return make(open.result)
-const each = store.openCursor()
-each.onerror = () => make()
-each.onsuccess = () => {
-if (forged !== mine) return
-const at = each.result
-if (!at) return done()
-if (at.key !== 'stamp') take(at.value)
-at.continue()
-}
-}
-}
-} catch {
-make()
-}
-})
-}
+const prepare = createBank(buffers, (key) => key === 'hall' && reverb())
 
 const rest = () => void ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})
 
@@ -299,7 +229,7 @@ mix = Object.fromEntries(Object.entries(parts).map(([name, gain]) => [name, bus(
 music = bus(mix.music, .75)
 stage = bus(mix.moments, 1)
 land = bus(mix.land, .85)
-prepare(ctx.sampleRate, !offline)
+ready = prepare(ctx.sampleRate, !offline)
 reverb()
 loud()
 if (offline) return
@@ -355,9 +285,9 @@ build(context)
 release()
 }
 }
-if (offline) return forged.done.then(pump)
+if (offline) return ready.then(pump)
 if (ctx && ctx.state !== 'running') rest()
-return forged?.done
+return ready
 },
 prepare,
 warm: () => { if (!ctx && !muted) build() },

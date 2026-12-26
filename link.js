@@ -123,7 +123,7 @@ game.told.add(u.type)
 const { name, upgrade } = game.rules.units[u.type], mine = game.rules.nations[state.nations[0].type].name
 fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.find((x) => x.nation === mine && x.replaces === upgrade)?.name ?? upgrade} for ${u.upgrade} gold.`])
 }
-game.news.push(...fresh)
+game.news.push(...fresh.filter(([, , , text]) => game.sim || before?.run !== state.run || !text.startsWith('Your scholars learned ')))
 const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
 if (struck) {
 game.world.focus(struck[1])
