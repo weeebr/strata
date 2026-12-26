@@ -178,7 +178,7 @@ seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.h
 }
 const passed = state.units.some((u) => u.owner === 0 && u.moves > prior.get(u.id)?.moves)
 live.extras = !prior.size || still ? [] : state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })).concat([...worked].flatMap(([hex, trees]) => [...prior.values()].filter((u) => u.hex === hex && /Builder|Military Engineer/.test(rules.units[u.type].name)).slice(0, 1).map((u) => ({ k: 'work', hex, id: u.id, type: u.type, owner: u.owner, trees }))), struck.length > 2 ? [{ k: 'nuke', hex: struck.reduce((best, h) => struck.filter((n) => live.apart(h, n) <= 1).length > struck.filter((n) => live.apart(best, n) <= 1).length ? h : best), size: struck.length > 7 ? 1.5 : 1 }] : [])
-if (prior.size && !still && claimed.length < 4) live.extras.push(...claimed.map((hex) => ({ k: 'claim', hex })))
+if (prior.size && !still) live.extras.push(...(claimed.length < 4 ? claimed : []).map((hex) => ({ k: 'claim', hex })), ...state.cities.filter((c) => c.owner === 0 && oldCities.has(c.hex)).flatMap((c) => c.people > oldCities.get(c.hex).people ? [{ k: 'grow', hex: c.hex, owner: 0 }] : c.built?.length > oldCities.get(c.hex).built?.length ? [{ k: 'built', hex: c.hex }] : []))
 const acts = !prior.size || still ? [] : (state.acts ?? live.derive(prior, seen, oldCities, state.cities, !passed)).concat(live.extras)
 const camped = live.sieged
 live.sieged = new Map()

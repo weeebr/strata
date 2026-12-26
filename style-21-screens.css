@@ -175,7 +175,7 @@ font-size: 14px;
 #side.city .sources tr.total :is(th, td) { color: #f4d991; border-top: 1px solid rgb(244 215 145 / .35); }
 body.moment-up:not(#_) #tip { display: none; }
 @media (max-width: 700px) { .council .wall .k-holder .k-card > .k-band { padding-inline: 0; hyphens: auto; overflow-wrap: anywhere; } }
-#news li:not(.more) > button:disabled { color: var(--text); box-shadow: none; }
+#news li:not(.more) > button:disabled { color: var(--text); box-shadow: none; pointer-events: none; }
 @media (min-width: 701px) and (min-height: 501px) { #new #pick-nation { grid-auto-rows: max-content; } #new #pick-nation > label { min-height: 48px; padding-block: 3px; } #new .actions .quiet { font-size: var(--t3); } }
 #side#side.city button.yields { width: 100%; min-height: 0; padding: 0; border: 0; color: inherit; font: inherit; }
 #side#side.city .head button.yields { display: flex; justify-content: space-between; background: none; box-shadow: none; }

@@ -1,3 +1,4 @@
+import { turnPassed } from './turn.js'
 import { createWorld } from './world.js'
 import { lapsed } from './emergency.js'
 import { draw, drawFirst, drawLabels, float, inSight, place, strike } from './hud.js'
@@ -139,6 +140,7 @@ if (['offer', 'land'].includes(game.sel?.kind) && !ownCities().find((c) => c.id 
 const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 'nation'].includes(p.kind) && !before.picks?.some((q) => q.kind === p.kind && q.hex === p.hex && q.nation === p.nation)) ?? -1 : -1
 if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: state.picks[town].kind }
 rewards(state, before)
+if (before?.run === state.run && state.turn > before.turn) turnPassed()
 game.drop = null
 game.armed = game.aim = -1
 if (game.motion) game.motion.then(() => game.state === state && showMoment(state, before))
@@ -224,6 +226,7 @@ return !state.refused
 }
 if (verb === verbs.end) game.news = []
 const moved = game.sel !== held
+if (verb === verbs.end && !moved && !(game.sel?.kind === 'unit' && game.sel.owner === 0)) game.sel = null
 if ([verbs.move, 'go'].includes(verb) && words[2] >= 0 && state.units.find((u) => u.id === a)?.hex !== unit.hex) game.passed.add(`moved${a}:${state.turn}`)
 const woke = verb === verbs.sleep && words[2] === 1
 if (woke) game.passed.delete(`stay${a}:${state.turn}`)

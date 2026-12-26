@@ -1,0 +1,89 @@
+@media (prefers-reduced-motion: no-preference) {
+#leader .leader-face {
+position: relative;
+overflow: hidden;
+-webkit-mask-image: linear-gradient(90deg, #000 74%, #0000);
+mask-image: linear-gradient(90deg, #000 74%, #0000);
+}
+#leader .leader-face > i {
+animation: portrait-drift 18s ease-in-out var(--at, 0s) infinite alternate;
+transform-origin: 50% 40%;
+-webkit-mask-image: none;
+mask-image: none;
+}
+#leader .leader-face::before,
+#leader .leader-face::after {
+content: '';
+position: absolute;
+z-index: 1;
+pointer-events: none;
+}
+#leader .leader-face::after {
+inset: 0;
+background: radial-gradient(70% 50% at 35% 30%, #ffdc9a38, #0000 70%);
+animation: breathing 6s ease-in-out var(--at, 0s) infinite alternate;
+}
+#leader .leader-face::before {
+inset: 0 0 -240px;
+background:
+radial-gradient(2px 2px at 30px 40px, var(--mote) 60%, #0000),
+radial-gradient(1.5px 1.5px at 140px 170px, var(--mote) 60%, #0000),
+radial-gradient(3px 3px at 90px 120px, var(--mote) 30%, #0000),
+radial-gradient(1px 1px at 180px 60px, var(--mote) 60%, #0000),
+radial-gradient(2px 2px at 60px 210px, var(--mote) 40%, #0000);
+background-size: 200px 240px;
+animation: motes-rise 16s linear var(--at, 0s) infinite;
+}
+#leader .leader-face[data-air="pollen"] {
+--mote: #ffe9a890;
+}
+#leader .leader-face[data-air="dust"] {
+--mote: #e8c08a90;
+}
+#leader .leader-face[data-air="snow"] {
+--mote: #ffffffa8;
+}
+#leader .leader-face[data-air="snow"]::before {
+inset: -240px 0 0;
+animation-name: motes-fall;
+animation-duration: 12s;
+}
+#leader .leader-face[data-air="embers"] {
+--mote: #ffa040;
+}
+#leader .leader-face[data-air="embers"]::before {
+animation-duration: 6s;
+}
+#leader .leader-face[data-air="embers"]::after {
+background: radial-gradient(80% 45% at 40% 100%, #ff6a2060, #0000 70%);
+animation-duration: 2s;
+}
+#moment.stage .scene,
+#moment.painted .scene {
+animation: scene-drift 14s ease-out both;
+}
+}
+@keyframes portrait-drift {
+from { transform: scale(1.02); }
+to { transform: scale(1.08) translate(-1.2%, -0.8%); }
+}
+@keyframes breathing {
+from { opacity: 0.15; }
+to { opacity: 1; }
+}
+@keyframes motes-rise {
+to { transform: translateY(-240px); }
+}
+@keyframes motes-fall {
+to { transform: translateY(240px); }
+}
+@keyframes scene-drift {
+from { transform: scale(1.09); }
+to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 700px) {
+#leader .leader-face {
+-webkit-mask-image: linear-gradient(#000 80%, #0000);
+mask-image: linear-gradient(#000 80%, #0000);
+}
+}

@@ -105,5 +105,5 @@ if (c.current < 0 && c.open.length) return { label: 'Choose civic', run: () => o
 if (game.passed.has(`government:${game.state.turn}`)) return
 if (c.new.governments.length && c.governments.length > 1) return { label: 'Choose government', run: () => openGovernment(true) }
 const fillable = c.slots.some(([kind, card]) => card < 0 && c.cards.some((i) => fits(kind, i) && !c.slots.some((slot) => slot[1] === i)))
-if (c.slots.length && c.free && (c.new.learned || fillable)) return { label: 'Choose cards', run: () => openGovernment() }
+if (c.slots.length && c.free && (fillable || c.new.cards.some((i) => c.slots.some(([kind]) => fits(kind, i))))) return { label: 'Choose cards', run: () => openGovernment() }
 }

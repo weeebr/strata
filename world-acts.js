@@ -252,9 +252,17 @@ tail = Math.max(tail, when - t + 4)
 end = Math.max(end, when - t + 1.6)
 continue
 }
-if (act.k === 'claim') {
-for (let i = 0; i < 2; i++) puff('shine', X[act.hex], Z[act.hex], 2.6 - i, when + i * .2 * pace, .5 * pace, .08)
-tail = Math.max(tail, when - t + .8 * pace)
+if (act.k === 'claim' || act.k === 'built') {
+for (let i = 0; i < 7; i++) puff('shine', X[act.hex] + (i && Math.cos(i * 1.0472) * .55), Z[act.hex] + (i && Math.sin(i * 1.0472) * .55), i ? 1.7 : 3, when + i * .07 * pace, .8 * pace, .1)
+if (act.k === 'built') ring(act.hex, when)
+tail = Math.max(tail, when - t + 1.3 * pace)
+continue
+}
+if (act.k === 'grow') {
+flying.add(act.hex); dirty.add('banner'); urgent.add('banner')
+banners(act.hex, act.owner, 1, when, .55 * pace, 1.45)
+puff('shine', X[act.hex], Z[act.hex], 3.2, when + .15 * pace, .9 * pace, .2)
+tail = Math.max(tail, when - t + 1.1 * pace)
 continue
 }
 if (act.k === 'wonder') {

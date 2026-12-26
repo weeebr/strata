@@ -1,5 +1,6 @@
 import { agree, $, fill, game, inTurns, itemName, nationName, ownCities, paint, leaderOf, sound, townName, warTerms } from './page.js'
 import { gap } from './play.js'
+import { arrive, liven } from './alive.js'
 import standIns from './pictures.js'
 
 export const openLeader = (nation) => {
@@ -7,6 +8,7 @@ if (game.state.nations[nation].type < 0) return
 game.leader = nation
 drawLeader()
 $('leader').showModal()
+arrive()
 sound.bed(`leader ${game.state.nations[nation].type}`)
 $('leader').addEventListener('close', () => sound.bed(), { once: true })
 }
@@ -14,7 +16,7 @@ $('leader').addEventListener('close', () => sound.bed(), { once: true })
 export const whyNoWar = (i) => {
 const s = game.state, n = s.nations[i], name = nationName(i)
 const peace = s.turn >= 10 && game.log.findLast(([, , text]) => text.startsWith(`Peace with ${name}`))?.[0]
-return n.friend ? 'Not while you are friends.' : n.truce ? `Your peace with them holds for ${inTurns(n.truce)}.` : s.turn < 10 ? 'War is possible from turn 10.' : peace + 10 > s.turn ? `Peace holds until turn ${peace + 10}.` : game.rules.nations[n.type]?.noSurprise ? `Nobody can surprise ${name}: denounce them first, then wait 5 turns.` : game.rules.nations[s.nations[0].type]?.noSurprise ? `${nationName(0)} starts no surprise wars: denounce them first, then wait 5 turns.` : 'A peace treaty holds for 10 turns.'
+return n.friend ? 'Not while you are friends.' : n.truce ? `Your peace with them holds for ${inTurns(n.truce)}.` : s.turn < 10 ? 'War is possible from turn 10.' : peace + 10 > s.turn ? `Peace holds until turn ${peace + 10}.` : n.formalIn ? `You have denounced them: war is possible in ${inTurns(n.formalIn)}.` : game.rules.nations[n.type]?.noSurprise ? `Nobody can surprise ${name}: denounce them first, then wait 5 turns.` : game.rules.nations[s.nations[0].type]?.noSurprise ? `${nationName(0)} starts no surprise wars: denounce them first, then wait 5 turns.` : 'A peace treaty holds for 10 turns.'
 }
 
 export const drawLeader = () => {
@@ -35,7 +37,9 @@ const ruler = leaderOf(i), wants = game.rules.nations[n.type]?.agenda, felt = (t
 const sour = tone === 'bad' || n.holds > 0 || denounced
 const opinion = felt(wants?.bad) ? tone === 'good' ? '' : 'disliked' : !sour && felt(wants?.good) ? 'liked' : ''
 const theirs = game.log.findLast(([, , text]) => text.includes('declared war') && text.includes(name))?.[2].replace(/^The /, '').startsWith(name)
-const line = ruler && ruler.lines[!n.alive ? 'defeat' : n.war ? theirs ? 'war' : 'attacked' : opinion]
+const answered = game.answer?.nation === i && game.answer.turn === s.turn ? game.answer.key : ''
+const promise = answered === 'asked' && (n.vow || n.arms ? 'You have our word.' : 'We will make no such promise.')
+const line = promise || ruler && ruler.lines[!n.alive ? 'defeat' : n.war ? theirs ? 'war' : 'attacked' : answered || (denounced ? 'denounced' : n.truce ? 'peace' : opinion)]
 const facts = [
 n.war && (n.offered ? 'They offer you peace.' : n.asked ? 'You have offered peace and wait for their answer.' : 'You are at war.'),
 n.truce && `They will not attack you for ${inTurns(n.truce)}.`,
@@ -73,11 +77,12 @@ const realm = [
 $('leader').style.setProperty('--scene', `url(bg-nation-${n.type}.webp)`)
 $('leader').style.setProperty('--scene-t', `var(--t-bg-nation-${n.type}, none)`)
 paint($('leader-body'), fill('leader', {
-art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || (denounced && tone !== 'bad' ? 'You named me before the world. Say what you want.' : said), ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
+art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
 agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${agree(name, n.wants, n.wants?.replace(/^(\w+)s /, '$1 '))}. ` : ''}${name} ${n.habit}.` }) : '',
 facts: (facts.length ? fill('leader-between', { rows: facts.map((text) => fill('leader-line', { text })).join('') }) : '') + (heard.length ? fill('leader-heard', { rows: heard.map((text) => fill('leader-line', { text })).join('') }) : ''),
 reasons: n.reasons?.length ? fill('leader-reasons', { rows: n.reasons.map(([text, value]) => fill('leader-fact', { term: text, value: value > 0 ? `+${value}` : value })).join('') }) : '',
 realm, actions,
 show: n.alive && spot ? fill('show', { hex: spot.hex }) : '',
 }))
+liven()
 }

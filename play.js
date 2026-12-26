@@ -14,17 +14,21 @@ import { dropAt, warAsk } from './war.js'
 import { turnsToLearn } from './tree.js'
 
 export const press = (force, keyed) => {
-if (game.sim || game.busy || performance.now() - game.since <= 300) return
-if (force === true && !game.state.ending) return say([verbs.end, 0, 0])
+if (game.sim || game.busy) return
+const quick = performance.now() - game.since <= 300
+if (force === true && !game.state.ending) return quick ? undefined : say([verbs.end, 0, 0])
 if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('moment').querySelector('.picks button')?.focus()
 if (game.moment) endMoment()
 const step = pairWait() ?? nextStep()
+if (!step.sel && game.sel && game.sel.kind !== 'unit') choose(null)
+if (quick && ['End turn', 'Sleep until moved'].includes(step.label)) return
 if (keyed && step.label === 'Sleep until moved') {
 choose(step.sel, step.hex)
 return refuse('Space skips this unit, Z puts it to sleep.')
 }
 if (step.label === 'Unit needs orders' && step.sel.id === selectedUnit()?.id) {
 step.run()
+if (keyed) $('side').querySelector('button[data-verb]:not([data-why])')?.focus()
 const guard = ['civil', 'air'].includes(game.rules.units[step.sel.type].class) ? '' : ', F to fortify'
 game.error = fine.matches ? `Right-click a tile to move, or give an order. Press Space to skip${guard}.` : 'Tap a tile to move, or give an order: Skip turn or Sleep.'
 drawNews()
@@ -96,11 +100,12 @@ const rush = label === 'End turn' && !game.state.ending && ownCities().filter((c
 const next = label === 'End turn' && game.state.turn < game.state.turns && coming().rows[0]
 const count = !game.state.ending && !wait && label !== 'End turn' && waitingCount()
 $('main').style.setProperty('--waiting', count || 0)
-if (game.dial?.turn !== game.state.turn || count > game.dial.most) game.dial = { turn: game.state.turn, most: count || 0 }
+const turned = game.dial?.turn !== game.state.turn
+if (turned || count > game.dial.most) game.dial = { turn: game.state.turn, most: count || 0 }
 $('main').style.setProperty('--share', game.dial.most ? (count || 0) / game.dial.most : 0)
 const counted = count ? fill('main-count', { label, count }) : label
 const html = wait?.next ? fill('main-next', wait) : hasEnded(1) && !hasEnded(0) ? fill('main-next', { label: counted, next: `${otherName()} has ended the turn` }) : rush ? fill('main-next', { label, next: `${rush.name} can buy ${itemName(rush.item)}: ${rush.price} gold` }) : next ? fill('main-next', { label, next: `${next[2]} in ${inTurns(next[1])}` }) : counted
-if ($('main').shown !== html) game.since = performance.now()
+if (turned || $('main').shown !== html) game.since = performance.now()
 $('main').classList.toggle('long', /\S{10}/.test(label))
 $('main').classList.toggle('turn-end', label === 'End turn')
 paint($('main'), html)

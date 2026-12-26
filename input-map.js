@@ -7,8 +7,8 @@ import { spot } from './minimap.js'
 import { catchUp } from './link.js'
 import { passBy, wake } from './moments.js'
 import { lensKeys, nextLens } from './lens.js'
-import { $, game, labels, markTouched, narrow, nationName, selectedCity, selectedUnit, tips } from './page.js'
-import { drawHint, drawHover } from './panels.js'
+import { $, game, labels, markTouched, narrow, nationName, ownCities, selectedCity, selectedUnit, tips } from './page.js'
+import { drawHint, drawHover, drawNews } from './panels.js'
 import { choose, leave, marked, neighbours, nextIdle, order, plot, press, refuse, select, tap } from './play.js'
 import { trace } from './way.js'
 import { openLog, openRoll } from './screens.js'
@@ -164,6 +164,14 @@ trace();
 });
 
 $("map").addEventListener("contextmenu", (e) => e.preventDefault());
+$("news").addEventListener("contextmenu", (e) => {
+e.preventDefault();
+const text = e.target.closest("li")?.querySelector("button")?.textContent;
+if (!text) return;
+if (text === game.error) game.error = "";
+else game.dropped.add(text);
+drawNews();
+});
 
 export let beyond = false,
 shut = false;
@@ -399,6 +407,13 @@ break;
 case "Home": {
 const capital = game.state.cities.find((c) => !c.owner && c.capital);
 if (capital) choose({ kind: "city", id: capital.id }, capital.hex);
+break;
+}
+case "PageDown":
+case "PageUp": {
+const mine = ownCities(), at = mine.findIndex((c) => c.id === selectedCity()?.id);
+const city = mine.at((at < 0 ? (key === "PageDown" ? 0 : -1) : at + (key === "PageDown" ? 1 : -1)) % mine.length);
+if (city) choose({ kind: "city", id: city.id }, city.hex);
 break;
 }
 case "b":

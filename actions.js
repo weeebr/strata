@@ -1,4 +1,5 @@
 import { endActions } from './story.js'
+import { answered, replies } from './replies.js'
 import { backPedia, followPedia, openPedia, pickKind, pickPedia } from './pedia.js'
 import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
@@ -133,12 +134,9 @@ term: ({ b, n }) => say([verbs.term, +b, +n]),
 dealask: () => say([verbs.deal, 0, 1]),
 dealdo: () => {
 game.agreed = dealWords()
-say([verbs.deal, 0, 0])
+say([verbs.deal, 0, 0]).then(() => game.state.table?.reply === 1 && answered(game.state.table.nation, 'thanks'))
 },
-dealno: async () => {
-await say([verbs.deal, 0, 2])
-$('deal').close()
-},
+...replies,
 sends: () => {
 const key = `${selectedCity().id}:${game.state.turn}`
 game.sending = game.sending === key ? '' : key
@@ -245,11 +243,15 @@ repeat: ({ b }) => say([verbs.route, selectedCity().id, +b]),
 envoy: ({ b }) => say([verbs.envoy, +b, 0]),
 levy: ({ b }) => say([verbs.levy, +b, 0]),
 delegate: async ({ b }, button) => {
+answered(+b, 'thanks')
 await say([verbs.delegate, +b, 0])
 if (button.classList.contains('vow')) endMoment()
 },
 notnow: () => endMoment(),
-news: ({ b }) => game.world.focus(+b),
+news: ({ b }) => {
+if (game.sel && !(game.sel.kind === 'unit' && game.sel.owner === 0)) choose(null)
+game.world.focus(+b)
+},
 roll: () => {
 $('menu').hidePopover()
 openRoll()
@@ -330,8 +332,6 @@ if (!game.folded.delete(b)) game.folded.add(b)
 localStorage.folded = JSON.stringify([...game.folded])
 drawSide()
 },
-plead: ({ b }) => say([verbs.ask, +b, 0]),
-muster: ({ b }) => say([verbs.ask, +b, 1]),
 denounce: ({ b }) => say([verbs.denounce, +b, 0]),
 nations: () => {
 game.way = ''

@@ -10,10 +10,10 @@ const pattern = (cell, total, size) => Array(Math.max(1, Math.round(total / size
 
 export const era = (age, { floor, pad, phrase, lead, second, harp, run, total, bar, pulse, beat }) => [
 { beat: beat * 1.1, lines: {
-basses: `@.22 D2:${total / 2} D2:${total / 2}`,
-[['reed', 'oboe', 'flute'].includes(lead) ? lead : 'reed']: `@.65 ${phrase}`,
-leather: pattern('@.5 x:1.5 x:.5 @.3 x x', total, 4),
-wood: pattern('r @.45 x:.5 x:.5 r @.3 x', total, 4),
+basses: `@.4 D2:${total / 2} D2:${total / 2}`,
+[['reed', 'oboe', 'flute'].includes(lead) ? lead : 'reed']: `@1 ${phrase}`,
+leather: pattern('@.9 x:1.5 x:.5 @.54 x x', total, 4),
+wood: pattern('r @.81 x:.5 x:.5 r @.54 x', total, 4),
 } },
 { beat, lines: {
 basses: `@.25 ${floor}`,
@@ -23,11 +23,11 @@ flute: `@.4 ${lift(phrase, 1)}`,
 wood: pattern('@.35 x:2 x:2', total, 4),
 } },
 { beat: beat * 1.15, lines: {
-basses: `@.4 ${floor}`,
-choir: `@.4 ${pad}`,
-reed: `@.6 ${phrase}`,
-oboe: `r:${bar} @.3 ${phrase}`,
-taiko: pattern('@.4 x:3 @.25 x', total, 4),
+basses: `@.52 ${floor}`,
+choir: `@.52 ${pad}`,
+reed: `@.78 ${phrase}`,
+oboe: `r:${bar} @.39 ${phrase}`,
+taiko: pattern('@.52 x:3 @.33 x', total, 4),
 } },
 { beat, lines: {
 cellos: `@.45 ${floor}`,
@@ -71,12 +71,12 @@ wood: pattern('@.25 x:.5 x:.5 r x:.5 x:.5 r', total, 4),
 ...pulse,
 } },
 { beat: beat * 1.3, lines: {
-choir: `@.4 ${pad}`,
-'violins.3': `@.22 ${lift(pad, 1)}`,
-basses: `@.2 ${floor}`,
-flute: `@.3 ${slow(lift(phrase, 1))}`,
-metal: `@.2 ${pattern('x:2.5 r:5.5', total * 2, 8)}`,
-'harp.2': `r:${total} %.5 @.3 D4 A4 D5 F#5 A5:2`,
+choir: `@.72 ${pad}`,
+'violins.3': `@.4 ${lift(pad, 1)}`,
+basses: `@.36 ${floor}`,
+flute: `@.54 ${slow(lift(phrase, 1))}`,
+metal: `@.36 ${pattern('x:2.5 r:5.5', total * 2, 8)}`,
+'harp.2': `r:${total} %.5 @.54 D4 A4 D5 F#5 A5:2`,
 } },
 ][age]
 
