@@ -79,4 +79,4 @@ for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbow
 const { draw } = models[figure], light = /^(horse|courser|pikeman|crossbowman|skirmisher)/.test(figure)
 for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? gear : { skin: gear.skin, hair: gear.hair }; draw(m) })
 }
-for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar', 'spiceBush', 'outcrop']) models[effect].whole = true
+for (const effect of ['arrow', 'shot', 'clash', 'blast', 'muzzle', 'shine', 'dust', 'billow', 'soot', 'fireball', 'splash', 'vine', 'whale', 'elephant', 'grain', 'barrels', 'spice', 'cotton', 'sheaf', 'ashlar', 'spiceBush', 'outcrop', 'stoneBlock']) models[effect].whole = true

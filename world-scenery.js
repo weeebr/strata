@@ -263,6 +263,7 @@ if (resource === 'Spices') { for (const [dx, dz, scale] of [[.02, .2, 2.3], [-.4
 if (goods && (work || ['Honey', 'Dyes', 'Truffles'].includes(resource))) put(goods[0], X[h] + .2, Z[h] + .26, goods[1], resource === 'Tobacco' ? 0 : resource === 'Honey' ? .3 : roll(0, 58) * 6)
 if (resource === 'Dyes' && work) put('dyeCloths', X[h] - .24, Z[h] - .12, 2, .25)
 if (resource === 'Stone') for (let i = 0; i < 3; i++) { const a = i * 2.1 + heading + (roll(i, 57) - .5), d = .26 + roll(i, 58) * .26, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14) put(work ? 'ashlar' : 'outcrop', x, z, work ? 1.05 : 1.65 - i * .3, roll(i, 59) * 6) }
+if (resource === 'Stone' && !work) put('stoneBlock', X[h] + .06, Z[h] + .24, 1.7, heading)
 if (ores[resource]) for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(ores[resource], x, z, 1.1 + roll(i, 59) * 1.05, roll(i, 61) * 6) }
 if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }
 if (t.cliff) near[h].forEach((n, d) => { if (n < 0 || !tiles[n] || tiles[n].terrain > lake) return; for (let i = 0; i < 3; i++) { const a = Math.atan2(Z[n] - Z[h], X[n] - X[h]) + (i - 1) * .3 + (roll(d * 3 + i, 81) - .5) * .2, far = 1.02 + roll(d * 3 + i, 82) * .13; put('rock', X[h] + Math.cos(a) * far, Z[h] + Math.sin(a) * far, 1 + roll(d * 3 + i, 83) * 1.3, roll(d * 3 + i, 84) * 6, { y: .004 }) } })
