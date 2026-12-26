@@ -5,10 +5,10 @@ import { man } from './figures-base.js'
 import { owned } from './figures-people.js'
 
 export const swordsman = (m) => {
-const body = man(m, { hands: [[.33, 1.02, .25], [-.34, 1.2, .26]], elbows: [[1, -.3, -.6], [-1, -.7, -.3]], grips: [[0, 1, 0], [-.3, .75, .55]], tunic: 0x6a6258, trousers: 0x4a3c2e, boots: 0x3f2a1a, sleeves: .5, hem: .58, face: { beard: .7 } })
+const body = man(m, { hands: [[.33, 1.02, .25], [-.42, 1.5, .18]], elbows: [[1, -.3, -.6], [-1, -.8, -.1]], grips: [[0, 1, 0], [-.35, .93, .1]], tunic: 0x948674, trousers: 0x66543e, boots: 0x3f2a1a, sleeves: .5, hem: .58, face: { beard: .7 } })
 mail(m, body.shoulders, { drop: .2 })
-m.wrist('strike', [], () => sword(m, [-.34, 1.2, .26], [-.3, .75, .55], { long: .78 }))
-m.wrist('left', [], () => board(m, [.37, .98, .31], { wide: .54, high: .86, round: .9, field: 0xffffff, rim: palette.iron, boss: palette.iron, ry: .16, curve: .11 }))
+m.wrist('strike', [], () => sword(m, [-.42, 1.5, .18], [-.35, .93, .1], { long: .86 }))
+m.wrist('left', [], () => board(m, [.37, .98, .31], { wide: .46, high: .72, round: .9, field: 0xffffff, rim: 0xd9d2c0, boss: palette.bronze, ry: .16, curve: .11 }))
 bowlHelmet(m, body.head, { colour: palette.iron, peak: .03, guards: false })
 const [x, y, z] = body.head
 m.paint(0xffffff, 'owner').sheet((u, v) => { const a = lerp(-1.25, 1.9, u), high = .1 + .105 * v * (1 - .5 * u); return [x + .004 * Math.sin(u * 40), y + .04 + Math.cos(a) * high, z + Math.sin(a) * high * 1.15] }, 20, 3)

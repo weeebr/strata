@@ -5,15 +5,16 @@ import { endMoment } from './moments.js'
 import { $, fill, game, icon, paint, verbs } from './page.js'
 import standIns from './pictures.js'
 import { choose } from './play.js'
-import { pantheonChoice } from './religion.js'
+import { creedChoice, pantheonChoice } from './religion.js'
 import { confirmThen } from './screens.js'
 
 const wide = matchMedia('(min-width: 768px) and (min-height: 501px)')
 
 export const drawDecide = () => {
 const dialog = $('decide')
-const asked = wide.matches && !game.state.ending && game.asking && pantheonChoice()
-dialog.classList.toggle('many', !!asked)
+const asked = wide.matches && !game.state.ending && { pantheon: pantheonChoice, creed: creedChoice }[game.asking]?.()
+dialog.classList.toggle('many', !!asked && game.asking === 'pantheon')
+dialog.classList.toggle('creed', !!asked && game.asking === 'creed')
 if (asked) {
 dialog.style.setProperty('--scene', 'url(m-gift.webp)')
 paint(dialog, fill('decide', asked))

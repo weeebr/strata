@@ -1,12 +1,52 @@
-import { drawEmpire } from './empire.js'
+import { drawEmpire, openEmpire } from './empire.js'
 import { drawSide } from './hud.js'
 import { say } from './link.js'
 import { $, fill, game, townName, verbs } from './page.js'
+import { drawMain } from './play.js'
 
 export const preaching = (u) => {
 if (!(u.creed >= 0)) return []
 const label = `Spread ${game.rules.faith.names[game.state.faith.creeds[u.creed].name]} (${u.spreads} left)`
 return [u.noPreach ? fill('order-lack', { verb: 'preach', sign: 'labour', label, why: u.noPreach }) : fill('order-on', { verb: 'preach', sign: 'labour', b: 0, label })]
+}
+
+export const faithDue = () => {
+const faith = game.state.faith
+if (!faith) return ''
+if (faith.pantheon < 0 && faith.have >= game.rules.faith.pantheon) return 'pantheon'
+return faith.prophet === 2 && !faith.creeds[faith.religion] && faith.creeds.length < faith.slots ? 'creed' : ''
+}
+
+export const askFaith = (due) => {
+if (matchMedia('(min-width: 768px) and (min-height: 501px)').matches) {
+game.asking = due
+$('empire').close()
+return drawSide()
+}
+game.empire = 'religion'
+openEmpire()
+drawMain()
+}
+
+const open = (kind) => game.rules.faith.beliefs.map((b, i) => [b, i]).filter(([b, i]) => b.kind === kind && !game.state.faith.taken.includes(i))
+
+const founding = () => {
+const faith = game.state.faith, { names } = game.rules.faith, pick = game.creedPick ?? {}
+const free = names.map((_, i) => i).filter((i) => !faith.creeds.some((c) => c.name === i))
+const name = free.includes(pick.name) ? pick.name : free[0]
+const chosen = (kind) => open(kind).find(([, i]) => i === pick[kind])?.[1]
+const ready = faith.prophet === 2 && chosen('follower') !== undefined && chosen('founder') !== undefined
+return { pick, free, name, ready, words: ready ? ['religion', name, chosen('follower') | chosen('founder') << 8] : null }
+}
+
+export const creedChoice = () => {
+if (faithDue() !== 'creed') return null
+const { names } = game.rules.faith, { pick, free, name, ready, words } = founding()
+const act = (label, value, chosen) => fill('faith-act', { label, words: value, chosen: String(chosen), off: 'false' })
+const column = (kind, title) => fill('creed-part', { title, cards: open(kind).map(([b, i]) => fill('creed-card', { words: `pick:${kind}:${i}`, chosen: String(pick[kind] === i), name: b.name, text: b.text })).join('') })
+const foot = fill('creed-foot', { button: fill('faith-act', { label: `Found ${names[name]}`, words: words?.join(':') ?? '', chosen: 'false', off: String(!ready) }) })
+const title = fill('creed-names', { buttons: free.map((i) => act(names[i], `pick:name:${i}`, i === name)).join('') })
+return { title: 'Found a religion', text: 'Pick its name, a follower belief and a founder belief. Escape decides later.', cards: title + column('follower', 'Follower belief') + column('founder', 'Founder belief') + foot }
 }
 
 export const pantheonChoice = () => {
@@ -20,7 +60,6 @@ export const religionSheet = () => {
 const faith = game.state.faith, { beliefs, names, pantheon } = game.rules.faith
 const act = (label, words, chosen = false, off = false) => fill('faith-act', { label, words: words.join(':'), chosen: String(chosen), off: String(off) })
 const line = (label, note, kind = 'taken', button = '') => fill('faith-line', { label, note, kind, button })
-const open = (kind) => beliefs.map((b, i) => [b, i]).filter(([b, i]) => b.kind === kind && !faith.taken.includes(i))
 const own = faith.pantheon >= 0 ? beliefs[faith.pantheon] : null
 const parts = [fill('faith-part', {
 title: 'Pantheon',
@@ -29,15 +68,12 @@ rows: own ? line(own.name, own.text) : faith.have >= pantheon && matchMedia('(mi
 })]
 const mine = faith.creeds[faith.religion]
 if (!mine && faith.creeds.length < faith.slots) {
-const pick = game.creedPick ?? {}, free = names.map((_, i) => i).filter((i) => !faith.creeds.some((c) => c.name === i))
-const name = free.includes(pick.name) ? pick.name : free[0]
-const chosen = (kind) => open(kind).find(([, i]) => i === pick[kind])?.[1]
-const ready = faith.prophet === 2 && chosen('follower') !== undefined && chosen('founder') !== undefined
+const { pick, free, name, ready, words } = founding()
 const choices = (kind, title) => fill('faith-part', { title, status: 'Choose one', rows: open(kind).map(([b, i]) => line(b.name, b.text, 'open', act(pick[kind] === i ? 'Chosen' : 'Pick', ['pick', kind, i], pick[kind] === i))).join('') })
 parts.push(fill('faith-part', {
 title: 'Found a religion',
 status: ['Recruit a Great Prophet first: Holy Sites earn the points', 'Move your Great Prophet to your Holy Site', ready ? 'Ready to found' : 'Pick a follower and a founder belief below'][faith.prophet],
-rows: faith.prophet ? line(names[name], 'Its name', 'open', free.map((i) => act(names[i], ['pick', 'name', i], i === name)).join('')) + (ready ? act(`Found ${names[name]}`, ['religion', name, chosen('follower') | chosen('founder') << 8]) : '') : '',
+rows: faith.prophet ? line(names[name], 'Its name', 'open', free.map((i) => act(names[i], ['pick', 'name', i], i === name)).join('')) + (ready ? act(`Found ${names[name]}`, words) : '') : '',
 }))
 if (faith.prophet) parts.push(choices('follower', 'Follower belief'), choices('founder', 'Founder belief'))
 }
@@ -56,8 +92,8 @@ return fill('faith', { purse: `${faith.have} faith, +${faith.rate} a turn`, part
 
 export function faithAct({ b }) {
 const [verb, a, c] = b.split(':')
-if (verb === 'pick') return (game.creedPick = { ...game.creedPick, [a]: +c }, drawEmpire())
-if (verb === 'ask') return (game.asking = a, $('empire').close(), drawSide())
+if (verb === 'pick') return (game.creedPick = { ...game.creedPick, [a]: +c }, game.asking ? drawSide() : drawEmpire())
+if (verb === 'ask') return askFaith(a)
 return say([verbs[verb], +a, +c]).then(() => {
 if (!game.asking || game.state.refused) return
 game.asking = null

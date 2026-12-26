@@ -12,6 +12,7 @@ import { advice } from './sites.js'
 import { culture, fits, openGovernment } from './tree.js'
 import { threatened, asks, drawMain, choose, order, gap } from './play.js'
 import { aimAt } from './aim.js'
+import { askFaith, faithDue } from './religion.js'
 
 export const nextStep = () => {
 const s = game.state
@@ -33,6 +34,11 @@ const near = (hex) => game.at >= 0 && game.world ? gap(hex, game.at) : 0
 const city = ownCities().filter((c) => c.item < 0 && c.options.length).sort((a, b) => near(a.hex) - near(b.hex))[0]
 if (city) return { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex) }
 if (dedicationDue()) return { label: 'Choose dedication', run: () => showMoment(s, s, true) }
+const due = faithDue()
+if (due && !game.passed.has(`faith:${due}`)) return { label: { pantheon: 'Choose pantheon', creed: 'Found religion' }[due], run: () => {
+game.passed.add(`faith:${due}`)
+askFaith(due)
+} }
 const trader = routeStep()
 if (trader) return { label: 'Send trade route', sel: { kind: 'city', id: trader.id }, hex: trader.hex, run: () => {
 game.routesAsked = s.freeRoutes

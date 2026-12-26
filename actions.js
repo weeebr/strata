@@ -235,7 +235,11 @@ repeat: ({ b }) => say([verbs.route, selectedCity().id, +b]),
 envoy: ({ b }) => say([verbs.envoy, +b, 0]), faith: faithAct,
 governor: ({ b }) => {
 const [verb, a, c] = b.split(':')
-return verb === 'fold' ? (game.fold ^= 1 << a, drawEmpire()) : say([verbs[verb], +a, +c]).then(() => !game.state.refused && reward($('empire-body').querySelectorAll('.governors > section')[+a]))
+return verb === 'fold' ? (game.fold ^= 1 << a, drawEmpire()) : say([verbs[verb], +a, +c]).then(() => {
+if (game.state.refused) return
+if (verb === 'appoint') sound.play('governor')
+reward($('empire-body').querySelectorAll('.governors > section')[+a])
+})
 },
 levy: ({ b }) => say([verbs.levy, +b, 0]),
 delegate: async ({ b }, button) => {

@@ -75,8 +75,9 @@ const realm = [
 ['Points', n.score], ['Strength', n.might], ['Technologies', n.techs], ['Cities seen', towns.length],
 ...n.government >= 0 ? [['Government', game.rules.governments[n.government].name]] : [],
 ].map(([term, value]) => fill('leader-fact', { term, value })).join('')
-$('leader').style.setProperty('--scene', `url(bg-nation-${n.type}.webp)`)
-$('leader').style.setProperty('--scene-t', `var(--t-bg-nation-${n.type}, none)`)
+const place = standIns[`scene-place-${n.type}`]
+$('leader').style.setProperty('--scene', `url(${place}.webp)`)
+$('leader').style.setProperty('--scene-t', `var(--t-${place}, none)`)
 paint($('leader-body'), fill('leader', {
 art: standIns[`figure-${n.type}`] ?? `figure-${n.type}`, name, mood, tone, said: line || said, ruler: ruler ? `${ruler.name}, ${ruler.years}. ${ruler.who}` : '',
 agenda: n.habit ? fill('leader-agenda', { text: `${n.agenda ? `${n.agenda}: ${name} ${agree(name, n.wants, n.wants?.replace(/^(\w+)s /, '$1 '))}. ` : ''}${name} ${n.habit}.` }) : '',

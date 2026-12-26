@@ -12,11 +12,11 @@ const armed = (type) => rules.units[type].class !== 'civil'
 const lift = (x, z) => Math.max(.01, heightOf(x, z))
 const side = new Set(['wagon', 'catapult', 'barrow', 'howitzer', 'tank', 'cannon'])
 const figures = (u, health = u.health) => {
-const squad = tiles[u.hex]?.terrain <= lake ? [['galley', 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
+const squad = tiles[u.hex]?.terrain <= lake ? [[['galley', 'galley', 'sailship', 'sailship', 'steamer'][Math.min(4, live.reached[u.owner] ?? 0)], 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
 const out = [], town = live.cityAt.has(u.hex) ? .65 : 1, look = townStyles[live.kin?.[u.owner]]
 const rank = (kind, dx, dz, size, at) => {
-const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose && !mounts.has(kind) ? chance(u.id, key, 3) - .5 : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .034 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .034 : 0
-out.push({ kind: models[`${kind}~${look}`] ? `${kind}~${look}` : kind, at, dx: (dx + jx) * 1.35 * town * 1.3, dz: (dz + jz) * 1.35 * town * 1.3, skew: own * .7, size: size * (kind === 'banner' ? 1.15 : 1.5) * scale * town * (1 + own * .14), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
+const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose ? (chance(u.id, key, 3) - .5) * (mounts.has(kind) ? .45 : 1) : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .06 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .06 : 0
+out.push({ kind: models[`${kind}~${look}`] ? `${kind}~${look}` : kind, at, dx: (dx + jx) * 1.35 * town * 1.3, dz: (dz + jz) * 1.35 * town * 1.3, skew: own * 1.3, size: size * (kind === 'banner' ? 1.15 : 1.5) * scale * town * (1 + (loose && !mounts.has(kind) ? chance(u.id, key, 4) - .5 : 0) * .17), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
 }
 squad.forEach(([kind, dx, dz, size], i) => { rank(kind, dx, dz, size * 1.35, i); rank('shade', dx, dz, size * 1.3 * (mounts.has(kind) ? 1.5 : .65), i) })
 if (armed(u.type)) rank('banner', -.17, .16, 1.2, 0)

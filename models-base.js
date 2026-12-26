@@ -5,6 +5,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 const parts = { still: 0, sway: 1, left: 2, right: 3, graze: 4, flag: 5, rotor: 6, wing: 7, smoke: 8, hearth: 9, strike: 10 }
 export const stride = 24
+export const seeded = (seed) => (k) => Math.abs(Math.sin(seed * 12.99 + k * 78.23)) * 43758.5 % 1
 
 export const shape = (draw) => {
 let full
@@ -42,7 +43,7 @@ const u = side.map((v, k) => (v * c + lift[k] * s) * size / 2), w = side.map((v,
 const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => at.map((v, k) => v + u[k] * i + w[k] * j))
 for (const i of [0, 1, 3, 0, 3, 2]) { const p = place(corners[i]), m = spin(normal(corners[i])), lit = tint(corners[i]); out.push(p[0], p[1], p[2], lever(p), m[0], m[1], m[2], part, Math.min(255, colour[0] * lit), Math.min(255, colour[1] * lit), Math.min(255, colour[2] * lit), 116 + variant * 4 + i) }
 },
-paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 128, roof: 160, glow: 208 }[kind]] },
+paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 136, roof: 160, glow: 208 }[kind]] },
 raise: (factor) => { rise = factor },
 move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },
 at: (x, y, z, turn, size, inner) => { const before = frame, [ox, oy, oz] = place([x, y, z]); frame = [ox, oy, oz, before[3] + turn, before[4] * size]; inner(); frame = before },
@@ -84,7 +85,7 @@ const lit = (i) => !step || !(i % sides % 2) ? 1.22 : .84
 for (let i = 0; i < sides; i++) { const mid = unit([lean(i)[0] + lean(i + 1)[0], 2.2, lean(i)[2] + lean(i + 1)[2]]); face([rim(i), rim(i + 1), [0, y + high, 0]], mid, [lean(i), lean(i + 1), mid], [lit(i), lit(i + 1), .74]) }
 },
 clump: (x, y, z, wide, high, seed, normal, tint) => {
-const rand = (k) => Math.abs(Math.sin(seed * 12.99 + k * 78.23)) * 43758.5 % 1, turn = seed * 2.4
+const rand = seeded(seed), turn = seed * 2.4
 const side = [0, 1, 2, 3, 4].map((k) => { const a = turn + k * Math.PI * .4 + (rand(k) - .5) * .5, r = wide * (.9 + .16 * rand(k + 3)); return [x + Math.cos(a) * r, y + (rand(k + 6) - .5) * high, z + Math.sin(a) * r] })
 const leafy = side.map((v, k) => tint(v) * (.92 + .2 * rand(k + 9)))
 for (const [up, k0] of [[1, 12], [-.7, 15]]) {
@@ -93,9 +94,9 @@ for (let k = 0; k < 5; k++) { const l = (k + 1) % 5, points = [side[k], side[l],
 }
 },
 tuft: (x, y, z, wide, high, seed, normal, tint) => {
-const gold = 1.618
+const gold = 1.618, rand = seeded(seed)
 const points = [[-1, gold, 0], [1, gold, 0], [-1, -gold, 0], [1, -gold, 0], [0, -1, gold], [0, 1, gold], [0, -1, -gold], [0, 1, -gold], [gold, 0, -1], [gold, 0, 1], [-gold, 0, -1], [-gold, 0, 1]].map((v, i) => {
-const [a, b, c] = unit(v), out = .78 + .46 * (Math.abs(Math.sin(seed * 12.99 + i * 78.23)) * 43758.5 % 1), turn = seed * 2.4, cos = Math.cos(turn), sin = Math.sin(turn)
+const [a, b, c] = unit(v), out = .78 + .46 * rand(i), turn = seed * 2.4, cos = Math.cos(turn), sin = Math.sin(turn)
 return [x + (a * cos + c * sin) * wide * out, y + b * high * out, z + (c * cos - a * sin) * wide * out]
 })
 const lit = points.map(tint), lean = points.map(normal)
@@ -107,7 +108,7 @@ face(three, [0, 1, 2].map((k) => three[0][k] + three[1][k] + three[2][k] - 3 * [
 ball: (x, y, z, rx, ry = rx, rz = rx, sides = 6, rings = 4) => {
 if (Math.max(rx, ry, rz) * frame[4] < [.014, .006, 0, 0][step]) return
 if (!step) { sides = 5; rings = 2 } else { if (step !== 2 && sides >= 6) rings = Math.max(2, rings + step - 2); sides = round(sides) }
-const ragged = colour[3] === 128 ? .42 : 0, n = (i, j) => { const a = i / sides * Math.PI * 2 + (j % 2) * .4, b = j / rings * Math.PI - Math.PI / 2, far = j && j < rings ? 1 + ragged * ((Math.abs(Math.sin((i % sides) * 12.99 + j * 78.23 + x * 371 + y * 193 + z * 517)) * 43758.5) % 1 - .5) : 1; return [Math.cos(a) * Math.cos(b) * far, Math.sin(b) * far, Math.sin(a) * Math.cos(b) * far] }
+const ragged = colour[3] === 136 ? .42 : 0, n = (i, j) => { const a = i / sides * Math.PI * 2 + (j % 2) * .4, b = j / rings * Math.PI - Math.PI / 2, far = j && j < rings ? 1 + ragged * ((Math.abs(Math.sin((i % sides) * 12.99 + j * 78.23 + x * 371 + y * 193 + z * 517)) * 43758.5) % 1 - .5) : 1; return [Math.cos(a) * Math.cos(b) * far, Math.sin(b) * far, Math.sin(a) * Math.cos(b) * far] }
 const p = (v) => [x + v[0] * rx, y + v[1] * ry, z + v[2] * rz], bend = (v) => [v[0] / rx, v[1] / ry, v[2] / rz]
 for (let j = 0; j < rings; j++) for (let i = 0; i < sides; i++) {
 const a = n(i, j), b = n(i + 1, j), c = n(i + 1, j + 1), d = n(i, j + 1), mid = [a[0] + b[0] + c[0] + d[0], a[1] + b[1] + c[1] + d[1], a[2] + b[2] + c[2] + d[2]]

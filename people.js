@@ -186,8 +186,8 @@ const side = unit(cross(d, [0, 0, 1])), face = cross(side, d)
 const at = (k, w, t = 0) => add(add(to, mul(d, k)), add(mul(side, w), mul(face, t)))
 m.paint(metal, 'metal').tube([[...at(-.06, 0), .036], [...at(.02, 0), .024]], { sides: 8 })
 for (const t of [1, -1]) {
-m.tri(at(0, 0, .004 * t), at(long * .32, .09), at(long * .34, 0, .022 * t)); m.tri(at(0, 0, .004 * t), at(long * .34, 0, .022 * t), at(long * .32, -.09))
-m.tri(at(long * .32, .09), at(long, 0), at(long * .34, 0, .022 * t)); m.tri(at(long * .34, 0, .022 * t), at(long, 0), at(long * .32, -.09))
+m.tri(at(0, 0, .004 * t), at(long * .32, .135), at(long * .34, 0, .022 * t)); m.tri(at(0, 0, .004 * t), at(long * .34, 0, .022 * t), at(long * .32, -.135))
+m.tri(at(long * .32, .135), at(long, 0), at(long * .34, 0, .022 * t)); m.tri(at(long * .34, 0, .022 * t), at(long, 0), at(long * .32, -.135))
 }
 if (butt) m.tube([[...add(from, mul(d, .03)), .03], [...add(from, mul(d, -.11)), .006]], { sides: 8 })
 }

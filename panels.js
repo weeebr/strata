@@ -223,7 +223,7 @@ export const unsettled = (u) => barsCity(u.hex) || (u.moves ? 'Too close to a ci
 
 export const growth = (c) => c.held && c.surplus >= 0 ? 'Occupied: it grows again once there is peace with its founders.' : c.surplus > 0 ? `Grows in ${inTurns(turnsFor(c.need - c.food, c.surplus))}${c.housing - c.people <= 1 ? '. Little room: growing slowly.' : ''}` : c.surplus < 0 ? 'Starving' : c.people >= c.housing ? 'No room to grow. A Granary or an Aqueduct makes room.' : 'No spare food. A farm would help.'
 
-export const effect = (item) => {
+export const effect = (item, bare) => {
 if (item < game.rules.firstBuilding) {
 const u = game.rules.units[item]
 if (u.name === 'Settler') return 'Founds a new city. Needs 2 citizens.'
@@ -264,7 +264,7 @@ if (b.farPercent) parts.push(`${b.farPercent.map((v, i) => v && `+${v}% ${yieldN
 if (b.empirePercent) parts.push(`${b.empirePercent.map((v, i) => v && `+${v}% ${yieldNames[i]}`).filter(Boolean).join(', ')} in every city`)
 if (b.upkeep) parts.push(`costs ${b.upkeep} gold per turn`)
 if (b.device && game.state.income < b.upkeep) parts.push('more than you earn: your treasury would shrink')
-if (b.text) parts.push(b.text[0].toLowerCase() + b.text.slice(1, -1))
+if (b.text && !bare) parts.push(b.text[0].toLowerCase() + b.text.slice(1, -1))
 return parts.join(', ')
 }
 

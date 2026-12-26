@@ -26,10 +26,10 @@ const project = h => projected[h] ??= game.world.place(h, .05)
 const towns = new Set(game.state?.cities.map((c) => c.hex)), shown = Math.min(1, Math.max(0, (42 - game.world.away()) / 6))
 for (const tile of game.tiles) {
 if (!tile) continue
-const [x, y, depth] = project(tile.hex)
-if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
 const pin = marked && shown > 0 && tile.resource >= 0 && !towns.has(tile.hex)
 if (!pin && !view && !counting && !tile.site) continue
+const [x, y, depth] = project(tile.hex)
+if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
 const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
 for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
 const tint = view?.colour[tile.hex]

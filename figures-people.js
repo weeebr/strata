@@ -26,8 +26,9 @@ sash(m, hips)
 export const slinger = (m) => {
 const body = man(m, { feet: [[.17, .22], [-.17, -.18]], hands: [[.27, 1.12, .28], [-.36, 1.62, -.02]], elbows: [[1, -.6, -.3], [-1, -.2, -.5]], grips: [[0, 1, .2], [0, .9, -.4]], tunic: 0x676a42, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .3 } })
 m.wrist('strike', [], () => {
-m.paint(0x7a5a38, 'leather').tube([[-.36, 1.64, -.02, .02], [-.46, 1.95, -.18, .018], [-.48, 1.92, -.42, .016]], { sides: 5 })
-m.paint(0x8d877c, 'stone').ball([-.48, 1.9, -.45], .085, .075, .085, { sides: 9, rings: 6 })
+for (const s of [1, -1]) m.paint(0xd8c79c, 'cloth').tube([[-.36, 1.66, -.02, .017], [-.46 + s * .04, 2.02 + s * .03, -.14, .016], [-.5 + s * .02, 2.08, -.44, .016]], { sides: 6 })
+m.paint(0x6e4a2c, 'leather').ball([-.5, 2.06, -.47], .085, .05, .095, { sides: 10, rings: 6 })
+m.paint(0xb4ada0, 'stone').ball([-.5, 2.1, -.47], .062, .056, .066, { sides: 9, rings: 6 })
 })
 m.wrist('left', [], () => m.paint(0x9a948a, 'wood').ball([.27, 1.15, .32], .06, .055, .06, { sides: 10, rings: 6 }))
 m.paint(palette.leather, 'leather').loft([[.19, .8, .04, .075, .06], [.19, .9, .04, .11, .085], [.18, 1.0, .03, .06, .05]], { sides: 14 })
@@ -52,11 +53,11 @@ sash(m, body.hips)
 }
 
 export const spearman = (m) => {
-const body = man(m, { hands: [[.32, 1.03, .2], [-.3, 1.18, .24]], elbows: [[1, -.3, -.6], [-1, -.7, -.4]], grips: [[0, 1, .1], [0, 1, 0]], tunic: 0x59687a, trim: 0x2c3440, boots: 0x6e4a2c, hem: .6, sleeves: .45, face: { beard: .4 } })
-m.wrist('strike', [], () => spear(m, [-.3, .08, .24], [-.3, 2.5, .24], { head: .4, thick: 1.7 }))
+const body = man(m, { hands: [[.32, 1.03, .2], [-.3, 1.18, .24]], elbows: [[1, -.3, -.6], [-1, -.7, -.4]], grips: [[0, 1, .1], [0, 1, 0]], tunic: 0x8c8a7e, trim: 0x55524a, boots: 0x6e4a2c, hem: .6, sleeves: .45, face: { beard: .4 } })
+m.wrist('strike', [], () => spear(m, [-.3, .08, .24], [-.3, 2.46, .24], { head: .5, thick: 1.2, wood: 0x9a7446, metal: palette.steel }))
 m.wrist('left', [], () => m.at([.36, 1.02, .28], { ry: .2 }, () => {
-board(m, [0, 0, 0], { wide: .48, high: .98, round: .25, field: 0xffffff, rim: 0xc8ae7c, curve: .12 })
-m.paint(0xd8c79c, 'leather').tube([[0, -.43, .01, .022, .012], [0, -.1, .02, .022, .012], [0, .1, .02, .022, .012], [0, .43, .01, .022, .012]], { sides: 5 })
+board(m, [0, 0, 0], { wide: .42, high: .82, round: .25, field: 0xffffff, rim: 0xd9c79c, curve: .12 })
+m.paint(0xd8c79c, 'leather').tube([[0, -.36, .01, .03, .014], [0, -.1, .02, .03, .014], [0, .1, .02, .03, .014], [0, .36, .01, .03, .014]], { sides: 5 })
 }))
 bowlHelmet(m, body.head, { colour: palette.bronze })
 sash(m, body.hips)
@@ -64,7 +65,7 @@ sash(m, body.hips)
 
 export const archer = (m) => {
 const body = man(m, { feet: [[.13, .24], [-.15, -.2]], hands: [[.14, 1.34, .46], [-.2, 1.34, .08]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], tunic: 0x55672e, trim: 0x2f3a1c, trousers: 0x6e5a40, boots: 0x74502f, hem: .66, sleeves: .5, face: { beard: .2 } })
-bow(m, [.14, 1.34, .46], { dir: [-.15, 0, 1], size: .66, thick: 3, colour: 0xb5793a })
+bow(m, [.14, 1.34, .46], { dir: [-.15, 0, 1], size: .78, thick: 2, recurve: .16, draw: [-.17, 1.38, .1], colour: 0x8a552a })
 quiver(m, [.04, .96, -.19], [-.27, 1.68, -.19])
 const [x, y, z] = body.head
 if (!hatted(m, body.head)) {
@@ -104,7 +105,7 @@ sash(m, body.hips)
 const trot = [[[.05, .55], [.05, 0]], [[.1, .6], [.06, .12]], [[-.1, .56], [-.12, .04]], [[.04, .56], [.08, 0]]]
 export const mounted = (m, { coat, mane, hands, spec, seat }) => {
 m.pivot = 1.12 * scale
-m.wrist('still', horseLegs(m), () => horse(m, { coat, mane, legs: trot }))
+m.wrist('still', horseLegs(m), () => horse(m, m.stance ? { coat: 0x8f877c, mane: 0x34302c, legs: trot, head: .12, neck: -.06 } : { coat, mane, legs: trot }))
 const dress = m.dress
 m.at([0, -.35, 0], { s: 1.22 }, () => {
 rider(m, { hands, stout: 1.2, skin: 0xa86c4a, face: { hair: 0x5a3a20, skin: 0xa86c4a, beard: .3 }, ...spec, ...dress && { skin: dress.skin, face: { hair: dress.hair, skin: dress.skin, beard: .3 } }, ...dress?.tunic && { tunic: dress.tunic, trim: dress.trim } })

@@ -10,7 +10,7 @@ const body = [
 ]
 skin().tube(body, { sides: 40, colour: (p) => mul(c, .82 + .3 * noise(p[0] * 9 + p[2] * 4, p[1] * 9) + .12 * smooth(1.45, 1.6, p[1])) })
 const nb = [0, 1.36, .52], nt = [0, 1.92 + neck, .98 + neck * .4]
-skin().tube([[...nb, .15, .25], [...add(mix(nb, nt, .4), [0, .03, -.03]), .102, .185], [...add(mix(nb, nt, .75), [0, .02, -.03]), .076, .132], [...nt, .07, .1]], { sides: 30 })
+skin().tube([[...nb, .15, .25], [...add(mix(nb, nt, .4), [0, .03, -.03]), .122, .21], [...add(mix(nb, nt, .75), [0, .02, -.03]), .09, .148], [...nt, .07, .1]], { sides: 30 })
 m.tint(mul(rgb(mane), 1.1), 'hair').tube([[...add(nb, [0, .17, -.13]), .022, .05], [...add(mix(nb, nt, .4), [0, .18, -.1]), .032, .08], [...add(mix(nb, nt, .75), [0, .13, -.07]), .03, .07], [...add(nt, [0, .11, -.03]), .018, .03]], { sides: 8 })
 const poll = nt, muzzle = add(nt, [0, -.36 + head, .34 + head * .3])
 skin().tube([[...add(poll, [0, .02, -.03]), .08, .1], [...add(mix(poll, muzzle, .25), [0, .015, .02]), .095, .12], [...mix(poll, muzzle, .55), .065, .09], [...mix(poll, muzzle, .82), .05, .062], [...muzzle, .056, .066], [...add(muzzle, [0, -.035, .02]), .03, .035]], { sides: 28, colour: (p, u) => mix(c, dark, smooth(.55, .9, u)) })
@@ -38,7 +38,8 @@ const t = rand(), root = add(mix(nb, nt, t), [(rand() - .5) * .05, lerp(.2, .09,
 strand(root, [rand() < .8 ? .09 + rand() * .07 : -.08, -.14 - rand() * .14, -.07], .08, .008)
 }
 for (let i = 0; i < 60; i++) strand(add(poll, [(rand() - .5) * .07, .1, .0]), [(rand() - .5) * .08, -.12, .12], .05, .006)
-for (let i = 0; i < 700; i++) strand([(rand() - .5) * .08, 1.42 + rand() * .06, -.84 - rand() * .05], [(rand() - .5) * .16, -.62 - rand() * .28, -.16 - rand() * .22], .14, .01)
+m.tint(mul(rgb(mane), 1.25), 'hair').tube([[0, 1.45, -.82, .06], [0, 1.34, -.98, .085], [0, 1.08, -1.05, .065], [0, .82, -1.03, .015]], { sides: 10 })
+for (let i = 0; i < 150; i++) strand([(rand() - .5) * .1, 1.36 + rand() * .08, -.92 - rand() * .07], [(rand() - .5) * .07, -.4 - rand() * .22, -.04 - rand() * .08], .06, .012)
 if (saddle !== null) {
 if (saddle === 0xffffff) m.paint(0xb3a893, 'owner'); else m.paint(saddle, 'cloth')
 const cloth = m.c, edge = rgb(palette.gold)
@@ -67,7 +68,7 @@ for (let i = 0; i <= 24; i++) { const t = i / 12 - 1, a = Math.abs(t); limb.push
 m.paint(colour, 'wood').tube(limb, { sides: 10 })
 m.paint(palette.darkLeather, 'leather').tube([[...at(-.09, 0), .024], [...at(.09, 0), .024]], { sides: 12 })
 const tipA = limb[0].slice(0, 3), tipB = limb[24].slice(0, 3)
-m.paint(0xe0d8c4, 'cloth').tube(draw ? [[...tipA, .008], [...draw, .008], [...tipB, .008]] : [[...tipA, .008], [...tipB, .008]], { sides: 5 })
+m.paint(0xd8ceb4, 'cloth').tube(draw ? [[...tipA, .012], [...draw, .012], [...tipB, .012]] : [[...tipA, .012], [...tipB, .012]], { sides: 5 })
 if (draw) arrow(m, draw, add(grip, mul(d, .16)))
 }
 
@@ -91,10 +92,10 @@ const d = unit(dir), side = unit(cross(d, flat)), face = cross(side, d)
 const at = (k, w, t = 0) => add(add(grip, mul(d, k)), add(mul(side, w + curved * (k / long) ** 2), mul(face, t)))
 m.paint(metal, 'metal')
 for (let i = 0; i < 10; i++) for (const t of [1, -1]) for (const w of [1, -1]) {
-const k0 = .08 + i / 10 * long, k1 = .08 + (i + 1) / 10 * long, w0 = .048 * (1 - (i / 10) ** 4), w1 = .048 * (1 - ((i + 1) / 10) ** 4)
+const k0 = .08 + i / 10 * long, k1 = .08 + (i + 1) / 10 * long, w0 = .072 * (1 - (i / 10) ** 4), w1 = .072 * (1 - ((i + 1) / 10) ** 4)
 m.tri(at(k0, 0, t * .009), at(k0, w * w0), at(k1, w * w1)); m.tri(at(k0, 0, t * .009), at(k1, w * w1), at(k1, 0, t * .009 * (i < 9 ? 1 : 0)))
 }
-m.paint(palette.bronze, 'metal').tube([[...at(.072, -.09), .012], [...at(.085, 0), .018], [...at(.072, .09), .012]], { sides: 10 })
+m.paint(palette.bronze, 'metal').tube([[...at(.072, -.13), .018], [...at(.085, 0), .026], [...at(.072, .13), .018]], { sides: 10 })
 m.ball(at(-.1, 0), .03, .03, .022)
 m.paint(palette.darkLeather, 'leather').tube([[...at(-.085, 0), .018], [...at(.07, 0), .018]], { sides: 12 })
 }

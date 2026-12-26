@@ -229,7 +229,7 @@ const f = 1 / Math.tan(.31) * Math.min(1, ratio / .75), low = .3, high = 140
 live.view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look([viewer[0] + shake, viewer[1], viewer[2]], [cx + shake, .15, cz]))
 shots.clear()
 }
-live.project = (x, y, z) => { const c = [0, 1, 3].map((i) => live.view[i] * x + live.view[4 + i] * y + live.view[8 + i] * z + live.view[12 + i]); return [(c[0] / c[2] + 1) / 2 * boxW, (1 - c[1] / c[2]) / 2 * boxH, c[2]] }
+live.project = (x, y, z) => { const v = live.view, w = v[3] * x + v[7] * y + v[11] * z + v[15]; return [((v[0] * x + v[4] * y + v[8] * z + v[12]) / w + 1) / 2 * boxW, (1 - (v[1] * x + v[5] * y + v[9] * z + v[13]) / w) / 2 * boxH, w] }
 const groundUnder = (px, py) => {
 const nx = px / boxW * 2 - 1, ny = 1 - py / boxH * 2, from = eye()
 const solve = (level) => {

@@ -116,13 +116,13 @@ const { p, n, c, k, piece, part, shade } = out[i], at = i * 24
 let open = 1
 if (m.level.ao) {
 const key = (((Math.round(p[0] * 300) + 1000) * 2000 + Math.round(p[1] * 300) + 500) * 2000 + Math.round(p[2] * 300) + 1000) * 1024 + (Math.round(n[0] * 3) + 3) * 128 + (Math.round(n[2] * 3) + 3) * 16 + (piece & 15)
-open = cache.get(key) ?? occlusion(solids, solids.length, p, n, piece)
+open = cache.get(key) ?? 1 - (1 - occlusion(solids, solids.length, p, n, piece)) * (level.startsWith('herd') ? 1 : .7)
 cache.set(key, open)
 }
 const x = p[2] * scale * girth, y = p[1] * scale, z = -p[0] * scale * girth, pivot = part === 'graze' ? m.graze * scale * girth : part === 'strike' ? m.hinge ?? shoulder : part === 'left' || part === 'right' ? m.pivot || (y > hip ? shoulder : hip) : 0
 floats.set([x, y, z, part === 'still' ? 0 : part === 'strike' ? pivot : Math.max(0, part === 'graze' ? x - pivot : pivot - y)], at / 4)
 signed.set([n[2] * 127, n[1] * 127, -n[0] * 127, parts[part]].map(Math.round), at + 16)
-const worn = 1 + (noise(p[0] * 23 + p[2] * 11, p[1] * 23 - p[2] * 7) - .5) * .16, foot = k === 5 ? 1 : .86 + .14 * clamp(p[1] / .55)
+const worn = 1 + (noise(p[0] * 23 + p[2] * 11, p[1] * 23 - p[2] * 7) - .5) * .16, foot = k === 5 ? 1 : .9 + .1 * clamp(p[1] / .55)
 for (let j = 0; j < 3; j++) plain[at + 20 + j] = k === 10 ? Math.round(255 * open) : Math.min(255, Math.round(255 * Math.pow(Math.max(0, c[j] * open * open * shade * worn * foot), 1 / 2.2)))
 plain[at + 23] = codes[k]
 }
@@ -136,7 +136,8 @@ feet = [[feet[0][0] + .02, feet[1][1] + .05], [feet[1][0] - .02, feet[0][1] - .0
 hips = [hips[0] + .025, hips[1] - .012, hips[2]]
 face = { ...face, turn: -.28 }
 }
-const dress = m.dress, flesh = dress?.skin ?? skin
+const dress = m.dress, flesh = dress?.skin ?? (m.stance ? 0x8a5238 : skin)
+if (m.stance && look.tunic) look.tunic = [16, 8, 0].reduce((hex, at) => hex | Math.min(255, Math.round((look.tunic >> at & 255) * 1.22)) << at, 0)
 const shoulders = [1, -1].map((s) => add(chest, [s * .175, .12, 0]))
 const legs = feet.map(([x, z], i) => { const root = add(hips, [(i ? -1 : 1) * .092, -.03, 0]), ankle = [x, .09, z]; return [i ? 'left' : 'right', [root, joint(root, ankle, .435, .43, [(i ? -1 : 1) * .15, 0, 1]), ankle, add(ankle, [0, -.05, .12])].map((p) => m.point(p))] })
 const arms = hands.map((hand, i) => [moves[i], [shoulders[i], joint(shoulders[i], hand, .31, .275, elbows[i]), hand].map((p) => m.point(p))])

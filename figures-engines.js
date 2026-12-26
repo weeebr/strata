@@ -7,15 +7,21 @@ import { firearm } from './figures-ranks.js'
 import { solidWheel } from './figures-arms.js'
 
 export const batteringRam = (m) => {
-for (const x of [-.52, .52]) for (const z of [-.75, .55]) solidWheel(m, x, .3, z, .26)
-for (const x of [-.42, .42]) { beam(m, [x, .34, -1.05], [x, .34, .85], .07, 0x5a3e28); for (const z of [-.95, .75]) beam(m, [x, .34, z], [x * .6, 1.55, z], .08) }
-for (const s of [1, -1]) m.paint(0x9a7a52, 'leather').sheet((u, v) => [s * lerp(.04, .66, v), lerp(1.98, 1.04, v), lerp(-1.05, .95, u)], 10, 4)
-beam(m, [0, 1.99, -1.1], [0, 1.99, 1.0], .075, 0x3c2817)
-for (const s of [1, -1]) for (const z of [-1.02, -.38, .28, .92]) beam(m, [s * .05, 2.0, z], [s * .67, 1.07, z], .045, 0x4a331f)
-for (const s of [1, -1]) m.paint(0xffffff, 'owner').sheet((u, v) => [s * lerp(.6, .69, v), lerp(1.16, 1.02, v), lerp(-1.05, .95, u)], 10, 2)
-beam(m, [0, .82, -1.2], [0, .82, 1.85], .21, 0x8a6238)
-m.paint(0x4c4a4e, 'metal').tube([[0, .82, 1.76, .25], [0, .82, 1.86, .29], [0, .82, 2.16, .29], [0, .82, 2.24, .19]], { sides: 12 })
-for (const z of [-.6, .5]) m.paint(palette.darkLeather, 'leather').tube([[0, 1.95, z, .022], [0, .95, z, .022]], { sides: 4 })
+for (const x of [-.56, .56]) for (const z of [-.75, .55]) solidWheel(m, x, .3, z, .3)
+for (const x of [-.46, .46]) {
+beam(m, [x, .36, -1.1], [x, .36, .9], .085, 0x5a3e28)
+for (const z of [-.95, .78]) beam(m, [x, .36, z], [x * .86, 1.56, z], .085, 0x6b4a2e)
+beam(m, [x * .86, 1.54, -1.05], [x * .86, 1.54, .9], .06, 0x6b4a2e)
+}
+for (const s of [1, -1]) for (let i = 0; i < 5; i++) m.paint(i % 2 ? 0x6e4e32 : 0x96744e, 'leather').sheet((u, v) => [s * lerp(.03, .52, v), lerp(2.16, 1.62, v) - .09 * v * Math.abs(Math.sin(u * Math.PI * 2)), -.86 + (i + u) * .32], 6, 3)
+beam(m, [0, 2.17, -1.18], [0, 2.17, 1.06], .075, 0x3c2817)
+for (const z of [-.95, .78]) for (const s of [1, -1]) beam(m, [s * .42, 1.54, z], [0, 2.1, z], .055, 0x4a331f)
+for (const s of [1, -1]) m.paint(0xffffff, 'owner').sheet((u, v) => [s * lerp(.525, .56, v), lerp(1.64, 1.52, v), lerp(-.86, .74, u)], 10, 2)
+beam(m, [0, .95, -1.35], [0, .95, 1.75], .23, 0x9a7242)
+for (const z of [-1.2, .2, 1.2]) m.paint(0x3a3430, 'metal').tube([[0, .95, z, .25], [0, .95, z + .1, .25]], { sides: 10, caps: false })
+m.paint(0x8c8a86, 'metal').tube([[0, .95, 1.7, .27], [0, .95, 1.86, .36], [0, .95, 2.12, .34], [0, .95, 2.34, .14]], { sides: 12 })
+for (const s of [1, -1]) m.paint(0xb08a48, 'metal').tube([[s * .18, 1.18, 1.92, .1], [s * .42, 1.14, 1.9, .085], [s * .46, .9, 2.02, .06], [s * .36, .82, 2.2, .015]], { sides: 8 })
+for (const z of [-.6, .5]) m.paint(0xd8c79c, 'cloth').tube([[0, 2.1, z, .03], [0, 1.15, z, .03]], { sides: 5 })
 }
 
 export const siegeTower = (m) => {
@@ -200,9 +206,9 @@ m.paint(0xffffff, 'owner').box([0, .66, -.4], .7, .09, .08, .02)
 }
 
 export const marksman = (m) => {
-const body = man(m, { feet: [[.14, .26], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x41603c, trim: 0x26301f, trousers: 0x6e5c3e, boots: 0x2a2018, sleeves: 1, hem: .58, face: { beard: .5 } }), [x, y, z] = body.head
+const body = man(m, { feet: [[.14, .26], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x6f8a5a, trim: 0x3c4c2c, trousers: 0x6e5c3e, boots: 0x2a2018, sleeves: 1, hem: .58, face: { beard: .5 } }), [x, y, z] = body.head
 firearm(m, 1.15, 0x3a3e42)
-m.paint(0x4a331f, 'cloth').loft([[x, y + .055, z, .24, .25], [x, y + .085, z, .22, .23], [x, y + .09, z, .11, .12], [x, y + .19, z, .085, .095], [x, y + .2, z, .02, .02]], { sides: 20 })
+m.paint(0x9a7a4c, 'cloth').loft([[x, y + .055, z, .165, .18], [x, y + .085, z, .15, .165], [x, y + .09, z, .11, .12], [x, y + .19, z, .085, .095], [x, y + .2, z, .02, .02]], { sides: 20 })
 m.paint(0xffffff, 'owner').loft([[x, y + .09, z, .114, .124], [x, y + .13, z, .1, .11]], { sides: 20, caps: false })
 m.paint(palette.leather, 'leather').loft([[0, 1.0, -.19, .13, .085], [0, 1.22, -.22, .15, .1], [0, 1.4, -.18, .11, .075]], { sides: 12 })
 owned(m, body, 27, .42)

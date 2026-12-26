@@ -1,12 +1,13 @@
 import { bake } from './figures.js'
-import { unit, shape } from './models-base.js'
+import { unit, shape, seeded } from './models-base.js'
+import { block, chimney, door, opening, plinth, roof, walls } from './models-parts-house.js'
 
 export const timber = 0x6b4a2f, plaster = 0xe7d9bd, stone = 0xb3a996, dark = 0x3a322b, skin = 0xd6a67f, iron = 0x8d949a, thatch = 0x776038, tile = 0x9e6e55, clay = 0x8c6a55, slate = 0x716c66, umber = 0x74604f
 
 export const linen = 0xbfae8c, leather = 0x80603f, hide = 0x9a7a55, wool = 0x6f5c46, wood = 0x7a5836, steel = 0xa7abad, bronze = 0xb08a4c, hairDark = 0x3f2e20, canvas = 0xb3a586
 
 export const crag = (p, x, z, wide, high, seed, shade, band) => {
-const rand = (k) => Math.abs(Math.sin(seed * 12.99 + k * 78.23)) * 43758.5 % 1, sides = !p.step ? 4 : 6
+const rand = seeded(seed), sides = !p.step ? 4 : 6
 const ring = (up, out, k) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2 + seed + (rand(i + k) - .5) * .5, r = wide * out * (.75 + .5 * rand(i + k + 7)); return [x + Math.cos(a) * r, up * high * (.82 + .36 * rand(i + k + 14)), z + Math.sin(a) * r] })
 const rows = [ring(-.2, 1.05, 1), ring(.34, .98, 20), ring(.52, .86, 40), ring(.86, .5, 60)], top = [x + wide * (rand(90) - .5) * .5, high * 1.12, z + wide * (rand(91) - .5) * .5]
 for (let i = 0; i < sides; i++) {
@@ -102,28 +103,23 @@ p.tube([[0, 0, -t * 2, r * .17], [0, 0, t * 2, r * .17]], 4, true, true)
 }
 export const lot = (draw) => shape((p) => { p.raise(1.45); p.at(0, 0, 0, 0, .98, () => draw(p)) })
 export const courses = (p, y, w, h, d, colour) => { if (!p.step) return; p.paint(colour, 'roof'); for (const k of [1, -1]) for (const t of [.04, .36, .68]) { const at = (x, u) => [x, y + h * u + .0025, k * d / 2 * (1 - u)]; p.face3(at(-w / 2, t), at(w / 2, t), at(w / 2, t + .09), [0, 1, k]); p.face3(at(-w / 2, t), at(w / 2, t + .09), at(-w / 2, t + .09), [0, 1, k]) } }
-export const windows = (p, spots, wide, high, shutter = 0x5d4a3a) => { if (!p.step) return; for (const [x, y, z, nx, nz] of spots) { p.paint(0xf0e6d0); p.pane(x + nx * .002, y - high * .16, z + nz * .002, wide * 1.45, high * 1.32, nx, nz); p.paint(0xffc45c, 'glow'); p.pane(x + nx * .004, y, z + nz * .004, wide, high, nx, nz); p.paint(shutter); for (const side of [-1, 1]) p.pane(x + nx * .0045 + nz * side * wide * .86, y - high * .06, z + nz * .0045 - nx * side * wide * .86, wide * .34, high * 1.12, nx, nz) } }
-export const house = (wall, roof, w, h, d, more = () => {}) => lot((p) => {
-p.paint(0xa2967f, 'stone'); p.box(0, -.15, 0, w * 1.07, .167, d * 1.07)
-p.paint(wall, 'stone'); p.box(0, .015, 0, w, h - .015, d); p.paint(roof, roof === 0xffffff ? 'ownerRoof' : 'roof'); p.gable(0, h, 0, w * 1.18, Math.min(h * .72, .062), d * 1.26)
-courses(p, h, w * 1.185, Math.min(h * .72, .062), d * 1.26, (roof >> 1 & 0x7f7f7f) + (roof >> 2 & 0x3f3f3f))
-p.paint(0x4a3426); p.box(w * .2, 0, d / 2, w * .22, h * .62, .008); p.paint(0xc4b79c, 'stone'); p.box(w * .2, 0, d / 2 + .012, w * .3, .014, .022); p.box(w * .2, h * .62, d / 2 + .003, w * .27, .01, .01)
+export const windows = (p, spots, wide, high, shutter = 0x5d4a3a) => { for (const [x, y, z, nx, nz] of spots) opening(p, x, y, z, wide, high, nx, nz, { fill: 0xffc45c, glow: true, frame: 0xf0e6d0, shutter }) }
+export const house = (wall, colour, w, h, d, more = () => {}) => lot((p) => {
+const rise = Math.min(h * .72, .062)
+block(p, { w, d, h, rise, wall, roof: colour, over: [w * .09, 1.26], ridge: colour === 0xffffff ? undefined : 0xe8dcc0, base: { colour: 0xa2967f, over: w * .07, high: .16 } })
+door(p, w * .2, d / 2, w * .22, h * .62)
 windows(p, [[-w * .22, h * .42, d / 2, 0, 1], [w * .12, h * .42, -d / 2, 0, -1], [w / 2, h * .42, 0, 1, 0], [-w / 2, h * .42, 0, -1, 0]], w * .15, h * .25)
-p.paint(0xe8dcc0); p.box(0, h + Math.min(h * .72, .062) - .004, 0, w * 1.19, .008, .011); p.paint(0x5a4636); for (const z of [d * .63, -d * .63]) p.box(0, h - .008, z, w * 1.19, .008, .007)
-p.paint(0x6e625a, 'stone'); p.box(-w * .28, h, -d * .2, .018, h * .7, .018); p.paint(0x3a322b); p.box(-w * .28, h * 1.7, -d * .2, .022, .008, .022)
+chimney(p, -w * .28, h, -d * .2, { w: .018, h: h * .7, colour: 0x6e625a })
 more(p)
 })
 export const thatched = (p, w, h, d, rise, straw, wall) => {
-p.raise(1.7); p.paint(0xa2967f, 'stone'); p.box(0, -.15, 0, w * 1.07, .165, d * 1.07)
-p.paint(wall); p.box(0, .015, 0, w, h - .015, d)
-p.face3([w / 2, h, d / 2], [w / 2, h, -d / 2], [w / 2, h + rise * .92, 0], [1, 0, 0]); p.face3([-w / 2, h, d / 2], [-w / 2, h, -d / 2], [-w / 2, h + rise * .92, 0], [-1, 0, 0])
-const eave = d * .66, long = w * .56, low = h - .012, ridge = h + rise
-p.paint(straw, 'roof')
-for (const k of [1, -1]) { p.face3([-long, low, k * eave], [long, low, k * eave], [long * .94, ridge, 0], [0, 1, k]); p.face3([-long, low, k * eave], [long * .94, ridge, 0], [-long * .94, ridge, 0], [0, 1, k]) }
-courses(p, low, long * 1.94, ridge - low, eave * 2, straw - 0x141008)
-p.paint(0x5a4632); p.box(0, ridge - .004, 0, long * 1.94, .008, .011)
-for (const x of [-long * .95, long * .95]) for (const k of [1, -1]) p.vane([x, ridge - .006, k * .006], [x, ridge - .004, -k * .002], [x, ridge + .024, -k * .016])
-p.paint(0xe8dcc0); p.box(w * .18, 0, d / 2, w * .21, h * .86, .004); p.paint(0x4a3426); p.box(w * .18, 0, d / 2 + .001, w * .15, h * .76, .006); p.paint(0xc4b79c, 'stone'); p.box(w * .18, 0, d / 2 + .013, w * .24, .012, .022)
+p.raise(1.7)
+plinth(p, w, d, { colour: 0xa2967f, over: w * .07, high: .16 })
+walls(p, w, h, d, { wall, kind: 'plain' })
+roof(p, h, w, d, { rise, colour: straw, wall, kind: 'thatch', over: [w * .06, 1.32] })
+const long = w * .56, ridge = h + rise
+p.paint(0x5a4632); for (const x of [-long * .95, long * .95]) for (const k of [1, -1]) p.vane([x, ridge - .006, k * .006], [x, ridge - .004, -k * .002], [x, ridge + .024, -k * .016])
+door(p, w * .18, d / 2, w * .17, h * .76, { frame: 0xe8dcc0 })
 p.paint(0x6a5138); for (const x of [-w / 2, w / 2]) for (const z of [-d / 2, d / 2]) p.box(x, 0, z, .007, h, .007)
 windows(p, [[-w * .22, h * .46, d / 2, 0, 1], [w * .18, h * .46, -d / 2, 0, -1], [w / 2, h * .46, d * .14, 1, 0]], w * .12, h * .27, 0x6a5138)
 }
