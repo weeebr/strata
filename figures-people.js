@@ -153,7 +153,7 @@ for (const v of [.02, .98]) m.paint(0x8a2f26, 'cloth').tube(Array.from({ length:
 })
 
 export const horseArcher = (m) => mounted(m, {
-coat: 0xb08250, mane: 0x3a2814, hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x9a8656, trim: 0x5a4a28, sleeves: .6 },
+coat: 0xb08250, mane: 0x3a2814, hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x2e5a52, trim: 0x5a4a28, sleeves: .6 },
 seat: (m, [x, y, z]) => {
 bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .62 })
 quiver(m, [.12, 1.02, -.18], [-.16, 1.56, -.2])
@@ -302,11 +302,10 @@ for (const x of [-.5, .5]) m.paint(0xffffff, 'owner').sheet((u, v) => [x, 1.5 - 
 }
 
 export const crew = (m) => {
-const body = man(m, { hips: [0, .94, -.04], chest: [0, 1.3, .03], hands: [[.2, 1.12, .42], [-.3, .9, .14]], elbows: [[1, -.6, -.2], [-1, -.2, -.6]], arms: ['left', 'strike'], stout: 1.08, width: 1, tunic: 0xe6dcc0, trim: 0xffffff, trousers: 0x8a8272, boots: 0x3f3022, hem: .72, sleeves: .25 }), [x, y, z] = body.head
+const body = man(m, { hips: [0, .94, -.04], chest: [0, 1.3, .03], hands: [[.2, 1.12, .42], [-.3, .9, .14]], elbows: [[1, -.6, -.2], [-1, -.2, -.6]], arms: ['left', 'strike'], stout: 1.08, width: 1, tunic: 0x6a3a22, trim: 0xffffff, trousers: 0x8a8272, boots: 0x3f3022, hem: .72, sleeves: .25 }), [x, y, z] = body.head
 m.paint(palette.wood, 'wood').tube([[.2, .62, .5, .028], [.2, 1.5, .34, .028]], { sides: 8 })
 m.paint(0x4a4742, 'metal').tube([[.2, 1.5, .24, .075], [.2, 1.5, .47, .075]], { sides: 10 })
 if (!hatted(m, body.head)) m.paint(0xffffff, 'owner').loft([[x, y + .05, z - .006, .108, .118], [x, y + .11, z - .012, .084, .092], [x, y + .14, z - .016, .03, .034]], { sides: 20 })
-m.paint(0xffffff, 'owner').loft([[0, 1.02, -.01, .17, .132], [0, 1.22, .015, .185, .14], [0, 1.4, .03, .17, .12]], { sides: 24, caps: false })
 sash(m, body.hips)
 }
 

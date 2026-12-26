@@ -5,14 +5,14 @@ import { man } from './figures-base.js'
 import { owned } from './figures-people.js'
 
 export const swordsman = (m) => {
-const body = man(m, { hands: [[.33, 1.02, .25], [-.42, 1.5, .18]], elbows: [[1, -.3, -.6], [-1, -.8, -.1]], grips: [[0, 1, 0], [-.35, .93, .1]], tunic: 0x948674, trousers: 0x66543e, boots: 0x3f2a1a, sleeves: .5, hem: .58, face: { beard: .7 } })
-mail(m, body.shoulders, { drop: .2 })
+const body = man(m, { hands: [[.33, 1.02, .25], [-.42, 1.5, .18]], elbows: [[1, -.3, -.6], [-1, -.8, -.1]], grips: [[0, 1, 0], [-.35, .93, .1]], tunic: 0x343a48, trousers: 0x3a2e22, boots: 0x1e150f, sandals: false, sleeves: .5, hem: .58, face: { beard: .7 } })
+mail(m, body.shoulders, { drop: .12, colour: 0x3a404a })
 m.wrist('strike', [], () => sword(m, [-.42, 1.5, .18], [-.35, .93, .1], { long: .86 }))
 m.wrist('left', [], () => board(m, [.37, .98, .31], { wide: .46, high: .72, round: .9, field: 0xffffff, rim: 0xd9d2c0, boss: palette.bronze, ry: .16, curve: .11 }))
 bowlHelmet(m, body.head, { colour: palette.iron, peak: .03, guards: false })
 const [x, y, z] = body.head
 m.paint(0xffffff, 'owner').sheet((u, v) => { const a = lerp(-1.25, 1.9, u), high = .1 + .105 * v * (1 - .5 * u); return [x + .004 * Math.sin(u * 40), y + .04 + Math.cos(a) * high, z + Math.sin(a) * high * 1.15] }, 20, 3)
-owned(m, body, 7)
+owned(m, body, 7, .26)
 }
 
 export const pikeman = (m) => {
@@ -25,7 +25,7 @@ owned(m, body, 12, .24)
 }
 
 export const crossbowman = (m) => {
-const body = man(m, { feet: [[.14, .26], [-.14, -.22]], hands: [[.05, 1.22, .5], [-.15, 1.24, .12]], elbows: [[1, -.8, 0], [-1, -.5, -.5]], grips: [[.3, .9, 0], [0, .3, 1]], arms: ['still', 'still'], tunic: 0x6e5640, trousers: 0x544636, boots: 0x3f2a1a, sleeves: 1, face: { beard: .6 } })
+const body = man(m, { feet: [[.14, .26], [-.14, -.22]], hands: [[.05, 1.22, .5], [-.15, 1.24, .12]], elbows: [[1, -.8, 0], [-1, -.5, -.5]], grips: [[.3, .9, 0], [0, .3, 1]], arms: ['still', 'still'], tunic: 0xe0b050, trousers: 0x544636, boots: 0x3f2a1a, sleeves: 1, face: { beard: .6 } })
 m.paint(palette.wood, 'wood').tube([[-.16, 1.25, -.08, .07, .09], [-.1, 1.27, .18, .056, .07], [.02, 1.29, .76, .048, .056]], { sides: 8 })
 bow(m, [.02, 1.31, .72], { dir: [0, 0, 1], up: [1, 0, -.12], size: .52, recurve: .1, draw: [-.075, 1.31, .36], colour: 0xa06a34, thick: 2.6 })
 bowlHelmet(m, body.head, { colour: palette.iron, brim: .03 })

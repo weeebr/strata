@@ -151,7 +151,7 @@ owned(m, body, 23, .2)
 }
 
 export const courser = (m) => mounted(m, {
-coat: 0xa4673a, mane: 0x3a2414, hands: [[.14, 1.1, .34], [-.3, 1.3, .22]], spec: { tunic: 0xc89a34, trim: 0x6a4a18, sleeves: .8, trousers: 0x5a4a34, grips: [[0, 1, 0], [-.1, .9, .45]] },
+coat: 0xa4673a, mane: 0x3a2414, hands: [[.14, 1.1, .34], [-.3, 1.3, .22]], spec: { tunic: 0xe6b44c, trim: 0x6a4a18, sleeves: .8, trousers: 0x5a4a34, grips: [[0, 1, 0], [-.1, .9, .45]] },
 seat: (m, [x, y, z], shoulders) => {
 spear(m, [-.31, .9, -.05], [-.31, 2.9, .5], { head: .22, metal: palette.steel })
 m.paint(0xffffff, 'owner').sheet((u, v) => [-.31 + .03 * Math.sin(u * 7), 2.66 - u * .16 - v * .46 * (1 - u * .9), .43 - u * .72 - v * .1], 10, 6)
