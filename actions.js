@@ -8,13 +8,13 @@ import { float, draw, drawMarks, drawSide, place } from './hud.js'
 import { leaveSim } from './input.js'
 import { catchUp, say } from './link.js'
 import { pinicon, rename, unpin } from './rename.js'
-import { endMoment, showMoment, soundOn, takeVow, wake } from './moments.js'
+import { endMoment, showMoment, takeVow } from './moments.js'
 import { $, beside, game, inTurns, minorOf, nationName, ownCities, selectedCity, selectedUnit, sound, still, tips, verbs, warPick, warQuestion, warReasons } from './page.js'
 import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note, refuse, select, claim } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
-import { chart, confirmThen, drawNations, drawSim, drawSound, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
+import { chart, confirmThen, drawNations, drawSim, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
 import { nextStep } from './steps.js'
 import { dealWords, drawDeal } from './deal.js'
 import './find.js'
@@ -65,16 +65,6 @@ pulse()
 allnews: () => {
 game.allNews = !game.allNews
 drawNews()
-},
-sound: () => {
-const on = soundOn() && localStorage.volume !== '0'
-if (!on && localStorage.volume === '0') localStorage.volume = 0.8
-localStorage.audio = on ? 'off' : 'on'
-sound.volume(+(localStorage.volume ?? 0.8))
-if (on) sound.stop()
-else wake()
-drawSound()
-tips.hide()
 },
 saves: () => {
 $('menu').hidePopover()
@@ -213,7 +203,7 @@ const city = game.state.cities.find((c) => c.id === +b)
 choose({ kind: 'city', id: city.id, owner: 0 }, city.hex)
 },
 spend: () => {
-$('log').close()
+$('empire').close()
 choose({ kind: 'spend' }, -1)
 },
 spendland: ({ b }) => $('empire').close() ?? choose({ kind: 'land', id: +b }, game.state.cities.find((c) => c.id === +b).hex),
@@ -270,7 +260,7 @@ if (!one) return
 choose(b[0] === 'c' ? { kind: 'city', id: one.id } : { kind: 'unit', id: one.id, type: one.type, owner: 0 }, one.hex)
 game.world.focus(one.hex)
 },
-log: () => { $('menu').hidePopover(); openLog() },
+log: () => openLog(),
 place: ({ b }, button) => {
 for (const open of document.querySelectorAll('dialog[open]')) open.close()
 game.world.focus(+b)
@@ -341,7 +331,7 @@ game.way = ''
 openNations()
 },
 deeds: () => {
-$('log').close()
+$('empire').close()
 game.way = 'score'
 openNations()
 $('nations').querySelector('[aria-expanded=true]').scrollIntoView()
@@ -354,7 +344,8 @@ if (game.way) $('nations').querySelector('[aria-expanded=true]').scrollIntoView(
 },
 new: () => {
 $('menu').hidePopover()
-openNew()
+if (game.pair || game.sim) return openNew()
+load('/new', { again: true })
 },
 era: ({ b }) => $('tree').scrollTo({ top: $('tree').querySelector(`.band[data-era="${b}"]`).offsetTop, behavior: still.matches ? 'auto' : 'smooth' }),
 studying: () => $('tree').querySelector('[data-state=studied], [data-state=open]')?.scrollIntoView({ block: 'center' }),

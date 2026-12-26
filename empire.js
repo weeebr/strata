@@ -5,6 +5,8 @@ import { religionSheet } from './religion.js'
 import { routeOffers, routeSort } from './routes.js'
 import { spendRows } from './spend.js'
 import standIns from './pictures.js'
+import { drawRoll } from './roll.js'
+import { drawLog } from './log.js'
 
 export const openEmpire = () => {
 drawEmpire()
@@ -14,6 +16,11 @@ $('empire').showModal()
 export const drawEmpire = () => {
 const tab = game.empire ?? 'gold'
 $('empire-tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.b === tab)))
+const listed = tab === 'overview' || tab === 'news'
+$('empire-body').hidden = listed
+$('log').hidden = !listed
+if (tab === 'overview') return drawRoll()
+if (tab === 'news') return drawLog()
 paint($('empire-body'), { cities, gold, resources, relations, governors: governorSheet, religion: religionSheet }[tab]())
 }
 

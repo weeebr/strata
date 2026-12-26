@@ -486,6 +486,7 @@ game.newsTop = top
 game.newsUntil = performance.now() + Math.min(10000, Math.max(6000, 2000 + 300 * top.split(/\s+/).length))
 }
 const folded = newsFolded()
+if (count && game.allNews) list.push(fill('news-all'))
 if (count > 1 || count && tight.matches) list.push(fill('news-more', { label: game.allNews ? 'Show one line' : 'Show all news', face: game.allNews ? 'Less' : folded ? icon('news') + count : '+' + (count - 1) }))
 $('news').classList.toggle('folded', folded)
 $('news').classList.toggle('lone', count === 1)

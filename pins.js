@@ -40,8 +40,8 @@ pen.imageSmoothingQuality = 'high'
 pen.drawImage(picture, x - wide / 2, y - wide / 2, wide, wide)
 }
 
-export const drawPin = (pen, x, y, radius, t) => {
-if (t.owner === 0 && connected(t)) pen.globalAlpha = .9
+export const drawPin = (pen, x, y, radius, t, shown) => {
+pen.globalAlpha = t.owner === 0 && connected(t) ? .9 * shown : shown
 drawBadge(pen, x, y, radius, badgeOf(game.rules.resources[t.resource].name))
 pen.globalAlpha = 1
 }

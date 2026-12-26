@@ -9,7 +9,6 @@ const view = lensView()
 const counting = localStorage.yields === 'on'
 if (canvas.counting !== counting) {
 canvas.counting = counting
-$('yields-menu').setAttribute('aria-pressed', counting)
 $('lens-yields').setAttribute('aria-pressed', counting)
 }
 drawLens(view)
@@ -24,12 +23,12 @@ if (!wanted) return
 pen.setTransform(ratio, 0, 0, ratio, 0, 0)
 const projected = [], colours = ['#a6cd7a', '#eda36c', '#e9c35b', '#84c7e0', '#d6aadd']
 const project = h => projected[h] ??= game.world.place(h, .05)
-const towns = new Set(game.state?.cities.map((c) => c.hex))
+const towns = new Set(game.state?.cities.map((c) => c.hex)), shown = Math.min(1, Math.max(0, (42 - game.world.away()) / 6))
 for (const tile of game.tiles) {
 if (!tile) continue
 const [x, y, depth] = project(tile.hex)
 if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
-const pin = marked && tile.resource >= 0 && !towns.has(tile.hex)
+const pin = marked && shown > 0 && tile.resource >= 0 && !towns.has(tile.hex)
 if (!pin && !view && !counting && !tile.site) continue
 const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
 for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
@@ -54,7 +53,7 @@ const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] -
 const low = Math.max(...sides.map(([, cy], k) => (cy + sides[(k + 1) % 6][1] + y) / 3))
 const coin = Math.round(Math.min(27, Math.max(15, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .165)))
 const under = y + Math.max(size * .54 + coin * 1.1, Math.min(size * 1.06 + coin * 1.1, low - y - coin * 1.05))
-if (pin) drawPin(pen, x, under, coin, tile)
+if (pin) drawPin(pen, x, under, coin, tile, shown)
 if (tile.site && localStorage.flat !== 'on') drawBadge(pen, x, under, coin, siteSigns[tile.site])
 const flat = localStorage.flat === 'on'
 if (!counting || flat && (tile.site || towns.has(tile.hex) || game.state.cityStates?.some((c) => c.hex === tile.hex))) continue

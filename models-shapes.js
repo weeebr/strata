@@ -20,7 +20,6 @@ p.paint(shade[i % shade.length]); p.face3(rows[3][i], rows[3][j], top, [out[0], 
 }
 export const nugget = (p, x, y, z, size, turn, colour, kind = 'plain') => { p.paint(colour, kind); p.at(x, y, z, turn, 1, () => p.box(0, -size / 2, 0, size, size, size, .7)) }
 
-export const tree = (trunk, crown, { drop = trunk * .5, bark = 0x6b5540, girth = .02, sides = 5 } = {}) => shape((p) => { p.move('sway', .05); p.paint(bark); p.cone(0, -.02, 0, girth, girth * .55, trunk - drop + .06, sides); p.at(0, -drop, 0, 0, 1, () => crown(p)) })
 
 export const crown = (p, shades, lumps, total = 35) => {
 const weight = lumps.reduce((sum, [, , , wide]) => sum + wide * wide, 0)
@@ -38,7 +37,6 @@ p.clump(x + Math.cos(a) * ring * wide * spread, y + up * high * spread, z + Math
 }
 })
 }
-export const pine = (p, shades, tiers) => tiers.forEach(([y, wide, high], i) => { p.paint(shades[Math.min(2, i)], 'leaf'); p.fringe(y, wide, high, i) })
 
 const quadruped = (p, { coat, length, girth, legs, neck, head, shade = coat }) => {
 const back = legs + girth * .9, half = length / 2

@@ -36,6 +36,12 @@ const small = [.03, .013, 0, 0][step]
 const round = (sides, least = 4) => step === 0 ? Math.min(sides, least) : sides < 6 || step === 2 ? sides : Math.round(sides * (step === 1 ? .75 : 1.4))
 const pen = {
 step,
+card: (at, facing, size, turn, variant, normal, tint) => {
+const side = unit(cross(Math.abs(facing[1]) > .95 ? [1, 0, 0] : [0, 1, 0], facing)), lift = cross(facing, side), c = Math.cos(turn), s = Math.sin(turn)
+const u = side.map((v, k) => (v * c + lift[k] * s) * size / 2), w = side.map((v, k) => (lift[k] * c - v * s) * size / 2)
+const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => at.map((v, k) => v + u[k] * i + w[k] * j))
+for (const i of [0, 1, 3, 0, 3, 2]) { const p = place(corners[i]), m = spin(normal(corners[i])), lit = tint(corners[i]); out.push(p[0], p[1], p[2], lever(p), m[0], m[1], m[2], part, Math.min(255, colour[0] * lit), Math.min(255, colour[1] * lit), Math.min(255, colour[2] * lit), 116 + variant * 4 + i) }
+},
 paint: (hex, kind = 'plain') => { colour = [hex >> 16, hex >> 8 & 255, hex & 255, { plain: 255, owner: 0, ownerRoof: 32, stone: 96, karst: 108, leaf: 128, roof: 160, glow: 208 }[kind]] },
 raise: (factor) => { rise = factor },
 move: (name = 'still', at = 0) => { part = parts[name]; pivot = at },
@@ -84,6 +90,18 @@ const leafy = side.map((v, k) => tint(v) * (.92 + .2 * rand(k + 9)))
 for (const [up, k0] of [[1, 12], [-.7, 15]]) {
 const end = [x + (rand(k0) - .5) * wide * .6, y + up * high * (.68 + .14 * rand(k0 + 1)), z + (rand(k0 + 2) - .5) * wide * .6]
 for (let k = 0; k < 5; k++) { const l = (k + 1) % 5, points = [side[k], side[l], end]; face(points, [(side[k][0] + side[l][0]) / 2 - x, end[1] - y, (side[k][2] + side[l][2]) / 2 - z], points.map(normal), [leafy[k], leafy[l], tint(end)]) }
+}
+},
+tuft: (x, y, z, wide, high, seed, normal, tint) => {
+const gold = 1.618
+const points = [[-1, gold, 0], [1, gold, 0], [-1, -gold, 0], [1, -gold, 0], [0, -1, gold], [0, 1, gold], [0, -1, -gold], [0, 1, -gold], [gold, 0, -1], [gold, 0, 1], [-gold, 0, -1], [-gold, 0, 1]].map((v, i) => {
+const [a, b, c] = unit(v), out = .78 + .46 * (Math.abs(Math.sin(seed * 12.99 + i * 78.23)) * 43758.5 % 1), turn = seed * 2.4, cos = Math.cos(turn), sin = Math.sin(turn)
+return [x + (a * cos + c * sin) * wide * out, y + b * high * out, z + (c * cos - a * sin) * wide * out]
+})
+const lit = points.map(tint), lean = points.map(normal)
+for (const corners of [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]) {
+const three = corners.map((i) => points[i])
+face(three, [0, 1, 2].map((k) => three[0][k] + three[1][k] + three[2][k] - 3 * [x, y, z][k]), corners.map((i) => lean[i]), corners.map((i) => lit[i]))
 }
 },
 ball: (x, y, z, rx, ry = rx, rz = rx, sides = 6, rings = 4) => {

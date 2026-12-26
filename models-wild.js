@@ -1,21 +1,12 @@
 import { cow, cowPied, mare, grey, stag, hind, ewe } from './figures.js'
 import { unit, shape } from './models-base.js'
-import { timber, plaster, stone, dark, iron, thatch, tile, slate, umber, wood, crag, nugget, tree, crown, pine, beast, herded, pole, wheel, lot, courses, windows, house, thatched, round, green, square, yard, shed, steps, columns } from './models-shapes.js'
+import { timber, plaster, stone, dark, iron, thatch, tile, slate, umber, wood, crag, nugget, crown, beast, herded, pole, wheel, lot, courses, windows, house, thatched, round, green, square, yard, shed, steps, columns } from './models-shapes.js'
 import { modelsIce } from './models-ice.js'
+import { modelsTrees } from './models-trees.js'
 
 export const modelsWild = {
 ...modelsIce,
-fir: tree(.09, (p) => pine(p, [0x25503a, 0x2f6142, 0x3f7550], [[.06, .11, .12], [.14, .086, .11], [.22, .06, .12]]), { sides: 3 }),
-spruce: tree(.08, (p) => pine(p, [0x1f4638, 0x29573f, 0x376b4a], [[.055, .08, .13], [.14, .066, .12], [.22, .05, .11], [.29, .033, .1]]), { sides: 3 }),
-scots: tree(.21, (p) => crown(p, [0x335c3a, 0x457046, 0x5a8450], [[.02, .21, 0, .09, .032], [-.03, .24, .02, .07, .028], [.005, .275, -.008, .055, .028]], 21), { bark: 0x8a5a3c, girth: .016 }),
-snowFir: tree(.09, (p) => pine(p, [0x3f6252, 0x93aaa6, 0xc4d1d4], [[.06, .11, .12], [.15, .084, .11], [.235, .055, .12]]), { sides: 3 }),
-oak: tree(.12, (p) => crown(p, [0x46623a, 0x5a7843, 0x738d4d], [[0, .17, 0, .115, .06], [.05, .19, .04, .075, .05], [-.055, .2, -.03, .08, .052], [.01, .235, -.005, .085, .055], [-.01, .285, .01, .052, .042]])),
-elm: tree(.14, (p) => crown(p, [0x51703a, 0x6b8a46, 0x869f56], [[0, .18, 0, .085, .07], [.025, .25, .015, .072, .065], [-.02, .31, -.01, .05, .055]], 21)),
-linden: tree(.1, (p) => crown(p, [0x3f5d38, 0x537344, 0x698a50], [[-.05, .15, .02, .075, .055], [.055, .14, -.025, .07, .05], [0, .185, 0, .09, .06], [.005, .235, .01, .055, .042]], 28)),
-birch: tree(.17, (p) => crown(p, [0x79904a, 0x8fa558, 0xa5b869], [[0, .2, 0, .062, .06], [.02, .265, .008, .05, .06], [-.012, .32, -.006, .034, .045]], 21), { bark: 0xcdc6b4, girth: .013 }),
-snowSpruce: tree(.08, (p) => pine(p, [0x35574a, 0x54756a, 0xaebfc0], [[.055, .08, .13], [.14, .065, .12], [.23, .045, .13]]), { sides: 3 }),
-jungle: tree(.26, (p) => crown(p, [0x2f5a38, 0x3b6b40, 0x577f43], [[0, .29, 0, .135, .045], [-.075, .25, .055, .075, .035], [.055, .35, .015, .09, .042]], 21)),
-kapok: tree(.18, (p) => crown(p, [0x2a5236, 0x416e44, 0x678a48], [[0, .17, 0, .1, .055], [.04, .235, -.03, .09, .05], [-.03, .3, .025, .07, .042]], 21)),
+...modelsTrees,
 palm: shape((p) => {
 p.move('sway', .05); p.paint(0x7a6448); p.tube([[0, -.02, 0, .017], [.008, .13, 0, .011], [.034, .262, 0, .009]], 3)
 const top = [.034, .262, 0], normal = (v) => unit([(v[0] - top[0]) * 5, .8, v[2] * 5])
@@ -28,7 +19,6 @@ for (const [points, lit] of [[[top, left, right], [.7, 1.05, 1.05]], [[left, tip
 }
 }),
 cactus: shape((p) => { p.paint(0x647e52); p.tube([[0, -.01, 0, .016], [0, .05, 0, .019], [.002, .12, 0, .017], [.002, .15, 0, .011], [.002, .16, 0, .0005]], 7); p.tube([[.01, .06, 0, .009], [.04, .072, 0, .01], [.043, .1, 0, .01], [.043, .118, 0, .0005]], 5); p.paint(0x6f8a5a); p.tube([[-.01, .078, .002, .008], [-.032, .09, .006, .0085], [-.034, .116, .007, .0005]], 5) }),
-bush: shape((p) => { p.move('sway', 0); crown(p, [0x52703a, 0x66863f, 0x66863f], [[0, .026, 0, .048, .04], [.042, .018, .02, .03, .026]], 5) }),
 hedge: shape((p) => { p.paint(0x41602f, 'leaf'); p.tube([[-.07, .012, 0, .012, .014], [-.045, .02, .003, .026, .03], [0, .022, -.003, .023, .027], [.045, .02, .003, .027, .031], [.07, .012, 0, .012, .014]], 6, true, true) }),
 reeds: shape((p) => { p.move('sway', 0); for (let i = 0; i < 7; i++) { p.paint(i % 2 ? 0xb3b85e : 0x94a850); const a = i * 2.4, r = .012 * i, x = Math.cos(a) * r, z = Math.sin(a) * r, high = .1 + (i % 3) * .025; p.cone(x, 0, z, .007, .002, high, 3); if (i % 3 === 1) { p.paint(0x8a5a32); p.ball(x, high, z, .007, .018, .007, 4, 2) } } }),
 meadow: shape((p) => { p.move('sway', 0); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .019 * Math.sqrt(i), x = Math.cos(a) * r, z = Math.sin(a) * r, c = Math.cos(a * 3), d = Math.sin(a * 3); p.paint([0xbfc374, 0xcfca7e, 0xaab665][i % 3]); p.vane([x - d * .0032, 0, z + c * .0032], [x + d * .0032, 0, z - c * .0032], [x + c * .015, .015 + (i % 3) * .006, z + d * .015]); if (i % 5 === 1) { p.paint([0xe9cf6a, 0xe6e0cc, 0xc98088][i / 5 | 0]); p.cone(x + .012, .01, z, .007, .004, .005, 4) } } }),

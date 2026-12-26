@@ -36,6 +36,7 @@ import { openResearch } from "./tree.js";
 import "./input.js";
 import "./options.js";
 import "./new-rivals.js";
+import "./bar.js";
 
 drawSwitches();
 sound.volume(+(localStorage.volume ?? 0.8));

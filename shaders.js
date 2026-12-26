@@ -3,6 +3,7 @@ const motion = `
 layout(location=0) in vec4 a_pos; layout(location=1) in vec4 a_norm; layout(location=2) in vec4 a_colour;
 layout(location=3) in vec4 i_place; layout(location=4) in vec4 i_act; layout(location=5) in vec4 i_tint; layout(location=6) in vec4 i_from;
 float dull, flash, swing;
+vec3 leafUv(int code) { int c = code - 116; return code < 116 || code > 131 ? vec3(0.) : vec3(float(c / 4 % 2 + c % 2) * .5, float(c / 8 + c / 2 % 2) * .5, 1.); }
 vec3 animate(out vec3 n) {
 vec3 p = a_pos.xyz, place = i_place.xyz; n = a_norm.xyz;
 int part = int(a_norm.w * 127. + .5), mode = int(i_act.z + .001);
@@ -118,10 +119,11 @@ return place + i_act.x * smoothstep(.55, .95, known(i_place.xz).r) * vec3(p.x * 
 }`
 
 export const model = [head + motion + `
-out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out int v_kind;
+out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out int v_kind; out vec3 v_uv;
 void main() {
 v_pos = animate(v_norm);
 int code = int(a_colour.a * 255. + .5);
+v_uv = leafUv(code);
 v_kind = code < 16 ? 1 : code < 64 ? 2 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
 vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
 c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
@@ -130,14 +132,17 @@ if (mote && v_kind == 0) { c = mix(c, vec3(.93, .87, .72), .3); v_kind = 16; }
 if (mote && v_kind == 6) v_kind = 17;
 v_colour = pow(c, vec3(2.2)) * (mote ? 1. : mix(.46, 1., smoothstep(-.01, .09, a_pos.y))); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
 }`, head + light + `
-in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; out vec4 o;
+in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; in vec3 v_uv; uniform sampler2D u_leaves; out vec4 o;
 void main() {
+vec2 card = texture(u_leaves, v_uv.xy).ra;
+float cover = v_uv.z > .5 ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) : 1.;
 vec3 g = texture(u_noise, v_pos.xz * 1.9 + v_pos.y * vec2(1.3, 2.1)).rgb, n = normalize(v_norm), colour = v_colour;
 float away = distance(u_eye, v_pos), close = smoothstep(13., 6., away), leaf = v_kind == 4 ? 1. : 0.;
-colour *= 1. + (g.r - .5) * (.3 + leaf * .9);
+colour *= 1. + (g.r - .5) * (.3 + leaf * .9 * (1. - v_uv.z));
+if (v_uv.z > .5) colour *= pow(card.x * 1.5, 2.2);
 if (v_kind == 2 || v_kind == 5) colour *= 1. + (smoothstep(.1, .75, fract(v_pos.y * 58.)) - .6) * .5 * close;
 if (v_kind == 3) { float row = v_pos.y * 34.; colour *= 1. - .34 * close * max(step(fract(row), .14), step(fract((v_pos.x + v_pos.z) * 15. + floor(row) * .5), .09)); }
-n = normalize(n + (g.gbr - .5) * (leaf * 1.5));
+n = normalize(n + (g.gbr - .5) * (leaf * 1.5 * (1. - v_uv.z)));
 float fray = 0.;
 if (v_kind >= 16) { fray = texture(u_noise, v_pos.xz * 5.3 + v_pos.y * vec2(3.7, 2.9) + u_time * .02).g; if (abs(dot(n, normalize(u_eye - v_pos))) < (v_kind == 17 ? .05 + .45 : .15 + .75) * smoothstep(.3, .7, fray)) discard; n = normalize(mix(n, vec3(0., 1., 0.), .45)); }
 float sun = sunlit(v_pos + v_norm * .02, .0012) * cloudShade(v_pos.xz);
@@ -162,7 +167,8 @@ float rim = pow(1. - abs(dot(n, normalize(u_eye - v_pos))), 3.);
 c += vec3(.10, .13, .18) * rim * (.3 + colour.g);
 if (v_kind == 6) c = v_colour * (1.55 + .3 * sin(u_time * 2.3 + v_pos.x * 31. + v_pos.z * 17.));
 if (v_kind == 17) c = v_colour * mix(vec3(1.15, .6, .3), vec3(1.9, 1.75, 1.4), smoothstep(.38, .66, fray));
-o = vec4(finish(c, v_seen, away, v_kind == 1 || v_kind == 2 || v_kind == 6 || v_kind == 17 ? .72 : .5), 1.);
+o = vec4(finish(c, v_seen, away, v_kind == 1 || v_kind == 2 || v_kind == 6 || v_kind == 17 ? .72 : .5), cover);
+if (cover < .02) discard;
 }`]
 
 export const shade = [head + motion + `out float v_far; void main() { vec3 n, p = animate(n); v_far = length(a_pos.xz) / .09; gl_Position = u_view * vec4(p, 1.); }`,
@@ -191,7 +197,7 @@ o = vec4(finish(c, known(v_pos.xz).g, distance(u_eye, v_pos), .5), alpha);
 }`]
 
 export const terrainDepth = [head + `layout(location=0) in vec3 a_pos; void main() { gl_Position = u_sun * vec4(a_pos.x, max(a_pos.y, 0.), a_pos.z, 1.); }`, `${head}out vec4 o; void main() { o = vec4(1.); }`]
-export const modelDepth = [head + motion + `void main() { vec3 n; gl_Position = u_sun * vec4(animate(n), 1.); }`, `${head}out vec4 o; void main() { o = vec4(1.); }`]
+export const modelDepth = [head + motion + `out vec3 v_uv; void main() { vec3 n; v_uv = leafUv(int(a_colour.a * 255. + .5)); gl_Position = u_sun * vec4(animate(n), 1.); }`, `${head}in vec3 v_uv; uniform sampler2D u_leaves; out vec4 o; void main() { if (v_uv.z > .5 && texture(u_leaves, v_uv.xy).a < .42) discard; o = vec4(1.); }`]
 
 export const mist = [head + `
 layout(location=0) in vec2 a_pos; out vec3 v_pos; uniform vec3 u_target;

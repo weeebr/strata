@@ -27,7 +27,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 <link rel="stylesheet" data-href="./pictures-2.css" /><link rel="stylesheet" data-href="./pictures-signs.css" />
 <link rel="stylesheet" href="./sheets-3.css" />
 <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-4.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./sheets-5.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./sheets-5.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -130,28 +130,30 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 </div>
 <div id="crest"></div>
 <nav>
-<div id="ribbon"></div><button id="sound" data-act="sound" aria-label="Sound" aria-pressed="false" >
-<svg class="icon"><use href="#i-mute" /></svg><span>Sound</span>
-</button>
-<button id="nations-button" data-act="nations">Nations</button>
-<button class="square" popovertarget="menu" aria-label="Menu" title="Menu" >
-<svg class="icon"><use href="#i-menu" /></svg>
-</button>
+<div id="ribbon"></div>
+<div id="bar" popover aria-label="Screens">
+<button data-act="roll" title="Empire (P)" aria-label="Empire (P)"><svg class="icon"><use href="#i-empire" /></svg><span class="word-under">Empire</span><i class="waiting" hidden></i></button>
+<button data-act="tab" data-b="government" title="Government (F7)" aria-label="Government (F7)" hidden><svg class="icon"><use href="#i-government" /></svg><span class="word-under">Cards</span><i class="waiting" hidden></i></button>
+<button data-act="great" title="Great people" aria-label="Great people" hidden><svg class="icon"><use href="#i-great" /></svg><span class="word-under">People</span><i class="waiting" hidden></i></button>
+<button data-act="religion" title="Religion" aria-label="Religion" hidden><svg class="icon"><use href="#i-faith" /></svg><span class="word-under">Faith</span><i class="waiting" hidden></i></button>
+<button data-act="spies" title="Spies" aria-label="Spies" hidden><svg class="icon"><use href="#i-spy" /></svg><span class="word-under">Spies</span><i class="waiting" hidden></i></button>
+<button id="nations-button" data-act="nations" aria-label="Nations (V)">Nations</button>
+<button data-act="pedia" title="Encyclopedia (F1)" aria-label="Encyclopedia (F1)"><svg class="icon"><use href="#i-help" /></svg><span class="word-under">Guide</span><i class="waiting" hidden></i></button>
+</div>
+<button id="bar-more" class="square" popovertarget="bar" aria-label="Screens" title="Screens"><svg class="icon"><use href="#i-empire" /></svg></button>
+<button id="sound" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="false"><svg class="icon"><use href="#i-mute" /></svg></button>
+<button class="square" popovertarget="menu" aria-label="Menu" title="Menu (Esc)"><svg class="icon"><use href="#i-menu" /></svg></button>
 </nav>
-<div id="menu" class="panel" popover>
-<button data-act="home">Main menu</button>
-<button data-act="new">New game</button>
-<button data-act="saves">Saved games</button><button id="retire-menu" data-act="retire" hidden>Retire</button>
-<hr />
-<button data-act="pedia">Encyclopedia</button>
-<button data-act="roll">Cities and units</button><button data-act="great">Great people</button><button data-act="spies">Spies</button>
-<button data-act="log">News</button>
-<hr />
-<button popovertarget="lenses">Map lenses</button>
-<button id="yields-menu" data-act="yields" aria-pressed="false"> Yields on the map </button>
+<div id="volume" class="panel loud" popover="manual"><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
+<div id="menu" class="panel" popover aria-label="Game menu">
+<button class="first" popovertarget="menu" popovertargetaction="hide" autofocus>Continue</button>
+<button data-act="saves">Save or load</button>
 <button data-act="options">Options</button>
 <hr />
-<div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
+<button data-act="new" title="Same settings, new world">New game</button>
+<button data-act="retire" id="retire-menu" hidden>Retire</button>
+<button data-act="home">Main menu</button>
+<p id="menu-foot"></p>
 </div>
 <div id="simbar" class="panel" hidden>
 <div id="sim-nations" role="group" aria-label="Watch as"></div>
@@ -314,17 +316,20 @@ them.
 <header>
 <h2>Empire</h2>
 <div class="k-tabs" id="empire-tabs" role="group" aria-label="Report">
+<button data-act="empiretab" data-b="overview">Overview</button>
 <button data-act="empiretab" data-b="cities">Cities</button>
 <button data-act="empiretab" data-b="gold">Gold</button>
 <button data-act="empiretab" data-b="resources">Resources</button>
 <button data-act="empiretab" data-b="relations">Relations</button>
 <button data-act="empiretab" data-b="governors">Governors</button><button data-act="empiretab" data-b="religion">Religion</button>
+<button data-act="empiretab" data-b="news">News</button>
 </div>
 <button class="quiet square" data-act="dismiss" aria-label="Close">
 <svg class="icon"><use href="#i-close" /></svg>
 </button>
 </header>
 <div id="empire-body"></div>
+<div id="log" hidden><div id="log-body"></div></div>
 </dialog>
 <dialog id="nations">
 <header>
@@ -354,15 +359,6 @@ them.
 </div>
 <div id="saves-body"></div>
 </dialog><dialog id="great" closedby="any" aria-labelledby="great-title"><header><h1 id="great-title">Great people</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="great-body"></div></dialog><dialog id="spy" closedby="any" aria-labelledby="spy-title"><header><h1 id="spy-title">Spies</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header><div id="spy-body"></div></dialog>
-<dialog id="log">
-<header>
-<h1>News</h1>
-<button class="quiet square" data-act="dismiss" aria-label="Close">
-<svg class="icon"><use href="#i-close" /></svg>
-</button>
-</header>
-<div id="log-body"></div>
-</dialog>
 <dialog id="pedia" aria-label="Encyclopedia">
 <header>
 <h1>Encyclopedia</h1>
@@ -377,7 +373,7 @@ them.
 </div>
 </dialog>
 <dialog id="options"><header><h1>Options</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header>
-<div class="mixes"><label>Music <input type="range" min="0" max="1" step="0.05" data-mix="music" /></label><label>Effects <input type="range" min="0" max="1" step="0.05" data-mix="moments" /></label><label>Ambience <input type="range" min="0" max="1" step="0.05" data-mix="land" /></label></div>
+<div class="mixes"><label class="loud">Volume <input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></label><label>Music <input type="range" min="0" max="1" step="0.05" data-mix="music" /></label><label>Effects <input type="range" min="0" max="1" step="0.05" data-mix="moments" /></label><label>Ambience <input type="range" min="0" max="1" step="0.05" data-mix="land" /></label></div>
 <div class="switches"><button id="quick-mode" data-act="quick">Animations: Normal</button><button id="pins-mode" data-act="resources">Resource icons: On</button><button id="moments-mode" data-act="moments">Moments: Full</button><button id="follow" data-act="follow" aria-pressed="true">Jump to next event</button><button id="hints" data-act="hints" aria-pressed="true">Hints</button><button data-act="rehint">Show hints again</button><button id="keys-menu" data-act="keys">Keys</button></div>
 </dialog>
 <dialog id="keys">
@@ -410,9 +406,9 @@ them.
 </dl></section>
 <section><h3>Screens</h3><dl>
 <dt><kbd>T</kbd></dt> <dd>Research</dd> <dt><kbd>C</kbd></dt> <dd>Civics</dd>
-<dt><kbd>F7</kbd></dt> <dd>Government</dd> <dt><kbd>V</kbd> <kbd>F1</kbd></dt> <dd>Nations</dd>
-<dt><kbd>P</kbd></dt> <dd>Cities and units</dd> <dt><kbd>L</kbd></dt> <dd>News</dd>
-<dt><kbd>I</kbd> <kbd>F9</kbd></dt> <dd>Encyclopedia</dd>
+<dt><kbd>F7</kbd></dt> <dd>Government</dd> <dt><kbd>V</kbd></dt> <dd>Nations</dd>
+<dt><kbd>P</kbd></dt> <dd>Empire: cities and units</dd> <dt><kbd>L</kbd></dt> <dd>News</dd>
+<dt><kbd>I</kbd> <kbd>F1</kbd> <kbd>F9</kbd></dt> <dd>Encyclopedia</dd>
 </dl></section>
 </div>
 </div>

@@ -27,7 +27,7 @@ return depth > 0 && x > -120 && x < innerWidth + 120 && y > -120 && y < innerHei
 }).map((tile) => {
 const at = game.world.place(tile.hex), corners = game.world.corners(tile.hex)
 return { tile, at, corners, size: corners.reduce((sum, [x, y]) => sum + Math.hypot(x - at[0], y - at[1]), 0) / 6 }
-})
+}).filter(({ size }) => size)
 const around = (points) => {
 for (const [x, y] of points) pen.lineTo(x, y)
 pen.closePath()

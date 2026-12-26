@@ -1,17 +1,17 @@
 import { placeFrom } from './emergency.js'
+import { openEmpire } from './empire.js'
 import { $, fill, game, icon, idle, inTurns, itemName, ownCities, ownUnits, turnsFor, unitName, unitState, unitWord, stat, yieldNames } from './page.js'
 import { growth } from './panels.js'
 import { gap } from './play.js'
 import standIns from './pictures.js'
 
 export const openRoll = () => {
-drawRoll()
-$('log').showModal()
+game.empire = 'overview'
+openEmpire()
 }
 
 export const drawRoll = () => {
 const held = $('log-body').scrollTop
-$('log').querySelector('h1').textContent = 'Cities and units'
 $('log-body').innerHTML = table('c', 'Cities', ['City', 'Health', 'Place', 'Building', ...yieldNames.map(icon)], cityRows(), yieldNames) + table('u', 'Units', ['Unit', 'Health', 'Place', 'State', stat('strength', 'Strength'), stat('ranged', 'Ranged strength'), icon('gold')], unitRows(), ['strength', 'ranged', 'upkeep'])
 $('log-body').scrollTop = held
 }

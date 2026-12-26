@@ -1,10 +1,12 @@
 import { actions } from './actions.js'
+import { openEmpire } from './empire.js'
 import { place } from './hud.js'
 import { request } from './link.js'
-import { $, game, sound } from './page.js'
+import { soundOn, wake } from './moments.js'
+import { $, game, sound, tips } from './page.js'
 import { pinned } from './pins.js'
 import { drawHint } from './panels.js'
-import { drawSwitches, load, openSaves } from './screens.js'
+import { drawSound, drawSwitches, load, openSaves } from './screens.js'
 
 $('keep').insertAdjacentHTML('afterbegin', '<div class="actions" id="named"><input maxlength="40" placeholder="Name this save" aria-label="Name of the save"><button data-act="namesave">Save game</button></div>')
 
@@ -14,6 +16,21 @@ $('quick-mode').textContent = `Animations: ${localStorage.quick === '1' ? 'Quick
 }
 
 Object.assign(actions, {
+sound: (data, button) => {
+if (button?.id === 'sound' && !$('volume').matches(':popover-open')) return $('volume').showPopover()
+const on = soundOn() && localStorage.volume !== '0'
+if (!on && localStorage.volume === '0') localStorage.volume = 0.8
+localStorage.audio = on ? 'off' : 'on'
+sound.volume(+(localStorage.volume ?? 0.8))
+if (on) sound.stop()
+else wake()
+drawSound()
+tips.hide()
+},
+religion: () => {
+game.empire = 'religion'
+openEmpire()
+},
 options: () => {
 $('menu').hidePopover()
 drawSwitches()

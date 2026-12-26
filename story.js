@@ -1,6 +1,6 @@
 import { request, say } from './link.js'
 import { $, css, eras, fill, fixedColours, game, levelNames, paint, raiderColour, verbs } from './page.js'
-import { confirmThen, turnList } from './screens.js'
+import { turnList } from './screens.js'
 
 export const endTurns = () => {
 const { moments, timeline, turn: last } = game.state
@@ -23,9 +23,10 @@ story: ({ b }) => {
 game.story = +b
 document.querySelector('#end .story').outerHTML = endTurns()
 },
-retire: () => {
+retire: (data, button) => {
+if (button.textContent === 'Retire') return button.textContent = 'Give up? It counts as a defeat'
 $('menu').hidePopover()
-confirmThen('Give up this game? It ends now and counts as a defeat.', 'Retire', () => say([verbs.retire, 0, 0]), game.rules.nations[game.state.nations[0].type].name)
+say([verbs.retire, 0, 0])
 },
 fame: async () => {
 $('fame').showModal()
@@ -41,5 +42,6 @@ about: `${r === last ? 'Last game. ' : ''}${r.won ? `Won ${r.how}` : r.how === '
 }
 
 $('menu').addEventListener('beforetoggle', (e) => {
+if (e.newState === 'open') $('retire-menu').textContent = 'Retire'
 if (e.newState === 'open') $('retire-menu').hidden = !game.state || !!game.sim || !!game.pair || !!game.state.ending || !game.state.nations[0].alive
 })

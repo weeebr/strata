@@ -1,4 +1,5 @@
 import { $, fill, game, icon, nationName } from './page.js'
+import { openEmpire } from './empire.js'
 
 export const newsMark = (kind, text, teller) => {
 const icons = ['city', 'production', 'capital', 'science', 'melee', 'melee', 'city', 'melee', 'envoy', 'scout', 'melee', 'o-pillage', 'nations', 'food', 'melee', 'nations', 'capital', 'capital', 'o-stop', 'gold', 'culture', 'culture', 'city', 'o-pillage', 'gold', 'envoy', 'gold', 'capital', 'envoy', 'envoy', 'science', 'envoy', 'o-pillage', 'city', 'envoy', 'nations', 'melee', 'o-stop', 'o-nuke', 'nations', 'envoy', 'o-stop', 'envoy', 'nations', 'o-stop', 'nations', 'envoy', 'air', 'air', 'envoy', 'melee']
@@ -7,6 +8,11 @@ return nation > 0 && game.state.nations[nation].type >= 0 ? fill('log-face', { t
 }
 
 export const openLog = () => {
+game.empire = 'news'
+openEmpire()
+}
+
+export const drawLog = () => {
 const told = new Set(game.log.map(([, , text]) => text))
 const heard = (game.state.gossip ?? []).filter(([, , text]) => !told.has(text)).map(([turn, nation, text]) => [turn, -1, text, false, 15, nation])
 const turns = Map.groupBy([...game.log, ...heard].sort((a, b) => a[0] - b[0]).toReversed(), ([turn]) => turn)
@@ -16,6 +22,4 @@ list: fill('turns', { list: lines.map(([, hex, text, worse, kind, teller]) => {
 return fill(hex === -1 ? 'turn-plain' : 'turn-go', { mood: worse ? 'bad' : '', act: hex === -3 ? 'spend' : hex < 0 ? 'deeds' : 'place', hex, mark: newsMark(kind, text, teller), text })
 }).join('') }),
 })).join('') || fill('log-empty')
-$('log').querySelector('h1').textContent = 'News'
-$('log').showModal()
 }

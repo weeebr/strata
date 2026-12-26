@@ -282,6 +282,10 @@ return look()
 }
 
 const start = async (body) => {
+if (body.again) {
+const { setup } = current
+body = { nation: setup.nation, world: setup.world, rivals: setup.rivals, level: setup.level, speed: setup.speed, options: setup.options, picks: setup.picks }
+}
 const number = (key, fallback) => clamp(+(body[key] ?? fallback) || 0, 0, 100)
 try {
 const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined, { options: clamp(+body.options || 0, 0, 8388607), ...Array.isArray(body.picks) && body.picks.some((pick) => pick >= 0) && { picks: body.picks.slice(0, 16).map((pick) => clamp(Math.trunc(pick), -1, 255)) } })

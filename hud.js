@@ -1,3 +1,4 @@
+import { drawBar } from './bar.js'
 import { drawDecide } from './decide.js'
 import { drawGreat } from './great.js'
 import { drawSpies } from './spy.js'
@@ -98,9 +99,10 @@ const { near, mine } = standings()
 const wars = [...s.nations.filter((n) => n.alive), ...s.cityStates ?? []].filter((n) => n.war).length
 paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { wars }) : '', near: s.ending ? '' : near && fill('near', { mine: mine ? ' mine' : '', near }) }))
 paint($('ribbon'), s.nations.map((n, i) => i && n.type >= 0 && n.score >= 0 && n.alive ? fill('ribbon-face', { nation: i, type: n.type, war: n.war ? ' war' : '', title: n.war ? `${nationName(i)}, at war` : nationName(i) }) : '').join(''))
+drawBar()
 document.body.style.setProperty('--nations', $('nations-button').offsetWidth + 'px')
 paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: artOf('t', game.rules.techs[s.research].name), done: Math.min(1, study[2] / study[1]).toFixed(2), boost: boost(game.state.eurekas?.[s.research]) }) : fill('study-none', { icon: icon('science') }) }))
-$('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('nations-button').parentElement.getBoundingClientRect().left ? 'hidden' : ''
+$('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('nations-button').closest('nav').getBoundingClientRect().left ? 'hidden' : ''
 }
 
 export const advance = () => {
@@ -349,8 +351,8 @@ if (item.stack) continue
 if (item.order !== undefined) free.push([item, x, y])
 else {
 const side = item.within && item.el.offsetWidth / 2 + 8
-put(item, item.within ? Math.min(Math.max(x, side), width - side) : x + item.dx, y)
-if (item.rises) item.el.style.visibility = y - item.el.offsetHeight - 28 < $('status').getBoundingClientRect().bottom ? 'hidden' : ''
+put(item, item.within ? Math.min(Math.max(x, side), width - side) : x + item.dx, item.within && item.rises ? Math.max(y, Math.max($('status').getBoundingClientRect().bottom, $('legend').checkVisibility() && $('legend').getBoundingClientRect().top < height / 2 ? $('legend').getBoundingClientRect().bottom : 0) + item.el.offsetHeight + 44) : y)
+if (item.rises) item.el.style.visibility = !item.within && y - item.el.offsetHeight - 28 < $('status').getBoundingClientRect().bottom ? 'hidden' : ''
 if (item.el.matches('.site.shown')) {
 const tip = item.el.querySelector('b'), half = tip.offsetWidth / 2 + 8
 Object.assign(tip.style, { translate: `${Math.round(Math.max(half - x, Math.min(0, width - half - x)))}px`, visibility: x > 0 && x < width ? '' : 'hidden' })

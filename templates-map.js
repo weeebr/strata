@@ -121,6 +121,7 @@ export const templatesMap = {
 'kept': `<button data-act="{act}" data-b="{hex}" title="{text}" aria-label="{text}">{face}</button>`,
 'kept-bad': `<button class="bad" data-act="{act}" data-b="{hex}" title="{text}" aria-label="{text}">{face}</button>`,
 'news-more': `<li class="more"><button data-act="allnews" aria-label="{label}">{face}</button></li>`,
+'news-all': `<li class="more"><button data-act="log">All news (L)</button></li>`,
 'main-next': `<span>{label}</span><small>{next}</small>`,
 'main-count': `<span>{label} <i>{count}</i></span>`,
 'goal': `<span>{text}</span>`,

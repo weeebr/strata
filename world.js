@@ -2,6 +2,7 @@ import { tradeWalks } from './world-trade.js'
 import { link } from './world-programs.js'
 import { models, stride } from './models.js'
 import { offsetOnHex } from './placing.js'
+import { paintLeaves } from './leaves.js'
 import { meshes } from './forms.js'
 import { shaped, wonderLand } from './wonders.js'
 import { root3, patch, fastGap, frameGap, calmGap, lateMs, stirFor, idleGap, restAfter, burst, budgetMs, slotFloats, blocks, farAway, midAway, many, sides, ocean, coast, lake, grassland, desert, snow, mountains, clamp } from './world-tables.js'
@@ -56,7 +57,11 @@ if (!sum) return -.1
 let y = 0, peak = 0, hill = 0, drift = 0
 for (const [t, w] of found) { y += level(t) * w; peak += t.terrain === mountains ? w : 0; hill += t.hills ? w : 0; drift += t.terrain === snow ? w : 0 }
 y /= sum; peak /= sum; hill /= sum; drift /= sum
-if (peak) { const n = 1 - Math.abs(2 * noise(x * 2.1, z * 2.1) - 1), m = 1 - Math.abs(2 * noise(x * 4.7 + 9, z * 4.7) - 1); y += peak ** 1.6 * (n * n * .8 + m * .3 - .42) }
+if (peak) {
+const wx = x + (noise(x * 1.2 + 7, z * 1.2) - .5) * .55, wz = z + (noise(x * 1.2, z * 1.2 + 5) - .5) * .55, u = wx * .8 - wz * .6, v = wx * .6 + wz * .8
+const n = 1 - Math.abs(2 * noise(u * 2.1, v * 2.1) - 1), m = 1 - Math.abs(2 * noise(u * 4.7 + 9, v * 4.7) - 1)
+y += peak ** 1.6 * (n * n * .94 + m * .32 - .48)
+}
 if (hill) y += hill ** 2 * ((1 - Math.abs(2 * noise(x * 1.5 + 5, z * 1.5) - 1)) ** 2 * .44 - .12) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .07
 if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
 if (natural.size) y = land.shape(found, x, z, y)
@@ -245,7 +250,7 @@ gl.useProgram(p)
 const set = (name, how, a, b, c) => { if (places[name]) gl[how](places[name], a, b, c) }
 set('u_view', 'uniformMatrix4fv', false, live.view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
 set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
-set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5)
+set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5); set('u_leaves', 'uniform1i', 6)
 set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_tanstone', 'uniform4fv', land.span('Torres del Paine')); set('u_palestone', 'uniform4fv', land.span('Yosemite')); set('u_chalk', 'uniform4fv', land.span('Cliffs of Dover')); set('u_horn', 'uniform4fv', land.span('Matterhorn')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', localStorage.grid === 'on' ? 1 : clamp(1.5 - live.camera.away / 16, .12, .42))
 }
 const tiny = { tuft: 17, meadow: 30, flower: 20, stones: 26, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, trader: 30, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, bush: 28, reeds: 28, hedge: 32 }
@@ -326,7 +331,7 @@ gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, shadowMa
 }
 gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.77, .81, .85, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 stats.triangles = 0
-use(programs.model); things(false)
+use(programs.model); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); things(false); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
 for (const cover of programs.terrain ? [programs.terrain] : [programs.terrainLand, programs.terrainWater]) { use(cover); ground() }
 gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
 const s = live.kinds.shade, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); if (s.moving) draw(s, soft, 0, s.moving); act(s, soft) }
@@ -359,6 +364,7 @@ attribute(0, 3, gl.FLOAT, false, 24, 0); attribute(1, 4, gl.BYTE, true, 24, 12);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW); gl.bindVertexArray(null)
 texture(5, gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, riverSize, riverSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, riverData)
 digRivers()
+paintLeaves(gl)
 for (const name in models) {
 const k = live.kinds[name] ??= { still: 0, moving: 0, acting: 0, lacks: new Set(), starts: [new Uint32Array(blocks * blocks + 1), new Uint32Array(blocks * blocks + 1)] }
 k.steps = []; k.instances = gl.createBuffer(); k.actor = gl.createBuffer(); k.acting = 0
@@ -468,9 +474,9 @@ live.wake()
 },
 arrive: (h, away = live.goal.away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); tour = still ? null : performance.now(); live.wake() },
 jump: (h, away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); live.wake() },
-steered: () => !!live.steered,
+steered: () => !!live.steered, away: () => live.camera.away,
 pan: (dx, dy) => { live.held = null; live.steered ||= !!(dx || dy); slide(dx, dy) },
-zoom: (factor) => { live.held = null; live.steered = true; live.goal.away = clamp(live.goal.away * factor, 4, 34); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
+zoom: (factor) => { live.held = null; live.steered = true; live.goal.away = clamp(live.goal.away * factor, 4, 45); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
 spin: (angle) => { live.held = null; live.goal.turn += angle; live.wake() },
 rest: (on) => { live.resting = on },
 memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(live.kinds).reduce((n, k) => k.steps.reduce((sum, form) => sum + (form?.vertices ?? 0), n), 0) * stride / 1024), instances: Object.values(live.kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * (k.steps[2]?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),

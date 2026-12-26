@@ -193,12 +193,12 @@ const inside = (x, z, spare) => open.every((d) => (x - X[h]) * Math.cos(d * Math
 const clear = (x, z) => stream(h, x, z) > .13 && heightOf(x, z) > .03 && !(resource === 'Spices' && Math.hypot(x - X[h], z - Z[h]) < .6) && !((resource === 'Furs' || resource === 'Deer') && Math.hypot(x - X[h], z - Z[h]) < .48)
 for (let g = 0; g < count; g++) {
 const a = g * 2.39996 + roll(0, 40) * 6, d = .86 * Math.sqrt((g + .35) / count), cx = X[h] + Math.cos(a) * d + (roll(g, 41) - .5) * .52, cz = Z[h] + Math.sin(a) * d + (roll(g, 42) - .5) * .52
-if (glade(cx, cz) < .5) { if (clear(cx, cz) && inside(cx, cz, .1)) put('bush', cx, cz, .5 + roll(g, 47) * .35, g); continue }
+if (glade(cx, cz) < .38) { if (clear(cx, cz) && inside(cx, cz, .1)) put('bush', cx, cz, .5 + roll(g, 47) * .35, g); continue }
 const tall = noise(cx * .8 + 17, cz * .8) + (roll(g, 50) - .5) * .3 > .47, kind = kinds[Math.floor(roll(g, 43) * kinds.length)]
-for (let i = 0; i < 4; i++) {
-const turn = i * 2.09 + roll(g, 46) * 6, far = i ? (.11 + roll(g * 4 + i, 48) * .11) * (tall ? 1 : .8) : 0, x = cx + Math.cos(turn) * far, z = cz + Math.sin(turn) * far
+for (let i = 0; i < 5; i++) {
+const turn = i * 1.571 + roll(g, 46) * 6, far = i ? (.1 + roll(g * 4 + i, 48) * .13) * (tall ? 1 : .8) : 0, x = cx + Math.cos(turn) * far, z = cz + Math.sin(turn) * far
 const edge = !inside(x, z, .26)
-if (inside(x, z, .07 + roll(g * 4 + i, 49) * .12) && clear(x, z)) put(edge && i % 2 ? 'bush' : kind, x, z, (tall ? i ? 1.14 : 1.55 : i ? .76 : .96) * (edge ? .7 : 1) * (.88 + roll(g * 4 + i, 44) * .24), roll(g * 4 + i, 45) * 6)
+if (inside(x, z, .07 + roll(g * 4 + i, 49) * .12) && clear(x, z)) put(edge && i % 2 ? 'bush' : ['oak', 'elm', 'linden', 'birch'].includes(kind) ? `${kind}${['', 'Tall', 'Lean'][Math.floor(roll(g * 4 + i, 52) * 3)]}` : kind, x, z, (tall ? i ? 1 : 1.25 : i ? .8 : 1) * (edge ? .72 : 1) * (.82 + roll(g * 4 + i, 44) * .36), roll(g * 4 + i, 45) * 6)
 }
 }
 }

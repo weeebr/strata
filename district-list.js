@@ -15,6 +15,6 @@ const [district, hex] = city.plots?.[item] ?? []
 if (district === undefined) return row
 const { good, great, gives } = game.rules.buildings[district - 100], tiles = city.sites[district] ?? []
 const gain = good ? tiles.find(([h]) => h === hex)?.[gives + 1] ?? 0 : 0
-const words = gain ? `${itemName(district)} ${gain >= 4 ? great : good}: +${gain} ${yieldNames[gives]}` : district === item ? 'On a tile picked for you' : `A new ${itemName(district)} rises with it`
+const words = gain ? `${itemName(district)} ${gain >= 4 ? great : good}: +${gain} ${yieldNames[gives]}` : district === item ? `${game.rules.buildings[district - 100].housing ? `+${game.rules.buildings[district - 100].housing} housing, on` : 'On'} a tile picked for you` : `A new ${itemName(district)} rises with it`
 return fill('rises', { row, words, hex, other: tiles.length > 1 ? fill('other-tile', { item }) : '' })
 }

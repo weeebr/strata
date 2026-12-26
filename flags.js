@@ -9,7 +9,7 @@ const flags = {
 'home-open': open('home'),
 'new-open': open('new'),
 'end-open': open('end'),
-'roll-open': open('nations') || open('log') || open('saves'),
+'roll-open': open('nations') || open('empire') || open('saves'),
 'dialog-open': !!document.querySelector('dialog[open]'),
 'still-up': up('still'),
 'main-ready': !$('main').disabled,
