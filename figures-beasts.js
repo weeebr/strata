@@ -20,14 +20,14 @@ m.paint(hoof, 'leather').tube([[side * x, .11, z + (fore ? 0 : -.05), low * 1.02
 export const eyes = (m, x, y, z, r = .024) => { for (const s of [1, -1]) m.paint(0x120c08, 'leather').ball([s * x, y, z], r, r, r, { sides: 5, rings: 3 }) }
 const beastHead = (m, neck, inner) => { m.graze = neck; m.wrist('graze', [], inner) }
 
-const ox = (m, { coat, patch, face, seed }) => {
+export const ox = (m, { coat, patch, face, seed, hitched }) => {
 const hide = rgb(coat), other = rgb(patch), tint = (p) => noise(p[0] * 2.3 + seed, p[2] * 2.6 + p[1] * 1.7) > .56 ? other : hide
 m.paint(coat, 'leather').tube([[0, 1.08, -.86, .2, .24], [0, 1.06, -.62, .37, .38], [0, .98, -.2, .39, .39], [0, 1.0, .22, .38, .4], [0, 1.08, .55, .34, .42], [0, 1.1, .76, .2, .28]], { sides: 11, colour: tint })
 m.paint(0xd99c8e, 'skin').ball([0, .64, -.42], .17, .13, .2)
 beastLegs(m, { x: .25, front: .48, back: -.55, top: .72, high: .12, low: .075, coat, sock: patch })
 m.paint(coat, 'leather').tube([[0, 1.3, -.92, .05], [0, .95, -1.08, .03], [0, .55, -1.08, .028]], { sides: 5 })
 m.paint(0x241a12, 'leather').tube([[0, .57, -1.08, .03], [0, .4, -1.08, .08], [0, .24, -1.07, .012]], { sides: 6 })
-beastHead(m, .62, () => {
+const head = () => {
 m.paint(coat, 'leather').tube([[0, 1.12, .62, .25, .34], [0, 1.27, .92, .18, .24], [0, 1.36, 1.06, .16, .19]], { sides: 9, colour: tint })
 m.paint(face, 'leather').tube([[0, 1.45, 1.02, .19, .17], [0, 1.33, 1.2, .175, .15], [0, 1.14, 1.34, .13, .12]], { sides: 9 })
 m.paint(0xd9a592, 'skin').tube([[0, 1.14, 1.34, .14, .125], [0, 1.04, 1.4, .145, .12]], { sides: 9 })
@@ -36,7 +36,9 @@ for (const s of [1, -1]) {
 m.paint(0xece2c6, 'wood').tube([[s * .1, 1.57, 1.0, .05], [s * .3, 1.63, 1.01, .036], [s * .36, 1.8, 1.07, .014]], { sides: 6 })
 m.paint(coat, 'leather').tube([[s * .15, 1.46, .98, .04], [s * .31, 1.43, .97, .075, .03], [s * .42, 1.4, .97, .012]], { sides: 6 })
 }
-})
+}
+if (hitched) head()
+else beastHead(m, .62, head)
 }
 export const cow = (m) => ox(m, { coat: 0x8a4a2a, patch: 0xe9e0cf, face: 0xe9e0cf, seed: 1.3 })
 export const cowPied = (m) => ox(m, { coat: 0x26211f, patch: 0xf1ece0, face: 0x26211f, seed: 4.7 })

@@ -1,6 +1,6 @@
 import { shape } from './models-base.js'
 
-const dark = 0x3b2d22, beam = 0x5e422c, foot = 0x8f836c, cream = 0xf0e4c8, straw = 0xae8a4c
+const dark = 0x3b2d22, beam = 0x5e422c, foot = 0x8f836c, cream = 0xf0e4c8, straw = 0xc29440
 
 const shade = (hex, by) => [16, 8, 0].reduce((all, at) => all | Math.min(255, Math.round((hex >> at & 255) * by)) << at, 0)
 
@@ -10,6 +10,8 @@ p.paint(0xeee3c8); p.pane(x + nx * .0012, y - .0022, z + nz * .0012, w + .0055, 
 p.paint(dark); p.pane(x + nx * .0024, y, z + nz * .0024, w, h, nx, nz)
 if (p.step > 1) { p.paint(beam); p.box(x + nx * .003, y - .004, z + nz * .003, nx ? .006 : w + .006, .0028, nz ? .006 : w + .006) }
 }
+
+const mix = (a, b, by) => [16, 8, 0].reduce((all, at) => all | Math.round((a >> at & 255) * (1 - by) + (b >> at & 255) * by) << at, 0)
 
 const quad = (p, a, b, c, d, hint) => { p.face3(a, b, c, hint); p.face3(a, c, d, hint) }
 
@@ -176,15 +178,41 @@ crest(p, m, 0, h + (m.kind === 'flat' ? .006 : m.rise), -.004, .036)
 for (const x of [-.135, .135]) flag(p, x, .085)
 }
 
+const gild = (p, x, y, z, size) => { p.paint(0xe0ac34); p.cone(x, y, z, size * .45, size * .3, size, 6); p.ball(x, y + size * 1.3, z, size * .6, size * .6, size * .6, 7, 5); p.cone(x, y + size * 1.7, z, size * .22, 0, size * 1.3, 4) }
+
+const keep = (p, from) => {
+const flat = from.kind === 'flat', m = flat ? { ...from, band: from.awning || 0xc0583a, roof: 0xd99a52 } : from
+p.paint(0xb4a78c, 'stone'); p.box(0, -.08, .002, .32, .108, .21)
+p.paint(0xd9ceb2, 'stone'); p.box(0, .028, -.012, .29, .02, .165)
+if (p.step) { p.paint(0xd9ceb2, 'stone'); for (let i = 0; i < 2; i++) p.box(0, .008 - i * .018, .114 + i * .016, .08 - i * .004, .02, .018) }
+const high = m.tall + .112, top = high + (flat ? .012 : m.rise * 1.8)
+p.at(0, .048, -.046, 0, 1, () => {
+block(p, { ...m, stilts: false, upper: true, w: .078, d: .064, h: high, rise: m.rise * 1.8, kind: flat ? 'flat' : 'hip', wall: m.walls[0] })
+crest(p, m, 0, high + .004, 0, .032)
+if (flat && !m.dome) { p.paint(0xe8b840, 'roof'); p.cone(0, high + .006, 0, .048, .002, .056, 4) }
+gild(p, 0, m.dome ? high + .07 : flat ? high + .05 : top, 0, .022)
+})
+p.at(0, .048, -.008, 0, 1, () => hall(p, { ...m, tall: m.tall + .012, dome: 0 }))
+for (const x of [-.152, .152]) flag(p, x, .092, .19)
+}
+
+const courted = (chief, rise, roof) => ({ chief, palace: (p, m) => {
+p.paint(0xb4a78c, 'stone'); p.cone(0, -.08, 0, .2, .19, .108, 14)
+p.paint(0xd9ceb2, 'stone'); p.cone(0, .028, -.008, .155, .148, .016, 14)
+p.at(0, .044, 0, 0, 1.16, () => chief(p, roof ? { ...m, roof } : m))
+gild(p, 0, .044 + rise(m) * 1.16, -.01, .024)
+for (const x of [-.165, .165]) flag(p, x, .08, .17)
+} })
+
 const sets = {
-rooms: { homes: [long, corner, lean], chief: hall },
+rooms: { homes: [long, corner, lean], chief: hall, palace: keep },
 rounds: {
 homes: [
 (p, m) => hut(p, { ...m, wall: m.walls[0] }, 0, 0, .056, m.tall * .8),
 (p, m) => { hut(p, { ...m, wall: m.walls[1] }, -.026, -.006, .044, m.tall * .76); hut(p, { ...m, wall: m.walls[2], rise: m.rise * .8 }, .048, .03, .03, m.tall * .58) },
 (p, m) => long(p, { ...m, walls: [m.walls[2]], chimney: false, kind: 'gable', thatch: true }),
 ],
-chief: (p, m) => { hut(p, { ...m, wall: m.walls[2], rise: m.rise * 1.3 }, 0, -.01, .092, m.tall); for (const x of [-.12, .12]) hut(p, { ...m, wall: m.walls[0] }, x, .03, .045, m.tall * .7); for (const x of [-.07, .07]) flag(p, x, .1) },
+...courted((p, m) => { hut(p, { ...m, wall: m.walls[2], rise: m.rise * 1.3 }, 0, -.01, .092, m.tall); for (const x of [-.12, .12]) hut(p, { ...m, wall: m.walls[0] }, x, .03, .045, m.tall * .7); for (const x of [-.07, .07]) flag(p, x, .1) }, (m) => m.tall + m.rise * 1.9),
 },
 yurt: {
 homes: [
@@ -192,7 +220,7 @@ homes: [
 (p, m) => { yurt(p, m, -.03, -.006, .046, m.walls[0]); yurt(p, m, .05, .026, .032, m.walls[1]) },
 (p, m) => yurt(p, m, 0, 0, .048, m.walls[2]),
 ],
-chief: (p, m) => { yurt(p, m, 0, -.01, .1, m.walls[2]); for (const x of [-.13, .13]) yurt(p, m, x, .03, .045, m.walls[0]); for (const x of [-.07, .07]) flag(p, x, .11, .11) },
+...courted((p, m) => { yurt(p, m, 0, -.01, .1, m.walls[2]); for (const x of [-.13, .13]) yurt(p, m, x, .03, .045, m.walls[0]); for (const x of [-.07, .07]) flag(p, x, .11, .11) }, () => .12, 0xc4603a),
 },
 tipi: {
 homes: [
@@ -200,39 +228,39 @@ homes: [
 (p, m) => { tipi(p, m, -.026, -.006, .045, .11, m.walls[1]); tipi(p, m, .046, .028, .032, .082, m.walls[0]) },
 (p, m) => long(p, { ...m, walls: [0xa57f55], chimney: false, kind: 'gable', rise: .04, roof: 0x8a7048, thatch: true }),
 ],
-chief: (p, m) => { tipi(p, m, 0, -.01, .095, .21, m.walls[2]); for (const x of [-.12, .12]) tipi(p, m, x, .03, .045, .11, m.walls[0]); for (const x of [-.07, .07]) flag(p, x, .1) },
+...courted((p, m) => { tipi(p, m, 0, -.01, .095, .21, m.walls[2]); for (const x of [-.12, .12]) tipi(p, m, x, .03, .045, .11, m.walls[0]); for (const x of [-.07, .07]) flag(p, x, .1) }, () => .21),
 },
 }
 
 const gable = { kind: 'gable', rise: .034, chimney: true }, flat = { kind: 'flat', rise: 0 }, huts = { set: 'rounds', rise: .06, thatch: true }
 
 const looks = {
-marble: { ...gable, roof: 0xbd754a, walls: [0xf6ebcc, 0xebd19a, 0xf8f0d8], early: [0xead3a0, 0xd9b77e, 0xf2e5c0], thatched: [1, 0, 1] },
-nile: { ...flat, roof: 0xbf9c68, walls: [0xead3a0, 0xd9b478, 0xf2e4c2], early: [0xd2a86c, 0xc29258, 0xdcb77e], band: 0x2f7d8a, awning: 0xb8503a },
-sand: { ...flat, roof: 0xc4a676, walls: [0xe4c690, 0xcfa76e, 0xf0e2c0], early: [0xc99a66, 0xb8875a, 0xd6ae7a], dome: 0x3f8fa8, awning: 0x3f7f9c },
-east: { ...gable, curved: true, chimney: false, roof: 0x8496a8, walls: [0xf0e6cc, 0xdcc59a, 0xf6efd9], early: [0xd8c090, 0xc4a875, 0xe6d4ac], posts: 0x9c3a2c, thatched: [0, 1, 0] },
+marble: { ...gable, roof: 0xc4603a, walls: [0xf6ebcc, 0xebd19a, 0xf8f0d8], early: [0xead3a0, 0xd9b77e, 0xf2e5c0], thatched: [1, 0, 1] },
+nile: { ...flat, roof: 0xe6d3a8, walls: [0xead3a0, 0xd9b478, 0xf2e4c2], early: [0xd2a86c, 0xc29258, 0xdcb77e], band: 0x2f7d8a, awning: 0xb8503a },
+sand: { ...flat, roof: 0xe9d9b0, walls: [0xe4c690, 0xcfa76e, 0xf0e2c0], early: [0xc99a66, 0xb8875a, 0xd6ae7a], dome: 0x3f8fa8, awning: 0x3f7f9c },
+east: { ...gable, curved: true, chimney: false, roof: 0x8ea6bc, walls: [0xf0e6cc, 0xdcc59a, 0xf6efd9], early: [0xd8c090, 0xc4a875, 0xe6d4ac], posts: 0x9c3a2c, thatched: [0, 1, 0] },
 indus: { ...flat, roof: 0xd9b896, walls: [0xc2674a, 0xd98a78, 0xe0b183], early: [0xb06a48, 0xc27f58, 0xa85c40], band: 0xf2e8d2, dome: 0xf2e8d2 },
 lotus: { ...gable, curved: true, chimney: false, rise: .05, roof: 0xa8502e, walls: [0xa87850, 0xd2b47e, 0x93643e], early: [0x9a6c46, 0xb08a5c, 0x86603e], stilts: true, thatched: [1, 1, 1] },
-sun: { ...flat, roof: 0xbfae88, walls: [0xdcc8a0, 0xcab28a, 0xeee0bc], early: [0xc4a47c, 0xb0906a, 0xd2b892], band: 0xa8432c },
-earth: { ...huts, roof: 0x9c7a40, walls: [0xb57346, 0xc98a54, 0xd8a870], early: [0xad6c40, 0x9a5c36, 0xbd804e], band: 0xf0e2c4 },
-sahel: { ...flat, roof: 0xb4885c, walls: [0xbd8050, 0xc99260, 0xd8a874], early: [0xac7248, 0x9c6440, 0xbd8458], toron: true },
+sun: { ...flat, roof: 0xe2d2aa, walls: [0xdcc8a0, 0xcab28a, 0xeee0bc], early: [0xc4a47c, 0xb0906a, 0xd2b892], band: 0xa8432c },
+earth: { ...huts, roof: 0xc29446, walls: [0xb57346, 0xc98a54, 0xd8a870], early: [0xad6c40, 0x9a5c36, 0xbd804e], band: 0xf0e2c4 },
+sahel: { ...flat, roof: 0xdcb682, walls: [0xbd8050, 0xc99260, 0xd8a874], early: [0xac7248, 0x9c6440, 0xbd8458], toron: true },
 steppe: { set: 'yurt', rise: 0, roof: 0xd8ccb0, walls: [0xece4d0, 0xd6c6a2, 0xf4efe0], early: [0xd8cbab, 0xc2ae88, 0xe4d9bc], band: 0xa8432c },
 plains: { set: 'tipi', rise: 0, roof: 0x9c7c54, walls: [0xe2d2ac, 0xcdb48a, 0xeadfc0], early: [0xd6c29a, 0xc0a47c, 0xe0d0a8], band: 0x9a4a32 },
-north: { ...gable, rise: .052, roof: 0x8a9a64, walls: [0x9a5a40, 0x8a6244, 0xc9b48a], early: [0x8a6244, 0x79553a, 0x9c7450], thatched: [1, 0, 1] },
+north: { ...gable, rise: .052, roof: 0x9cae72, walls: [0x9a5a40, 0x8a6244, 0xc9b48a], early: [0x8a6244, 0x79553a, 0x9c7450], thatched: [1, 0, 1] },
 rus: { ...gable, rise: .054, roof: 0x3d6b50, walls: [0x8c6440, 0xd9cdb0, 0x9ab4bc], early: [0x7a5436, 0x6b482e, 0x8a6240], band: 0xf0ebdc, thatched: [1, 1, 0] },
-isle: { ...gable, chimney: false, rise: .056, roof: 0x9a7a44, walls: [0xa57f55, 0xc4a472, 0x8c6844], early: [0x957048, 0xb0905e, 0x7e5c3c], stilts: true, thatched: [1, 1, 1] },
-tudor: { ...gable, rise: .05, roof: 0x6e5a50, walls: [0xf2ead6, 0xe8d8b4, 0xf7f0e0], early: [0xd6c098, 0xc4ac84, 0xe2d0a8], beams: true, thatched: [1, 0, 1] },
+isle: { ...gable, chimney: false, rise: .056, roof: 0xbe9246, walls: [0xa57f55, 0xc4a472, 0x8c6844], early: [0x957048, 0xb0905e, 0x7e5c3c], stilts: true, thatched: [1, 1, 1] },
+tudor: { ...gable, rise: .05, roof: 0x9a5c44, walls: [0xf2ead6, 0xe8d8b4, 0xf7f0e0], early: [0xd6c098, 0xc4ac84, 0xe2d0a8], beams: true, thatched: [1, 0, 1] },
 chateau: { ...gable, kind: 'hip', rise: .046, roof: 0x5f6b7a, walls: [0xf2e8d0, 0xe4d2aa, 0xf6f0dc], early: [0xd9c49a, 0xc9b084, 0xe6d6b0], thatched: [1, 0, 1] },
-burgher: { ...gable, rise: .056, roof: 0x7a4a3c, walls: [0xb8704a, 0xe6cd97, 0xa86040], early: [0xc9a878, 0xb08c64, 0xd6bc8c], thatched: [1, 0, 1] },
-colonial: { ...gable, roof: 0x8a5a4a, walls: [0xf4f0e2, 0xa8bcc4, 0xc8705a], early: [0xc4a472, 0xa88a62, 0xd6bc8c], awning: 0xf0e6d0 },
+burgher: { ...gable, rise: .056, roof: 0xac563a, walls: [0xb8704a, 0xe6cd97, 0xa86040], early: [0xc9a878, 0xb08c64, 0xd6bc8c], thatched: [1, 0, 1] },
+colonial: { ...gable, roof: 0xa85e44, walls: [0xf4f0e2, 0xa8bcc4, 0xc8705a], early: [0xc4a472, 0xa88a62, 0xd6bc8c], awning: 0xf0e6d0 },
 }
 
 const manner = (look, period, i) => {
 const l = looks[look], young = !period, thatch = l.thatch || young && !!l.thatched?.[i]
 return {
 ...l, thatch,
-walls: young ? l.early : l.walls,
-roof: thatch && !l.thatch ? [straw, 0x9a7a44, 0xb89458][i] : l.roof,
+walls: young ? l.early.map((tone) => mix(tone, 0xf8eed4, l.kind === 'flat' ? .16 : .42)) : l.walls,
+roof: thatch && !l.thatch ? [straw, 0xa8603a, 0xd0a44c][i] : l.roof,
 curved: l.curved && !thatch,
 kind: thatch && l.kind === 'hip' ? 'gable' : l.kind,
 tall: [.064, .074, .09, .1][period], upper: period > 1, chimney: l.chimney && period > 0,
@@ -242,9 +270,9 @@ band: young && l.kind === 'flat' ? 0 : l.band, dome: period > 0 && l.dome, awnin
 }
 
 export const planned = Object.fromEntries(Object.entries(looks).flatMap(([look, l]) => [0, 1, 2, 3].flatMap((period) => {
-const { homes, chief } = sets[l.set ?? 'rooms']
+const { homes, chief, palace } = sets[l.set ?? 'rooms']
 const made = homes.map((draw, i) => [`${look}Home${period}${'abc'[i]}`, shape((p) => draw(p, manner(look, period, i)))])
-return period < 2 ? [...made, [`${look}Hall${period}`, shape((p) => chief(p, manner(look, period, 1)))]] : made
+return period < 2 ? [...made, [`${look}Hall${period}`, shape((p) => chief(p, manner(look, period, 1)))], [`${look}Palace${period}`, shape((p) => palace(p, manner(look, period, 1)))]] : made
 })))
 
 const patch = (p, colour, wide, deep, y, sides) => {
@@ -254,8 +282,8 @@ for (let i = 0; i < sides; i++) p.face3([0, y + .001, 0], rim(i), rim(i + 1), [0
 }
 
 export const modelsStreets = {
-lane: shape((p) => patch(p, 0xc6a672, .085, .052, .004, 10)),
-plaza: shape((p) => { patch(p, 0xc6a672, .265, .265, .0035, 22); patch(p, 0xd3bb8c, .17, .17, .005, 14) }),
+lane: shape((p) => patch(p, 0xbcb095, .085, .056, .004, 10)),
+plaza: shape((p) => { patch(p, 0xbcb095, .265, .265, .0035, 22); patch(p, 0xd6ccb0, .2, .2, .005, 16) }),
 crop: shape((p) => {
 patch(p, 0x9a8448, .085, .052, .004, 8)
 for (let i = 0; i < 4; i++) for (let k = 0; k < 7; k++) { p.paint(i % 2 ? 0xa8933f : 0xb9a04c); p.cone(-.063 + k * .021 + i % 2 * .006, .004, -.032 + i * .021, .0085, .002, .02, 4) }

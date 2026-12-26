@@ -65,15 +65,17 @@ if (typeof plan[0] !== 'string') continue
 const [figure, count] = plan, mounted = ['horseman', 'knight', 'horseArcher', 'cavalry', 'courser', 'cuirassier', 'llanero', 'cossack', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'hetairoi', 'blackArmy'].includes(figure)
 const [gap, deep] = mounted ? [.3, .2] : { spearman: [.19, .14], pikeman: [.19, .14] }[figure] ?? [.22, .17]
 const other = (count === 3 || mounted) && `${figure}Ready`, draw = models[figure].draw
+const odd = count === 3 && `${figure}Odd`
 if (other) models[other] ??= sculpted((m) => { m.stance = 1; draw(m) })
-squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other : figure, count === 2 ? (i ? -.07 : .07) : i < 2 ? deep / 2 : -deep, count === 2 ? (i ? gap : -gap) * .6 : i < 2 ? (i ? gap : -gap) / 2 : 0, mounted ? 1.25 : 1.85])
+if (odd) models[odd] ??= sculpted((m) => { m.stance = 2; draw(m) })
+squads[name] = Array.from({ length: count }, (_, i) => [other && i === 1 ? other : odd && i === 2 ? odd : figure, count === 2 ? (i ? -.07 : .07) : i < 2 ? deep / 2 : -deep, count === 2 ? (i ? gap : -gap) * .6 : i < 2 ? (i ? gap : -gap) / 2 : 0, mounted ? 1.25 : 1.85])
 }
 for (const plan of Object.values(squads)) for (const [figure] of plan) if (!models[figure].sculpted) models[figure].whole = true
-for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', 'mason', 'pilgrim', 'crew'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
+for (const figure of ['clubman', 'slinger', 'archer', 'spearman', 'swordsman', 'mason', 'pilgrim', 'crew'].flatMap((name) => [name, `${name}Ready`, `${name}Odd`]).filter((name) => models[name])) {
 const { draw } = models[figure], civil = /^(mason|pilgrim)/.test(figure)
 for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = civil ? { ...gear, tunic } : gear; draw(m) })
 }
-for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbowman', 'skirmisher', 'knight', 'manAtArms', 'musketman', 'rifleman', 'infantry', 'launcher', 'cavalry', 'cuirassier', 'hetairoi', 'blackArmy'].flatMap((name) => [name, `${name}Ready`]).filter((name) => models[name])) {
+for (const figure of ['horseman', 'horseArcher', 'courser', 'pikeman', 'crossbowman', 'skirmisher', 'knight', 'manAtArms', 'musketman', 'rifleman', 'infantry', 'launcher', 'cavalry', 'cuirassier', 'hetairoi', 'blackArmy'].flatMap((name) => [name, `${name}Ready`, `${name}Odd`]).filter((name) => models[name])) {
 const { draw } = models[figure], light = /^(horse|courser|pikeman|crossbowman|skirmisher)/.test(figure)
 for (const [look, { tunic, ...gear }] of Object.entries(dresses)) models[`${figure}~${look}`] = sculpted((m) => { m.dress = light ? gear : { skin: gear.skin, hair: gear.hair }; draw(m) })
 }
