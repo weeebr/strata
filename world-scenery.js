@@ -1,4 +1,5 @@
 import { district } from './world-districts.js'
+import { landWorks } from './models-land.js'
 import { workModels, townStyles, townGroups } from './works.js'
 import { slotFloats, blocks, coast, lake, plains, desert, tundra, snow, mountains, forest, rainforest, marsh, oasis, animals, twins, fruit, ores, pack, white, chimneys } from './world-tables.js'
 import { village, raiders } from './world-sites.js'
@@ -95,8 +96,8 @@ if (quarter) special.unshift(['', quarter])
 const own = { Rome: ['Aqueduct', 'bath'], Greece: ['Monument', 'acropolis'], Mongolia: ['Stable', 'ordu'], Norway: ['Temple', 'staveChurch'], Ottomans: ['Bank', 'bazaar'] }[live.kin[city.owner]]
 for (const entry of special) if (entry[0] === own?.[0]) entry[1] = own[1]
 const sites = [[.44, 1], [.44, 5], [.44, 7], [.44, 11], [.44, 9], [.55, 0], [.55, 6], [.55, 8], [.55, 10], [.55, 2], [.55, 4], [.69, 7], [.69, 11], [.69, 9], [.69, 1], [.69, 5]], site = (kind, i, scale) => build(kind, sites[i % sites.length][0], sites[i % sites.length][1] * Math.PI / 6, scale)
-const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'rampart', 'Oxford University': 'oxford', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket', 'Great Lighthouse': 'pharos', Colossus: 'colossus', Petra: 'petra', 'Hagia Sophia': 'sophia', 'Potala Palace': 'potala', 'Forbidden City': 'forbidden', 'Big Ben': 'bigBen', 'Golden Gate Bridge': 'goldenGate', 'Satellite Launch': 'satellite', Biosphere: 'biosphere', 'Mars Colony': 'marsColony', 'Deep Space Array': 'spaceArray', 'Monument to Tomorrow': 'tomorrow', Etemenanki: 'ziggurat', 'Great Bath': 'greatBath', 'Temple of Artemis': 'artemis', Oracle: 'oracle', Apadana: 'apadana', 'Mausoleum at Halicarnassus': 'mausoleum', 'Jebel Barkal': 'barkal', 'Machu Picchu': 'machu', Hermitage: 'hermitage', 'Estadio do Maracana': 'maracana', 'Terracotta Army': 'terracotta', Alhambra: 'alhambra', 'Chichen Itza': 'chichen', 'Mont St Michel': 'montStMichel', 'Huey Teocalli': 'teocalli', 'Angkor Wat': 'angkor', 'Great Zimbabwe': 'zimbabwe', 'Ruhr Valley': 'ruhr', 'Bolshoi Theatre': 'bolshoi', 'Broadway': 'broadway', 'Cristo Redentor': 'redentor', 'Sydney Opera House': 'opera', 'Kotoku-in': 'buddha', 'Meenakshi Temple': 'gopuram', 'University of Sankore': 'sankore', 'Kilwa Kisiwani': 'kilwa', 'Casa de Contratacion': 'contratacion', "St. Basil's Cathedral": 'basil', 'Torre de Belem': 'belem', 'Orszaghaz': 'orszaghaz', 'Statue of Liberty': 'liberty', 'Amundsen-Scott Research Station': 'amundsen' })[b.name]).filter(Boolean)
-const tall = ['zimbabwe', 'ruhr', 'bolshoi', 'broadway', 'redentor', 'opera', 'buddha', 'gopuram', 'sankore', 'kilwa', 'contratacion', 'basil', 'belem', 'orszaghaz', 'liberty', 'amundsen', 'angkor', 'chichen', 'montStMichel', 'teocalli', 'hermitage', 'maracana', 'alhambra', 'terracotta', 'ziggurat', 'machu', 'mausoleum', 'apadana', 'barkal', 'artemis', 'oracle', 'greatBath', 'spire', 'tomorrow', 'rocket', 'satellite', 'spaceArray', 'marsColony', 'biosphere', 'bigBen', 'dome', 'potala', 'sophia', 'pharos', 'colossus', 'oxford', 'college', 'library', 'forbidden', 'goldenGate', 'pyramid', 'petra', 'rampart', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
+const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'greatWall', 'Oxford University': 'oxford', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket', 'Great Lighthouse': 'pharos', Colossus: 'colossus', Petra: 'petra', 'Hagia Sophia': 'sophia', 'Potala Palace': 'potala', 'Forbidden City': 'forbidden', 'Big Ben': 'bigBen', 'Golden Gate Bridge': 'goldenGate', 'Satellite Launch': 'satellite', Biosphere: 'biosphere', 'Mars Colony': 'marsColony', 'Deep Space Array': 'spaceArray', 'Monument to Tomorrow': 'tomorrow', Etemenanki: 'ziggurat', 'Great Bath': 'greatBath', 'Temple of Artemis': 'artemis', Oracle: 'oracle', Apadana: 'apadana', 'Mausoleum at Halicarnassus': 'mausoleum', 'Jebel Barkal': 'barkal', 'Machu Picchu': 'machu', Hermitage: 'hermitage', 'Estadio do Maracana': 'maracana', 'Terracotta Army': 'terracotta', Alhambra: 'alhambra', 'Chichen Itza': 'chichen', 'Mont St Michel': 'montStMichel', 'Huey Teocalli': 'teocalli', 'Angkor Wat': 'angkor', 'Great Zimbabwe': 'zimbabwe', 'Ruhr Valley': 'ruhr', 'Bolshoi Theatre': 'bolshoi', 'Broadway': 'broadway', 'Cristo Redentor': 'redentor', 'Sydney Opera House': 'opera', 'Kotoku-in': 'buddha', 'Meenakshi Temple': 'gopuram', 'University of Sankore': 'sankore', 'Kilwa Kisiwani': 'kilwa', 'Casa de Contratacion': 'contratacion', "St. Basil's Cathedral": 'basil', 'Torre de Belem': 'belem', 'Orszaghaz': 'orszaghaz', 'Statue of Liberty': 'liberty', 'Amundsen-Scott Research Station': 'amundsen' })[b.name]).filter(Boolean)
+const tall = ['zimbabwe', 'ruhr', 'bolshoi', 'broadway', 'redentor', 'opera', 'buddha', 'gopuram', 'sankore', 'kilwa', 'contratacion', 'basil', 'belem', 'orszaghaz', 'liberty', 'amundsen', 'angkor', 'chichen', 'montStMichel', 'teocalli', 'hermitage', 'maracana', 'alhambra', 'terracotta', 'ziggurat', 'machu', 'mausoleum', 'apadana', 'barkal', 'artemis', 'oracle', 'greatBath', 'spire', 'tomorrow', 'rocket', 'satellite', 'spaceArray', 'marsColony', 'biosphere', 'bigBen', 'dome', 'potala', 'sophia', 'pharos', 'colossus', 'oxford', 'college', 'library', 'forbidden', 'goldenGate', 'pyramid', 'petra', 'greatWall', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
 wonders.sort((p, q) => tall.indexOf(p) - tall.indexOf(q))
 if (grand) wonders.forEach((kind, i) => build(kind, i < 10 ? .57 : .8, (9 + [0, -1, 1, -2, 2, -3, 3, -4, 4, 5][i % 10] * 1.12) * Math.PI / 6, wonders.length > 7 ? 1.25 : 1.55))
 const minor = special.filter(([, kind], i) => special.findIndex((other) => other[1] === kind) === i && !(grand && (kind === 'obelisk' || kind === 'hall')))
@@ -221,42 +222,14 @@ for (const [off, colour] of [[-.52, 'Yellow'], [-.19, 'Red'], [-.08, 'White'], [
 const [mx, mz] = along(0, -.76); put('windmill', mx, mz, 1.05, heading, { tint: ink(t.owner) })
 const [wx, wz] = along(-.1, .4); roam('worker', wx, wz, .7, .2)
 }
-if (work === 'Farm' && live.reached[t.owner] >= 5) {
-const [bx, bz] = [X[h] + .42, Z[h] - .3]; if (stream(h, bx, bz) > .15) { put('barn', bx, bz, 1.1, 0); put('grainSilo', bx - .22, bz - .04, 1.35, 0) }
-for (let row = 0; row < 3; row++) for (let i = 0; i < 7; i++) { const x = X[h] - .44 + i * .085, z = Z[h] + .1 + row * .11; if (stream(h, x, z) > .14) put('grain', x, z, 1.25, row, { tint: white }) }
-for (const [dx, dz, turn] of [[.24, .24, 0], [-.3, -.22, 3.14]]) if (stream(h, X[h] + dx, Z[h] + dz) > .14) put('tractor', X[h] + dx, Z[h] + dz, 1.7, turn)
-for (let i = 0; i < 3; i++) { const x = X[h] + .12 + i * .14, z = Z[h] + .46; if (stream(h, x, z) > .14) put('hay', x, z, .5, i) }
+const plot = landWorks[work] ? work : work !== 'Geothermal Plant' && (workModels[work] || ['Nubian Pyramid', 'Ziggurat', 'Hacienda', 'Pairidaeza', 'Château'].includes(work)) ? 'around' : ''
+if (plot) {
+const style = townStyles[live.kin[t.owner]] ?? 'marble'
+const bent = ['Mine', 'Quarry', 'Pasture', 'Lumber Mill'].includes(work) ? (roll(2, 50) - .5) * .6 : heading, on = (dx, dz) => [X[h] + Math.cos(bent) * dx + Math.sin(bent) * dz, Z[h] - Math.sin(bent) * dx + Math.cos(bent) * dz]
+landWorks[plot]({ roll, era: live.reached[t.owner], tint: ink(t.owner), house: (side) => `${style}Home0${side}`, herd: !animals[resource],
+set: (kind, dx, dz, size = 1, turn = 0, look) => { const [x, z] = on(dx, dz); if (stream(h, x, z) > .13) put(kind, x, z, size, bent + turn, look) },
+roam: (kind, dx, dz, size, range) => roam(kind, ...on(dx, dz), size, range) })
 }
-else if (work === 'Farm' || work === 'Plantation') {
-if (live.reached[t.owner] >= 2) { const [mx, mz] = along(-.5, -.42); if (stream(h, mx, mz) > .15) put('windmill', mx, mz, .8, heading, { tint: ink(t.owner) }) }
-const lay = Math.floor(roll(1, 50) * 3), [home, stack, idle] = [[[.55, .02], [.05, .05], [-.4, -.3]], [[-.5, .2], [.2, -.25], [.3, .35]], [[.1, -.55], [-.25, .15], [.35, .2]]][lay]
-const [bx, bz] = along(...home); if (stream(h, bx, bz) > .15) { put(roll(2, 50) < .25 ? 'windmill' : 'gabled', bx, bz, 1.05, heading, { tint: ink(t.owner) }); const [sx, sz] = along(home[0] - .17, home[1] + .14); put('storehouse', sx, sz, .7, heading) }
-for (let i = 0; i < 4; i++) { const [x, z] = along(stack[0] + (i % 2) * .15, stack[1] + Math.floor(i / 2) * .14); if (stream(h, x, z) > .12) put('hay', x, z, .42, i) }
-for (let i = 0; i < (work === 'Farm' ? 12 : 26); i++) {
-const t = (i % 6 - 2.5) * .085 + (roll(i, 51) - .5) * .03, [ax, az] = along(...idle), [x, z] = work === 'Farm' ? [ax + .93 * t + .37 * (i < 6 ? -.04 : .04), az - .37 * t + .93 * (i < 6 ? -.04 : .04)] : along(idle[0] + (i % 6 - 2.5) * .062, idle[1] + (Math.floor(i / 6) - 2) * .066)
-if (stream(h, x, z) > .14 && Math.hypot(x - X[h], z - Z[h]) < .7) put(work === 'Farm' ? 'grain' : 'bush', x, z, work === 'Farm' ? 1.15 + roll(i, 51) * .4 : .8, i, { tint: white })
-if (work === 'Plantation' && i % 2) put('flower', x + .02, z, 1.3, i)
-}
-for (const side of [-1, 1]) {
-if (roll(side + 1, 52) > .4) continue
-const off = side * (.56 + roll(side + 1, 56) * .12)
-for (let k = 0; k < 8; k++) { const t = (k - 3.5) * .11 + (roll(k, 57 + side) - .5) * .05, x = X[h] + .93 * t + .37 * off, z = Z[h] - .37 * t + .93 * off; if (stream(h, x, z) <= .13) continue; if (k === 5 && roll(side + 1, 58) < .5) put('linden', x, z, .55, k); else put('hedge', x, z, .9 + roll(k + 8 * side + 8, 59) * .2, .378) }
-}
-const [wx, wz] = along(-.05, .1); roam('worker', wx, wz, .7, .26)
-}
-if (work === 'Pasture') {
-for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; if (i !== 3) put('fence', X[h] + Math.cos(a) * .7, Z[h] + Math.sin(a) * .7, .96, -a + Math.PI / 2) }
-const [bx, bz] = along(-.05, .48); put('barn', bx, bz, 1.5, heading); const [tx, tz] = along(.34, .3); put('hay', tx, tz, .8); const [ux, uz] = along(-.36, -.16); put('logs', ux, uz, 1.1, heading)
-if (live.reached[t.owner] >= 4) { const [sx, sz] = along(.4, -.34); put('grainSilo', sx, sz, 1.3, heading); const [kx, kz] = along(-.2, .38); put('tractor', kx, kz, 1.4, heading + 1) }
-if (!animals[resource]) for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : i % 2 ? 'cowPied' : 'cow', x, z, 1.15, .12) }
-}
-if (work === 'Mine') {
-const [mx, mz] = along(.1, -.1); const early = !(live.reached[t.owner] >= 3); if (!early) put('headframe', mx, mz, 1.8, heading); const [ex, ez] = along(-.22, .02); put('adit', ex, ez, 1.9, (heading % 2) - 1)
-for (const [dx, dz, size] of [[-.4, -.22, 1.5], [-.22, -.46, 1.1], [.42, -.3, 1]]) { const [x, z] = along(dx, dz); put('spoil', x, z, ores[resource] ? size * .55 : size, heading + dx) }
-const [rx, rz] = along(.16, .14); if (!early) put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
-}
-if (work === 'Quarry') { const [qx, qz] = along(0, -.08); put('quarryFace', qx, qz, 1.45, heading); put('crane', X[h] + .22, Z[h] + .14, 1.5, heading); const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2); if (live.reached[t.owner] >= 4) { const [kx, kz] = along(.3, -.34); put('headframe', kx, kz, 1.5, heading); put('tractor', X[h] - .34, Z[h] - .3, 1.3, heading) } }
-if (work === 'Oil Well') for (const [dx, dz, size] of [[-.22, -.12, 1.15], [.28, .2, .9]]) { const [x, z] = along(dx, dz); put('derrick', x, z, size, heading + dx) }
 if (work === 'Wind Farm') for (const [dx, dz] of [[-.4, .08], [.02, -.34], [.38, .14]]) put('turbine', X[h] + dx, Z[h] + dz, 1, -1.25, { phase: roll(dx > 0 ? 2 : 1, 62) })
 if (work === 'Solar Farm') for (let i = 0; i < 6; i++) put('solarPanel', X[h] + (i % 2 ? .24 : -.24), Z[h] + (Math.floor(i / 2) - 1) * .26, 1.2, 0)
 if (work === 'Fort') put('fort', X[h], Z[h], 1.2, 0, { tint: ink(t.owner) })
@@ -266,18 +239,12 @@ if (['Nubian Pyramid', 'Château', 'Hacienda'].includes(work)) { put({ 'Nubian P
 if (work === 'Sphinx') { put('sphinx', X[h], Z[h], 1.25, -Math.PI / 2 + .35); for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 51, .65); if (Math.hypot(x - X[h], z - Z[h]) > .42) put('rock', x, z, .5, i) } }
 if (work === 'Nubian Pyramid') put('nubianPyramid', X[h], Z[h], 1.45, 0)
 if (work === 'Château') put('hall', X[h], Z[h], 1, 0)
-if (workModels[work]) put(workModels[work][0], X[h], Z[h], workModels[work][1], 0)
+if (workModels[work]) put(workModels[work][0], X[h], Z[h], workModels[work][1] * (work === 'Geothermal Plant' ? 1 : .88), 0)
 if (work === 'Ziggurat') put('stepTemple', X[h], Z[h], 2.2, 0)
 if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
 if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)
 if (work === 'Border Wall') { const rim = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].owner !== t.owner ? d : -1).filter((d) => d >= 0); for (const d of rim.length ? rim : [1]) { const a = d * Math.PI / 3; put('borderWall', X[h] + Math.cos(a) * .8, Z[h] + Math.sin(a) * .8, 1.05, -a + Math.PI / 2, { tint: ink(t.owner) }) } }
-if (work === 'Camp') {
-for (let i = 0; i < 4; i++) { const a = heading + i * 1.35, x = X[h] + Math.cos(a) * .4, z = Z[h] + Math.sin(a) * .4; if (stream(h, x, z) > .12) live.reached[t.owner] >= 4 ? put('gabled', x, z, i ? .7 : .85, -a + Math.PI, { tint: ink(t.owner) }) : put('tent', x, z, i ? 1.7 : 2.1, -a + Math.PI) }
-if (live.reached[t.owner] >= 2) { const [wx, wz] = along(.45, -.35); put('watch', wx, wz, .9, heading, { tint: ink(t.owner) }) }
-put('fire', X[h], Z[h], 2.2); const [kx, kz] = along(.05, .6); put('rack', kx, kz, 1.9, heading); const [lx, lz] = along(-.55, -.15); put('rack', lx, lz, 1.9, heading + 1.4); const [gx, gz] = along(.18, -.12); put('logs', gx, gz, 1.1, heading); roam('walker', X[h] + .16, Z[h] + .1, .65, .14)
-}
-if (work === 'Lumber Mill') { const [x, z] = along(0, 0); put('sawmill', x, z, 1.55, heading); const [wx, wz] = along(0, .35); roam('worker', wx, wz, .68, .15); if (live.reached[t.owner] >= 4) { put('works', X[h] - .34, Z[h] - .26, .55, heading, { tint: ink(t.owner) }); put('tractor', X[h] + .32, Z[h] + .28, 1.3, heading + 2) } }
-if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 3 : 5); i++) { const [x, z] = spot(i, 53, .36); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, .66 + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }
+if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 4 : 6); i++) { const [x, z] = spot(i, 53, .42); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, (i > (resource === 'Ivory' ? 2 : 3) ? .42 : .7) + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }
 if (resource === 'Wheat') for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 55, .6); if (stream(h, x, z) > .14) put('sheaf', x, z, 1.5, roll(i, 57) * 6) }
 if (resource === 'Wheat' && !work) trees(['grain'], 11, .7, 1)
 if (fruit[resource]) for (let i = 0; i < 7; i++) { const a = i * 2.39996, d = .62 * Math.sqrt((i + .4) / 7), x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14) put(fruit[resource], x, z, resource === 'Spices' ? (i % 2 ? .6 : .85) : 1.35, resource === 'Grapes' ? heading : roll(i, 57) * 6) }

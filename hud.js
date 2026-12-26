@@ -335,6 +335,10 @@ const put = (item, x, y) => {
 item.at = [x, y]
 item.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, ${item.under ? '1px' : '-100%'})`
 }
+const span = (item, x, y) => {
+const [nx, ny] = game.world.place(game.world.adjacent[item.hex][0], item.up)
+return Math.hypot(nx - x, ny - y)
+}
 for (const item of [...labels.values(), ...floats]) {
 const [x, y, depth] = game.world.place(item.hex, item.up)
 const shown = depth > 0 && (item.within || x > -80 && x < width + 80) && y > -40 && y < height + 60
@@ -357,13 +361,15 @@ if (item.el.matches('.site.shown')) {
 const tip = item.el.querySelector('b'), half = tip.offsetWidth / 2 + 8
 Object.assign(tip.style, { translate: `${Math.round(Math.max(half - x, Math.min(0, width - half - x)))}px`, visibility: x > 0 && x < width ? '' : 'hidden' })
 }
-if (item.under) occupy(x + item.dx, y + 20)
+if (item.el.matches('.site')) item.el.classList.toggle('far', span(item, x, y) < 70)
+else if (item.under) occupy(x + item.dx, y + 20)
 }
 }
 for (const [item, x, y] of free.sort(([a], [b]) => a.order - b.order)) {
 let at = x
 const middle = y - 23
 for (let hit; hit = collision(at, middle);) at = hit[0] + Math.sqrt(spacing ** 2 - (hit[1] - middle) ** 2)
+at = Math.min(at, x + span(item, x, y) / 2)
 occupy(at, middle)
 put(item, at, y)
 }

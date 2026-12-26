@@ -18,6 +18,7 @@ import { sourceTable } from './why.js'
 import standIns from './pictures.js'
 import { newsMark } from './log.js'
 import { spendPanel } from './spend.js'
+import { drawVersus } from './versus-view.js'
 export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
 export const factLine = (facts) => fill('facts', { list: facts.map(([name, value]) => fill('fact', { name, value })).join('') })
 
@@ -326,33 +327,14 @@ const site = (t.site ? t.site === 1 ? ', Tribal village' : ', Raider camp' : '')
 return (t.resource >= 0 ? fill('small', { text: aboutResource(t) }) : '') + fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
 }
 
-export const levelsUp = (u, hex) => {
-const town = game.state.cities.some((c) => c.hex === hex && c.owner)
-const foe = game.state.units.find((x) => x.hex === hex && x.owner && !['civil', 'air'].includes(game.rules.units[x.type].class))
-const [, dealt] = u.targets.find(([h]) => h === hex)
-const gain = town ? 4 : Math.floor(dealt * .85) >= foe?.health ? 10 : 5
-const { level1 = 15, level2 = 45, level3 = 90 } = game.rules.tuning
-return u.level < 3 && u.xp + gain >= [level1, level2, level3][u.level]
-}
-
-export const forecast = (hex) => {
-const unit = selectedUnit()
-const hit = unit?.targets?.find(([h]) => h === hex)
-const town = hit && game.state.cities.find((c) => c.hex === hex && c.owner), foe = hit && !town && game.state.units.find((u) => u.hex === hex && u.owner && !['civil', 'air'].includes(game.rules.units[u.type].class))
-const left = town ? hit[6] ? town.wall : town.health : foe?.health
-if (hit) return fill('fight', { text: hit[5] === 1 ? `A fighter patrol meets you: you deal ${hit[1]} to it, take ${hit[2]}. The target is not reached.` : `${town ? `Attack on ${town.name}` : foe ? `Attack on the ${game.rules.units[foe.type].name}` : 'Attack'}: you deal ${hit[1]}${left ? ` of ${left}` : ''}${hit[6] ? ' to the walls' : ''}, take ${hit[2]}${hit[5] ? ' (a fighter patrol meets you)' : ''}${levelsUp(unit, hex) ? '. A new level heals 25.' : ''}` })
-return selectedCity()?.strikes?.includes(hex) ? fill('fight', { text: 'City strike' }) : ''
-}
-
 export const drawHover = () => {
 const t = game.tiles[game.hover]
 const aimed = game.aim >= 0 && game.aim === game.hover
 $('hover').hidden = !t || game.armed !== game.hover && !aimed
-if (!t) return
-const fight = forecast(game.hover)
-const keys = aimed ? fill('small', { text: fight ? 'Enter attacks. M picks the next target, Esc stops.' : `${wayTo(game.hover) || 'Arrows choose a tile.'} Esc stops.` }) : ''
-const armed = game.armed === game.hover
-paint($('hover'), fight + tileText(t) + (armed ? fill('again', { text: 'Tap again to attack.' }) : keys))
+if (drawVersus()) $('hover').hidden = true
+if ($('hover').hidden) return
+const keys = aimed ? fill('small', { text: `${wayTo(game.hover) || 'Arrows choose a tile.'} Esc stops.` }) : ''
+paint($('hover'), tileText(t) + (game.armed === game.hover ? fill('again', { text: 'Tap again to attack.' }) : keys))
 }
 
 export const hintIds = ['danger', 'fortify', 'village', 'camp', 'escort', 'resource', 'trade', 'housing', 'wonder', 'district', 'boats', 'move']
@@ -360,7 +342,7 @@ export const hintIds = ['danger', 'fortify', 'village', 'camp', 'escort', 'resou
 export const drawHint = () => {
 const el = $('hint'), now = performance.now()
 if (game.sim || !game.state || now < game.quiet) return hideHint()
-const blocked = !$('choice').hidden || game.state.ending || game.moment || game.waiting.length && !document.querySelector('dialog[open]') || game.busy || game.walking || !$('hover').hidden || document.querySelector('dialog[open], #menu:popover-open')
+const blocked = !$('choice').hidden || game.state.ending || game.moment || game.waiting.length && !document.querySelector('dialog[open]') || game.busy || game.walking || !$('hover').hidden || !$('versus').hidden || document.querySelector('dialog[open], #menu:popover-open')
 if (blocked || !game.stop && (localStorage.hintsOff === '1' || game.state.turn === 1 || game.error || $('news').checkVisibility() || $('studied')?.checkVisibility())) return hideHint()
 if (!game.hint && !game.stop && hintIds.every((id) => JSON.parse(localStorage.hints ?? '[]').includes(id))) return hideHint()
 const unit = selectedUnit(), city = selectedCity(), mine = unit?.owner === 0 ? game.rules.units[unit.type] : null

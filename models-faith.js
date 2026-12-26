@@ -52,4 +52,53 @@ robe(m, 0x9a7a55, .52)
 sash(m, body.hips)
 }
 
-export const modelsFaith = { preacher: sculpted(preacher), bannerman: sculpted(bannerman), prophet: sculpted(prophet), listener: sculpted(listener) }
+const paper = 0xf4eedc
+
+const scholar = (m, cloth, hands, beard) => {
+const body = man(m, { ...relaxed, hands, elbows: [[1, -.6, -.5], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: cloth, trim: gilt, hem: .34, sleeves: 1, face: { beard } })
+robe(m, cloth)
+cloak(m, { left: add(body.shoulders[1], -.08), right: add(body.shoulders[0], -.08), fall: 1.0, wide: .3, back: .3, seed: 5 })
+return body
+}
+
+const scientist = (m) => {
+const body = scholar(m, 0x3d5f8a, [[.26, 1.1, .1], [-.3, 1.72, .26]], .8)
+const [x, y, z] = body.head
+for (const far of [.26, .14]) ring(m, -.3, 2.12, .26, far, .026)
+m.paint(gilt, 'metal').tube([[-.3, 1.72, .26, .022], [-.3, 2.4, .26, .016]], { sides: 6 }).tube([[-.3, 2.12, .02, .016], [-.3, 2.12, .5, .016]], { sides: 6 })
+m.paint(paper, 'cloth').tube([[.3, 1.0, -.2, .06], [.3, 1.14, .32, .06]], { sides: 8 })
+m.paint(0x27405e, 'cloth').loft([[x, y + .07, z, .13, .14], [x, y + .16, z - .02, .08, .09], [x, y + .34, z - .08, .012, .012]], { sides: 16 })
+}
+
+const writer = (m) => {
+const body = scholar(m, 0x8a3f34, [[.2, 1.2, .34], [-.24, 1.34, .34]], .4)
+for (const s of [1, -1]) m.paint(paper, 'cloth').sheet((u, v) => [s * u * .36, 1.16 + .09 * u + .34 * v, .36 + v * .14], 6, 4)
+m.paint(palette.darkLeather, 'leather').tube([[0, 1.18, .33, .02], [0, 1.32, .55, .02]], { sides: 5 })
+m.paint(paper, 'cloth').sheet((u, v) => [-.24 - v * .22 + (u - .5) * .14 * (1 - v), 1.36 + v * .7, .36 - v * .1], 4, 8)
+const [x, y, z] = body.head
+m.paint(0x3a2620, 'cloth').loft([[x, y + .075, z, .14, .15], [x, y + .12, z, .12, .13], [x, y + .14, z, .03, .03]], { sides: 16 })
+}
+
+const artist = (m) => {
+const body = scholar(m, 0x5a6e46, [[.24, 1.08, .28], [-.3, 1.4, .34]], .2)
+for (const x of [-.82, -.3]) m.paint(palette.wood, 'wood').tube([[x, .03, .46, .028], [-.56, 2.02, .24, .02]], { sides: 6 })
+m.paint(palette.wood, 'wood').tube([[-.56, .03, -.06, .024], [-.56, 1.9, .22, .018]], { sides: 6 })
+m.paint(paper, 'cloth').sheet((u, v) => [-.9 + u * .68, .92 + v * .78, .46 - v * .14], 6, 6)
+for (const [u, v, colour] of [[-.68, 1.16, 0x3f6a3a], [-.48, 1.34, 0x3a6c9a], [-.6, 1.48, 0xd9a02a]]) m.paint(colour, 'cloth').ball([u, v, .46 - (v - .92) * .18 + .03], .12, .1, .016)
+m.paint(0xc69a62, 'wood').ball([.28, 1.1, .34], .2, .03, .15)
+for (const [dx, dz, colour] of [[-.08, .02, 0xb3261e], [0, -.06, 0x2a4f9a], [.08, .03, 0xe0b030]]) m.paint(colour, 'cloth').ball([.28 + dx, 1.14, .34 + dz], .034, .02, .034)
+const [x, y, z] = body.head
+m.paint(0xffffff, 'owner').loft([[x, y + .07, z, .12, .13], [x + .03, y + .13, z, .18, .19], [x + .03, y + .17, z, .02, .02]], { sides: 18 })
+}
+
+const musician = (m) => {
+const body = scholar(m, 0x6a4a7c, [[.3, 1.36, .24], [-.14, 1.12, .34]], .1)
+m.paint(0xc8934e, 'wood').loft([[-.34, .9, .34, .02, .02], [-.26, .94, .34, .2, .09], [-.14, 1.06, .34, .22, .1], [-.02, 1.18, .34, .1, .06], [.04, 1.22, .34, .05, .04]], { sides: 18 })
+m.paint(0x3a2414, 'leather').ball([-.15, 1.07, .44], .06, .06, .012)
+m.paint(0x6e4a2c, 'wood').tube([[.02, 1.2, .36, .036], [.38, 1.54, .24, .03], [.44, 1.54, .12, .024]], { sides: 8 })
+const [x, y, z] = body.head
+m.paint(0xb23a2e, 'cloth').loft([[x, y + .065, z, .125, .135], [x, y + .14, z, .09, .1], [x, y + .17, z, .02, .02]], { sides: 16 })
+m.paint(paper, 'cloth').tube([[x + .08, y + .12, z, .03], [x + .2, y + .3, z - .08, .05], [x + .3, y + .34, z - .2, .006]], { sides: 6 })
+}
+
+export const modelsFaith = { preacher: sculpted(preacher), bannerman: sculpted(bannerman), prophet: sculpted(prophet), listener: sculpted(listener), scientist: sculpted(scientist), writer: sculpted(writer), artist: sculpted(artist), musician: sculpted(musician) }

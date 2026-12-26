@@ -41,7 +41,7 @@ export const fill = (name, values) => templates[name].replace(/\{(\w+)\}/g, (_, 
 export const css = (colour) => '#' + colour.toString(16).padStart(6, '0')
 export const nationStyle = (owner) => fill('nation', { colour: css(game.colours[owner]) })
 export const icon = (name) => fill('icon', { name })
-export const unitIcon = (kind) => ({ Settler: 'settler', Missionary: 'faith', 'Great Prophet': 'faith', 'Battering Ram': 'ram', 'Siege Tower': 'tower', 'Military Engineer': kind.class, 'Anti-Air Gun': 'aagun', 'Mobile SAM': 'sam', 'Observation Balloon': 'balloon', Drone: 'drone', 'Supply Convoy': 'supply' }[kind.name] ?? (kind.support ? 'support' : kind.class))
+export const unitIcon = (kind) => ({ Settler: 'settler', Missionary: 'faith', Apostle: 'faith', Inquisitor: 'faith', Guru: 'faith', 'Great Prophet': 'faith', 'Battering Ram': 'ram', 'Siege Tower': 'tower', 'Military Engineer': kind.class, 'Anti-Air Gun': 'aagun', 'Mobile SAM': 'sam', 'Observation Balloon': 'balloon', Drone: 'drone', 'Supply Convoy': 'supply' }[kind.name] ?? (kind.support ? 'support' : kind.class))
 export const stat = (key, name) => fill('stat-icon', { key, name })
 export const yields = (values, all) => values.map((v, i) => all || v ? fill('yield', { i, name: yieldNames[i], icon: icon(yieldNames[i]), value: `${all && v >= 0 ? '+' : ''}${v}` }) : '').join('')
 export const paint = (el, html) => {

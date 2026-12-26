@@ -11,8 +11,8 @@ p.paint(wall, kind); p.box(x, .01, z, w, h - .01, d)
 if (eaveShade) { p.paint(shade(wall, .62)); p.box(x, h - .011, z, w + .0016, .011, d + .0016) }
 }
 
-export const roof = (p, y, w, d, { rise, colour, wall, kind = 'gable', over = [.011, kind === 'thatch' ? 1.34 : 1.26], courses = true, barge = true, ridge = shade(colour, kind === 'thatch' ? .7 : 1.28) }) => {
-const thatch = kind === 'thatch', tone = colour === 0xffffff ? 'ownerRoof' : 'roof'
+export const roof = (p, y, w, d, { rise, colour, wall, kind = 'gable', over = [.011, kind === 'thatch' ? 1.34 : 1.26], courses = true, barge = true, ridge = shade(colour, kind === 'thatch' ? .7 : 1.28), tone = colour === 0xffffff ? 'ownerRoof' : 'roof' }) => {
+const thatch = kind === 'thatch'
 const wide = w / 2 + over[0], deep = d / 2 * over[1], eave = y - (over[1] - 1) * rise * .8, top = y + rise
 if (wall !== undefined) { p.paint(wall, 'stone'); for (const x of [-w / 2, w / 2]) p.face3([x, y - .001, d / 2], [x, y - .001, -d / 2], [x, top - .004, 0], [x, 0, 0]) }
 for (const k of [1, -1]) {
@@ -23,7 +23,7 @@ if (courses && p.step > 1) for (const t of thatch ? [.3, .62] : [.24, .49, .74])
 p.paint(shade(colour, .55), tone); p.face3(at(-wide, 0), at(wide, 0), at(wide, 0, -.0075), [0, 0, k]); p.face3(at(-wide, 0), at(wide, 0, -.0075), at(-wide, 0, -.0075), [0, 0, k])
 if (barge && p.step) { p.paint(shade(colour, .68), tone); for (const x of [-wide, wide]) p.tube([[x, eave - .001, k * deep, .003], [x, top + .001, 0, .003]], 3) }
 }
-if (ridge !== null) { p.paint(ridge, ridge === 0xffffff ? 'ownerRoof' : 'plain'); p.box(0, top - .004, 0, wide * 2 + .003, thatch ? .011 : .007, thatch ? .014 : .009) }
+if (ridge !== null) { p.paint(ridge, tone === 'ownerRoof' ? tone : 'plain'); p.box(0, top - .004, 0, wide * 2 + .003, thatch ? .011 : .007, thatch ? .014 : .009) }
 }
 
 export const opening = (p, x, y, z, w, h, nx, nz, { fill = dark, glow = false, frame = 0xeee3c8, sill = beam, shutter } = {}) => {

@@ -18,7 +18,8 @@ sound,
 unitWord,
 verbs,
 } from "./page.js";
-import { drawHint, drawNews, levelsUp } from "./panels.js";
+import { drawHint, drawNews } from "./panels.js";
+import { versusAt } from "./versus-view.js";
 import { choose, coming } from "./play.js";
 import { wayTo } from "./way.js";
 import {
@@ -86,7 +87,7 @@ place: (h, up) => game.world.place(h, up),
 pick: (x, y) => game.world.pick(x, y),
 way: wayTo,
 word: unitWord,
-levelsUp,
+versusAt,
 fine: () => fine.matches,
 }),
 );

@@ -6,8 +6,11 @@ import { drawMain } from './play.js'
 
 export const preaching = (u) => {
 if (!(u.creed >= 0)) return []
-const label = `Spread ${game.rules.faith.names[game.state.faith.creeds[u.creed].name]} (${u.spreads} left)`
-return [u.noPreach ? fill('order-lack', { verb: 'preach', sign: 'labour', label, why: u.noPreach }) : fill('order-on', { verb: 'preach', sign: 'labour', b: 0, label })]
+const creed = game.rules.faith.names[game.state.faith.creeds[u.creed].name]
+const does = { Inquisitor: 'Remove heresy', Guru: 'Heal preachers' }[game.rules.units[u.type].name] ?? `Spread ${creed}`
+const label = `${does} (${u.spreads} left)`
+const own = u.noPreach ? fill('order-lack', { verb: 'preach', sign: 'labour', label, why: u.noPreach }) : fill('order-on', { verb: 'preach', sign: 'labour', b: 0, label })
+return [own, ...u.foes.map(([id, type]) => fill('order-on', { verb: 'preach', sign: 'labour', b: id + 1, label: `Dispute with their ${game.rules.units[type].name}` }))]
 }
 
 export const faithDue = () => {
@@ -82,10 +85,20 @@ title: names[creed.name],
 status: `${r === faith.religion ? 'Your religion' : `Founded by ${creed.founder.replace(/^An /, 'an ')}`} · followed in ${creed.cities} ${creed.cities === 1 ? 'city' : 'cities'}`,
 rows: creed.beliefs.map((i) => line(beliefs[i].name, beliefs[i].text)).join(''),
 }))
-if (mine) parts.push(fill('faith-part', {
-title: 'Missionaries',
-status: faith.shrines.length ? `${faith.price} faith each` : 'Build a Shrine to buy them',
-rows: faith.shrines.map((s) => line(townName(s.city), s.why, s.why ? 'locked' : 'open', s.why ? '' : act('Buy', ['devote', s.city, game.rules.units.findIndex((u) => u.name === 'Missionary')]))).join(''),
+if (mine && faith.apostle >= 0) {
+const has = (kind) => mine.beliefs.some((i) => beliefs[i].kind === kind)
+const offered = ['worship', 'enhancer'].filter((kind) => !has(kind)).flatMap(open)
+parts.push(fill('faith-part', {
+title: 'Your Apostle',
+status: 'One of these uses the Apostle up',
+rows: (faith.inquisition ? '' : line('Inquisition', 'Lets you buy Inquisitors', 'open', act('Launch', ['religion', -1, faith.apostle]))) + offered.map(([b, i]) => line(b.name, b.text, 'open', act('Add', ['religion', i, faith.apostle]))).join(''),
+}))
+}
+const ware = (item) => item < game.rules.firstBuilding ? game.rules.units[item].name : game.rules.buildings[item - game.rules.firstBuilding].name
+if (faith.shrines.length || mine) parts.push(fill('faith-part', {
+title: 'Buy with faith',
+status: faith.shrines.length ? `${faith.have} faith` : 'Needs a Shrine',
+rows: faith.shrines.map((s) => line(`${ware(s.item)} in ${townName(s.city)}`, s.why || `${s.price} faith`, s.why ? 'locked' : 'open', s.why ? '' : act('Buy', ['devote', s.city, s.item]))).join(''),
 }))
 return fill('faith', { purse: `${faith.have} faith, +${faith.rate} a turn`, parts: parts.join('') })
 }

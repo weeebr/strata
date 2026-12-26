@@ -8,18 +8,23 @@ import { modelsDistrictsOwn } from './models-districts-own.js'
 import { modelsDistrictEdges } from './models-district-edges.js'
 import { modelsTown } from './models-town.js'
 import { modelsSites } from './models-sites.js'
+import { modelsWondersAncient } from './models-wonders-ancient.js'
+import { modelsWondersSacred } from './models-wonders-sacred.js'
+import { modelsWondersCivic } from './models-wonders-civic.js'
+import { modelsWondersSpace } from './models-wonders-space.js'
 import { modelsStyles } from './models-styles.js'
 import { modelsLate } from './models-late.js'
 import { planned, modelsStreets } from './models-plans.js'
 import { dresses } from './figures-dress.js'
 
-export const models = { ...modelsBoats, ...modelsWild, ...modelsTown, ...modelsSites, ...modelsWorks, ...modelsFaith, ...modelsDistricts, ...modelsDistrictsMore, ...modelsDistrictsOwn, ...modelsDistrictEdges, ...modelsStyles, ...planned, ...modelsStreets, ...modelsLate }
+export const models = { ...modelsBoats, ...modelsWild, ...modelsTown, ...modelsWondersAncient, ...modelsWondersSacred, ...modelsWondersCivic, ...modelsWondersSpace, ...modelsSites, ...modelsWorks, ...modelsFaith, ...modelsDistricts, ...modelsDistrictsMore, ...modelsDistrictsOwn, ...modelsDistrictEdges, ...modelsStyles, ...planned, ...modelsStreets, ...modelsLate }
 
 export const squads = {
 Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['timberCart', -.08, -.08, 1.15]],
 Medic: [['ambulance', 0, 0, 1.35]], 'Supply Convoy': [['supplyTruck', .08, .13, 1.15], ['supplyTruck', -.12, -.15, 1.15]], 'Anti-Air Gun': [['aaGun', .04, .08, 1.45], ['infantry', -.16, -.12, 1.5]], 'Mobile SAM': [['samTruck', 0, 0, 1.4]],
 'Observation Balloon': [['balloon', 0, 0, 1.75], ['crew', -.2, .18, 1.45]], Drone: [['drone', .04, 0, 1.55], ['infantry', -.18, .14, 1.45]],
-'Great General': [['horseman', .05, 0, 1.5], ['crew', -.18, .15, 1.45]], 'Great Engineer': [['mason', .04, 0, 2]], 'Great Merchant': [['barrow', .12, -.1, 1.7], ['pilgrim', -.08, .1, 1.9]], 'Great Scientist': [['pilgrim', 0, 0, 2.05]], 'Great Writer': [['pilgrim', 0, 0, 2.05]], 'Great Artist': [['pilgrim', 0, 0, 2.05]], 'Great Musician': [['pilgrim', 0, 0, 2.05]],
+'Great General': [['horseman', .05, 0, 1.5], ['crew', -.18, .15, 1.45]], 'Great Engineer': [['mason', .04, 0, 2]], 'Great Merchant': [['barrow', .12, -.1, 1.7], ['pilgrim', -.08, .1, 1.9]], 'Great Scientist': [['scientist', 0, 0, 2.05]], 'Great Writer': [['writer', 0, 0, 2.05]], 'Great Artist': [['artist', 0, 0, 2.05]], 'Great Musician': [['musician', 0, 0, 2.05]],
+Apostle: [['prophet', .05, -.02, 2.0], ['preacher', -.12, .1, 1.85]], Inquisitor: [['preacher', 0, 0, 2.0]], Guru: [['listener', 0, 0, 1.9], ['listener', .15, .2, 1.6]],
 Missionary: [['preacher', .07, .12, 1.95], ['bannerman', -.11, -.13, 1.85]], 'Great Prophet': [['prophet', .05, -.02, 2.05], ['listener', .15, .22, 1.6], ['listener', -.14, .17, 1.6]],
 Settler: [['wagon', -.06, 0, 1.2], ['pilgrim', .18, .24, 1.85], ['pilgrim', -.16, -.24, 1.85]],
 Builder: [['barrow', .16, -.1, 1.7], ['mason', .08, .12, 1.9], ['mason', -.08, -.13, 1.9]],

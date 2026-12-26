@@ -1,5 +1,6 @@
 export const wonderWords = (b) => [
 b.wonder && b.routes && `+${b.routes} trade route`,
+b.prophet && 'brings a Great Prophet',
 b.slot && `+${b.slot} military card slot`,
 b.econSlot && `+${b.econSlot} economic card slot`,
 b.wildSlot && `+${b.wildSlot} wildcard card slot`,

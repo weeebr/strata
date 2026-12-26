@@ -1,11 +1,13 @@
 import { shape } from './models-base.js'
 import { timber, plaster, stone, dark, thatch, tile, wood } from './models-shapes.js'
+import { modelsHoldings } from './models-holdings.js'
 
 const flag = (p, x, z, colour) => { p.paint(0xe8e4da); p.box(x, 0, z, .005, .085, .005); p.paint(colour); p.box(x + .02, .062, z, .036, .022, .003) }
 const hut = (p, x, z, w, d, h, wall, roof) => { p.paint(wall, 'stone'); p.box(x, -.02, z, w, h + .02, d); p.paint(roof, 'roof'); p.cone(x, h, z, Math.max(w, d) * .78, .002, h * .9, 4); p.paint(dark); p.box(x, 0, z + d / 2, w * .24, h * .6, .004) }
 
 
 export const modelsWorks = {
+...modelsHoldings,
 trader: shape((p) => {
 p.paint(0x7a5532); p.ball(.038, .036, 0, .026, .017, .015, 8, 5); p.tube([[.054, .042, 0, .009], [.072, .062, 0, .007]], 5); p.ball(.078, .064, 0, .012, .008, .007, 6, 4)
 for (const x of [.022, .052]) for (const z of [-.008, .008]) p.box(x, 0, z, .006, .028, .006)
