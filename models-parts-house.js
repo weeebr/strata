@@ -21,7 +21,7 @@ const strip = (from, to, paint, up = 0) => { p.paint(paint, tone); p.face3(at(-w
 strip(0, 1, k > 0 ? colour : shade(colour, .9))
 if (courses && p.step > 1) for (const t of thatch ? [.3, .62] : [.24, .49, .74]) strip(t, t + .07, shade(colour, .82), .0016)
 p.paint(shade(colour, .55), tone); p.face3(at(-wide, 0), at(wide, 0), at(wide, 0, -.0075), [0, 0, k]); p.face3(at(-wide, 0), at(wide, 0, -.0075), at(-wide, 0, -.0075), [0, 0, k])
-if (barge && p.step) { p.paint(shade(colour, .68), tone); for (const x of [-wide, wide]) p.tube([[x, eave - .001, k * deep, .003], [x, top + .001, 0, .003]], 3) }
+if (barge && p.step > (p.trimmed ? 1 : 0)) { p.paint(shade(colour, .68), tone); for (const x of [-wide, wide]) p.tube([[x, eave - .001, k * deep, .003], [x, top + .001, 0, .003]], 3) }
 }
 if (ridge !== null) { p.paint(ridge, tone === 'ownerRoof' ? tone : 'plain'); p.box(0, top - .004, 0, wide * 2 + .003, thatch ? .011 : .007, thatch ? .014 : .009) }
 }

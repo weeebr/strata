@@ -32,7 +32,7 @@ p.paint(timber); p.box(x, 0, z, .008, high, .008)
 p.paint(0xffffff, 'owner'); p.box(x + .026, high * .6, z, .044, high * .38, .004)
 }
 
-const compact = (draw) => shape((p) => p.at(0, 0, 0, 0, .84, () => draw(p)))
+const compact = (draw) => shape((p) => (p.lean(), p.at(0, 0, 0, 0, .84, () => draw(p))))
 
 export const modelsDistricts = {
 campusCourt: shape((p) => court(p, 0xb6a98e, 0xd8ccb0, () => {
@@ -93,6 +93,7 @@ p.paint(0x9aa4ad); p.box(-.175, .128, -.05, .006, .14, .006); p.paint(0xc23a26, 
 }
 
 export const court = (p, rim, floor, extra = () => {}) => {
+p.lean()
 p.paint(rim, 'stone'); p.cone(0, -.06, 0, .72, .72, .064, 6)
 p.paint(floor, 'stone'); p.cone(0, .004, 0, .62, .62, .004, 6)
 extra()
@@ -274,6 +275,7 @@ p.paint(0x5a9a46); p.box(0, -.02, 0, .23, .034, .15); p.paint(0xf4efe0); p.box(0
 for (const x of [-.19, .19]) for (const z of [-.15, .15]) { p.paint(0x9aa4ad); p.cone(x, 0, z, .007, .004, .26, 5); p.paint(0xfff1c0, 'glow'); p.box(x, .25, z, .036, .022, .012) }
 }),
 aqueduct: shape((p) => {
+p.lean()
 for (let i = 0; i < 10; i++) {
 const x = -.63 + i * .14
 p.paint(0xc4b396, 'stone'); p.box(x, -.06, 0, .05, .2, .11, .9); p.box(x, .13, 0, .066, .014, .11)
@@ -347,6 +349,7 @@ districtLamps: shape((p) => {
 for (const i of [0, 2, 3, 4, 5]) { const a = i * Math.PI / 3 + Math.PI / 6, x = Math.cos(a) * .66, z = Math.sin(a) * .66; p.paint(dark); p.cone(x, -.02, z, .008, .006, .2, 5); p.paint(0xffe6a0, 'glow'); p.ball(x, .2, z, .02, .02, .02, 6, 4) }
 }),
 damWall: shape((p) => {
+p.lean()
 const bend = (x) => .14 * Math.cos(x * 2.4) - .1
 p.paint(0x4f95c0); p.box(0, -.02, -.2, 1.0, .175, .28)
 for (let i = 0; i < 15; i++) { const x = -.56 + i * .08, z = bend(x), turn = Math.atan2(.14 * 2.4 * Math.sin(x * 2.4), 1)

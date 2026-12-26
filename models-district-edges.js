@@ -3,6 +3,7 @@ import { stone, timber, dark } from './models-shapes.js'
 
 const far = .65, corner = .75, gap = .24, roofTint = 0xbcb6b0
 const sides = (p, draw) => {
+p.lean()
 for (let i = 0; i < 6; i++) {
 const a = (i + .5) * Math.PI / 3, spans = i === 1 ? [[gap / 2, corner / 2], [-corner / 2, -gap / 2]] : [[-corner / 2, corner / 2]]
 p.at(Math.cos(a) * far, 0, Math.sin(a) * far, Math.PI / 2 - a, 1, () => spans.forEach(([from, to]) => draw((from + to) / 2, to - from)))
@@ -38,12 +39,14 @@ for (let i = 0; i <= 3; i++) { p.paint(timber); p.box(x - length / 2 + i * lengt
 p.paint(0xd8c9a0); p.box(x, .05, 0, length, .006, .004)
 })),
 districtGate: shape((p) => {
+p.lean()
 for (const x of [-.145, .145]) { p.paint(stone, 'stone'); p.box(x, -.02, far, .055, .15, .065) }
 p.paint(timber); p.box(0, .116, far, .35, .022, .05)
 p.paint(roofTint, 'ownerRoof'); p.box(0, .136, far, .4, .044, .15, .5); p.box(0, .178, far, .22, .03, .075, .1)
 p.paint(0xffffff, 'owner'); p.box(0, .072, far + .028, .16, .044, .006)
 }),
 districtKiosks: shape((p) => {
+p.lean()
 for (const x of [-corner, corner]) {
 p.paint(stone, 'stone'); p.cone(x, -.02, 0, .056, .05, .12, 6)
 p.paint(dark); p.cone(x, .072, 0, .052, .052, .02, 6)
@@ -51,6 +54,7 @@ tip(p, x, 0, .096, .074)
 }
 }),
 districtBanners: shape((p) => {
+p.lean()
 for (const x of [-.375, .375]) {
 const z = -far
 p.paint(timber); p.box(x, -.02, z, .02, .4, .02)

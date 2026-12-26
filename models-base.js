@@ -16,7 +16,7 @@ get count() { return made().count },
 at: (step) => {
 if (step === 2) return made()
 const form = build(draw, step)
-return (step === 3 ? form.count > made().count : form.count < made().count * (step ? .85 : .7)) ? form : null
+return (step === 3 ? form.count > made().count : form.count < made().count * (form.lean ? .92 : step ? .85 : .7)) ? form : null
 },
 }
 }
@@ -33,10 +33,11 @@ const order = flip ? [0, 2, 1] : [0, 1, 2], flat = flip ? n.map((x) => -x) : n
 for (const i of order) { const p = place(points[i]), m = spin(normals ? unit(normals[i]) : flat), lit = tints ? tints[i] : 1; out.push(p[0], p[1], p[2], lever(p), m[0], m[1], m[2], part, Math.min(255, colour[0] * lit), Math.min(255, colour[1] * lit), Math.min(255, colour[2] * lit), colour[3]) }
 }
 const quad = (a, b, c, d, hint) => { face([a, b, c], hint); face([a, c, d], hint) }
-const small = [.03, .013, 0, 0][step]
+let small = [.03, .013, 0, 0][step], ball0 = [.014, .006, 0, 0][step], speck = 0
 const round = (sides, least = 4) => step === 0 ? Math.min(sides, least) : sides < 6 || step === 2 ? sides : Math.round(sides * (step === 1 ? .75 : 1.4))
 const pen = {
 step,
+lean: () => { if (step < 2) Object.assign(pen, { trimmed: true }), small = [.03, .017][step], ball0 = small / 2, speck = [.0012, .0003][step] },
 card: (at, facing, size, turn, variant, normal, tint) => {
 const side = unit(cross(Math.abs(facing[1]) > .95 ? [1, 0, 0] : [0, 1, 0], facing)), lift = cross(facing, side), c = Math.cos(turn), s = Math.sin(turn)
 const u = side.map((v, k) => (v * c + lift[k] * s) * size / 2), w = side.map((v, k) => (lift[k] * c - v * s) * size / 2)
@@ -57,10 +58,10 @@ for (let c = 0; c < wide; c++) for (const cell of [[[r, c], [r, c + 1], [r + 1, 
 },
 box: (x, y, z, w, h, d, top = 1) => {
 if (Math.max(w, h, d) * frame[4] < small) return
-const c = (i, j, k) => [x + i * w / 2 * (j ? top : 1), y + j * h, z + k * d / 2 * (j ? top : 1)]
-quad(c(1, 0, -1), c(1, 0, 1), c(1, 1, 1), c(1, 1, -1), [1, 0, 0]); quad(c(-1, 0, -1), c(-1, 0, 1), c(-1, 1, 1), c(-1, 1, -1), [-1, 0, 0])
-quad(c(-1, 0, 1), c(1, 0, 1), c(1, 1, 1), c(-1, 1, 1), [0, 0, 1]); quad(c(-1, 0, -1), c(1, 0, -1), c(1, 1, -1), c(-1, 1, -1), [0, 0, -1])
-quad(c(-1, 1, -1), c(1, 1, -1), c(1, 1, 1), c(-1, 1, 1), [0, 1, 0])
+const c = (i, j, k) => [x + i * w / 2 * (j ? top : 1), y + j * h, z + k * d / 2 * (j ? top : 1)], seen = (a, b) => a * b * frame[4] ** 2 >= speck
+if (seen(h, d)) { quad(c(1, 0, -1), c(1, 0, 1), c(1, 1, 1), c(1, 1, -1), [1, 0, 0]); quad(c(-1, 0, -1), c(-1, 0, 1), c(-1, 1, 1), c(-1, 1, -1), [-1, 0, 0]) }
+if (seen(w, h)) { quad(c(-1, 0, 1), c(1, 0, 1), c(1, 1, 1), c(-1, 1, 1), [0, 0, 1]); quad(c(-1, 0, -1), c(1, 0, -1), c(1, 1, -1), c(-1, 1, -1), [0, 0, -1]) }
+if (seen(w * top, d * top)) quad(c(-1, 1, -1), c(1, 1, -1), c(1, 1, 1), c(-1, 1, 1), [0, 1, 0])
 },
 pane: (x, y, z, w, h, nx, nz) => {
 if (Math.max(w, h) * frame[4] < small) return
@@ -68,13 +69,15 @@ const a = nz * w / 2, b = -nx * w / 2
 quad([x - a, y, z - b], [x + a, y, z + b], [x + a, y + h, z + b], [x - a, y + h, z - b], [nx, 0, nz])
 },
 cone: (x, y, z, low, high, h, sides = 7) => {
-sides = round(sides)
+const wide = Math.max(low, high) * frame[4], tip = pen.trimmed && high * frame[4] < small * 1.5
+if (pen.trimmed && Math.max(wide * 2, h * frame[4]) < small) return
+if (!pen.trimmed || wide < .25) sides = pen.trimmed && step === 1 && wide < .032 ? Math.min(sides, wide < .022 ? 4 : 5) : round(sides)
 const rim = (i, r, up) => { const a = i / sides * Math.PI * 2; return [x + Math.cos(a) * r, y + up, z + Math.sin(a) * r] }
 const slope = (i) => { const a = i / sides * Math.PI * 2; return [Math.cos(a), (low - high) / h, Math.sin(a)] }
 for (let i = 0; i < sides; i++) {
 const mid = slope(i + .5)
 face([rim(i, low, 0), rim(i + 1, low, 0), rim(i + 1, high, h)], mid, [slope(i), slope(i + 1), slope(i + 1)])
-if (high > .001) { face([rim(i, low, 0), rim(i + 1, high, h), rim(i, high, h)], mid, [slope(i), slope(i + 1), slope(i)]); face([rim(i, high, h), rim(i + 1, high, h), [x, y + h, z]], [0, 1, 0]) }
+if (high > .001 && !tip) { face([rim(i, low, 0), rim(i + 1, high, h), rim(i, high, h)], mid, [slope(i), slope(i + 1), slope(i)]); face([rim(i, high, h), rim(i + 1, high, h), [x, y + h, z]], [0, 1, 0]) }
 }
 },
 fringe: (y, wide, high, turn) => {
@@ -106,8 +109,8 @@ face(three, [0, 1, 2].map((k) => three[0][k] + three[1][k] + three[2][k] - 3 * [
 }
 },
 ball: (x, y, z, rx, ry = rx, rz = rx, sides = 6, rings = 4) => {
-if (Math.max(rx, ry, rz) * frame[4] < [.014, .006, 0, 0][step]) return
-if (!step) { sides = 5; rings = 2 } else { if (step !== 2 && sides >= 6) rings = Math.max(2, rings + step - 2); sides = round(sides) }
+if (Math.max(rx, ry, rz) * frame[4] < ball0) return
+if (!step) { sides = 5; rings = 2 } else if (pen.trimmed && Math.max(rx, ry, rz) * frame[4] < .016) { sides = 4; rings = 2 } else { if (step !== 2 && sides >= 6) rings = Math.max(2, rings + step - 2); sides = round(sides) }
 const ragged = colour[3] === 136 ? .42 : 0, n = (i, j) => { const a = i / sides * Math.PI * 2 + (j % 2) * .4, b = j / rings * Math.PI - Math.PI / 2, far = j && j < rings ? 1 + ragged * ((Math.abs(Math.sin((i % sides) * 12.99 + j * 78.23 + x * 371 + y * 193 + z * 517)) * 43758.5) % 1 - .5) : 1; return [Math.cos(a) * Math.cos(b) * far, Math.sin(b) * far, Math.sin(a) * Math.cos(b) * far] }
 const p = (v) => [x + v[0] * rx, y + v[1] * ry, z + v[2] * rz], bend = (v) => [v[0] / rx, v[1] / ry, v[2] / rz]
 for (let j = 0; j < rings; j++) for (let i = 0; i < sides; i++) {
@@ -122,6 +125,7 @@ quad(c(-1, 1), c(1, 1), r(1), r(-1), [0, 1, 1]); quad(c(-1, -1), c(1, -1), r(1),
 face([c(1, 1), c(1, -1), r(1)], [1, 0, 0]); face([c(-1, 1), c(-1, -1), r(-1)], [-1, 0, 0])
 },
 tube: (points, sides = 5, end = false, start = false) => {
+if (pen.trimmed && step === 1 && points.length > 6 && points.every((point) => point[3] < .006)) points = points.filter((_, i) => !(i % 2) || i === points.length - 1)
 sides = round(sides)
 const rings = points.map(([x, y, z, rx, rz = rx], i) => {
 const along = unit(minus(points[Math.min(points.length - 1, i + 1)].slice(0, 3), points[Math.max(0, i - 1)].slice(0, 3)))
@@ -158,5 +162,5 @@ for (let k = 0; k < 3; k++) signed[at + 16 + k] = Math.round(out[from + 4 + k] *
 signed[at + 19] = out[from + 7]
 for (let k = 0; k < 4; k++) plain[at + 20 + k] = out[from + 8 + k]
 }
-return { bytes, count }
+return { bytes, count, lean: pen.trimmed }
 }

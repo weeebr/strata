@@ -1,7 +1,7 @@
 import { barrow, batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, commando, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, mustang, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank, timberCart, marksman } from './figures.js'
 import { hypaspist, ngao, mandekalu, okihtcitaw, roughRider, mountie, highlander, conquistador, wingedHussar, huszar, malonRaider, carolean, digger, khevsureti, toa, domrey, hetairoi, blackArmy } from './figures-nations.js'
 import { shape } from './models-base.js'
-import { timber, plaster, stone, dark, iron, slate, umber, steel, bronze, crag, crown, sculpted, person, bow, cape, pole, courses, windows, house } from './models-shapes.js'
+import { timber, plaster, stone, dark, iron, slate, umber, bronze, crown, sculpted, person, bow, cape, pole, windows, house } from './models-shapes.js'
 
 const cloudlet = (tones) => shape((p) => { for (let i = 0; i < 16; i++) { const a = i * 2.4, r = i ? .018 + (i % 5) * .009 : 0, s = i ? .014 + ((i * 7) % 5) * .0055 : .044; p.paint(tones[i % 3]); p.ball(Math.cos(a) * r, .035 + Math.sin(i * 1.7) * .02, Math.sin(a) * r, s, s * .82, s, 9, 6) } })
 export const modelsTown = {
@@ -49,20 +49,6 @@ p.paint(0x74532f); for (const [x, z] of [[.15, .06], [.155, .02], [.13, .1]]) p.
 banner: shape((p) => { p.paint(0x9c917d, 'stone'); p.cone(0, -.04, 0, .024, .018, .058, 6); pole(p, [0, 0, 0], [0, .285, 0], .0075, 0x4a3626); pole(p, [-.01, .272, 0], [.084, .272, 0], .0048, 0x4a3626); p.paint(bronze); p.tube([[0, .283, 0, .007], [0, .302, 0, .0008]], 5); p.move('flag', .004); const sheet = (colour, kind, z, points) => { p.paint(colour, kind); for (let i = 2; i < points.length; i++) p.vane([...points[0], z], [...points[i - 1], z], [...points[i], z]) }; sheet(0xffffff, 'owner', 0, [[.042, .2], [.008, .166], [.008, .269], [.076, .269], [.076, .166]]); for (const z of [-.0015, .0015]) { sheet(0xf2d37a, 'plain', z, [[.008, .262], [.076, .262], [.076, .251], [.008, .251]]); sheet(0xf6ecd0, 'plain', z, [[.042, .242], [.058, .223], [.042, .204], [.026, .223]]) } }),
 fence: shape((p) => { p.paint(0x8a6a48); for (let i = 0; i < 4; i++) p.box(-.18 + i * .12, -.03, 0, .012, .085, .012); p.box(0, .015, 0, .38, .009, .007); p.box(0, .04, 0, .38, .009, .007) }),
 barn: house(0x8f5443, umber, .17, .1, .13),
-barracks: shape((p) => {
-p.raise(1.6)
-p.paint(0x9c917d, 'stone'); p.box(0, -.15, -.03, .29, .165, .12); p.box(0, -.15, .085, .29, .156, .12)
-p.paint(0xbcae92, 'stone'); p.box(0, .015, -.045, .26, .08, .075); p.paint(0x8f4436, 'roof'); p.gable(0, .095, -.045, .285, .058, .105); courses(p, .095, .287, .058, .105, 0x66291f)
-windows(p, [[-.095, .04, -.0075, 0, 1], [-.045, .04, -.0075, 0, 1], [.045, .04, -.0075, 0, 1], [.095, .04, -.0075, 0, 1]], .018, .028)
-p.paint(0x4a3426); p.box(0, .015, -.008, .034, .056, .004)
-for (const x of [-.14, .14]) { p.paint(0x74532f); for (let i = 0; i < 4; i++) p.box(x, .006, .025 + i * .038, .007, .032, .007); p.box(x, .028, .082, .004, .005, .12) }
-for (const x of [-.095, -.055, .055, .095]) p.box(x, .006, .139, .007, .032, .007)
-for (const x of [-.075, .075]) p.box(x, .028, .139, .05, .005, .004)
-p.paint(0x5d4129); for (const x of [.045, .115]) p.box(x, .006, .05, .006, .055, .006); p.box(.08, .056, .05, .08, .006, .006)
-for (let i = 0; i < 4; i++) { pole(p, [.052 + i * .019, .006, .066], [.052 + i * .019, .1, .046], .0028, 0x8a6a45); p.paint(steel); p.cone(.052 + i * .019, .098, .046, .006, 0, .022, 4) }
-p.paint(0x74532f); p.box(-.085, .006, .07, .006, .05, .006); p.paint(0xd9c48a); p.tube([[-.085, .065, .064, .03], [-.085, .065, .08, .03]], 10, true, true); p.paint(0xa9503a); p.tube([[-.085, .065, .08, .017], [-.085, .065, .083, .017]], 10, true, true)
-p.paint(0x5b4630); p.box(-.128, .006, .125, .006, .19, .006); p.paint(0xffffff, 'owner'); p.box(-.104, .14, .125, .042, .05, .003); for (const x of [-.07, .07]) p.box(x, .045, -.0045, .022, .03, .004)
-}),
 aqueduct: shape((p) => {
 p.raise(1.5)
 for (let i = 0; i < 5; i++) { const x = -.18 + i * .09; p.paint(0x978c76, 'stone'); p.box(x, -.12, 0, .03, .24, .05, .85) }

@@ -101,4 +101,15 @@ m.paint(0xb23a2e, 'cloth').loft([[x, y + .065, z, .125, .135], [x, y + .14, z, .
 m.paint(paper, 'cloth').tube([[x + .08, y + .12, z, .03], [x + .2, y + .3, z - .08, .05], [x + .3, y + .34, z - .2, .006]], { sides: 6 })
 }
 
-export const modelsFaith = { preacher: sculpted(preacher), bannerman: sculpted(bannerman), prophet: sculpted(prophet), listener: sculpted(listener), scientist: sculpted(scientist), writer: sculpted(writer), artist: sculpted(artist), musician: sculpted(musician) }
+const engineer = (m) => {
+const body = man(m, { ...relaxed, hands: [[.24, 1.1, .34], [-.34, 1.5, .26]], elbows: [[1, -.6, -.5], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: 0xa8743c, trim: gilt, hem: .62, sleeves: 1, face: { beard: .5 } })
+m.paint(0x2f6fc0, 'cloth').sheet((u, v) => [-.08 + u * .72, .7 + v * .66, .52 - v * .12], 4, 4)
+m.paint(white, 'cloth')
+for (const [u, v, far, high] of [[.04, .84, .46, 0], [.04, 1.06, .46, 0], [.16, .76, 0, .5], [.44, .76, 0, .5]]) m.tube([[u, v, .55 - (v - .7) * .18, .014], [u + far, v + high, .55 - (v + high - .7) * .18, .014]], { sides: 4 })
+for (const x of [-.66, -.08]) m.paint(gilt, 'metal').tube([[-.36, 2.22, .24, .04], [x, .42, .46, .018]], { sides: 6 })
+m.paint(gilt, 'metal').ball([-.36, 2.22, .24], .09, .09, .07)
+const [x, y, z] = body.head
+m.paint(0xffffff, 'owner').loft([[x, y + .06, z, .2, .21], [x, y + .1, z, .12, .13], [x, y + .17, z, .02, .02]], { sides: 18 })
+}
+
+export const modelsFaith = { engineer: sculpted(engineer), preacher: sculpted(preacher), bannerman: sculpted(bannerman), prophet: sculpted(prophet), listener: sculpted(listener), scientist: sculpted(scientist), writer: sculpted(writer), artist: sculpted(artist), musician: sculpted(musician) }

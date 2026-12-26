@@ -20,6 +20,7 @@ p.paint(0xbcb6b0, 'ownerRoof'); p.box(x, .09 * scale, z, .22 * scale, .03, .16 *
 
 export const modelsDistrictsOwn = {
 harbourWater: shape((p) => {
+p.lean()
 deck(p, 0x9a9080); jetty(p, .06, .2, .08, .46); jetty(p, .34, .14, .08, .34)
 p.paint(0x6e6a60, 'stone'); around(9, .66, (x, z) => p.cone(x, -.08, z, .06, .04, .11, 6), .25, Math.PI * .75)
 p.paint(0x8a6238); for (const [x, z] of [[.04, -.06], [.09, -.05], [.06, -.1], [-.14, .26], [-.3, .08]]) p.box(x, .03, z, .045, .045, .045)
@@ -29,6 +30,7 @@ p.paint(timber); p.box(-.34, .03, -.3, .016, .17, .016); p.box(-.29, .19, -.3, .
 for (const [x, z, turn] of [[-.02, .34, .1], [.25, .33, 1.4]]) p.at(x, 0, z, turn, 1, () => { p.paint(0x7a5230); p.box(0, -.03, 0, .055, .055, .12, 1.25); p.paint(timber); p.box(0, .02, 0, .007, .15, .007); p.paint(0xf1ead6); p.face3([0, .165, 0], [0, .055, .002], [0, .055, .062], [1, 0, 0]) })
 }),
 parkWater: shape((p) => {
+p.lean()
 deck(p, 0xd9cdb0); jetty(p, .2, .02, .5, .07)
 p.paint(0xd9cdb0, 'stone'); p.box(.26, -.08, -.24, .34, .11, .3); p.box(.14, -.08, .2, .36, .11, .24)
 for (const [x, z, w, d] of [[.28, -.24, .24, .18], [.15, .22, .26, .15]]) { p.paint(0xf1ece0, 'stone'); p.box(x, .03, z, w + .03, .01, d + .03); p.paint(0x3fa9d4, 'glow'); p.box(x, .032, z, w, .01, d) }
