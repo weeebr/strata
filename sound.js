@@ -9,7 +9,7 @@ export const createSound = () => {
 let ctx = null, out = null, convolver = null, forged = null, hall = null, music = null, stage = null, land = null, piece = null, worker = null, timer = 0, offline = false
 const parts = { music: 1, moments: 1, land: 1 }
 let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, told = false, quiet = false, warred = false
-let queue = [], musicAt = 0, bigAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
+let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
 const buffers = new Map(), own = new Map(), running = {}, recent = {}
 const next = { bird: 0, cricket: 0, hammer: 0 }
@@ -321,7 +321,7 @@ setTimeout(() => old.close().catch(() => {}), 200)
 ctx = out = hall = convolver = mix = music = stage = land = piece = ending = null
 queue = []
 live = []
-musicAt = bigAt = duckedUntil = 0
+musicAt = bigAt = noticeAt = duckedUntil = 0
 Object.assign(marks, { fights: [], foughtAt: -9, movedAt: -9, blowAt: -9, landAt: -9 })
 sounding = []
 for (const k in running) delete running[k]
@@ -434,13 +434,13 @@ event[3] = Math.min(event[3], 2 * beat)
 }
 const length = brief && !closing ? 2 * beat + .6 : entry.length
 const past = recent[name] = (recent[name] ?? []).filter((s) => s > now - 2)
-const big = length > 2
+const big = length > 2, notice = !big && !/^(march|hit|work|fortify|sleep|disband|upgrade|coins|chosen)\b/.test(name)
 const after = ['unit lost', 'victory near', 'hurt'].includes(name) ? marks.blowAt + .35 : ['camp', 'village', 'city lost', 'city taken', 'capital lost'].includes(name) ? marks.landAt : 0
 let t = Math.max(now, after, past.length ? past.at(-1) + (big ? length * .8 : Math.max(.15, length * .6)) : now)
-if (big && !closing) t = Math.max(t, bigAt)
-if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : 3.5 : .7) || past.length > 4 || ending && big)) return
+if (!closing && (big || notice)) t = Math.max(t, big ? bigAt : noticeAt)
+if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : 3.5 : notice ? 3.5 : .7) || past.length > 4 || ending && big)) return
 past.push(t)
-if (big) bigAt = t + Math.min(length * .75, 5)
+noticeAt = big ? bigAt = t + Math.min(length * .75, 5) : notice ? t + Math.min(length * .7, 1.1) : noticeAt
 if (big) duckedUntil = t + lead + length
 if (closing) {
 if (ending) fade(ending, 0, now, .3)

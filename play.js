@@ -19,9 +19,17 @@ if (force === true && !game.state.ending) return say([verbs.end, 0, 0])
 if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('moment').querySelector('.picks button')?.focus()
 if (game.moment) endMoment()
 const step = pairWait() ?? nextStep()
-if (keyed && (step.label === 'Sleep until moved' || step.label === 'Unit needs orders' && step.sel.id === selectedUnit()?.id)) {
+if (keyed && step.label === 'Sleep until moved') {
 choose(step.sel, step.hex)
-return refuse(`Space skips this unit${step.label === 'Sleep until moved' ? ', Z puts it to sleep' : ['civil', 'air'].includes(game.rules.units[step.sel.type].class) ? '' : ', F fortifies it'}.`)
+return refuse('Space skips this unit, Z puts it to sleep.')
+}
+if (step.label === 'Unit needs orders' && step.sel.id === selectedUnit()?.id) {
+step.run()
+const guard = ['civil', 'air'].includes(game.rules.units[step.sel.type].class) ? '' : ', F fortifies'
+game.error = fine.matches ? `Right-click a tile to move, or give an order: Space skips${guard}.` : 'Tap a tile to move, or give an order: Skip turn or Sleep.'
+drawNews()
+for (const button of $('side').querySelectorAll('.orders button')) button.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 450, iterations: 2 })
+return
 }
 if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce]:not(:disabled)')?.focus()
 const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id

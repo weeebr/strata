@@ -32,7 +32,7 @@ const found = [...greatMoments(state, before), ...emergencyMoments(state, before
 if (last) {
 const rival = state.nations.map((n, i) => i).filter((i) => i && state.nations[i].score >= 0 && state.nations[i].alive).sort((a, b) => state.nations[b].score - state.nations[a].score)[0]
 const lead = rival && mine.score - state.nations[rival].score
-found.push({ id: 10, owner: 0, symbol: 'culture', headline: 'Ten turns remain', sentence: rival ? `${lead >= 0 ? 'You lead' : `${nationName(rival)} ${agree(nationName(rival), 'leads', 'lead')} you`} by ${Math.abs(lead)} points.` : '', numbers: '', time: 8000, open: openNations, cue: 'victory near' })
+found.push({ id: 10, scene: 'bg-era-5', owner: 0, symbol: 'culture', headline: 'Ten turns remain', sentence: rival ? `${lead >= 0 ? 'You lead' : `${nationName(rival)} ${agree(nationName(rival), 'leads', 'lead')} you`} by ${Math.abs(lead)} points.` : '', numbers: '', time: 8000, open: openNations, cue: 'victory near' })
 }
 if (dawn) {
 const age = state.nations[0].age, deeds = before.nations[0].deeds, short = game.rules.tuning.ageGolden - deeds
@@ -228,11 +228,11 @@ const kept = town && state.cities.find((c) => c.hex === town.hex)?.stock
 if (victory) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
 : { id: 12, scene: 'm-space', owner: Math.max(0, owner), symbol: 'science', headline: `${who} ${agree(who, 'stands', 'stand')} on the Moon`, sentence: 'The whole world looked up, to them.', numbers: `+${points} points for ${owner > 0 ? who : 'them'} \u00b7 ${left}`, time: 6000 })
 else if (owner === 0) found.push({ id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(100 + value)].filter(Boolean).join(' \u00b7 '), time: 8000 })
-else if (town && game.rules.buildings[value].wonder) found.push({ id: 6, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: `${town.name} keeps ${kept} of the production for other work.`, time: 6000 })
+else if (town && game.rules.buildings[value].wonder) found.push({ id: 6, scene: painting ?? art, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: `${town.name} keeps ${kept} of the production for other work.`, time: 6000 })
 }
 const lost = state.news.find(([k]) => k === 5)
 const veteran = lost && before.units.find((u) => u.owner === 0 && u.type === lost[2] && u.level && !state.units.some((o) => o.id === u.id))
-if (veteran) found.push({ id: 7, owner: 0, symbol: game.rules.units[veteran.type].class, hex: lost[1], headline: `Your ${unitName(veteran)} has fallen`, sentence: '', numbers: '', time: 4000 })
+if (veteran) found.push({ id: 7, scene: standIns[`unit-${game.rules.units[veteran.type].name.toLowerCase().replaceAll(' ', '-')}`] ?? `unit-${game.rules.units[veteran.type].name.toLowerCase().replaceAll(' ', '-')}`, owner: 0, symbol: game.rules.units[veteran.type].class, hex: lost[1], headline: `Your ${unitName(veteran)} has fallen`, sentence: '', numbers: '', time: 4000 })
 return found
 }
 

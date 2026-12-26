@@ -30,7 +30,7 @@ export let sound = { acts: () => ({ stop: () => {}, hit: () => {} }), play: () =
 export const bindSound = (next) => { sound = next }
 export let touched = false
 export const markTouched = () => { touched = true }
-export const cues = { 1: 'build', 3: 'discovery', 4: 'hit', 5: 'unit lost', 9: 'village', 10: 'camp', 11: 'plunder', 14: 'hit', 19: 'coins', 20: 'discovery', 21: 'civic', 22: 'boost', 23: 'peace bought', 24: 'peace bought', 25: 'pillage', 26: 'route ended', 27: 'friendship', 28: 'route cut', 29: 'marvel', 31: 'boost' }
+export const cues = { 1: 'build', 3: 'discovery', 4: 'hit', 5: 'unit lost', 9: 'village', 10: 'camp', 11: 'plunder', 14: 'hit', 20: 'civic', 21: 'boost', 30: 'boost' }
 export const floats = new Set()
 export const levelNames = ['Easy', 'Hard']
 
