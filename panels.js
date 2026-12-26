@@ -164,7 +164,7 @@ const mark = fill('mark-' + state, { place: 'vertical-align:-2px' })
 const aimText = game.drop?.verb === 'paradrop' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to jump there.` : game.drop?.verb === 'patrol' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to guard it. It meets enemy aircraft on that tile and next to it.` : `${fine.matches ? 'Click' : 'Tap'} an outlined tile to drop it there. The red tiles are the blast.`
 const note = narrow.matches && !text && !aiming ? '' : fill('unit-state', { state, word: unitWord(u), text: aiming ? aimText : text, mark })
 const line = narrow.matches ? factLine([[`${mark} ${facts[0][0]}`, facts[0][1]], ...facts.slice(1)]) + meter(u.health, 100) : table
-return fill('unit-panel', { head, table: line, note, found: blocked && fill('small', { text: u.goal >= 0 || !barsCity(u.hex) || advice(u).length ? blocked : `${blocked} No good place known. Send a scout to find one.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : ''), orders: orders.join('') })
+return fill('unit-panel', { head, table: line, note, found: blocked && fill('small', { text: u.goal >= 0 || !barsCity(u.hex) || advice(u).length ? blocked : `${blocked} No good place within 5 tiles. Look farther, or send a scout.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : ''), orders: orders.join('') })
 }
 
 export const buildSites = () => {
@@ -288,7 +288,7 @@ const pulse = fill('growth', { people: c.people, housing: c.housing, growth: gro
 const settler = game.rules.units.findIndex((u) => u.name === 'Settler')
 const shop = new Map(c.shop?.map(([i, ...deal]) => [i, deal]))
 const row = (i, note, off) => {
-const button = fill(off ? 'produce-off' : 'produce', { item: i, chosen: String(i === c.item), advised: String(i === game.state.advice?.works[c.id]?.[0]), name: itemName(i), note, effect: effect(i) })
+const button = fill(off ? 'produce-off' : 'produce', { item: i, chosen: String(i === c.item), queued: c.queue.indexOf(i) + 1 || '', advised: String(i === game.state.advice?.works[c.id]?.[0]), name: itemName(i), note, effect: effect(i) })
 const [price, refusal] = shop.get(i) ?? []
 return price === undefined ? button : fill(refusal ? 'option-off' : 'option', { row: button, item: i, price, why: refusal || 'Buy now', coin: icon(yieldNames[2]) })
 }

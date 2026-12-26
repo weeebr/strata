@@ -1,6 +1,6 @@
 export const templatesScreens = {
 'pedia-kind': `<button data-act="pediakind" data-b="{name}" aria-pressed="{pressed}">{name}</button>`,
-'pedia-row': `<button class="k-row" data-act="pediaentry" data-b="{id}" aria-pressed="{pressed}"><i style="--pic:{art}"></i><span><b>{name}</b><small>{note}</small></span></button>`,
+'pedia-row': `<button class="k-row" data-act="pediaentry" data-b="{id}" data-state="{state}" aria-pressed="{pressed}"><i style="--pic:{art}"></i><span><b>{name}</b><small>{note}</small></span></button>`,
 'pedia-entry': `<button class="pedia-back" data-act="pediaentry">Back to the list</button>{back}<i class="pedia-art" style="--pic:{art}"></i><h2>{name}</h2><small>{note}</small>{saying}<p>{text}</p><dl>{facts}</dl>{history}{links}`,
 'pedia-history': `<section><h3>History</h3><p>{text}</p></section>`,
 'pedia-follow-back': `<button data-act="pediaback">Back</button>`,
@@ -67,6 +67,7 @@ export const templatesScreens = {
 'td': `<td>{text}</td>`,
 'tr': `<tr><td>{first}</td>{cells}</tr>`,
 'total': `<b>{score}</b>`,
+'end-face': `<i class="face" {nation}><i style="background-image:url(portrait-{type}.webp)"></i></i>`,
 'points': `<small>{count}</small>{points}`,
 'deed': `<div class="deed"><b>{name}</b><small>{text}</small><small>{state}</small></div>`,
 'way-detail': `<p>{take}</p>{middle}{stop}`,

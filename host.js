@@ -18,7 +18,7 @@ export const createHost = ({ store, hall, open, program, rules, digest }) => {
 const boot = String(Date.now()), missed = []
 const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
 let current = null, unheard = []
-const snapshots = createSnapshots(store, async (setup) => (await launch(setup)).engine)
+const snapshots = createSnapshots(store, async (setup) => (await launch(setup, true)).engine)
 const written = async (way, ...row) => {
 try {
 return await store[way](...row)
@@ -43,9 +43,9 @@ await store.del('runs', run.id)
 snapshots.drop(run.id)
 }
 
-const launch = async (setup) => {
+const launch = async (setup, bare) => {
 const engine = await open()
-const opening = JSON.parse(await engine.start(setup, rules))
+const opening = JSON.parse(await engine.start(setup, rules, bare))
 if (!opening.hash) throw new Unstartable(opening.error)
 return { engine, opening }
 }

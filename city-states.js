@@ -22,7 +22,7 @@ const others = minor.sent.map(([n, sent]) => `, ${nationName(n)} ${sent}`).join(
 const led = minor.led < 0 ? 'No nation leads it yet: that takes 3 envoys and more than anyone else.' : minor.led === 0 ? 'It follows you.' : `It follows ${article(minor.led)}${nationName(minor.led)}.`
 return fill('minor-panel', {
 head: fill('head', { title: minor.name }), picture: `cs-${minor.type.toLowerCase()}.webp`, type: minor.type, rows: rows.join(''), envoys: `Envoys: you ${minor.mine}${others}`, led,
-button: minor.war ? fill(minor.peace ? 'minor-wait' : 'minor-peace', { seat: minor.seat, text: minor.peace || 'Make peace' }) : fill(envoys && minor.mine ? 'minor-send' : 'minor-wait', { i: minor.i, text: envoys ? `Send envoy (${envoys} to give)` : 'No envoy to send yet' }),
+button: minor.war ? fill(minor.peace ? 'minor-wait' : 'minor-peace', { seat: minor.seat, text: minor.peace || 'Make peace' }) : fill(envoys ? 'minor-send' : 'minor-wait', { i: minor.i, text: envoys ? `Send envoy (${envoys} to give)` : 'No envoy to send yet' }),
 levy: minor.led !== 0 || minor.war || game.state.ending ? '' : minor.lent ? `<p><small>Its soldiers serve you for ${inTurns(minor.lent)}.</small></p>` : fill(minor.levy ? 'minor-wait' : 'minor-levy', { i: minor.i, text: minor.levy || `Levy ${minor.soldiers === 1 ? '1 unit' : `${minor.soldiers} units`} for 30 turns: ${minor.price} gold` }),
 war: minor.war || game.state.ending ? '' : fill(minor.declare ? 'minor-peacetime' : 'minor-war', { seat: minor.seat, text: minor.declare }),
 })

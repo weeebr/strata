@@ -48,6 +48,7 @@ grid-area: 1 / 1 / auto / -1;
 }
 #new #new-form > div:not(.actions, #pick-nation) {
 grid-area: 2 / 1;
+padding-top: 12px;
 }
 #new #new-ways {
 display: block;
@@ -81,11 +82,11 @@ scrollbar-width: thin;
 #new #new-form > fieldset:nth-of-type(1) {
 grid-area: 2 / 3 / 4 / 4;
 align-self: start;
-margin: 0;
+margin: 12px 0 0;
 }
 #new #new-form > fieldset:nth-of-type(2) {
 grid-area: 4 / 3;
-margin: 0;
+margin: 8px 0 0;
 }
 #new #new-form > #kept-here,
 #new #new-form > #new-error {

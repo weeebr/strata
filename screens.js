@@ -133,7 +133,7 @@ const landing = site ? Math.max(1, turnsFor(site.cost - site.stock, site.rate ??
 const space = r.techs.findIndex((t) => t.victory), total = r.techs.length - 1
 const flying = met.filter((i) => s.nations[i].study >= 0).sort((a, b) => s.nations[a].study - s.nations[b].study)[0]
 const tooLate = s.nations[0].study > s.turns - s.turn
-const studied = (i) => s.beyond ? ['Decided', -1] : !i && tooLate ? [`Too late: turn ${s.turns} ends the game`, 1] : s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
+const studied = (i) => s.beyond ? ['Decided', -1] : (i ? s.nations[i].techs : s.techs.length) > total ? [`Learned ${r.techs[space].name}`, 1] : !i && tooLate ? [`Too late: turn ${s.turns} ends the game`, 1] : s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
 const lead = (value) => met.toSorted((a, b) => value(b) - value(a) || s.nations[b].score - s.nations[a].score)[0]
 const sage = flying ?? lead((i) => s.nations[i].techs)
 const landed = s.cities.find((c) => c.built.includes(r.buildings.indexOf(wonder)))
@@ -161,7 +161,7 @@ return capitals.filter((c) => c.owner === i).length + (nation.alive && !capitals
 export const wayDetail = (w) => {
 const s = game.state
 const known = s.nations.map((n, i) => i).filter((i) => s.nations[i].score >= 0)
-const who = (i) => `${dotOf(i)}${i || game.sim ? nationName(i) : 'You'}`
+const who = (i) => `${s.nations[i].type < 0 ? dotOf(i) : fill('end-face', { nation: nationStyle(i), type: s.nations[i].type })}${i || game.sim ? nationName(i) : 'You'}`
 const sheet = (heads, cells) => fill('sheet', { heads: heads.map((text) => fill('th', { text })).join(''), rows: known.map((i) => fill('tr', { first: who(i), cells: cells(i).map((text) => fill('td', { text })).join('') })).join('') })
 const middle = {
 science: () => sheet(['Technologies', 'To the end'], (i) => [`${i ? s.nations[i].techs : s.techs.length} of ${game.rules.techs.length - 1}`, s.nations[i].study >= 0 ? inTurns(s.nations[i].study) : '\u2013']),
@@ -189,7 +189,9 @@ $('new-form').elements.rivals.value = localStorage.rivals ?? '2'
 $('new-form').elements.speed.value = localStorage.speed ?? '2'
 $('kept-here').hidden = window.browserOnly !== true
 $('new-error').hidden = true
+$('new').classList.add('filling')
 $('new').showModal()
+requestAnimationFrame(() => setTimeout(() => $('new').classList.remove('filling')))
 sound.play('theme')
 }
 
@@ -286,7 +288,7 @@ const rows = [
 ...parts[0].map(([name], row) => [name, (i) => parts[i][row][1] || parts[i][row][2] ? fill('points', { count: parts[i][row][1], points: parts[i][row][2] }) : '–']),
 ['Total', (i) => fill('total', { score: s.nations[i].score })],
 ]
-const who = (i) => `${dotOf(i)}${i || game.sim ? nationName(i) : 'You'}${s.nations[i].alive ? '' : ', wiped out'}`
+const who = (i) => `${s.nations[i].type < 0 ? dotOf(i) : fill('end-face', { nation: nationStyle(i), type: s.nations[i].type })}${i || game.sim ? nationName(i) : 'You'}${s.nations[i].alive ? '' : ', wiped out'}`
 const head = (text) => fill('th', { text }), cell = (text) => fill('td', { text })
 return narrow.matches
 ? fill('turned-sheet', { heads: order.map((i) => head(who(i))).join(''), rows: rows.map(([name, of]) => fill('tr', { first: name, cells: order.map((i) => cell(of(i))).join('') })).join('') })
@@ -366,12 +368,13 @@ paint($('saves-body'), fill('saves-error', { text: error.message }))
 }
 }
 
-export const confirmThen = (text, yes, run, nation, more = '') => {
+export const confirmThen = (text, yes, run, nation, more = '', no = 'Cancel') => {
 $('confirm').dataset.nation = nation ?? ''
 $('confirm-text').textContent = text
 paint($('confirm-more'), more)
 if (more) $('confirm-more').querySelector('input')?.click()
 $('confirm-yes').textContent = yes
+$('confirm').querySelector('[value=no]').textContent = no
 $('confirm').returnValue = ''
 $('confirm').onclose = () => $('confirm').returnValue === 'yes' && run()
 $('confirm').returnValue = ''

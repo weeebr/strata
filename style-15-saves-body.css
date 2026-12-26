@@ -278,7 +278,7 @@ background: #241a12f2;
 #nations-body .roads > button.way::before {
 content: "";
 flex: none;
-height: min(170px, 24dvh);
+height: clamp(48px, 40dvh - 230px, 170px);
 margin: 0 calc(-1 * var(--s4));
 background:
 var(--road) center / cover, var(--road-t, none) center / cover,

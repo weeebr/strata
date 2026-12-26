@@ -137,7 +137,7 @@ $('side').classList.toggle('city', city?.owner === 0 && !managing)
 $('side').classList.toggle('full', game.full && !managing)
 const key = game.sel ? game.sel.kind + (game.sel.id ?? game.sel.hex) : ''
 const fresh = $('side').key !== key
-$('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift', trade: 'caravan' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
+$('side').dataset.scene = game.sel?.kind === 'pick' ? { village: 'village', camp: 'camp', town: 'siege', nation: 'gift' }[game.state.picks[game.sel.id]?.kind] ?? '' : city?.owner === 0 && city.health < game.rules.tuning.cityHealth * .85 ? 'siege' : ''
 $('side').dataset.old = !game.state.techs.some((t) => game.rules.techs[t].era > 0)
 paint($('side'), html)
 document.body.classList.toggle('side-city', $('side').classList.contains('city'))

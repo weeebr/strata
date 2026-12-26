@@ -314,7 +314,7 @@ b: { t: "techs", c: "civics", F7: "government" }[key],
 open?.hidePopover();
 return screen();
 }
-if (open) return;
+if (open || (e.target.closest("input, select") && key !== "Escape")) return;
 if (key === "m" || key === "r") {
 const who = aimable();
 if (!who) return refuse("Select a unit first. N takes the next one.");
@@ -358,8 +358,11 @@ const skip = key === " " && $("side").querySelector("[data-verb=skip]");
 if (!e.repeat) skip ? skip.click() : press(e.shiftKey && key === "Enter", key === "Enter");
 return;
 }
-if (e.target.closest("input, select")) return;
 switch (key) {
+case "Tab":
+if (e.shiftKey || e.target.matches(":focus-visible:not(canvas, body)")) return;
+nextIdle();
+break;
 case "ArrowLeft":
 case "a":
 game.world.pan(60, 0);

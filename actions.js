@@ -116,6 +116,10 @@ await say([verbs.table, +b, 0])
 if (!game.state.table) return
 if (game.state.nations[+b].war) await say([verbs.term, 500, 1])
 $('nations').close()
+if (innerWidth > 700 && !$('leader').open) {
+openLeader(+b)
+$('deal').addEventListener('close', () => $('leader').close(), { once: true })
+}
 $('deal').showModal()
 drawDeal()
 },

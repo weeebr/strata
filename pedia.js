@@ -1,8 +1,9 @@
 import { rulePages } from './pedia-rules.js'
 import { sayings } from './sayings.js'
 import standIns from './pictures.js'
-import { $, eras, fill, game, narrow, paint, yieldNames } from './page.js'
+import { $, eras, fill, game, narrow, nationName, paint, yieldNames } from './page.js'
 import { perks, role } from './tips.js'
+import { culture } from './tree.js'
 
 const kinds = ['Units', 'Buildings', 'Wonders', 'Technologies', 'Civics', 'Governments', 'Cards', 'Nations', 'Resources', 'Land', 'City-states', 'Great deeds', 'Ages', 'Worlds', 'Rules']
 
@@ -22,16 +23,18 @@ trail.length = 0
 $('pedia-find').value = ''
 delete $('pedia').dataset.entry
 $('pedia').dataset.fresh = ''
-requestAnimationFrame(() => setTimeout(() => delete $('pedia').dataset.fresh))
 if (at) Object.assign($('pedia').dataset, { kind: at.split(':')[0], entry: at })
-drawPedia()
 $('pedia').showModal()
+if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur()
+requestAnimationFrame(() => setTimeout(() => {
+drawPedia()
+if (matchMedia('(pointer: coarse)').matches) $('pedia-kinds').firstElementChild.focus({ focusVisible: false })
+requestAnimationFrame(() => setTimeout(() => delete $('pedia').dataset.fresh))
 if (!history.Units) import('./history.js').then((module) => {
 history = module.default
 drawPedia()
 })
-if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur()
-if (matchMedia('(pointer: coarse)').matches) $('pedia-kinds').firstElementChild.focus({ focusVisible: false })
+}))
 }
 
 export const followPedia = (id) => {
@@ -64,7 +67,7 @@ const dialog = $('pedia'), kind = dialog.dataset.kind ?? kinds[0]
 const listed = all.filter((e) => want ? e.name.toLowerCase().includes(want) : e.kind === kind)
 const shown = all.find((e) => e.id === dialog.dataset.entry) ?? (narrow.matches ? undefined : listed[0])
 paint($('pedia-kinds'), kinds.map((name) => fill('pedia-kind', { name, pressed: String(!want && name === kind) })).join(''))
-paint($('pedia-list'), listed.map((e) => fill('pedia-row', { id: e.id, name: e.name, note: e.note, art: e.art, pressed: String(e === shown) })).join('') || fill('small', { text: 'Nothing by that name.' }))
+paint($('pedia-list'), listed.map((e) => fill('pedia-row', { id: e.id, name: e.name, note: e.note, art: e.art, state: e.state ?? '', pressed: String(e === shown) })).join('') || fill('small', { text: 'Nothing by that name.' }))
 const facts = shown?.facts.filter(([, value]) => value || value === 0).map(([label, value]) => fill('pedia-fact', { label, value })).join('')
 const links = shown?.links.map(([label, names]) => {
 const found = [...new Set(names)].flatMap((name) => byName.has(name) ? [fill('pedia-link', { id: byName.get(name).id, name })] : [])
@@ -82,6 +85,17 @@ const slug = (prefix, name) => art(`${prefix}-${name.toLowerCase().replace(/ /g,
 const gain = (values) => values?.flatMap((n, y) => n ? [`${n > 0 ? '+' : ''}${n} ${yieldNames[y].toLowerCase()}`] : []).join(', ')
 const named = (list, test) => list.filter(test).map((x) => x.name)
 const eraOf = (name) => (r.eras ?? eras)[name]
+const s = game.state, civic = s && culture()
+const raised = new Map(s?.raised)
+const wonderState = (b, i) => {
+if (!s) return {}
+const holder = raised.get(i)
+if (holder === 0) return { state: 'mine', note: 'Stands in your land' }
+if (holder !== undefined) return { state: 'taken', note: holder < 0 ? 'Built by a nation you have not met' : `Built by ${nationName(holder)}` }
+if (s.cities.some((c) => c.owner === 0 && c.options?.some(([item]) => item === 100 + i))) return { state: 'open', note: 'You can build this now' }
+const unlocked = (!b.tech || s.techs.includes(r.techs.findIndex((t) => t.name === b.tech))) && (!b.civic || civic.known.includes(r.civics.findIndex((c) => c.name === b.civic)))
+return unlocked ? {} : { state: 'later', note: `Needs ${b.tech || b.civic}` }
+}
 const word = (text) => text ? text[0].toUpperCase() + text.slice(1) : ''
 const entry = (kind, x, i, rest) => ({ id: `${kind}:${i}`, kind, name: x.name, text: x.text ?? '', note: '', art: '', facts: [], links: [], ...rest })
 const age = (u) => (r.techs.find((t) => t.name === u.tech) ?? r.civics.find((c) => c.name === u.civic))?.era ?? 0
@@ -92,18 +106,20 @@ facts: [['Cost', `${u.cost} production`], ['Strength', u.strength], ['Ranged str
 links: [['How it works', u.name === 'Military Engineer' ? ['Roads and railroads'] : u.class === 'air' ? ['Aircraft'] : u.class === 'civil' ? u.name === 'Builder' ? ['Builders', 'Escort formation'] : ['Escort formation'] : u.name === 'Battering Ram' || u.name === 'Siege Tower' ? ['Walls and sieges'] : ['Battle', 'Healing and levels', 'Zone of control', ...u.resource ? ['Strategic resources'] : []]], ['Needs', [u.tech, u.civic, u.resource]], ['Replaces', [u.replaces]], ['Upgrades to', [u.upgrade]], ['Upgraded from', named(r.units, (x) => x.upgrade === u.name)]],
 })),
 ...r.buildings.map((b, i) => entry(b.wonder ? 'Wonders' : 'Buildings', b, i, {
-art: slug('b', b.name), note: b.convert ? 'City project' : b.wonder ? 'Wonder, one in the world' : 'Building',
+art: slug('b', b.name), note: b.convert ? 'City project' : b.wonder ? 'Wonder, one in the world' : 'Building', ...b.wonder && wonderState(b, i),
 text: [b.text, perks(b, r.tuning), b.repairs && 'The city\'s production mends its walls until they are whole.', b.calms && `War weariness falls by ${b.calms} more each turn.`, b.convert && !b.repairs && 'It never finishes: the city works on it until you choose something else.'].filter(Boolean).map((t) => word(/[.!?]$/.test(t) ? t : `${t}.`)).join(' '),
 facts: [['Cost', !b.convert && `${b.cost} production`], ['Per citizen', gain([0, 0, 0, b.peopleScience, b.peopleCulture])], ['Growth', b.noRoom && 'Goes on without room'], ['Card slot', b.slot && `+${b.slot} military`], ['Soldiers', b.promote && 'All you have rise one level'], ['Citizens', b.people && `+${b.people} in every city`], ['Room everywhere', b.allHousing && `+${b.allHousing} in every city`], ['Free civics', b.freeCivics], ['Inspirations', b.boostCivics && `for ${b.boostCivics} ${b.boostCivics > 1 ? 'civics' : 'civic'}`], ['Worked tiles', b.tiles && `${gain(b.tileYield)} from each ${b.tiles.replace('|', ' or ').toLowerCase()} tile ${b.empire ? 'in every city' : 'of this city'}`], ['All your cities', gain(b.empirePercent) && `${gain(b.empirePercent)} percent`], ['Far cities', b.far && `${gain(b.farPercent)} percent more than ${b.far} tiles from here`], ['Routes from here', b.routeBonus && `+${b.routeBonus} gold for each bonus resource here, per route`], ['Routes to others', b.routeLuxury && `+${b.routeLuxury} gold for each luxury at the far end`], ['Routes arriving', b.routeIn && `+${b.routeIn} science each`], ['Trade routes', b.routes && `+${b.routes}`], ['Envoys', b.envoys && `+${b.envoys}`], ['Builds only with', b.site && ({ river: 'a river or lake beside it', coast: 'water beside it', desert: 'flat desert in its land', 'desert hills': 'desert hills in its land', hills: 'hills in its land', mountain: 'a mountain in its land', snow: 'snow in its land', rainforest: 'rainforest in its land', floodplains: 'floodplains in its land', wetland: 'floodplains or marsh in its land' }[b.site] ?? `${b.site.toLowerCase()} in its land`)], ['Upkeep', b.upkeep && `${b.upkeep} gold`], ['Only for', b.nation]],
 links: [['How it works', b.wonder ? ['Wonders'] : b.device || b.once && !b.influence ? ['Atomic and nuclear weapons'] : []], ['Needs', [b.tech, b.civic, b.after]], ['Then', named(r.buildings, (x) => x.after === b.name)]],
 })),
 ...r.techs.map((t, i) => entry('Technologies', t, i, {
 art: slug('t', t.name), note: `${eraOf(t.era)} technology`,
+state: s && (s.techs.includes(i) && !s.studies.some(([x]) => x === i) ? 'known' : i === s.research ? 'studied' : s.studies.some(([x]) => x === i) ? 'open' : 'later'),
 facts: [['Cost', `${t.cost} science`], ['Eureka', t.eureka?.deed], ['Turns at least', t.turns], ['Builders may', [named(r.clearing.map((c) => ({ ...c, name: c.feature.toLowerCase() })), (c) => c.tech === t.name).map((name) => `clear ${name}`), named(r.harvests.map((h) => ({ ...h, name: h.resource.toLowerCase() })), (h) => h.tech === t.name).map((name) => `harvest ${name}`)].flat().join(', ')], ['Also', [t.name === 'Sailing' && 'land units can cross coasts and lakes', t.name === 'Astronomy' && 'land units can cross the open sea', ...r.improvements.flatMap((x) => (x.upgrades ?? []).filter((u) => u.tech === t.name).map((u) => `${x.name}: ${gain(u.yield)} more`))].filter(Boolean).join('; ')], ['Wins the game', t.victory && 'Yes']],
 links: [['Needs', t.needs], ['Leads to', named(r.techs, (x) => x.needs.includes(t.name))], ['Unlocks', [r.units, r.buildings, r.improvements].flatMap((list) => named(list, (x) => x.tech === t.name))], ['Shows on the map', named(r.resources, (x) => x.revealedBy === t.name)]],
 })),
 ...r.civics.map((c, i) => entry('Civics', c, i, {
 art: slug('c', c.name), note: `${eraOf(c.era)} civic`,
+state: civic && (civic.known.includes(i) ? 'known' : i === civic.current ? 'studied' : civic.open.some(([x]) => x === i) ? 'open' : 'later'),
 facts: [['Cost', `${c.cost} culture`], ['Inspiration', c.deed?.replace(/^./, (x) => x.toUpperCase())], ['Builders may', c.name === r.plant.civic && `plant ${r.plant.feature.toLowerCase()}`], ['Envoys', c.envoys && `+${c.envoys}`], ['Trade routes', c.routes && `+${c.routes}`]],
 links: [['Needs', c.needs], ['Leads to', named(r.civics, (x) => x.needs.includes(c.name))], ['Unlocks', [r.governments, r.cards, r.buildings, r.improvements, r.units].flatMap((list) => named(list, (x) => x.civic === c.name))]],
 })),

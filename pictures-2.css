@@ -197,14 +197,14 @@ button.row[data-act=produce][data-name="Huey Teocalli"]::before { background: ur
 .now[data-b="203"]::before { background: url(b-huey-teocalli.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Angkor Wat"]::before { background: url(b-angkor-wat.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="204"]::before { background: url(b-angkor-wat.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Campus Research Grants"]::before { background: url(b-factory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="205"]::before { background: url(b-factory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Theater Square Performances"]::before { background: url(t-electricity.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="206"]::before { background: url(t-electricity.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Commercial Hub Investment"]::before { background: url(b-factory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="207"]::before { background: url(b-factory.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Harbor Shipping"]::before { background: url(t-rocketry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="208"]::before { background: url(t-rocketry.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Campus Research Grants"]::before { background: url(b-campus-research-grants.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="205"]::before { background: url(b-campus-research-grants.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Theater Square Performances"]::before { background: url(b-theater-square-performances.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="206"]::before { background: url(b-theater-square-performances.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Commercial Hub Investment"]::before { background: url(b-commercial-hub-investment.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="207"]::before { background: url(b-commercial-hub-investment.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Harbor Shipping"]::before { background: url(b-harbor-shipping.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="208"]::before { background: url(b-harbor-shipping.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Great Zimbabwe"]::before { background: url(b-great-zimbabwe.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="209"]::before { background: url(b-great-zimbabwe.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Ruhr Valley"]::before { background: url(b-ruhr-valley.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
@@ -239,22 +239,22 @@ button.row[data-act=produce][data-name="Amundsen-Scott Research Station"]::befor
 .now[data-b="224"]::before { background: url(b-amundsen-scott-research-station.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Tlachtli"]::before { background: url(b-tlachtli.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="225"]::before { background: url(b-tlachtli.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Ancestral Hall"]::before { background: url(card-colonisation.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="226"]::before { background: url(card-colonisation.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Warlord's Throne"]::before { background: url(card-god-king.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="227"]::before { background: url(card-god-king.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="War Department"]::before { background: url(gov-oligarchy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="228"]::before { background: url(gov-oligarchy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Royal Society"]::before { background: url(card-natural-philosophy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="229"]::before { background: url(card-natural-philosophy.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Repair Outer Defenses"]::before { background: url(b-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="230"]::before { background: url(b-walls.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Bread and Circuses"]::before { background: url(b-colosseum.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="231"]::before { background: url(b-colosseum.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Encampment Training"]::before { background: url(b-barracks.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="232"]::before { background: url(b-barracks.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Industrial Zone Logistics"]::before { background: url(b-workshop.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="233"]::before { background: url(b-workshop.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Ancestral Hall"]::before { background: url(b-ancestral-hall.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="226"]::before { background: url(b-ancestral-hall.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Warlord's Throne"]::before { background: url(b-warlords-throne.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="227"]::before { background: url(b-warlords-throne.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="War Department"]::before { background: url(b-war-department.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="228"]::before { background: url(b-war-department.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Royal Society"]::before { background: url(b-royal-society.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="229"]::before { background: url(b-royal-society.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Repair Outer Defenses"]::before { background: url(b-repair-outer-defenses.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="230"]::before { background: url(b-repair-outer-defenses.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Bread and Circuses"]::before { background: url(b-bread-and-circuses.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="231"]::before { background: url(b-bread-and-circuses.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Encampment Training"]::before { background: url(b-encampment-training.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="232"]::before { background: url(b-encampment-training.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Industrial Zone Logistics"]::before { background: url(b-industrial-zone-logistics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="233"]::before { background: url(b-industrial-zone-logistics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Consulate"]::before { background: url(b-customs-house.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="234"]::before { background: url(b-customs-house.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Chancery"]::before { background: url(b-bank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
@@ -328,14 +328,14 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .gov[data-name="Autocracy"] { --art: url(gov-autocracy.webp); }
 .gov[data-name="Oligarchy"] { --art: url(gov-oligarchy.webp); }
 .gov[data-name="Classical Republic"] { --art: url(gov-classical-republic.webp); }
-.gov[data-name="Monarchy"] { --art: url(t-castles.webp); }
-.gov[data-name="Merchant Republic"] { --art: url(m-caravan.webp); }
-.gov[data-name="Democracy"] { --art: url(c-political-philosophy.webp); }
-.gov[data-name="Communism"] { --art: url(b-factory.webp); }
-.gov[data-name="Fascism"] { --art: url(m-siege.webp); }
-.gov[data-name="Corporate Libertarianism"] { --art: url(bg-government.webp); }
-.gov[data-name="Digital Democracy"] { --art: url(bg-government.webp); }
-.gov[data-name="Synthetic Technocracy"] { --art: url(bg-government.webp); }
+.gov[data-name="Monarchy"] { --art: url(gov-monarchy.webp); }
+.gov[data-name="Merchant Republic"] { --art: url(gov-merchant-republic.webp); }
+.gov[data-name="Democracy"] { --art: url(gov-democracy.webp); }
+.gov[data-name="Communism"] { --art: url(gov-communism.webp); }
+.gov[data-name="Fascism"] { --art: url(gov-fascism.webp); }
+.gov[data-name="Corporate Libertarianism"] { --art: url(gov-corporate-libertarianism.webp); }
+.gov[data-name="Digital Democracy"] { --art: url(gov-digital-democracy.webp); }
+.gov[data-name="Synthetic Technocracy"] { --art: url(gov-synthetic-technocracy.webp); }
 .card[data-name="Discipline"] { --pic: url(card-discipline.webp); }
 .card[data-name="Survey"] { --pic: url(card-survey.webp); }
 .card[data-name="Urban Planning"] { --pic: url(card-urban-planning.webp); }
@@ -353,16 +353,16 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .card[data-name="Limes"] { --pic: url(card-limes.webp); }
 .card[data-name="Bastions"] { --pic: url(card-bastions.webp); }
 .card[data-name="Natural Philosophy"] { --pic: url(card-natural-philosophy.webp); }
-.card[data-name="Feudal Contract"] { --pic: url(t-feudalism.webp); }
-.card[data-name="Serfdom"] { --pic: url(t-farming.webp); }
-.card[data-name="Retainers"] { --pic: url(c-military-training.webp); }
+.card[data-name="Feudal Contract"] { --pic: url(card-feudal-contract.webp); }
+.card[data-name="Serfdom"] { --pic: url(card-serfdom.webp); }
+.card[data-name="Retainers"] { --pic: url(card-retainers.webp); }
 .card[data-name="Meritocracy"] { --pic: url(t-writing.webp); }
 .card[data-name="Professional Army"] { --pic: url(unit-pikeman.webp); }
 .card[data-name="Medina Quarter"] { --pic: url(b-market.webp); }
 .card[data-name="Aesthetics"] { --pic: url(b-temple.webp); }
 .card[data-name="Craftsmen"] { --pic: url(c-craftsmanship.webp); }
 .card[data-name="Town Charters"] { --pic: url(t-guilds.webp); }
-.card[data-name="Chivalry"] { --pic: url(unit-knight.webp); }
+.card[data-name="Chivalry"] { --pic: url(card-chivalry.webp); }
 .card[data-name="Gothic Architecture"] { --pic: url(t-buttress.webp); }
 .card[data-name="Colonial Offices"] { --pic: url(t-cartography.webp); }
 .card[data-name="Logistics"] { --pic: url(t-the-wheel.webp); }
@@ -413,7 +413,7 @@ button.row[data-act=produce][data-name="Hacienda"]::before { background: url(b-w
 .card[data-name="Resource Management"] { --pic: url(card-conscription.webp); }
 .card[data-name="Global Coalition"] { --pic: url(card-conscription.webp); }
 .card[data-name="Aerospace Contractors"] { --pic: url(c-recorded-history.webp); }
-.card[data-name="Strategic Air Force"] { --pic: url(c-military-tradition.webp); }
+.card[data-name="Strategic Air Force"] { --pic: url(c-military-training.webp); }
 .card[data-name="International Space Agency"] { --pic: url(t-mass-production.webp); }
 .card[data-name="Twilight Valor"] { --pic: url(t-education.webp); }
 .card[data-name="Isolationism"] { --pic: url(b-factory.webp); }

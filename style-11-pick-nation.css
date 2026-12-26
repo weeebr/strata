@@ -428,3 +428,15 @@ background: transparent;
 #end::backdrop {
 background: transparent;
 }
+#new.filling #pick-nation {
+content-visibility: hidden;
+contain-intrinsic-block-size: 520px;
+}
+@media (max-width: 700px) {
+#new.filling #pick-nation {
+contain-intrinsic-block-size: 100vh;
+}
+#new.filling form > :is(fieldset, details) {
+content-visibility: hidden;
+}
+}
