@@ -1,7 +1,7 @@
-import { drawEmpire } from './empire.js'
+import { drawEmpire, itemArt } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
-import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, stat, still, tips, unitState, yields, unitIcon } from './page.js'
+import { $, css, fill, fine, floats, game, icon, idle, inTurns, itemName, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, stat, still, tips, turnsFor, unitState, yields, unitIcon } from './page.js'
 import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileText, unitPanel, drawWaits } from './panels.js'
 import { envoySigns, minorAt, minorPanel, stateStyle } from './city-states.js'
 import { pinParts, pinRow } from './rename.js'
@@ -73,6 +73,7 @@ paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture'
 const { near, mine } = standings()
 const wars = [...s.nations.filter((n) => n.alive), ...s.cityStates ?? []].filter((n) => n.war).length
 paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { wars }) : '', near: s.ending ? '' : near && fill('near', { mine: mine ? ' mine' : '', near }) }))
+paint($('ribbon'), s.nations.map((n, i) => i && n.type >= 0 && n.score >= 0 && n.alive ? fill('ribbon-face', { nation: i, type: n.type, war: n.war ? ' war' : '', title: n.war ? `${nationName(i)}, at war` : nationName(i) }) : '').join(''))
 document.body.style.setProperty('--nations', $('nations-button').offsetWidth + 'px')
 paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: `t-${game.rules.techs[s.research].name.toLowerCase().replace(/ /g, '-')}.webp`, done: Math.min(1, study[2] / study[1]).toFixed(2) }) : fill('study-none', { icon: icon('science') }) }))
 $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('nations-button').parentElement.getBoundingClientRect().left ? 'hidden' : ''
@@ -216,6 +217,20 @@ if (item.el.className !== cls) item.el.className = cls
 paint(item.el, html)
 }
 
+const cityState = (c, own) => {
+const hurt = c.health < game.rules.tuning.cityHealth ? fill('banner-hurt', { shield: stat('strength', 'Defence'), power: c.power }) : ''
+if (!own) return { ring: '', grows: '', work: '', hurt }
+const grows = c.surplus > 0 ? turnsFor(c.need - c.food, c.surplus) : c.surplus < 0 ? '!' : '\u2013'
+const built = game.rules.buildings[c.item - 100]
+const turns = c.item < 0 || built?.convert || c.stock >= c.cost ? '' : turnsFor(c.cost - c.stock, c.rate || c.yield[1])
+return {
+ring: ` class="ring${c.surplus < 0 ? ' starving' : ''}" style="--grow:${Math.round(c.food / c.need * 100)}%"`,
+grows: fill('banner-grows', { mood: c.surplus < 0 ? ' starving' : '', title: c.surplus > 0 ? `Grows in ${inTurns(grows)}` : c.surplus < 0 ? 'Starving' : 'Not growing', turns: grows }),
+work: c.item < 0 ? '' : fill('banner-work', { art: itemArt(c.item), done: Math.min(100, Math.round(c.stock / c.cost * 100)) || 0, title: itemName(c.item), turns }),
+hurt,
+}
+}
+
 export const drawLabels = () => {
 for (const item of labels.values()) item.live = false
 const cityHexes = new Set(game.state.cities.map((c) => c.hex))
@@ -247,8 +262,8 @@ if (walker) {
 const turns = turnsAlong(walker, route(walker.hex, walker.goal))
 label('goal', walker.goal, .4, 'goal', fill('goal', { text: turns ? inTurns(turns) : 'this turn' }))
 }
-for (const [c, minor] of game.state.cities.map((c) => [c, minorAt(c.hex)])) label('c' + c.id, c.hex, town, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: minor ? stateStyle(minor.type) : nationStyle(c.owner), people: c.people, name: minor ? `${c.name} · ${minor.type}` : c.name, capital: !minor && c.capital ? icon('capital') : '', envoys: minor ? envoySigns(minor) : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
-for (const c of game.state.cityStates ?? []) if (c.found && !game.state.cities.some((x) => x.hex === c.hex)) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.people, name: `${c.name} · ${c.type}`, capital: '', envoys: envoySigns(c), walls: '', meter: '' }))
+for (const [c, minor] of game.state.cities.map((c) => [c, minorAt(c.hex)])) label('c' + c.id, c.hex, town, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: minor ? stateStyle(minor.type) : nationStyle(c.owner), people: c.people, ...cityState(c, !minor && c.owner === 0), name: minor ? `${c.name} · ${minor.type}` : c.name, capital: !minor && c.capital ? icon('capital') : '', envoys: minor ? envoySigns(minor) : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
+for (const c of game.state.cityStates ?? []) if (c.found && !game.state.cities.some((x) => x.hex === c.hex)) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.people, ring: '', grows: '', hurt: '', work: '', name: `${c.name} · ${c.type}`, capital: '', envoys: envoySigns(c), walls: '', meter: '' }))
 for (const [hex, text] of game.state.pins ?? []) label(`pin${hex}`, hex, .3, 'pin', fill('pin-mark', pinParts(text)), { under: true })
 drawNaturals()
 for (const [key, item] of labels) if (!item.live) {
@@ -344,7 +359,7 @@ const dx = other >= 0 ? game.world.place(hex)[0] >= game.world.place(other)[0] ?
 const item = { el, hex, up: .9, dx, rises: true }
 floats.add(item)
 place()
-el.firstChild.animate(still.matches ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-28px)', opacity: 0 }], { duration: 1800, easing: 'ease-in' }).onfinish = () => {
+el.firstChild.animate(still.matches ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: 'translateY(6px) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .08 }, { transform: 'translateY(-4px)', opacity: 1, offset: .65 }, { transform: 'translateY(-28px)', opacity: 0 }], { duration: 1800 }).onfinish = () => {
 el.remove()
 floats.delete(item)
 }

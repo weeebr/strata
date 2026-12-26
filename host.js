@@ -262,7 +262,7 @@ return look()
 const start = async (body) => {
 const number = (key, fallback) => clamp(+(body[key] ?? fallback) || 0, 0, 100)
 try {
-const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined, { options: clamp(+body.options || 0, 0, 1023) })
+const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined, { options: clamp(+body.options || 0, 0, 8388607) })
 return answer(opening)
 } catch (error) {
 console.warn(error.message)

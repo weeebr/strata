@@ -43,6 +43,7 @@ drawResearch()
 drawWaits()
 $('tree-sheet').style.contentVisibility = ''
 actions.studying()
+$('tree').querySelector('[data-act][data-advised="true"]')?.focus({ preventScroll: true })
 }))
 }
 

@@ -30,6 +30,8 @@ boom: { variants: 2, gain: .6, send: .55 },
 rumble: { variants: 2, gain: .55, send: .15 },
 bird: { variants: 8, gain: .8, send: .6 },
 cricket: { variants: 2, gain: .07, send: .3 },
+murmur: { variants: 6, gain: .5, send: .5 },
+gull: { variants: 4, gain: .35, send: .7 },
 }
 
 export const nations = [
@@ -308,6 +310,14 @@ grow: { length: .9, weight: 1.2, beat: .2, lines: { harp: '@.65 D4 A4 D5:2', flu
 { harp: '@.65 F#4 B4 D5:2', flute: 'r @.55 E5:2' },
 ] },
 march: { length: .8, weight: 1.69, beat: .19, lines: { leather: '@.75 x @.5 x @.8 x @.55 x', paper: 'r:.5 @.25 x x x x' } },
+drilled: { length: 1.7, weight: 1.1, beat: .2, lines: { leather: '@.6 x x', snare: 'r:2 @.3 x:.5 x:.5 @.45 x', horns: 'r:3 @.45 D4:.75 A4:3', taiko: 'r:3 @.35 x' }, else: [
+{ leather: '@.6 x x:.5 x:.5', snare: 'r:2 @.35 x:.25 x:.25 x:.5 @.45 x', horns: 'r:3 @.45 A3:.75 D4:3', taiko: 'r:3 @.35 x' },
+{ leather: '@.55 x:1.5 x:.5', snare: 'r:2 @.35 x r:.5 @.4 x:.5', horns: 'r:3.5 @.45 D4:.5 F#4:2.5', taiko: 'r:3.5 @.35 x' },
+] },
+border: { length: 1.4, weight: .9, beat: .22, lines: { wood: '@.45 x:.5 x', harp: 'r:1 @.4 A3 D4:3', flute: 'r:2 @.3 A5:3' }, else: [
+{ wood: '@.45 x:.5 x', harp: 'r:1 @.4 D4 F#4:3', flute: 'r:2 @.3 D6:3' },
+{ wood: '@.4 x', harp: 'r:.5 @.4 E3 A3 E4:3', flute: 'r:2 @.3 E5:3' },
+] },
 build: { length: .9, weight: 1.23, beat: .24, lines: { wood: '@.85 x @.65 x @.9 x', leather: '@.4 x x x', metal: 'r:2 @.35 x' }, else: [
 { wood: '@.7 x x @.9 x', leather: '@.45 x:1.5 x:1.5', metal: 'r:2.5 @.3 x' },
 { wood: '@.85 x:1.5 @.7 x:.5 x', leather: 'r:.5 @.4 x x', metal: 'r:2 @.3 x' },

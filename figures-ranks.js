@@ -1,4 +1,4 @@
-import { add } from './kit.js'
+import { add, lerp } from './kit.js'
 import { palette, spear, bowlHelmet, corinthian, roundShield } from './people.js'
 import { board, mantle, bow, quiver, sword, axe, mail, kettle } from './gear.js'
 import { man } from './figures-base.js'
@@ -9,7 +9,9 @@ const body = man(m, { hands: [[.33, 1.02, .25], [-.34, 1.2, .26]], elbows: [[1, 
 mail(m, body.shoulders, { drop: .2 })
 m.wrist('strike', [], () => sword(m, [-.34, 1.2, .26], [-.3, .75, .55], { long: .78 }))
 m.wrist('left', [], () => board(m, [.37, .98, .31], { wide: .54, high: .86, round: .9, field: 0xffffff, rim: palette.iron, boss: palette.iron, ry: .16, curve: .11 }))
-bowlHelmet(m, body.head, { colour: palette.iron, peak: .03 })
+bowlHelmet(m, body.head, { colour: palette.iron, peak: .03, guards: false })
+const [x, y, z] = body.head
+m.paint(0xffffff, 'owner').sheet((u, v) => { const a = lerp(-1.25, 1.9, u), high = .1 + .105 * v * (1 - .5 * u); return [x + .004 * Math.sin(u * 40), y + .04 + Math.cos(a) * high, z + Math.sin(a) * high * 1.15] }, 20, 3)
 owned(m, body, 7)
 }
 

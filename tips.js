@@ -168,7 +168,7 @@ const risk = low(taken) >= me.health ? bad(falls && town !== enemy ? 'You are le
 return { title: 'Attack ' + what, lines: [line(`${end} ${risk}`), line(`Deal ${low(dealt)}–${high(dealt)}${taken ? `, take ${low(taken)}–${high(taken)}` : ''}`), hit[3]?.length ? line(`You: ${sum(hit[3])}`) : '', hit[4]?.length ? line(`They: ${sum(hit[4])}`) : '', fine() ? line('Right-click to attack.') : ''], more: [] }
 }
 
-const stat = (kind) => {
+const statTip = (kind) => {
 const s = state(), cities = s.cities.filter((c) => c.owner === 0)
 const at = { gold: 2, science: 3, culture: 4 }[kind]
 if (!at) {
@@ -293,7 +293,7 @@ return { title, lines: [line(text)], more: [] }
 
 const label = (el) => ({ title: el.querySelector('span').innerHTML, lines: el.dataset.why ? [bad(el.dataset.why)] : [], more: [] })
 const rule = (i) => ({ title: ruleNames[i], lines: [line(rulePages(rules.tuning)[i].text)], more: [] })
-const kinds = { tile, unit, city, foe, stat, tech, item, nation, rival, speaker, winning, next, main, order, label, term, rule, source, civic: (id) => civicTip(id, spearEdge) }
+const kinds = { tile, unit, city, foe, stat: statTip, tech, item, nation, rival, speaker, winning, next, main, order, label, term, rule, source, civic: (id) => civicTip(id, spearEdge) }
 
 const area = (hex) => {
 const [x, y] = place(hex, .2), next = place(hex + 1, .2)

@@ -173,12 +173,13 @@ if (unveiled) paintMask()
 const seen = new Map(), prior = live.spots
 for (const u of state.units) {
 const was = prior.get(u.id), same = was && was.type === u.type && was.owner === u.owner, [dx, dz] = offsetOnHex(u, state.units, rules.units, live.cityAt.has(u.hex)), x = X[u.hex] + dx, z = Z[u.hex] + dz
-const moved = same && was.hex !== u.hex && Math.hypot(was.x - x, was.z - z) < 9, turn = moved ? live.heading(was.x, was.z, x, z) : same ? was.turn : u.owner * 1.3 + .4
+const moved = same && was.hex !== u.hex && Math.hypot(was.x - x, was.z - z) < 9, turn = moved ? live.heading(was.x, was.z, x, z) : same ? was.turn : [-1.1, -2.05, -1.55][u.owner % 3]
 seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.health, moves: u.moves, x, z, turn, done: u.owner === 0 && u.moves === 0, rest: u.owner === 0 && !!u.rest && !u.exploring, sleeps: u.owner === 0 && !!u.asleep, goes: u.owner === 0 && u.goal >= 0 })
 }
 const passed = state.units.some((u) => u.owner === 0 && u.moves > prior.get(u.id)?.moves)
 live.extras = !prior.size || still ? [] : state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })).concat([...worked].flatMap(([hex, trees]) => [...prior.values()].filter((u) => u.hex === hex && /Builder|Military Engineer/.test(rules.units[u.type].name)).slice(0, 1).map((u) => ({ k: 'work', hex, id: u.id, type: u.type, owner: u.owner, trees }))), struck.length > 2 ? [{ k: 'nuke', hex: struck.reduce((best, h) => struck.filter((n) => live.apart(h, n) <= 1).length > struck.filter((n) => live.apart(best, n) <= 1).length ? h : best), size: struck.length > 7 ? 1.5 : 1 }] : [])
 if (prior.size && !still) live.extras.push(...(claimed.length < 4 ? claimed : []).map((hex) => ({ k: 'claim', hex })), ...state.cities.filter((c) => c.owner === 0 && oldCities.has(c.hex)).flatMap((c) => c.people > oldCities.get(c.hex).people ? [{ k: 'grow', hex: c.hex, owner: 0 }] : c.built?.length > oldCities.get(c.hex).built?.length ? [{ k: 'built', hex: c.hex }] : []))
+for (const a of live.extras) if (a.k === 'grow' || a.k === 'built' || a.k === 'wonder') { const was = live.was.get(a.hex); live.raising.set(a.hex, { start: live.clock, old: was?.[0] === live.clock ? was[1] : undefined }); bare.add(a.hex) }
 const acts = !prior.size || still ? [] : (state.acts ?? live.derive(prior, seen, oldCities, state.cities, !passed)).concat(live.extras)
 const camped = live.sieged
 live.sieged = new Map()
@@ -219,7 +220,7 @@ ratio = width / Math.max(1, height); boxW = width; boxH = height
 const near = live.play?.close, now = performance.now(), k = near ? smooth(clamp((now - near.from) / 200, 0, 1)) * smooth(clamp((near.until - now) / 250, 0, 1)) : 0
 const tall = ratio < .75, cx = live.camera.x + k * (tall ? .9 : .5) * ((near?.x ?? live.camera.x) - live.camera.x), cz = live.camera.z + k * (tall ? .9 : .5) * ((near?.z ?? live.camera.z) - live.camera.z)
 viewer = eye().map((v, i) => { const to = [cx, .15, cz][i]; return to + (v - [live.camera.x, .15, live.camera.z][i]) * (1 - (tall ? .38 : .3) * k) })
-const jolt = performance.now() - live.shakeAt, shake = live.shakeAt && jolt < 130 ? Math.sin(jolt * .09) * (1 - jolt / 130) * .022 : 0
+const jolt = performance.now() - live.shakeAt, shake = live.shakeAt && jolt < 130 ? Math.sin(jolt * .09) * (1 - jolt / 130) * (live.shakeHard ? .04 : .022) : 0
 const f = 1 / Math.tan(.31) * Math.min(1, ratio / .75), low = .3, high = 140
 live.view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look([viewer[0] + shake, viewer[1], viewer[2]], [cx + shake, .15, cz]))
 shots.clear()

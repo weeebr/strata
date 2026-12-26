@@ -1,3 +1,4 @@
+import { showIntro } from './intro.js'
 import { drawPedia, warmPedia } from './pedia.js'
 import { actions } from './actions.js'
 import { advance, drawSide } from './hud.js'
@@ -163,12 +164,11 @@ localStorage.rivals = form.get("rivals");
 localStorage.speed = form.get("speed");
 const start = async () => {
 go.disabled = true;
+const nation = +form.get("nation") < 0 ? Math.floor(Math.random() * game.rules.nations.length) : +form.get("nation");
+showIntro(nation);
 await load("/new", {
 seed: +form.get("seed") || 0,
-nation:
-+form.get("nation") < 0
-? Math.floor(Math.random() * game.rules.nations.length)
-: +form.get("nation"),
+nation,
 world: +form.get("world"),
 level: +form.get("level"),
 rivals: +form.get("rivals"),
@@ -176,7 +176,8 @@ speed: +form.get("speed"),
 options:
 +!form.get("raiders") |
 ((7 & ~form.getAll("way").reduce((all, way) => all | +way, 0)) << 1) |
-((form.get("towns") ? +form.get("towns") + 1 : 0) << 4),
+((form.get("towns") ? +form.get("towns") + 1 : 0) << 4) |
+(+form.get("era") << 20),
 });
 go.disabled = false;
 $("new").close();

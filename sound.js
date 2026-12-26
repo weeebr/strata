@@ -12,7 +12,7 @@ let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0,
 let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
 const buffers = new Map(), own = new Map(), running = {}, recent = {}
-const next = { bird: 0, cricket: 0, hammer: 0 }
+const next = { bird: 0, cricket: 0, hammer: 0, murmur: 0, gull: 0 }
 let sounding = [], duckedUntil = 0, deep = false
 const marks = { fights: [], foughtAt: -9, movedAt: -9, blowAt: -9, landAt: -9 }
 const last = {}
@@ -91,15 +91,16 @@ live.push([t, end])
 }
 
 const shot = (name, gain, side, room = 0) => {
-const variant = last[name] = ((last[name] ?? 0) + 1 + Math.floor(Math.random() * 2)) % 3
+const many = /^(hit|wind|step|end):/.test(name) ? 5 : 3, variant = last[name] = ((last[name] ?? 0) + 1 + Math.floor(Math.random() * (many - 1))) % many
 const buffer = buffers.get(`${name}:${variant}`)
 sounding = sounding.filter((end) => end > ctx.currentTime)
 if (!buffer || sounding.length > 28) return null
-const source = ctx.createBufferSource(), volume = ctx.createGain()
+const source = ctx.createBufferSource(), volume = ctx.createGain(), tone = Object.assign(ctx.createBiquadFilter(), { type: 'highshelf' })
 source.buffer = buffer
 source.playbackRate.value = .96 + Math.random() * .08
 volume.gain.value = gain * (.85 + Math.random() * .3)
-let end = source.connect(volume)
+;[tone.frequency.value, tone.gain.value] = [2200 + Math.random() * 1800, (Math.random() - .6) * 7]
+let end = source.connect(tone).connect(volume)
 if (side) {
 const place = ctx.createStereoPanner()
 place.pan.value = Math.max(-1, Math.min(1, side)) * .7
@@ -267,9 +268,7 @@ make()
 })
 }
 
-const rest = () => {
-ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})
-}
+const rest = () => void ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})
 
 const build = (context) => {
 ctx = context ?? new AudioContext({ latencyHint: 'playback', sampleRate: 32000 })
@@ -396,7 +395,7 @@ const now = ctx.currentTime + .03
 const picked = name?.match(/^select (.+)$/)?.[1], worked = name?.match(/^work (.+)$/)?.[1]
 if (picked) shot('ui:select', 4, side)?.start()
 else if (buffers.has(`ui:${name}:0`)) {
-shot(`ui:${name}`, { select: 4, done: 5.6, button: 4.4, card: 2.4, pin: 2.2, refuse: 2.2, 'end turn': 3.1, patrol: 1.7, rename: 1.7, 'dark card': 1.7, order: 3.4, culture: 2.6, built: 2.6, close: 2.3 }[name] ?? 2, side)?.start()
+shot(`ui:${name}`, { select: 4, done: 5.6, button: 4.4, card: 2.4, pin: 2.2, refuse: 2.2, 'end turn': 3.1, patrol: 1.7, rename: 1.7, 'dark card': 1.7, order: 3.4, muster: 2.8, skip: 2.2, assign: 2.4, queue: 2.4, study: 2.2, culture: 2.6, built: 2.6, close: 2.3 }[name] ?? 2, side)?.start()
 if (name !== 'end turn') return
 }
 if (name?.startsWith('hit') && now - marks.foughtAt < 1.5 || name?.startsWith('march') && now - marks.movedAt < .8) return

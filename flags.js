@@ -30,5 +30,5 @@ mark()
 
 new ResizeObserver(() => {
 const { bottom, height } = $('news').getBoundingClientRect()
-if (height) $('legend').style.setProperty('--under-news', `${Math.round(bottom) + 6}px`)
+if (height) document.body.style.setProperty('--under-news', `${Math.round(bottom) + 6}px`)
 }).observe($('news'))

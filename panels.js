@@ -1,3 +1,4 @@
+import { drawKept, newsAct, newsOpens } from './kept.js'
 import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, stat, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon } from './page.js'
 import { routePanel } from './routes.js'
 import { drawDeal } from './deal.js'
@@ -179,11 +180,12 @@ const ground = r.terrains[t.terrain].name
 const flat = !t.hills && (!t.feature || t.feature === 5) && (['Grassland', 'Plains'].includes(ground) || ground === 'Desert' && t.river >= 0)
 const wet = water.includes(t.terrain)
 const wanted = t.resource >= 0 ? wet && r.resources[t.resource].sea || r.resources[t.resource].improvement : wet ? '' : t.hills && !t.feature ? 'Mine' : r.features[t.feature]?.name === 'Forest' ? 'Lumber Mill' : flat && 'Farm'
-const which = r.improvements.findIndex((i) => i.name === wanted)
-if (which < 0 || t.improvement === which) return []
+const broken = t.improvement >= 0 && game.state.burnt?.includes(t.hex)
+const which = broken ? t.improvement : r.improvements.findIndex((i) => i.name === wanted)
+if (which < 0 || !broken && t.improvement === which) return []
 const tech = r.techs.findIndex((x) => x.name === r.improvements[which].tech)
 const hex = wet ? neighbours(t.hex).find((h) => game.tiles[h] && !water.includes(game.tiles[h].terrain) && !game.state.cities.some((c) => c.hex === h)) : t.hex
-return hex === undefined ? [] : [{ hex, name: wanted, tech: r.techs[tech], known: game.state.techs.includes(tech), resource: t.resource >= 0 }]
+return hex === undefined ? [] : [{ hex, name: r.improvements[which].name, tech: r.techs[tech], known: game.state.techs.includes(tech), resource: t.resource >= 0 }]
 })
 }
 
@@ -477,7 +479,7 @@ if (!game.state.ending) game.state.nations.forEach((n, i) => {
 if (i && n.study >= 0 && game.state.ways & 1 && !game.state.beyond) offers.unshift([19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'wins', 'win')} by ${game.rules.techs.find((t) => t.victory).name} in ${inTurns(n.study)}: take ${game.state.cities.find((c) => c.hex === n.studyAt)?.name ?? game.rules.nations[n.type].cities[0]} to stop it.`])
 })
 const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => (b[4] === 'nuke') - (a[4] === 'nuke') || bad(b) - bad(a) || [0, 1, 3, 21, 24, 28, 30].includes(a[0]) - [0, 1, 3, 21, 24, 28, 30].includes(b[0]))].filter((entry) => !game.dropped.has(entry[3]))
-const list = sorted.map((entry) => fill(entry[1] === -1 && ![17, 19].includes(entry[0]) && !(entry[5] > 0) && !(entry[6] > 0) ? 'news-line-off' : 'news-line', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: entry[4] === 'gold' ? 'spend' : { 17: 'deeds', 19: 'nations' }[entry[0]] ?? (entry[1] === -1 && (entry[5] > 0 || entry[6] > 0) ? 'nations' : 'news'), hex: entry[1], text: entry[3] }))
+const list = sorted.map((entry) => fill(newsOpens(entry) ? 'news-line' : 'news-line-off', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: newsAct(entry), hex: entry[1], text: entry[3] }))
 const top = sorted[0]?.[3] ?? '', count = list.length
 if (top !== game.newsTop) {
 game.newsTop = top
@@ -492,4 +494,5 @@ $('news').classList.toggle('open', game.allNews)
 $('news').classList.toggle('error', !!game.error)
 $('news').classList.toggle('urgent', !!sorted.length && (bad(sorted[0]) || !!offers.length))
 paint($('news'), list.join(''))
+drawKept()
 }

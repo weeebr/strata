@@ -53,7 +53,7 @@ found.push({ id: 3, face: `url(portrait-${state.nations[first].type}.webp)`, sce
 }
 for (const [kind, , , text] of state.news) {
 const minor = kind === 8 && !before.news?.some((n) => n[3] === text) && state.cityStates?.find((c) => text.startsWith(`You met ${c.name}, `))
-if (minor) found.push({ id: 21, scene: `cs-${minor.type.toLowerCase()}`, owner: minor.seat, symbol: 'envoy', headline: minor.name, sentence: `A ${minor.type.toLowerCase()} city-state.${text.includes('Your first envoy') ? ' Your first envoy is there, free.' : ''}`, numbers: `1 envoy: ${minor.gives[0]}`, time: 6000, hex: minor.hex })
+if (minor) found.push({ id: 21, scene: `cs-${minor.type.toLowerCase()}`, owner: minor.seat, symbol: 'envoy', headline: minor.name, sentence: `${/^[aeiou]/i.test(minor.type) ? 'An' : 'A'} ${minor.type.toLowerCase()} city-state.${text.includes('Your first envoy') ? ' Your first envoy is there, free.' : ''}`, numbers: `1 envoy: ${minor.gives[0]}`, time: 6000, hex: minor.hex })
 }
 const marvel = state.news.find(([, , , text]) => text.startsWith('Your people found a natural wonder: '))
 if (marvel) {
@@ -98,7 +98,7 @@ const present = (moment) => {
 if (!moment) return
 const mode = localStorage.moments ?? 'full'
 const seen = JSON.parse(localStorage.momentsSeen ?? '{}')
-const short = !moment.picks && ![16, 17, 20].includes(moment.id) && (mode === 'short' || !moment.stage && seen[moment.id] >= 3)
+const short = !moment.picks && ![16, 17, 20].includes(moment.id) && (mode === 'short' || !moment.stage && moment.id !== 3 && seen[moment.id] >= 3)
 const stage = !!(moment.picks || moment.id === 16 || moment.stage && !short && (moment.stays || game.staged !== game.state.turn))
 if (stage) game.staged = game.state.turn
 localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
@@ -295,11 +295,12 @@ if (touched) wake()
 for (const [kind, at, value, text, cue] of state.news) {
 const deed = kind !== 2 ? null : text.startsWith('You begin ') ? 'space begun' : text.includes(' to stop them') ? 'space rival' : text.startsWith('You were first with') ? 'wonder short' : text.includes(' was first with') ? 'lost' : text.includes('Your work on') ? '' : text.includes(' is stopped: ') ? 'victory near' : null
 const name = deed ?? (cue || kind === 16 ? cue : kind === 0 ? text.startsWith('You') && 'found city' : kind === 2 ? actor(text) === 0 ? game.rules.buildings[value]?.victory ? 'moon landing' : 'wonder' : /Moon/.test(text) ? 'moon' : 'lost' : kind === 6 ? actor(text) === 0 ? 'city taken' : text.includes('your city') && (before?.cities.some((c) => c.hex === at && c.capital && c.owner === 0) ? 'capital lost' : 'city lost') : kind === 7 ? /you/i.test(text) && 'war' : kind === 8 ? text.startsWith('Peace') ? 'peace' : text.startsWith('You met') ? 'city-state met' : text.endsWith(' now follows you.') && 'friendship' : cues[kind])
-if (name) sound.play(/ intercepted /.test(text) ? 'intercept' : kind === 1 ? value >= 100 ? 'built' : game.rules.buildings[value]?.site === 'coast' ? 'build coast' : name : name)
+if (name) sound.play(/ intercepted /.test(text) ? 'intercept' : kind === 1 ? value < 100 ? 'drilled' : game.rules.buildings[value - 100]?.site === 'coast' ? 'build coast' : 'build' : name)
 if (kind === 12 && !(actor(text) === 0 && state.news.some(([k]) => k === 6))) sound.play(actor(text) === 0 ? 'city taken' : 'lost')
 }
 if (before?.seed === state.seed && state.units.some((u) => u.owner === 0 && before.units.some((o) => o.id === u.id && o.level < u.level))) sound.play('promoted')
 if (before?.seed === state.seed && state.cities.some((c) => c.owner === 0 && before.cities.some((o) => o.id === c.id && o.people < c.people))) sound.play('grow')
+if (before?.seed === state.seed && state.cities.some((c) => c.owner === 0 && before.cities.some((o) => o.id === c.id && o.claimed < c.claimed))) sound.play('border')
 const raiding = (s) => s.units.some((u) => u.owner === s.nations.length)
 if (before?.seed === state.seed && raiding(state) && !raiding(before) && !(Math.abs(state.turn - game.raided) < 10)) {
 game.raided = state.turn

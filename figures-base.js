@@ -119,7 +119,7 @@ const key = (((Math.round(p[0] * 300) + 1000) * 2000 + Math.round(p[1] * 300) + 
 open = cache.get(key) ?? occlusion(solids, solids.length, p, n, piece)
 cache.set(key, open)
 }
-const x = p[2] * scale * girth, y = p[1] * scale, z = -p[0] * scale * girth, pivot = part === 'graze' ? m.graze * scale * girth : part === 'strike' ? shoulder : part === 'left' || part === 'right' ? m.pivot || (y > hip ? shoulder : hip) : 0
+const x = p[2] * scale * girth, y = p[1] * scale, z = -p[0] * scale * girth, pivot = part === 'graze' ? m.graze * scale * girth : part === 'strike' ? m.hinge ?? shoulder : part === 'left' || part === 'right' ? m.pivot || (y > hip ? shoulder : hip) : 0
 floats.set([x, y, z, part === 'still' ? 0 : part === 'strike' ? pivot : Math.max(0, part === 'graze' ? x - pivot : pivot - y)], at / 4)
 signed.set([n[2] * 127, n[1] * 127, -n[0] * 127, parts[part]].map(Math.round), at + 16)
 const worn = 1 + (noise(p[0] * 23 + p[2] * 11, p[1] * 23 - p[2] * 7) - .5) * .16, foot = k === 5 ? 1 : .86 + .14 * clamp(p[1] / .55)

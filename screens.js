@@ -1,3 +1,4 @@
+import standIns from './pictures.js'
 import { endTurns } from './story.js'
 import { words } from './nation-words.js'
 import { draw } from './hud.js'
@@ -88,7 +89,7 @@ const open = game.way === w.key
 const side = (kind, head, [text, share]) => fill('side', { kind, head, text, meter: share < 0 ? '' : meter(share, 1) })
 return fill('way', { alert: w.alert ? ' alert' : '', key: w.key, open: String(open), name: w.name, short: w.short, you: side('own', game.sim ? nationName(0) : 'You', w.you), rival: w.rival ? side('lead', `${dotOf(w.rival[0])}${nationName(w.rival[0])}`, w.rival.slice(1)) : '', why: open ? fill('why-way', { detail: wayDetail(w) }) : '' })
 }).join('')
-const nations = s.nations.map((n, i) => {
+const nations = [...s.nations.entries()].sort(([i, a], [j, b]) => !!i - !!j || !!b.war - !!a.war).map(([i, n]) => {
 if (n.type < 0) return ''
 if (n.score < 0) return fill('nation-heard', { dot: dotOf(i), name: nationName(i), direction: n.heard })
 const towns = s.cities.filter((c) => c.owner === i)
@@ -101,14 +102,16 @@ const standing = !n.alive ? ['Wiped out', ''] : !i && !game.sim ? ['You', ''] : 
 const detail = [!n.alive && leaderOf(i) && `\u201c${leaderOf(i).lines.defeat}\u201d`, n.offered && n.alive && !s.ending && 'offers peace', n.truce && `will not attack for ${inTurns(n.truce)}`, n.ally ? `${['Research', 'Cultural', 'Economic', 'Military'][n.ally[0]]} Alliance, level ${n.ally[1]}, for ${inTurns(n.ally[2])}` : n.friend && `friends for ${inTurns(n.friend)}`, n.open ? `borders open for ${inTurns(n.open)}` : n.borders && 'borders closed to you'].filter(Boolean).join(', ')
 return fill(i && n.alive ? 'nation-met' : 'nation-row', { nation: i, dot: dotOf(i), name: nationName(i), ruler: leaderOf(i)?.name ?? '', standing: standing[0], tone: standing[1], detail: detail.replace(/^./, (c) => c.toUpperCase()), score: n.score, might: n.might, techs: n.techs, actions: war + deal + show })
 }).join('')
-const war = met || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
+const stateRow = (c, row) => fill(row, { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: c.found ? fill('show', { hex: c.hex }) : '' })
+const fought = (s.cityStates ?? []).filter((c) => c.war).map((c) => stateRow(c, 'state-war')).join('')
+const war = met || fought || s.nations.some((n) => n.heard) ? fill('war-and-peace', { nations: nations + fought, more: s.nations.some((n) => n.type < 0) ? fill('nations-more') : '' }) : ''
 const emergencies = (s.emergencies ?? []).map((e) => {
 const called = (i) => i ? nationName(i) : 'you'
 const members = e.members.map(([i, why]) => `${called(i)}${['', ' (friend)', ' (grievances)', ' (agenda)'][why] ?? ''}`).join(', ')
 const city = s.cities.find((c) => c.id === e.city)
 return fill('emergency-row', { name: e.name, who: `${e.target ? `${nationName(e.target)} took it` : 'You took it'} from ${called(e.victim)}. Against ${called(e.target)}: ${members || 'nobody yet'}.`, time: e.open ? `${inTurns(e.left)} left to free it.` : `Fighting starts next turn and lasts ${inTurns(e.left)}.`, stakes: `If freed, the members share ${e.gold} gold and heal 5 more in ${e.target ? 'their' : 'your'} land. If not, ${e.target ? `${nationName(e.target)}'s` : 'your'} city strikes hit members 2 harder.`, show: city ? fill('show', { hex: city.hex }) : '' })
 }).join('')
-const states = (s.cityStates ?? []).map((c) => fill('state-row', { art: `cs-${c.type.toLowerCase()}.webp`, name: c.name, status: `${c.war ? 'At war. ' : ''}${c.type}, ${c.mine} ${c.mine === 1 ? 'envoy' : 'envoys'} of yours${c.led === 0 ? ', follows you' : c.led > 0 ? `, follows ${nationName(c.led)}` : ''}`, show: c.found ? fill('show', { hex: c.hex }) : '' })).join('')
+const states = (s.cityStates ?? []).filter((c) => !c.war).map((c) => stateRow(c, 'state-row')).join('')
 paint($('nations-body'), fill('nations', { emergencies: emergencies ? fill('emergencies', { rows: emergencies }) : '', states: states ? fill('states', { rows: states }) : '', unmet: met ? '' : fill('nations-unmet'), ways: rows, war }))
 }
 
@@ -371,6 +374,8 @@ paint($('saves-body'), fill('saves-error', { text: error.message }))
 
 export const confirmThen = (text, yes, run, nation, more = '', no = 'Cancel') => {
 $('confirm').dataset.nation = nation ?? ''
+const type = game.rules.nations.findIndex((n) => n.name === nation)
+$('confirm').style.cssText = type < 0 ? '' : `--scene:url(bg-nation-${type}.webp)`
 $('confirm-text').textContent = text
 paint($('confirm-more'), more)
 if (more) $('confirm-more').querySelector('input')?.click()

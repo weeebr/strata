@@ -39,12 +39,12 @@ if (leg < .5) turn += (old / 255. - .5) * 6.2832 * (1. - smoothstep(-.02, lag + 
 float stride = sin(since * 19. + ph * 6.); if (part == 2 || part == 3) p.x += (part == 2 ? 1. : -1.) * stride * lever * (mounted > .5 ? .45 : p.y < .0995 ? .7 : -.3) * go; p.x += p.y * .2 * go * (1. - mounted); p.y += (.6 - stride * stride) * (.02 + .012 * mounted) * go; p.z += stride * .006 * go * (1. - mounted);
 }
 else if (mode == 12) {
-float contact = lasts - .06, wound = min(.08, contact * .4);
+float contact = lasts - .06, wound = contact * .55;
 float rush = clamp((since - wound) / (contact - wound), 0., 1.), home = smoothstep(0., .18, since - lasts);
 float k = since < wound ? -.16 * sin(clamp(since / wound, 0., 1.) * 3.1416) : rush * rush * (1. - home);
 place = mix(place, i_from.xyz, k); go = since > wound && (since < contact || (since > lasts && home < 1.)) ? 1. : 0.;
-place.y += sin(clamp(rush, 0., 1.) * 3.1416) * .035 * (1. - home); swing = mix(.8 * clamp(since / wound, 0., 1.), -1.25, rush * rush) * (1. - home);
-if (mod(floor(r / 2.), 2.) > .5) { swing = -.75 * min(1., since / wound + step(wound, since)) * (1. - home) * step(0., since); if (part == 10) p.x += (since < wound ? -.035 * clamp(since / wound, 0., 1.) : mix(-.035, .085, rush * rush)) * (1. - home); } tip = max(k, 0.) * .3 + min(k, 0.) * .9;
+place.y += sin(clamp(rush, 0., 1.) * 3.1416) * .035 * (1. - home); float raise = smoothstep(0., .8, since / wound); swing = mix(1.25 * raise, -1.9, rush * rush * rush) * (1. - home);
+if (mod(floor(r / 2.), 2.) > .5) { swing = -.75 * min(1., since / wound + step(wound, since)) * (1. - home) * step(0., since); if (part == 10) p.x += (since < wound ? -.035 * clamp(since / wound, 0., 1.) : mix(-.035, .085, rush * rush)) * (1. - home); } tip = max(k, 0.) * .3 + min(k, 0.) * .9 + (mod(floor(r / 2.), 2.) > .5 ? 0. : (.34 * rush - .2 * raise * (1. - rush)) * (1. - home) * step(0., since)); place.y -= .014 * raise * (1. - rush) * step(0., since);
 }
 else if (mode == 13) {
 float k = since < 0. ? 0. : since < .05 ? since / .05 : max(0., 1. - (since - .2) / .16);
@@ -78,7 +78,7 @@ place.y -= max(k - .68, 0.) * .4; if (k > .84) shown = 0.; flash = step(0., sinc
 }
 else if (mode == 15) {
 float k = since < 0. ? 0. : since < .1 ? -since / .1 : since < .14 ? -1. + (since - .1) / .02 : max(0., 1. - (since - .14) / .12);
-p.x += k * .022; tip = k * .14; if (part == 10) p.x -= .032 * (since < .1 ? clamp(since / .1, 0., 1.) : max(0., 1. - (since - .1) / .04));
+p.x += k * .022; tip = k * .14; if (mod(floor(r / 2.), 2.) > .5) { swing = since < .1 ? .65 * smoothstep(0., .08, since) : since < .14 ? mix(.65, -1.25, (since - .1) / .04) : -1.25 * (1. - smoothstep(.24, .6, since)); float kick = step(.13, since) * max(0., 1. - (since - .13) / .16); place.y += .018 * sin(kick * 3.1416); tip = -.12 * kick; } else if (part == 10) p.x -= .032 * (since < .1 ? clamp(since / .1, 0., 1.) : max(0., 1. - (since - .1) / .04));
 }
 else if (mode == 16) {
 float c = since / lasts; vec3 way = place - i_from.xyz; float span = max(length(way.xz), .001), a = atan(way.y + cos(c * 3.1416) * 3.1416 * r, span);

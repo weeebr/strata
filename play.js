@@ -35,9 +35,10 @@ drawNews()
 for (const button of $('side').querySelectorAll('.orders button')) button.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 450, iterations: 2 })
 return
 }
-if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce]:not(:disabled)')?.focus()
+if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 'city' && game.sel.id === step.sel.id) return $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
 const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id
 step.run()
+if (keyed && step.label === 'Choose production') $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
 if (keyed && step.label === 'Send trade route') $('side').querySelector('[data-act=route]')?.focus()
 if (keyed && step.sel?.kind === 'pick') $('side').querySelector('[data-act=answer]')?.focus()
 if (keyed && step.label === 'Choose dedication') $('moment').querySelector('.picks button')?.focus()

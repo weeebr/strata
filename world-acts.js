@@ -10,6 +10,7 @@ live.heading = (ax, az, bx, bz) => Math.atan2(-(bz - az), bx - ax)
 live.apart = (a, b) => Math.max(Math.abs(q[a] - q[b]), Math.abs(r[a] - r[b]), Math.abs(q[a] + r[a] - q[b] - r[b]))
 const armed = (type) => rules.units[type].class !== 'civil'
 const lift = (x, z) => Math.max(.01, heightOf(x, z))
+const side = new Set(['wagon', 'catapult', 'barrow', 'howitzer', 'tank', 'cannon'])
 const figures = (u, health = u.health) => {
 const squad = tiles[u.hex]?.terrain <= lake ? [['galley', 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
 const out = [], town = live.cityAt.has(u.hex) ? .65 : 1, look = townStyles[live.kin?.[u.owner]]
@@ -33,7 +34,7 @@ for (const f of list) {
 if (f.at >= alive) continue
 const [x, y, z] = stand(f, v.x, v.z, v.turn)
 if (!live.troops.has(f.kind)) live.troops.set(f.kind, [])
-live.troops.get(f.kind).push([x, y, z, v.turn + f.skew, f.size, f.phase, 2, f.mounted + (f.figure ? (v.done ? 2 : 0) + (v.rest ? 4 : 0) + (v.sleeps ? 8 : 0) + (v.goes ? 16 : 0) : 0), f.tint, x, y, z, -9])
+live.troops.get(f.kind).push([x, y, z, v.turn + f.skew + (side.has(f.kind.split('~')[0]) || mounts.has(f.kind.split('~')[0]) ? .75 : 0), f.size, f.phase, 2, f.mounted + (f.figure ? (v.done ? 2 : 0) + (v.rest ? 4 : 0) + (v.sleeps ? 8 : 0) + (v.goes ? 16 : 0) : 0), f.tint, x, y, z, -9])
 }
 }
 for (const kind of new Set([...prior.keys(), ...live.troops.keys()])) {
@@ -156,7 +157,7 @@ return follows
 const unit = (id, type, owner, hex) => {
 if (!where.has(id)) {
 const v = live.before.get(id) ?? live.spots.get(id)
-where.set(id, v && v.type === type && v.owner === owner ? { ...v } : { id, type, owner, hex, health: 100, x: X[hex], z: Z[hex], turn: owner * 1.3 + .4 })
+where.set(id, v && v.type === type && v.owner === owner ? { ...v } : { id, type, owner, hex, health: 100, x: X[hex], z: Z[hex], turn: [-1.1, -2.05, -1.55][owner % 3] })
 hp.set(id, where.get(id).health)
 }
 const u = where.get(id)
@@ -253,7 +254,7 @@ end = Math.max(end, when - t + 1.6)
 continue
 }
 if (act.k === 'claim' || act.k === 'built') {
-for (let i = 0; i < 7; i++) puff('shine', X[act.hex] + (i && Math.cos(i * 1.0472) * .55), Z[act.hex] + (i && Math.sin(i * 1.0472) * .55), i ? 1.7 : 3, when + i * .07 * pace, .8 * pace, .1)
+for (let i = 0; i < 7; i++) puff('shine', X[act.hex] + (i && Math.cos(i * 1.0472) * .55), Z[act.hex] + (i && Math.sin(i * 1.0472) * .55), i ? .8 : 1.5, when + i * .07 * pace, .8 * pace, .1)
 if (act.k === 'built') ring(act.hex, when)
 tail = Math.max(tail, when - t + 1.3 * pace)
 continue
@@ -261,7 +262,7 @@ continue
 if (act.k === 'grow') {
 flying.add(act.hex); dirty.add('banner'); urgent.add('banner')
 banners(act.hex, act.owner, 1, when, .55 * pace, 1.45)
-puff('shine', X[act.hex], Z[act.hex], 3.2, when + .15 * pace, .9 * pace, .2)
+puff('shine', X[act.hex], Z[act.hex], 1.8, when + .15 * pace, .9 * pace, .2)
 tail = Math.max(tail, when - t + 1.1 * pace)
 continue
 }
@@ -308,7 +309,7 @@ const waits = take(act.id, when)
 for (const f of list) {
 if (f.at >= alive || air && !falls(f)) continue
 const [hx, hy, hz] = stand(f, ax, az, face), turned = spin(attacker.turn, face)
-if (aims) put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 15, f.mounted + 4 * waits + 8 * turned, f.tint, hx, hy, hz, when, contact)
+if (aims) put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 15, f.mounted + (siege ? 2 : 0) + 4 * waits + 8 * turned, f.tint, hx, hy, hz, when, contact)
 else { const [px, py, pz] = stand(f, sx, sz, face); put(f.kind, hx, hy, hz, face + f.skew, f.size, f.phase, 12, f.mounted + (pole ? 2 : 0) + 4 * waits + 8 * turned, f.tint, px, py, pz, when, contact + hold) }
 if (!falls(f)) continue
 const lost = segment.items.at(-1), [fx, fy, fz] = aims ? [hx, hy, hz] : stand(f, sx, sz, face), group = segment
@@ -370,11 +371,12 @@ if (now && now.hex === act.at) now.turn = back
 segment = null
 const mx = attacker && !aims ? ax + (vx - ax) * .66 : vx, mz = attacker && !aims ? az + (vz - az) * .66 : vz
 puff('clash', mx, mz, shooting ? .8 : 1.1, strike, .2, .12)
-puff('dust', mx + .09, mz + .06, heavy ? 1.5 : .9, strike, .3)
-puff('dust', mx - .1, mz - .02, .7, strike + .03, .3)
+puff('dust', mx + .09, mz + .06, heavy ? 2.6 : 1.8, strike, .45, .03)
+puff('dust', mx - .1, mz - .02, 1.4, strike + .03, .45, .02)
 if (town) {
 for (let i = 0; i < 4; i++) { const a = face + Math.PI + (i - 1.5) * .42, x = X[act.at] + Math.cos(a) * .55, z = Z[act.at] - Math.sin(a) * .55; puff('dust', x, z, 1.8, strike + i * .025, .42, .08); flight('shot', [x, lift(x, z) + .24, z], [x + Math.cos(a + i - 1.5) * .26, lift(x, z), z - Math.sin(a + i - 1.5) * .26], .75, strike + i * .02, .28, .22, i) }
-if (siege || gun) puff('blast', vx, vz, 2.4, strike, .34, .2)
+if (gun) puff('blast', vx, vz, 2.4, strike, .34, .2)
+if (siege && !gun) for (let i = 0; i < 5; i++) puff('dust', vx + (chance(act.at, i, 86) - .5) * .4, vz + (chance(act.at, i, 87) - .5) * .4, 4.2 - i * .4, strike + i * .035, .6, .04 + .035 * i)
 if (live.cityAt.has(act.at) && !acts.some((a) => a.k === 'taken' && a.hex === act.at)) banners(act.at, live.cityAt.get(act.at).owner, 2, strike, .26, 1.04)
 }
 hits.push(act)
@@ -399,11 +401,11 @@ const ends = own ? [own.at, own.from >= 0 ? own.from : own.at] : [], middle = ow
 const inside = (h, side, edge) => { const [sx, sy] = live.project(X[h], lift(X[h], Z[h]), Z[h]); return sx > side && sy > edge && sx < canvas.clientWidth - side && sy < canvas.clientHeight - edge }
 const seen = cue !== undefined
 if (seen && !ends.every((h) => inside(h, 56, 96))) Object.assign(live.goal, middle)
-const close = seen && live.goal.away > 8 ? { from: performance.now() + Math.max(0, cue - 200), until: performance.now() + cue + 650, ...middle } : null
+const close = seen && live.goal.away > 5.5 ? { from: performance.now() + Math.max(0, cue - 200), until: performance.now() + cue + 650, ...middle } : null
 const lasts = Math.max(tail * 1000, ms + 60, close ? cue + 650 : 0)
 live.seenWidth = -1
 live.play = { fights: new Set(acts.flatMap((a) => a.k === 'hit' ? [a.at, a.from] : [])), close, promise, resolve, onHit, hits, timers, walkers, acts, until: performance.now() + ms }
-for (const [act, at] of cues) timers.push(setTimeout(() => { const i = live.play.hits.indexOf(act); if (i >= 0) live.play.hits.splice(i, 1); if (!phone) live.shakeAt = performance.now(); live.play.onHit?.(act) }, at))
+for (const [act, at] of cues) timers.push(setTimeout(() => { const i = live.play.hits.indexOf(act); if (i >= 0) live.play.hits.splice(i, 1); if (!phone) live.shakeAt = performance.now(), live.shakeHard = !!act.dead; live.play.onHit?.(act) }, at))
 timers.push(setTimeout(() => { resolve(); if (live.held) { live.glide(...live.held); live.held = null } }, ms), setTimeout(quiet, lasts))
 live.muster()
 for (const [name, list] of motions) {

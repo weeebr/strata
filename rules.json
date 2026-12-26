@@ -331,6 +331,15 @@
       {"name": "Ngazargamu", "type": "Militaristic", "gift": "Soldiers cost 20% less to buy for each Barracks, Stable or Armory in the city.", "effects": [{"does": "buyCost", "amount": 20, "classes": ["melee", "spear", "mounted", "ranged", "siege"], "with": "Barracks"}, {"does": "buyCost", "amount": 20, "classes": ["melee", "spear", "mounted", "ranged", "siege"], "with": "Stable"}, {"does": "buyCost", "amount": 20, "classes": ["melee", "spear", "mounted", "ranged", "siege"], "with": "Armory"}]}
     ]
   },
+  "starts": [
+    {"name": "Classical", "gold": 110, "envoys": 1, "settlers": 1, "people": 4, "later": 2, "units": ["Builder", "Scout", "Spearman"], "city": [], "first": []},
+    {"name": "Medieval", "gold": 210, "envoys": 3, "settlers": 2, "people": 4, "later": 2, "units": ["Scout", "Archer"], "city": ["Builder"], "first": ["Spearman"]},
+    {"name": "Renaissance", "gold": 250, "envoys": 5, "settlers": 2, "people": 7, "later": 2, "units": ["Skirmisher", "Skirmisher", "Crossbowman"], "city": ["Pikeman", "Builder"], "first": []},
+    {"name": "Industrial", "gold": 360, "envoys": 5, "settlers": 2, "people": 7, "later": 4, "units": ["Skirmisher", "Skirmisher", "Crossbowman", "Crossbowman"], "city": ["Pikeman", "Builder"], "first": []},
+    {"name": "Modern", "gold": 485, "envoys": 13, "settlers": 3, "people": 10, "later": 4, "units": ["Ranger", "Ranger", "Ranger", "Field Cannon", "Field Cannon"], "city": ["Builder"], "first": []},
+    {"name": "Atomic", "gold": 550, "envoys": 16, "settlers": 3, "people": 10, "later": 6, "units": ["Ranger", "Ranger", "Ranger", "Field Cannon", "Field Cannon", "Field Cannon"], "city": ["Anti-Tank Crew", "Builder"], "first": []},
+    {"name": "Information", "gold": 710, "envoys": 19, "settlers": 4, "people": 13, "later": 6, "units": ["Ranger", "Ranger", "Ranger", "Machine Gun", "Machine Gun", "Machine Gun"], "city": ["Builder"], "first": []}
+  ],
   "techs": [
     {"name": "Farming", "era": 0, "cost": 0, "needs": []},
     {"name": "Pottery", "era": 0, "cost": 12, "needs": []},

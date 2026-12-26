@@ -210,6 +210,35 @@ at += long + .03 + rnd() * .12
 }
 send(`bird:${i}`, level([x], .09))
 }
+for (let i = 0; i < 6; i++) {
+const x = new Float32Array(Math.round(sr * 1.4)), pitch = 105 + rnd() * 120
+let at = .02, phase = 0
+while (at < 1.15) {
+const long = .08 + rnd() * .16, rise = spread() * .18
+const voiced = new Float32Array(Math.round(long * sr)).map((_, k) => {
+phase += tau * pitch * (1 + rise * (k / long / sr - .5) + spread() * .02) / sr
+return (Math.sin(phase) + .6 * Math.sin(2 * phase) + .45 * Math.sin(3 * phase) + .3 * Math.sin(5 * phase) + spread() * .25) * Math.sin(Math.PI * k / long / sr)
+})
+const first = filter(voiced.slice(), 'band', 320 + rnd() * 480, 4), second = filter(voiced, 'band', 900 + rnd() * 1300, 6)
+for (let k = 0; k < first.length && Math.round(at * sr) + k < x.length; k++) x[Math.round(at * sr) + k] += first[k] + second[k] * .5
+at += long * (.8 + rnd() * .5) + (rnd() < .15 ? .2 : 0)
+}
+send(`murmur:${i}`, level([filter(x, 'low', 1900, .7)], .07))
+}
+for (let i = 0; i < 4; i++) {
+const x = new Float32Array(Math.round(sr * 1.6)), base = 1250 + rnd() * 450
+let at = .02, phase = 0
+for (let n = 2 + Math.floor(rnd() * 3); n > 0 && at < 1.2; n--) {
+const long = .18 + rnd() * .2
+for (let k = 0; k < long * sr; k++) {
+const u = k / long / sr
+phase += tau * base * (1 + .28 * Math.sin(Math.PI * Math.min(1, u * 2.2)) - .3 * u) / sr
+x[Math.round(at * sr) + k] += (Math.sin(phase) + .5 * Math.sin(2 * phase) + .2 * Math.sin(3 * phase) + spread() * .12) * Math.sin(Math.PI * u) ** .7 * (1 - u * .4)
+}
+at += long + .04 + rnd() * .1
+}
+send(`gull:${i}`, level([x], .08))
+}
 for (let i = 0; i < 2; i++) {
 const x = filter(noise(sr * .6), 'band', 4400 + i * 500, 22)
 for (let k = 0; k < x.length; k++) x[k] *= Math.max(0, Math.sin(tau * (17 + i * 3) * k / sr)) ** 3 * Math.sin(Math.PI * k / x.length)
@@ -253,9 +282,17 @@ const effects = () => {
 const rising = (u) => u * u * Math.min(1, (1 - u) * 8), flying = (u) => Math.min(1, u * 6, (1 - u) * 5) * (.35 + .65 * u)
 const knock = (seconds, modes, hiss = []) => struck(seconds, modes, hiss)[0]
 const make = (name, seconds, peak, parts) => {
-for (let v = 0; v < 3; v++) {
-const x = new Float32Array(Math.round(sr * seconds))
-for (const [part, at, gain] of parts(1 + v * .07)) {
+const fought = /^(hit|wind|step|end):/.test(name), struckHere = name.startsWith('hit:'), long = struckHere ? seconds + .22 : seconds
+for (let v = 0; v < (fought ? 5 : 3); v++) {
+const x = new Float32Array(Math.round(sr * long)), k = fought ? .9 + v * .05 : 1 + v * .07
+const tail = struckHere ? [
+[knock(.22, [[54 * k, 1, .07, .004, .9]], [['low', 260, .7, 1.4, .05]]), 0, /arrow|gun|air/.test(name) ? .1 : .38],
+...Array.from({ length: 4 + Math.floor(rnd() * 4) }, () => {
+const at = .03 + rnd() ** 1.4 * (long - .1)
+return [knock(.06, [[(600 + rnd() * 2400) * k, .5, .008]], [['band', 1500 + rnd() * 3500, 2, 1.4, .006]]), at, .24 * (1 - at / long)]
+}),
+] : []
+for (const [part, at, gain] of [...parts(k), ...tail]) {
 const from = Math.round(sr * at)
 let top = 0
 for (const value of part) top = Math.max(top, Math.abs(value))
@@ -345,6 +382,11 @@ make('ui:council', .5, .3, (k) => [[thud(k, 98), 0, .7], [tap(k, 294), .09, .5],
 make('ui:card out', .11, .34, (k) => [[slide(1500 * k, 4400 * k), 0, .7], [tap(k, 330), .012, .45], [knock(.05, [], [['band', 3200 * k, 1.2, 1, .004]]), .055, .35]])
 make('ui:built', .11, .48, (k) => [[tap(k, 410), 0, .8], [tap(k, 480), .045, 1], [chink(k * .9), .06, .35]])
 make('ui:patrol', .7, .34, (k) => [[engine(.7, 92 * k, 3), 0, 1], [knock(.06, [[880 * k, 1, .012]]), 0, .3]])
+make('ui:muster', .34, .5, (k) => [[thud(k, 92), 0, 1], [cloth(.08, 900 * k, 2200 * k), .03, .35], [thud(k * 1.1, 92), .13, .85], [chink(k * .75), .14, .4], [clang(k * .9, .02), .2, .22]])
+make('ui:skip', .2, .3, (k) => [[cloth(.18, 2600 * k, 700 * k), 0, 1], [tap(k, 210), .12, .4]])
+make('ui:assign', .16, .38, (k) => [[tap(k, 560), 0, .8], [slide(1500 * k, 2600 * k), .02, .25], [tap(k, 470), .07, 1], [knock(.05, [], [['band', 3000 * k, 1.2, 1, .004]]), .072, .3]])
+make('ui:queue', .2, .36, (k) => [[cloth(.07, 3200 * k, 1800 * k), 0, .55], [tap(k, 330), .045, .9], [cloth(.07, 2800 * k, 1600 * k), .08, .5], [tap(k, 392), .125, .8]])
+make('ui:study', .7, .3, (k) => [[cloth(.12, 3600 * k, 4800 * k), 0, .45], [cloth(.09, 4400 * k, 3000 * k), .13, .35], [knock(.45, [[1174 * k, 1, .16], [1760 * k, .55, .12], [2637 * k, .25, .07], [3520 * k, .12, .05]]), .2, .8]])
 make('ui:rail', .5, .55, (k) => [[clang(k * .55, .05), 0, 1], [thud(k, 120), 0, .5], [clang(k * .53, .06), .17, .9], [thud(k * .9, 110), .17, .5], [clang(k * .8, .03), .34, .5]])
 make('ui:rename', .42, .26, (k) => [[air(.13, 3200 * k, 4600 * k, 2, (u) => Math.sin(Math.PI * u) * (.5 + .5 * Math.sin(u * 40) ** 2)), 0, 1], [air(.09, 4400 * k, 2800 * k, 2, (u) => Math.sin(Math.PI * u)), .15, .7], [air(.14, 2600 * k, 5200 * k, 2, (u) => Math.sin(Math.PI * u) ** 2), .27, .9]])
 make('ui:pin', .22, .5, (k) => [[knock(.08, [[1900 * k, .5, .008]], [['band', 3300 * k, 1.2, 1, .004]]), 0, .6], [knock(.16, [[196 * k, 1, .03, .001, .2], [520 * k, .5, .016]], [['low', 1400, .7, 1, .01]]), .05, 1]])

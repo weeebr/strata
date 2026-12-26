@@ -346,6 +346,7 @@ if (key === "Enter" || key === " ") {
 e.preventDefault();
 const hex = game.aim;
 aimAt(-1);
+document.activeElement?.blur();
 return order(hex);
 }
 if (key === "Escape") return aimAt(-1);

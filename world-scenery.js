@@ -320,13 +320,30 @@ gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); gl.bufferData(gl.ARRAY_BUFFER, data
 }
 urgent.clear()
 }
+const loose = new Set(['shade', 'plume', 'bird', 'walker', 'trader', 'worker', 'banner'])
+const spotsOf = (list) => list && new Set([...list].flatMap(([kind, items]) => loose.has(kind) ? [] : items.map((i) => `${i[0].toFixed(2)} ${i[2].toFixed(2)}`)))
+const raise = (h, { start, old }) => {
+if (!old) return
+const frames = []
+for (const [kind, items] of scenery[h]) if (!loose.has(kind)) for (const item of items) {
+if (item[6] || old.has(`${item[0].toFixed(2)} ${item[2].toFixed(2)}`) || Math.hypot(item[0] - X[h], item[2] - Z[h]) > 1) continue
+if (frames.length < 3 && item[4] > .3) frames.push([item[0], item[1], item[2], item[3], Math.min(1.3, Math.max(.75, item[4])), 0, 18.15, 0, white, 0, 0, 0, start + 1.5])
+item[6] = 18.3; item[7] = 1; item[12] = start + .2
+}
+if (frames.length) scenery[h].set('scaffold', frames)
+}
 const refit = (h) => {
 const word = h >>> 5, bit = 1 << (h & 31)
 for (const kind of scenery[h]?.keys() ?? []) {
 dirty.add(kind)
 locations.get(kind)[word] &= ~bit
 }
+const rising = live.raising.get(h)
+if (rising && live.clock > rising.start + 2.4) live.raising.delete(h)
+else if (rising) rising.old ??= spotsOf(scenery[h])
+if (live.cityAt.has(h) && scenery[h]) live.was.set(h, [live.clock, spotsOf(scenery[h])])
 scenery[h] = furnish(h)
+if (live.raising.has(h)) raise(h, rising)
 for (const kind of scenery[h].keys()) {
 dirty.add(kind)
 if (!locations.has(kind)) locations.set(kind, new Uint32Array(Math.ceil(hexes / 32)))
@@ -355,5 +372,5 @@ if (live.reshadow && !left && !dirty.size) { live.reshadow = false; live.sceneCh
 
 const unlaid = new Set(), bare = new Set(), urgent = new Set(), tops = new Float32Array(hexes).fill(NaN)
 live.reshadow = false, live.clock = 0, live.stirred = 0, live.sceneChanged = true, live.last = 0, live.awake = true, live.spots = new Map(), live.stopped = false
-Object.assign(live, { sacked, period, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, mounts, busy, urgent, gather, flying, settle })
+Object.assign(live, { sacked, period, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, mounts, busy, urgent, gather, flying, settle, raising: new Map(), was: new Map() })
 }

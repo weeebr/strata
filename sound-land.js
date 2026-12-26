@@ -8,6 +8,14 @@ bird: [() => Math.max(weights.forest, .45 * (1 - Math.max(weights.sea, weights.d
 note([t, 'bird', 0, 0, w * (.3 + Math.random() * .7)], kit.land)
 return .9 + Math.random() * 4 / w
 }],
+murmur: [() => weights.city * (1 - weights.height) ** 2 * (kit.era < 6 ? 1 : .6), (t, w) => {
+note([t, 'murmur', 0, 0, w * (.25 + Math.random() * .4)], kit.land)
+return .5 + Math.random() * 1.6 / w
+}],
+gull: [() => weights.sea * (1 - weights.height * .6), (t, w) => {
+note([t, 'gull', 0, 0, w * (.3 + Math.random() * .5)], kit.land)
+return 4 + Math.random() * 7 / w
+}],
 cricket: [() => Math.max(weights.desert, weights.forest * .5) * (1 - weights.height * .7), (t, w) => {
 note([t, 'cricket', 0, 0, w], kit.land)
 return .7 + Math.random() * 2

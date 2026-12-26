@@ -12,6 +12,7 @@ import { hideHint, learn } from './panels.js'
 import { drawMain, order, refuse } from './play.js'
 import { hasEnded, otherName, pairing } from './screens.js'
 import { rewards } from './reward.js'
+import { retire } from './kept.js'
 
 export const link = { pending: new Set(), back: [], boot: null }
 
@@ -42,8 +43,9 @@ if (alive?.files) {
 link.files ??= alive.files
 if (alive.stale || alive.files !== link.files) link.update ??= { turn: game.state?.turn, server: alive.stale }
 }
-const update = !!alive && !!link.update && !link.pending.size && game.state?.turn !== link.update.turn && !game.news.some((line) => line[3]?.startsWith('The game was updated.'))
+const update = !!alive && !!link.update && !link.pending.size && !game.moment && game.sel?.kind !== 'pick' && !document.querySelector('dialog[open], #menu:popover-open') && game.state?.turn !== link.update.turn && !game.news.some((line) => line[3]?.startsWith('The game was updated.'))
 $('link').hidden = !!alive && !late && !lost && !update
+$('link').classList.toggle('update', update && !late && !lost)
 paint($('link'), lost ? fill(game.pair.elsewhere ? 'link-elsewhere' : game.pair.left ? 'link-left' : 'link-lost', { name: otherName() }) : !alive ? 'The game\u2019s server is not answering. Trying again; your game is saved.' : late ? 'The game is still working on it.' : update ? fill(link.update.server ? 'link-server' : 'link-update') : '')
 if (alive) {
 if (game.rules && alive.pair !== undefined && asks === game.asks) {
@@ -96,12 +98,12 @@ for (const t of changed) game.tiles[t.hex] = t
 if (changed.length || before?.cities.length !== state.cities.length || state.cities.some((c, i) => c.hex !== before.cities[i]?.hex || c.owner !== before.cities[i]?.owner || c.capital !== before.cities[i]?.capital)) game.mapRev = (game.mapRev ?? 0) + 1
 game.dots = game.painted = null
 const blows = !!game.world.play && !!state.acts?.some((a) => a.k === 'hit')
-const onHit = ({ at, from, dealt, taken, by, foe, id }) => {
+const onHit = ({ at, from, dealt, taken, by, foe, id, dead }) => {
 sounds.hit({ at })
 if (by >= 0 && from >= 0 && from !== at) strike(from, at, by)
 const mine = by === 0 ? state.units.find((u) => u.id === id)?.hex : undefined
-if (dealt && mine !== at) float(at, dealt, from)
-if (taken && from >= 0) float(mine ?? from, taken, at)
+if (dealt && mine !== at) float(at, dealt, from, `${dead === 1 ? 'fallen' : 'damage'}${foe === 0 ? '-own' : ''}`)
+if (taken && from >= 0) float(mine ?? from, taken, at, `${dead === 2 ? 'fallen' : 'damage'}${by === 0 ? '-own' : ''}`)
 }
 game.world.update({ changed, units: state.units, cities: state.cities, roads: state.roads, rails: state.rails, tunnels: state.tunnels, burnt: state.burnt, fallout: state.fallout, nations: state.nations, wonders: state.wonders, cityStates: state.cityStates })
 game.motion = game.world.play?.(state.acts, blows ? { onHit } : {})
@@ -163,7 +165,7 @@ const before = game.state
 if (game.hand < 0) for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
 const free = !game.pair && !pointers.size && performance.now() - game.hand > 5000 && !document.querySelector('dialog[open], #menu:popover-open') && !(game.sel && game.hand >= 0)
 if (free) game.sel = null
-if (state.turn !== before.turn) game.news = []
+if (state.turn !== before.turn) game.news = retire()
 receive(state)
 draw()
 if (game.pair && state.turn !== before.turn) sound.play('your turn')
@@ -187,7 +189,7 @@ export const adopt = async (state) => {
 Object.assign(game.rules, await request('/rules'))
 const left = [...document.querySelectorAll('dialog[open]')]
 await begin(state)
-for (const dialog of left) dialog.close()
+for (const dialog of left) if (dialog.id !== 'intro') dialog.close()
 }
 
 export const say = async (words, carried) => {
@@ -218,7 +220,7 @@ return drawMain()
 }
 // A refusal still carries the current board, but must not complete an action.
 if (state.refused || cancelled) {
-if (state.turn !== game.state.turn) game.news = []
+if (state.turn !== game.state.turn) game.news = retire()
 if (state.refused && !state.changed && state.rev !== game.state.rev) game.queued.clear()
 receive(state)
 game.due = 0
@@ -228,7 +230,7 @@ draw()
 sendQueued()
 return !state.refused
 }
-if (verb === verbs.end) game.news = []
+if (verb === verbs.end) game.news = retire()
 if (verb === verbs.war) declared(words[1])
 const moved = game.sel !== held
 if (verb === verbs.end && !moved && !(game.sel?.kind === 'unit' && game.sel.owner === 0)) game.sel = null
@@ -252,7 +254,7 @@ await clicking
 } finally { game.walking = false }
 }
 if (verb === 'go' && words[2] >= 0 && unit?.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex) refuse('There is no way there.')
-const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : game.rules.cards[words[2]]?.dark ? 'dark card' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.patrol ? 'patrol' : verb === verbs.pillage ? 'pillage' : verb === verbs.pave ? state.rails?.includes(words[2]) ? 'rail' : 'work stone' : verb === 'name' ? words[1] === 'p' ? 'pin' : 'rename' : verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refused' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.dedicate]: 'chosen', [verbs.airlift]: '', [verbs.paradrop]: '', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
+const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : game.rules.cards[words[2]]?.dark ? 'dark card' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.patrol ? 'patrol' : verb === verbs.pillage ? 'pillage' : verb === verbs.pave ? state.rails?.includes(words[2]) ? 'rail' : 'work stone' : verb === 'name' ? words[1] === 'p' ? 'pin' : 'rename' : verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refused' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.produce]: words[2] < 100 ? 'muster' : 'built', [verbs.skip]: 'skip', [verbs.focus]: 'assign', [verbs.citizen]: 'assign', [verbs.swap]: 'assign', [verbs.shop]: 'assign', [verbs.labour]: 'assign', [verbs.queue]: 'queue', [verbs.reorder]: 'queue', [verbs.denounce]: 'peace refused', [verbs.delegate]: 'envoy', [verbs.ask]: 'envoy', [verbs.retire]: 'disband', [verbs.levy]: 'army', [verbs.research]: 'study', [verbs.civic]: 'chosen', [verbs.dedicate]: 'chosen', [verbs.airlift]: '', [verbs.paradrop]: '', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'
 sound.play(cue)
 if (verb === verbs.airlift || verb === verbs.paradrop) sound.move('Fighter', [0], 900)
 const founded = verb === verbs.found && state.cities.find((c) => c.hex === unit.hex)
