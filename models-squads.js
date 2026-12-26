@@ -12,7 +12,7 @@ Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger
 Medic: [['ambulance', 0, 0, 1.35]], 'Supply Convoy': [['supplyTruck', .08, .13, 1.15], ['supplyTruck', -.12, -.15, 1.15]], 'Anti-Air Gun': [['aaGun', .04, .08, 1.45], ['infantry', -.16, -.12, 1.5]], 'Mobile SAM': [['samTruck', 0, 0, 1.4]],
 'Observation Balloon': [['balloon', 0, 0, 1.75], ['crew', -.2, .18, 1.45]], Drone: [['drone', .04, 0, 1.55], ['infantry', -.18, .14, 1.45]],
 Settler: [['wagon', -.06, 0, 1.2], ['pilgrim', .18, .24, 1.85], ['pilgrim', -.16, -.24, 1.85]],
-Builder: [['mason', .08, .12, 1.9], ['mason', -.08, -.13, 1.9]],
+Builder: [['barrow', .16, -.1, 1.7], ['mason', .08, .12, 1.9], ['mason', -.08, -.13, 1.9]],
 Scout: [['ranger', -.02, .04, 1.95], ['hound', .18, -.11, 1.6]],
 Warrior: ['clubman', 3], Archer: ['archer', 3], Spearman: ['spearman', 3], Hoplite: ['hoplite', 3], Swordsman: ['swordsman', 3], Legionary: ['legionary', 3], Berserker: ['axeman', 3],
 'Garde Impériale': ['gardeImperiale', 3], Janissary: ['janissary', 3], 'Pítati Archer': ['pitati', 3], Llanero: ['llanero', 2],

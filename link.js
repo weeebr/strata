@@ -74,7 +74,7 @@ sound.play('nation ' + state.nations[i].type)
 const minors = seats(state).filter((colour, i) => game.colours[state.nations.length + 1 + i] !== colour)
 if (minors.length) game.colours.splice(state.nations.length + 1, 22, ...seats(state))
 if (met.length || minors.length) game.world.recolour(game.colours)
-const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, out]) => ({ hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, visible, yields: out }))
+const changed = state.tiles.map(([hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, visible, out]) => ({ hex, terrain, feature, hills, resource, river, height, improvement, owner, city, site, cliff, visible, yields: out }))
 for (const t of changed) game.tiles[t.hex] = t
 if (changed.length || before?.cities.length !== state.cities.length || state.cities.some((c, i) => c.hex !== before.cities[i]?.hex || c.owner !== before.cities[i]?.owner || c.capital !== before.cities[i]?.capital)) game.mapRev = (game.mapRev ?? 0) + 1
 game.dots = game.painted = null

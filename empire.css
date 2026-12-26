@@ -6,6 +6,7 @@
 #empire > header .k-tabs button { min-width: 112px; min-height: 36px; }
 #empire > header [data-act=dismiss] { align-self: center; border-radius: 50%; background: #0d0906d9; color: #f4eddf; }
 #empire-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4); }
+#empire #empire-body > .nothing { margin-bottom: var(--s3); }
 #empire h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s2); padding-bottom: var(--s1); border-bottom: 1px solid #c9a45c73; color: #e8c98a; font: 400 16px var(--serif); letter-spacing: .08em; text-transform: uppercase; }
 #empire h3 small { color: #cbb894; font-size: 14px; letter-spacing: 0; text-transform: none; }
 #empire h3 em { color: #f4eddf; font-style: normal; }
@@ -61,8 +62,6 @@
 #empire .buy h3 { margin: 0; }
 #empire .buy button.row { width: 100%; min-height: 44px; margin: 0; padding: var(--s2) var(--s3); border: 1px solid #c9a45c73; border-radius: var(--r2); background: linear-gradient(#3a2a1c, #241a12); color: #f4eddf; text-align: left; box-shadow: none; }
 #empire .buy button.row { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: var(--s2); }
-#empire .buy button.row::before { content: ""; position: static; flex: none; width: 34px; height: 34px; translate: none; border: 1px solid #c9a45c; border-radius: 50%; background: url(m-gift.webp) center / cover; }
-#empire .buy button.row[data-act=spendland]::before { background-image: url(i-farm.webp); }
 #empire .buy button.row:hover:not(:disabled, [aria-disabled="true"]) { border-color: #e9c35b; }
 #empire .buy button.row:is(:disabled, [aria-disabled="true"]) { opacity: .55; }
 

@@ -206,28 +206,6 @@ display: flex;
 gap: var(--s2);
 margin-left: auto;
 }
-#keys {
-width: min(440px, calc(100% - 24px));
-border: 1px solid #c9a45c73;
-}
-#keys dl {
-display: grid;
-grid-template-columns: auto 1fr;
-gap: var(--s1) var(--s4);
-margin: var(--s2) 0 0;
-line-height: 1.3;
-}
-#keys dd {
-margin: 0;
-}
-@media (min-width: 900px) {
-#keys {
-width: 860px;
-}
-#keys dl {
-grid-template-columns: repeat(2, auto 1fr);
-}
-}
 #keys-menu {
 display: none;
 }

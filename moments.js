@@ -32,7 +32,7 @@ const found = [...greatMoments(state, before), ...emergencyMoments(state, before
 if (last) {
 const rival = state.nations.map((n, i) => i).filter((i) => i && state.nations[i].score >= 0 && state.nations[i].alive).sort((a, b) => state.nations[b].score - state.nations[a].score)[0]
 const lead = rival && mine.score - state.nations[rival].score
-found.push({ id: 10, owner: 0, symbol: 'culture', headline: 'Ten turns remain', sentence: rival ? `10 turns remain. ${lead >= 0 ? 'You lead' : `${nationName(rival)} ${agree(nationName(rival), 'leads', 'lead')} you`} by ${Math.abs(lead)} points.` : '', numbers: '', time: 8000, open: openNations, cue: 'victory near' })
+found.push({ id: 10, owner: 0, symbol: 'culture', headline: 'Ten turns remain', sentence: rival ? `${lead >= 0 ? 'You lead' : `${nationName(rival)} ${agree(nationName(rival), 'leads', 'lead')} you`} by ${Math.abs(lead)} points.` : '', numbers: '', time: 8000, open: openNations, cue: 'victory near' })
 }
 if (dawn) {
 const age = state.nations[0].age, deeds = before.nations[0].deeds, short = game.rules.tuning.ageGolden - deeds
@@ -71,7 +71,7 @@ const [symbol, sentence] = [
 ['culture', 'Its people teach you their songs.'], ['culture', 'Its people teach you their songs.'],
 ['science', 'Its wise ones teach you a whole craft.'], ['scout', 'One of its hunters follows you.'], ['civil', 'Some of its workers follow you.'],
 ['food', 'Its families move to your city.'], ['envoy', 'Its elders speak well of you.'], ['melee', 'Its warriors teach yours.'], ['food', 'Its healers tend your wounded.']][prize]
-found.push({ id: 2, scene: 'm-village', owner: 0, symbol, headline: 'The village welcomes you', sentence, numbers: text.replace('A village gave you ', '').replace(/^./, (first) => first.toUpperCase()), time: 4000, hex })
+found.push({ id: 2, scene: 'm-village', owner: 0, symbol, headline: 'The village welcomes you', sentence, numbers: [text.replace('A village gave you ', '').replace(/^./, (first) => first.toUpperCase()), state.news.flatMap(([, , , line]) => line.match(/^Eureka: .*\. (.+?) is \d+% done|^Inspired: .*% of (.+?) done/)?.slice(1).filter(Boolean) ?? []).join(', ')].filter(Boolean).join(': '), time: 4000, hex })
 }
 if (city) {
 found.push({ id: 1, scene: 'm-first-city', owner: 0, symbol: 'city', headline: city.name, sentence: 'Your wanderers have a home.', numbers: [`Capital of ${nationName(0)}`, points].filter(Boolean).join(' \u00b7 '), time: 6000, hex: city.hex })
@@ -253,7 +253,7 @@ const last = game.rules.techs.find((t) => t.victory)?.name
 const [scene, headline, sentence] = gone ? ['m-capital-lost', 'Your last city has fallen', s.winner < 0 ? 'Raiders have overrun your people.' : `${does('has', 'have')} ended your story.`]
 : s.ending === 2 ? mine ? ['m-space', `${last} is yours`, 'Your people reached the stars first. History will remember them.'] : ['m-space', `${does('reaches', 'reach')} ${last.toLowerCase()} first`, 'They reached the stars before you.']
 : s.ending === 1 ? mine ? ['m-city-taken', 'The world is yours', 'You hold the capital of every nation.'] : ['m-capital-lost', `${does('rules', 'rule')} the world`, 'They hold the capital of every nation, yours too.']
-: mine ? ['m-end-won', 'You lead the world', `The last turn has come and nobody has more points than you.`] : ['m-end-lost', `${does('leads', 'lead')} the world`, 'The last turn has come and they have the most points.']
+: mine ? ['bg-end-won', 'You lead the world', `The last turn has come and nobody has more points than you.`] : ['bg-end-lost', `${does('leads', 'lead')} the world`, 'The last turn has come and they have the most points.']
 clearMoments()
 present({ id: 20, stage: true, stays: true, scene, owner: Math.max(0, s.winner), symbol: s.ending === 2 ? 'science' : 'capital', headline, sentence, numbers: `Turn ${s.turn} \u00b7 Your points ${s.nations[0].score}${s.winner > 0 ? ` \u00b7 ${nationName(s.winner)} ${s.nations[s.winner].score}` : ''}`, time: 10000, go: 'See how it ended', open: openEnd })
 }

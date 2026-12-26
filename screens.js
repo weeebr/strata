@@ -201,7 +201,7 @@ const winner = s.winner < 0 ? '' : s.winner === 0 && !game.sim ? 'You' : nationN
 const gone = !s.nations[0].alive
 const space = s.ending === 2 && s.winner >= 0 && game.rules.techs.find((t) => t.victory)?.name
 const who = winner === 'You' ? 'you' : winner
-const how = space ? `${who} learned ${space} first` : !winner || gone ? '' : s.ending === 1 ? `${who} ${s.winner ? 'holds' : 'hold'} every capital` : `${who} ${s.winner ? 'leads' : 'lead'} the world`
+const how = space || !winner || gone ? '' : s.ending === 1 ? `${who} ${s.winner ? 'holds' : 'hold'} every capital` : `${who} ${s.winner ? 'leads' : 'lead'} the world`
 const ranked = s.nations.map((n, i) => [n, i]).sort(([a, i], [b, k]) => !gone && (k === s.winner) - (i === s.winner) || b.alive - a.alive || b.score - a.score)
 const place = ranked.findIndex(([, i]) => !i) + 1
 const [rival, at] = ranked.filter(([n, i]) => i && n.alive).sort(([a], [b]) => b.score - a.score)[0] ?? []
@@ -209,9 +209,9 @@ const sim = !!game.sim
 $('end').classList.toggle('sim', sim)
 $('end-onward').hidden = sim || gone || !!s.beyond || s.ending === 4
 Object.assign($('end').dataset, { nation: s.nations[0].type, winner: s.nations[s.winner]?.type ?? '', won: s.winner === 0, space: !!space, conquest: s.ending === 1 })
-$('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : s.ending === 4 ? 'You retired' : space ? s.winner === 0 ? `${space} is yours` : `${winner} reached ${space.toLowerCase()} first` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
+$('end-title').textContent = sim ? winner ? `${nationName(s.winner)} won` : 'The game is over' : s.ending === 4 ? 'You retired' : space ? s.winner === 0 ? `${space} is yours` : `${winner} won` : s.winner === 0 ? 'You won' : game.pair && winner ? `${winner} won` : winner || gone ? 'You lost' : 'The game is over'
 const toGo = game.rules.techs.length - 1 - s.techs.length
-const told = space ? s.winner === 0 ? 'Your people reached the stars first. History will remember them. ' : `They reached the stars first. ${toGo > 0 ? `You had ${toGo} ${toGo === 1 ? 'technology' : 'technologies'} to go` : `You had only ${space} left to learn`}. ` : ''
+const told = space ? s.winner === 0 ? 'Your people reached the stars first. History will remember them. ' : `${winner} learned ${space} first. ${toGo > 0 ? `You had ${toGo} ${toGo === 1 ? 'technology' : 'technologies'} to go` : `You had only ${space} left to learn`}. ` : ''
 $('end-line').textContent = `${told}${s.ending === 4 ? 'You gave up.' : `You came ${['1st', '2nd', '3rd'][place - 1] ?? `${place}th`} of ${s.nations.length}${how ? `: ${how}` : ''}.`} Turn ${s.turn}. Your points ${s.nations[0].score}${rival ? `, best rival ${nationName(at)} ${rival.score}` : ''}.`
 $('end-world').textContent = `${nationName(0)} on ${/^[AEIOU]/.test(game.rules.worlds[s.world].name) ? 'an' : 'a'} ${game.rules.worlds[s.world].name} world. Map ${s.seed}.`
 $('end').classList.toggle('short', !s.moments && !s.history)
@@ -298,7 +298,7 @@ return narrow.matches
 export const chart = (width) => {
 const { history: all, moments = [], turn } = game.state
 const history = all.map((nations) => nations.map((row) => row[game.measure ?? 0]))
-const height = Math.min(Math.round(width * (width < 500 ? .6 : .45)), Math.max(220, innerHeight - 450))
+const height = width < 500 ? Math.round(width * .6) : Math.min(Math.round(width * .45), Math.max(150, innerHeight - $('end-chart').getBoundingClientRect().top - 100))
 const top = Math.ceil(Math.max(1, ...history.flat()) / 2) * 2
 const left = Math.max(32, 12 + String(top).length * 8)
 const names = game.state.nations.map((n, i) => i || game.sim ? nationName(i) : 'You')
@@ -427,6 +427,7 @@ $('home-continue').hidden = fresh
 $('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn}` : s.ending ? 'See the result' : `Continue: ${nationName(0)}, turn ${s.turn}`
 $('home-continue').classList.toggle('act', !paired)
 $('home-new').classList.toggle('act', !!fresh && !paired)
+$('home-new').parentElement.querySelector('p').textContent = s.older && s.idle ? 'The game was updated. Games saved in an older version cannot be continued.' : 'You against the computer.'
 }
 
 export const simulate = async (body) => {

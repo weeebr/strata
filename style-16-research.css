@@ -144,9 +144,6 @@ var(--veil);
 background: color-mix(in srgb, var(--veil) 70%, transparent);
 border-bottom-color: var(--line);
 }
-#research #tree {
-backdrop-filter: blur(3px);
-}
 #research #tree-tabs button[aria-pressed="true"] {
 background: var(--known);
 color: var(--on-known);

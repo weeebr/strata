@@ -300,13 +300,14 @@ const foe = foeAt(hex)
 if (foe !== undefined) {
 if (kind.class === 'civil') return refuse(`A ${kind.name} cannot attack.`)
 if (!atWar(foe)) return refuse(`You are at peace with ${nationName(foe)}.`)
+if (kind.range > 1 && unit.moves && gap(unit.hex, hex) < 1.75 * kind.range) return say([verbs.attack, unit.id, hex])
 if (gap(unit.hex, hex) < 1.8) return refuse(unit.moves ? 'This unit cannot attack that now.' : 'No moves left this turn.')
 const goal = freeNextTo(hex, unit.hex)
 return goal ? say(['go', unit.id, goal.hex]) : refuse('No free tile next to it.')
 }
 if (tile.terrain === 8) return refuse('Units cannot cross mountains.')
 if (water.includes(tile.terrain) && !canSea(tile.terrain)) return refuse(tile.terrain === 0 ? 'The open sea needs Astronomy' : 'Your people need Sailing to cross water')
-if (gap(unit.hex, hex) < 1.8 && game.state.units.filter((u) => u.hex === hex).some((u) => game.rules.units[u.type].class !== 'air' && kind.class !== 'air' && (game.rules.units[u.type].class === 'civil') === (kind.class === 'civil'))) return refuse('Another of your units stands there.')
+if (gap(unit.hex, hex) < 1.8 && game.state.units.filter((u) => u.hex === hex).some((u) => game.rules.units[u.type].class !== 'air' && kind.class !== 'air' && (game.rules.units[u.type].class === 'civil') === (kind.class === 'civil') && !game.rules.units[u.type].support === !kind.support)) return refuse('Another of your units stands there.')
 say(['go', unit.id, hex])
 }
 
@@ -376,9 +377,9 @@ if (minorAt(hex)) return game.sel?.kind === 'tile' && game.sel.hex === hex ? lea
 if (claims(hex)) return say([game.sel.kind === 'land' ? verbs.buytile : verbs.border, game.sel.id, hex])
 const swapped = mine && !key && swapMate(unit, hex)
 if (swapped) return askAt(unit, hex, [verbs.move, unit.id, hex], town?.owner === 0 ? inTown(hex) : [{ kind: 'unit', id: swapped.id, type: swapped.type, owner: 0 }])
-const civil = (type) => game.rules.units[type].class === 'civil'
+const layer = (type) => game.rules.units[type].support ? 2 : +(game.rules.units[type].class === 'civil')
 const mates = units.filter((u) => u.owner === 0 && u.id !== unit?.id)
-const like = mine && mates.find((u) => game.rules.units[u.type].class !== 'air' && game.rules.units[unit.type].class !== 'air' && civil(u.type) === civil(unit.type))
+const like = mine && mates.find((u) => game.rules.units[u.type].class !== 'air' && game.rules.units[unit.type].class !== 'air' && layer(u.type) === layer(unit.type))
 if (mine && !key && known && hex !== unit.hex && (town?.owner === 0 || !like)) {
 const home = town?.owner === 0 ? town : null
 const mate = home ? null : mates[0]

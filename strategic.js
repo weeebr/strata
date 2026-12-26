@@ -266,7 +266,7 @@ if (draw) return draw()
 shape(pen, x, y, size, [[-.13, .12], [-.13, -.03], [0, -.14], [.13, -.03], [.13, .12]], '#e6d7b4')
 }
 
-const drawResource = (pen, x, y, radius, name) => {
+export const drawResource = (pen, x, y, radius, name) => {
 const slug = name.toLowerCase().replaceAll(' ', '-')
 if (!pictures.has(slug)) {
 const image = new Image()

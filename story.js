@@ -3,7 +3,7 @@ import { $, css, eras, fill, fixedColours, game, levelNames, paint, raiderColour
 import { confirmThen, turnList } from './screens.js'
 
 export const endTurns = () => {
-const { moments, timeline } = game.state
+const { moments, timeline, turn: last } = game.state
 if (!timeline.length) return ''
 const whole = timeline.length > moments.length && game.story
 let era = -1
@@ -11,9 +11,9 @@ const list = whole
 ? timeline.map(([turn, text, hex, at]) => {
 const opened = at > era ? fill('story-era', { art: Math.min(at, 5), name: (game.rules.eras ?? eras)[at] }) : ''
 era = Math.max(era, at)
-return opened + turnList([['', `Turn ${turn}. ${text}`, hex]])
+return opened + turnList([['', `Turn ${Math.min(turn, last)}. ${text}`, hex]])
 }).join('')
-: turnList(moments.map(([turn, text, hex], i) => [fill('small', { text: i + 1 }), `Turn ${turn}. ${text}`, hex]))
+: turnList(moments.map(([turn, text, hex], i) => [fill('small', { text: i + 1 }), `Turn ${Math.min(turn, last)}. ${text}`, hex]))
 const tabs = timeline.length > moments.length ? ['Turning points', 'Timeline'].map((name, i) => fill('story', { i, name, on: String(i === (whole ? 1 : 0)) })).join('') : ''
 return fill('end-turns', { title: whole ? 'Your story' : moments.length === 5 ? 'Five turns that decided it' : 'Turns that decided it', tabs, list })
 }

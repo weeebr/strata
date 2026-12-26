@@ -1,7 +1,7 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = '134003388a33'
+const build = '6f4b9cd74a0b'
 
 const openStore = (name) => new Promise((done, fail) => {
 const request = indexedDB.open(name, 1)
@@ -54,10 +54,18 @@ const [data, rules] = await Promise.all([fetched('strata.wasm').then((r) => r.ar
 const [program, digest, module] = await Promise.all([fingerprint(data), fingerprint(new TextEncoder().encode(rules)), WebAssembly.compile(data)])
 const own = `strata-3-${program}-${digest}`
 const store = await openStore(own)
-indexedDB.databases?.().then(async (all) => {
-for (const { name } of all) if (name.startsWith('strata-3-') && name !== own) await (await openStore(name)).del('files', IDBKeyRange.bound('mark:', 'states\uffff'))
-}).catch((error) => console.warn('Old game states were not cleared:', error.message))
-return { handle: createHost({ store, hall: await openStore('strata-hall'), open: () => boot(module), program, rules, digest }), from: [build, program, digest] }
+let older = false
+try {
+for (const { name } of await indexedDB.databases?.() ?? []) {
+if (!name.startsWith('strata-3-') || name === own) continue
+const past = await openStore(name)
+older ||= (await past.all('runs')).some((run) => run.count)
+await past.del('files', IDBKeyRange.bound('mark:', 'states\uffff'))
+}
+} catch (error) {
+console.warn('Old games were not looked at:', error.message)
+}
+return { handle: createHost({ store, hall: await openStore('strata-hall'), open: () => boot(module), program, rules, digest, older }), from: [build, program, digest] }
 })()
 
 onmessage = async ({ data: { id, path, body } }) => {

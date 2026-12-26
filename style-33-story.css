@@ -191,9 +191,13 @@ background-position: 50% 16%;
 }
 @media (min-width: 701px) {
 #end .cols section > table { order: -1; margin-top: 0; }
+#end td { white-space: nowrap; }
+#end td > small { display: block; min-width: 0; margin: 0; font-size: 12px; line-height: 14px; }
 }
 @media (min-width: 701px) and (max-height: 800px) {
 #end table { border-spacing: 0 4px; }
+#end td { padding-block: 1px; line-height: 18px; }
+#end td > small { line-height: 12px; }
 #end td .face { width: 28px; height: 28px; }
 #end td:last-child { font-size: 22px; }
 }

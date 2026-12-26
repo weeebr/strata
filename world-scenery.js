@@ -52,10 +52,11 @@ if (feature === 'Ice') put(`pack${Math.floor(roll(0, 83) * 3)}`, X[h], Z[h], 1, 
 if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
 if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
 if (work === 'Offshore Oil Rig') put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 })
-if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.34, .18, .5, 1], [.3, -.22, -2.2, .85], [.16, .36, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size, heading + turn, { mode: 8, y: .01, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .5, turn) }
+if (work === 'Polder') put('polder', X[h], Z[h], 3, heading, { y: 0 })
+if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.4, .2, .5, 1], [.36, -.26, -2.2, .85], [.18, .42, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size * 1.75, heading + turn, { mode: 8, y: .012, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .9, turn) }
 if (work === 'Offshore Wind Farm') for (const [dx, dz] of [[-.4, .12], [.02, -.34], [.38, .16]]) { put('pile', X[h] + dx, Z[h] + dz, 1, 0, { y: 0 }); put('turbine', X[h] + dx, Z[h] + dz, .95, -1.25, { y: .07, phase: roll(dx > 0 ? 2 : 1, 62) }) }
-if (work === 'Fishing Boats') put('net', X[h] - .06, Z[h] - .02, 1.7, heading, { y: .006 })
-else if (t.owner >= 0 && t.terrain === coast && work !== 'Offshore Wind Farm' && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
+if (work === 'Fishing Boats') put('net', X[h] - .06, Z[h] - .02, 2.7, heading, { y: .006 })
+else if (t.owner >= 0 && t.terrain === coast && !work && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
 if (roll(0, 22) < .16) for (let i = 0; i < 3; i++) put('bird', X[h] + i * .09, Z[h] + i * .05, .9, 0, { mode: 4, range: .5 + i * .06, y: .55 + i * .05, phase: roll(1, 22) + i * .004 })
 return out
 }
@@ -203,7 +204,7 @@ const [bx, bz] = along(-.05, .48); put('barn', bx, bz, 1.5, heading); const [tx,
 if (!animals[resource]) for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : i % 2 ? 'cowPied' : 'cow', x, z, 1.15, .12) }
 }
 if (work === 'Mine') {
-const [mx, mz] = along(0, -.12); put('headframe', mx, mz, 1.55, heading)
+const [mx, mz] = along(.1, -.1); put('headframe', mx, mz, 1.8, heading); const [ex, ez] = along(-.22, .02); put('adit', ex, ez, 1.9, (heading % 2) - 1)
 for (const [dx, dz, size] of [[-.4, -.22, 1.5], [-.22, -.46, 1.1], [.42, -.3, 1]]) { const [x, z] = along(dx, dz); put('spoil', x, z, ores[resource] ? size * .55 : size, heading + dx) }
 const [rx, rz] = along(.16, .14); put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
 }

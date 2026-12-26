@@ -247,3 +247,33 @@ body.link-up:not(#_) #moment {
 margin-top: 72px;
 }
 }
+#choice button.look {
+display: flex;
+align-items: center;
+justify-content: flex-start;
+gap: var(--s3);
+min-width: 240px;
+min-height: 52px;
+padding: var(--s1) var(--s3) var(--s1) var(--s1);
+text-align: left;
+}
+#choice button.look i {
+flex: none;
+width: 44px;
+height: 44px;
+border: 2px solid #c9a45c;
+border-radius: 50%;
+background: var(--pic) center / cover;
+}
+#choice button.look b {
+display: block;
+font: 400 16px var(--serif);
+}
+#choice button.look small {
+display: block;
+color: var(--quiet);
+font-size: 12px;
+}
+#choice button.look small:empty {
+display: none;
+}

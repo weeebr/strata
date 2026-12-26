@@ -11,7 +11,7 @@ export const templatesScreens = {
 'nation': `style="--nation:{colour}"`,
 'dot': `<span class="dot" {nation} data-nation="{type}"></span>`,
 'yield': `<span class="yield y{i}" title="{name}">{icon}{value}</span>`,
-'spend': `<button class="row spend" data-act="{act}" data-b="{b}"><span><b>{text}</b></span></button>`,
+'spend': `<button class="row spend" data-act="{act}" data-b="{b}"><i style="{art}"></i><span><b>{text}</b></span><em>{price}{coin}</em></button>`,
 'small': `<small>{text}</small>`,
 'culture': `<span class="yield y4" title="culture per turn">{icon}+{rate}</span>`,
 'civic-node': `<button class="node{mood}" data-act="civic" data-b="{civic}" data-advised="{advised}" data-state="{state}" data-queue="{queue}" style="--queue:'{queue}';left:{x}px;top:{y}px;width:{w}px;height:{h}px"><i class="art" data-civic="{name}">{icon}</i><span class="node-name">{name}</span><span class="node-turns">{turns}</span><span class="node-opens">{gives}</span>{deed}{ring}{needs}</button>`,

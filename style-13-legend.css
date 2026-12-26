@@ -125,6 +125,7 @@ left: 50%;
 bottom: 14px;
 transform: translateX(-50%);
 padding: var(--s2) var(--s3);
+background: #19130ef7;
 pointer-events: none;
 }
 #legend[hidden] {

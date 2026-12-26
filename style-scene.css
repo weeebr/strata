@@ -76,12 +76,12 @@ height: auto;
 aspect-ratio: 1;
 margin-bottom: var(--s4);
 border-radius: var(--r2);
-background: var(--face) 50% 10% / 200%, var(--face-t, none) 50% 10% / 200%;
+background: var(--face) center / cover;
 box-shadow: 0 0 0 3px var(--age), 0 12px 40px #000c;
 }
 @media (min-width: 1600px) and (min-height: 900px) {
 #feed #moment.stage[data-id="5"] .picture {
-width: 40vh;
+width: min(300px, 40vh);
 }
 }
 #moment.stage[data-id="5"] .picture .icon {

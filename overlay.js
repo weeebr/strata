@@ -1,5 +1,6 @@
 import { $, game, yieldNames } from './page.js'
 import { drawLens, lensView } from './lens.js'
+import { drawResource } from './strategic.js'
 import { place } from './hud.js'
 
 export const drawOverlay = () => {
@@ -12,13 +13,14 @@ $('yields-menu').setAttribute('aria-pressed', counting)
 $('lens-yields').setAttribute('aria-pressed', counting)
 }
 drawLens(view)
-if (!view && !counting && !canvas.painted) return
-canvas.painted = !!view || counting
+const marked = localStorage.resources === 'on', wanted = !!view || counting || marked
+if (!wanted && !canvas.painted) return
+canvas.painted = wanted
 if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
 const pen = canvas.getContext('2d')
 pen.setTransform(1, 0, 0, 1, 0, 0)
 pen.clearRect(0, 0, width, height)
-if (!view && !counting) return
+if (!wanted) return
 pen.setTransform(ratio, 0, 0, ratio, 0, 0)
 const projected = [], colours = ['#a6cd7a', '#eda36c', '#e9c35b', '#84c7e0', '#d6aadd']
 const project = h => projected[h] ??= game.world.place(h, .05)
@@ -45,8 +47,9 @@ pen.lineWidth = 2
 pen.stroke()
 }
 }
-if (!counting) continue
 const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .2))
+if (marked && tile.resource >= 0) drawResource(pen, x, y - size * (counting ? 1.7 : .4), size * .55, game.rules.resources[tile.resource].name)
+if (!counting) continue
 const items = tile.yields.map((value, i) => [i, value]).filter(([, value]) => value > 0)
 for (const [n, [i, value]] of items.entries()) {
 const row = Math.floor(n / 3), count = Math.min(3, items.length - row * 3)

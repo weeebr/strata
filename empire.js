@@ -17,7 +17,7 @@ paint($('empire-body'), { cities, gold, resources, relations }[tab]())
 
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-')
 
-const itemArt = (item) => {
+export const itemArt = (item) => {
 const file = `${item >= 100 ? 'b' : 'unit'}-${slug(item >= 100 ? game.rules.buildings[item - 100].name : itemName(item))}`
 return `--pic:url(${standIns[file] ?? file}.webp)`
 }
@@ -87,8 +87,10 @@ return rows ? fill('empire-relations', { rows, score: s.nations[0].score, might:
 
 const resources = () => {
 const s = game.state, have = new Set(s.books.have)
-const owned = new Map(), unmet = new Map()
-for (const t of game.tiles) if (t?.owner === 0 && t.resource >= 0) {
+const owned = new Map(), unmet = new Map(), seen = new Set()
+for (const t of game.tiles) if (t?.resource >= 0) {
+seen.add(t.resource)
+if (t.owner !== 0) continue
 const [all, worked] = owned.get(t.resource) ?? [0, 0]
 const { sea, improvement } = game.rules.resources[t.resource], needed = water.includes(t.terrain) && sea || improvement
 const used = !needed || (t.improvement >= 0 && game.rules.improvements[t.improvement].name === needed) || s.cities.some((c) => c.hex === t.hex)
@@ -100,14 +102,13 @@ const tile = (r) => {
 const res = game.rules.resources[r], [all, worked] = owned.get(r) ?? [0, 0]
 const deals = traded.filter((p) => p[3] === r).map((p) => `${p[0] ? 'From' : 'To'} ${nationName(p[1])}, ${inTurns(p[5])}`)
 const need = game.rules.units.filter((u) => u.resource === res.name).map((u) => u.name)
-const status = [all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : '', !have.has(r) && all ? `Needs ${(unmet.get(r) ?? res.improvement).endsWith('s') ? '' : 'a '}${unmet.get(r) ?? res.improvement}` : '', ...deals].filter(Boolean).join('. ')
+const status = [all ? `${worked} of ${all} ${all > 1 ? 'tiles' : 'tile'} worked` : have.has(r) || deals.length ? '' : 'Not in your land', !have.has(r) && all ? `Needs ${(unmet.get(r) ?? res.improvement).endsWith('s') ? '' : 'a '}${unmet.get(r) ?? res.improvement}` : '', ...deals].filter(Boolean).join('. ')
 const spare = res.kind !== 'bonus' && worked > 1 ? `${worked - 1} to spare for a deal` : ''
 return fill('empire-resource', { art: `--pic:url(r-${slug(res.name)}.webp)`, name: res.name, status: [status, spare].filter(Boolean).join('. '), use: need.length ? `For ${need.slice(0, 3).join(', ')}` : '', off: have.has(r) ? '' : ' off' })
 }
-const all = [...new Set([...have, ...owned.keys(), ...traded.map((p) => p[3])])].sort((a, b) => a - b)
+const all = [...new Set([...have, ...seen, ...traded.map((p) => p[3])])].sort((a, b) => a - b)
 const groups = [['luxury', 'Luxuries', `Each different one: +${game.rules.tuning.luxuryPercent}% to every yield but food in every city, ${game.rules.tuning.luxuryCap}% at most, and twice that to growth`], ['strategic', 'Strategic', 'Needed for some units'], ['bonus', 'Bonus', 'Better tiles']]
-.map(([kind, title, note]) => [title, note, all.filter((r) => game.rules.resources[r].kind === kind)])
-.filter(([, , list]) => list.length)
+.map(([kind, title, note]) => fill('empire-group', { title, note, tiles: all.filter((r) => game.rules.resources[r].kind === kind).map(tile).join('') || fill('empire-none', { text: 'None found yet.' }) }))
 const world = s.condition ? fill('empire-none', { text: `This world: ${s.condition.name}. ${s.condition.text}` }) : ''
-return world + (groups.map(([title, note, list]) => fill('empire-group', { title, note, tiles: list.map(tile).join('') })).join('') || fill('empire-none', { text: 'Your land holds no resources yet.' }))
+return world + groups.join('')
 }

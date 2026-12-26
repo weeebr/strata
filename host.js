@@ -14,7 +14,7 @@ const clamp = (value, low, high) => Math.min(Math.max(Math.trunc(value), low), h
 
 class Unstartable extends Error {}
 
-export const createHost = ({ store, hall, open, program, rules, digest }) => {
+export const createHost = ({ store, hall, open, program, rules, digest, older }) => {
 const boot = String(Date.now()), missed = []
 const table = JSON.parse(rules.replace(/^\uFEFF/, ''))
 let current = null, unheard = []
@@ -29,7 +29,6 @@ return store[way](...row)
 }
 const places = (run) => Array.from({ length: countOf(run) }, (_, i) => `${run.id}:${i}`)
 const compatible = (setup) => setup?.format === format && setup.program === program && setup.rules === digest
-const updated = 'The game was updated. Your last game belongs to the older version and cannot be continued, so this is a new one.'
 const runs = async () => (await store.all('runs')).filter((run) => compatible(run.setup)).sort((a, b) => b.used - a.used)
 const hydrate = async (run) => {
 if (!run) return run
@@ -118,7 +117,6 @@ const randomSeed = () => 1 + Math.floor(Math.random() * 99999)
 
 const resumeLast = async (alone) => {
 const last = await store.get('files', 'last'), saved = (await runs()).filter(({ setup }) => !setup.left && !(alone && setup.two))
-if (last && !saved.some((entry) => entry.id === last) && !compatible((await store.get('runs', last))?.setup ?? { format, program, rules: digest })) missed.push([16, -1, 0, updated])
 const run = await hydrate(saved.find((entry) => entry.id === last) ?? saved[0])
 if (run) {
 await replay(run)
@@ -141,7 +139,7 @@ current = run
 
 const answer = (state) => {
 state.news = [...missed.splice(0), ...state.news]
-return Object.assign(state, { run: current.id, rev: revOf(current), level: current.setup.level, idle: !!current.setup.idle && !current.commands.length })
+return Object.assign(state, { run: current.id, rev: revOf(current), level: current.setup.level, idle: !!current.setup.idle && !current.commands.length, older })
 }
 
 const look = async () => {
@@ -170,9 +168,7 @@ return state
 }
 unheard = []
 if ((body.run ?? current.id) !== current.id) {
-const old = (await store.get('runs', String(body.run)))?.setup
-if (!old || compatible(old)) missed.push([16, -1, 0, 'Another window switched to a different run. Your command was not applied.'])
-else if (!missed.some((entry) => entry[3] === updated)) missed.push([16, -1, 0, updated])
+missed.push([16, -1, 0, 'Another window switched to a different run. Your command was not applied.'])
 return look()
 }
 if (body.rev != null && body.rev !== revOf(current)) {
@@ -315,7 +311,7 @@ try { data = JSON.parse(file) } catch { throw new RangeError('Invalid save file.
 if (data?.strata !== format || !Array.isArray(data.runs) || Object.keys(data).length !== 2) throw new RangeError('Unsupported save format.')
 const found = []
 for (const { id, setup, commands, used, state, marks = [] } of data.runs) {
-if (!compatible(setup)) throw new Unstartable('This file requires a different game build.')
+if (!compatible(setup)) throw new Unstartable('This file is from another version of the game and cannot be opened here.')
 const { seed, nation, world, rivals, level, speed, options, turns, start, from, guest, seat, two } = setup
 if (![seed, nation, world, rivals, level, speed, options, turns].every(Number.isInteger) || speed < 0 || speed > 4 || seed < 1 || seed > 2147483647 ||
 !table.nations[nation] || !table.worlds[world] || rivals < 0 || rivals > 100 || ![0, 1].includes(level) ||

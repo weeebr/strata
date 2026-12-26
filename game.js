@@ -57,7 +57,6 @@ if (+slider.value === 0) localStorage.volume = former;
 }
 setInterval(listen, 600);
 
-navigator.serviceWorker?.register("sw.js").catch(() => {});
 beat();
 const [rules, state] = await Promise.all([
 request("/rules"),
@@ -112,3 +111,4 @@ await new Promise((done) => setTimeout(done));
 draw();
 }
 }
+navigator.serviceWorker?.register("sw.js").catch(() => {});

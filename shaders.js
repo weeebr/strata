@@ -130,6 +130,8 @@ c *= 1. + rise * (.42 * smoothstep(.3, .52, p.y) - .36 * (1. - smoothstep(.24, .
 c = mix(c, rock * .9, rise * smoothstep(.86, .66, v_norm.y) * .5);
 float chalk = around(u_chalk, p.xz) * smoothstep(.9, .7, v_norm.y) * smoothstep(0., .03, p.y);
 c = mix(c, vec3(.80, .79, .72) * (.72 + .34 * smoothstep(.3, .65, texture(u_noise, vec2((p.x + p.z * .6) * 3.1, p.y * .4)).g)) * (.93 + .09 * sin(p.y * 46. + mid.r * 4.)), chalk);
+float scarp = (here.a & 8u) > 0u ? smoothstep(.94, .78, v_norm.y) * smoothstep(.015, .07, p.y) : 0.;
+c = mix(c, vec3(.30, .235, .165) * (.66 + .66 * smoothstep(.3, .65, texture(u_noise, vec2((p.x + p.z * .6) * 2.6, p.y * .8)).g)) * (.9 + .14 * sin(p.y * 62. + mid.r * 6.)), scarp);
 float open = (a.x + a.y + a.w) / total * (1. - step(.5, float(here.b))), dry = (a.y + a.z + a.w) / total;
 vec4 speck = texture(u_noise, p.xz * 2.9 + .37);
 c = mix(c, mix(vec3(.80, .60, .09), vec3(.74, .70, .55), step(.5, mid.r)), smoothstep(.66, .74, speck.r) * smoothstep(.55, .65, patchy.b) * (a.x / total) * (1. - step(.5, float(here.b))) * sharp * (.45 - .25 * close));
@@ -158,7 +160,7 @@ vec3 ash = mix(vec3(.075, .06, .048), vec3(.21, .17, .12), smoothstep(.38, .66, 
 c = mix(c, ash, spread * (.55 + .4 * smoothstep(.3, .6, mid.g)));
 } else if (kind < 2.5) {
 float step2 = floor(clamp(.75 - ring + (mid.g - .5) * .15, 0., .6) * 7.);
-vec3 pit = vec3(.55, .50, .40) * (1. - .11 * step2) * (.9 + .2 * fine.r);
+vec3 pit = vec3(.46, .34, .18) * (1. - .13 * step2) * (.9 + .2 * fine.r);
 c = mix(c, pit, smoothstep(.72, .66, ring + (mid.r - .5) * .14));
 } else {
 vec3 trodden = vec3(.36, .25, .13) * (.82 + .36 * fine.g);

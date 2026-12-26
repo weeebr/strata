@@ -25,7 +25,7 @@ node.offsetTop > $("tree").scrollTop + $("tree").clientHeight / 2,
 ) ?? hits[0];
 next?.scrollIntoView({ block: "center" });
 });
-setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees()), 8000);
+setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => warmTrees()), 2500);
 setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => {
 for (const sheet of [$("research"), $("government")]) {
 if (sheet.open) continue;

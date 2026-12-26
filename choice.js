@@ -1,4 +1,5 @@
 import { say } from './link.js'
+import standIns from './pictures.js'
 import { $, fill, game, inTurns, paint, unitName } from './page.js'
 import { choose, route } from './play.js'
 import { swapMate, turnsAlong } from './way.js'
@@ -26,8 +27,10 @@ const walk = words && swapMate(unit, hex) ? 'Swap places' : why ? 'Move next to 
 const stacked = others.map((o) => o.kind === 'unit' && game.state.units.find((u) => u.id === o.id))
 const looks = others.map((o, i) => {
 const u = stacked[i], same = u ? stacked.filter((other) => other && unitName(other) === unitName(u)) : []
-const which = same.length > 1 ? ` ${same.indexOf(u) + 1} \u00b7 ${u.health} health${u.moves ? '' : ', no moves'}` : ''
-return fill('choice-look', { i, label: { city: 'Open city', unit: u && `Select ${unitName(u)}${which}`, tile: 'Tile info' }[o.kind] })
+const which = same.length > 1 ? ` ${same.indexOf(u) + 1}` : ''
+const art = u && `unit-${game.rules.units[u.type].name.toLowerCase().replaceAll(' ', '-')}`
+const note = { city: () => game.state.cities.find((c) => c.id === o.id).name, unit: () => `Moves ${u.moves} / ${u.move ?? game.rules.units[u.type].move}${u.health < 100 ? ` \u00b7 health ${u.health}` : ''}`, tile: () => '' }[o.kind]()
+return fill('choice-look', { i, art: u ? standIns[art] ?? art : { city: 'm-first-city', tile: 'm-village' }[o.kind], note, label: { city: 'Open city', unit: u && `Select ${unitName(u)}${which}`, tile: 'Tile info' }[o.kind] })
 }).join('')
 paint(card, fill('choice', { why, walk: turns ? `${walk}, ${inTurns(turns)}` : walk, off: words ? '' : ' hidden', looks }))
 card.hidden = false

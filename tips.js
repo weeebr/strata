@@ -101,6 +101,7 @@ const site = t.site === 1 ? '. Village: walk in for a gift' : t.site ? `. Raider
 const lines = [line(yields(t.yields) || 'Yields nothing'), line(`${whose}${t.visible ? '' : ', out of sight'}${site}`)]
 if (poison(state(), hex)) lines.push(line(poison(state(), hex)))
 if (rules.features[t.feature]?.name === 'Ice') lines.push(line('Nothing can cross the ice'))
+if (t.cliff && !cityAt(hex)) lines.push(line('Cliffs: no boarding or landing here'))
 const go = way(hex)
 if (go) lines.push(line(go))
 if (t.resource >= 0) lines.push(resource(t))
@@ -267,7 +268,7 @@ return { title: `${['Food', 'Production', 'Gold', 'Science', 'Culture'][k]} ${c.
 const chores = { clear: ['Clear the land', 'The city gets the food or production at once. Uses one of the Builder\'s jobs.'], harvest: ['Harvest', 'The city gets it at once. The resource is gone for good. Uses one job.'], plant: ['Plant woods', 'New woods on open flat or hill land. Uses one job.'], link: ['Escort formation', 'Soldier and civilian move as one: ordering either moves both. Press again to part them.'], halt: ['Stop', 'The unit stays where it is and waits for orders.'] }
 const order = (el) => {
 const { verb = 'disband', why } = el.dataset
-const does = { found: 'A new city on this tile. Uses the Settler.', fortify: 'Digs in and defends better until given a new order.', skip: 'Does nothing this turn.', explore: 'Walks into unknown land by itself.', disband: 'The unit is gone for good.', clear: 'The city gets the food or production at once. Uses one of the Builder\'s jobs.', harvest: 'The city gets it at once. The resource is gone for good. Uses one job.', plant: 'New woods on open flat or hill land. Uses one job.', link: 'Soldier and civilian move as one: ordering either moves both. Press again to part them.', halt: 'The unit stays where it is and waits for orders.' }[verb]
+const does = { found: 'A new city on this tile. Uses the Settler.', fortify: 'Digs in and defends better until given a new order.', skip: 'Does nothing this turn.', explore: 'Walks into unknown land by itself.', disband: 'The unit is gone for good.', clear: 'The city gets the food or production at once. Uses one of the Builder\'s jobs.', harvest: 'The city gets it at once. The resource is gone for good. Uses one job.', plant: 'New woods on open flat or hill land. Uses one job.', link: 'Both units on the tile move as one: ordering either moves both. Press again to part them.', halt: 'The unit stays where it is and waits for orders.' }[verb]
 const key = { found: 'B', fortify: 'F', skip: 'X', sleep: 'Z', explore: 'E', upgrade: 'U' }[verb]
 return { title: el.querySelector('span').innerHTML, lines: [why ? bad(why) : does ? line(does) : '', key ? line(`Key: ${key}`) : ''], more: [] }
 }

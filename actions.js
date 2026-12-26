@@ -89,6 +89,12 @@ grow: () => {
 game.full = !game.full
 drawSide()
 },
+resources: () => {
+localStorage.resources = localStorage.resources === 'on' ? 'off' : 'on'
+sound.play('select')
+place()
+shutLenses()
+},
 yields: () => {
 localStorage.yields = localStorage.yields === 'on' ? 'off' : 'on'
 sound.play('select')

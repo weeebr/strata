@@ -17,7 +17,8 @@ return game.painted
 }
 
 export const drawLens = (view) => {
-$('lens').setAttribute('aria-pressed', localStorage.yields === 'on' || !!localStorage.lens)
+$('lens').setAttribute('aria-pressed', localStorage.yields === 'on' || localStorage.resources === 'on' || !!localStorage.lens)
+$('lens-resources').setAttribute('aria-pressed', localStorage.resources === 'on')
 for (const button of $('lenses').querySelectorAll('[data-act="lens"]')) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.lens ?? ''))
 $('lenses').querySelector('[data-act=flat]').setAttribute('aria-pressed', localStorage.flat === 'on')
 const legend = $('legend')

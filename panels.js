@@ -11,6 +11,7 @@ import { arrival, turnsAlong, wayTo } from './way.js'
 import { poison } from './tips.js'
 import { sourceTable } from './why.js'
 import standIns from './pictures.js'
+import { itemArt } from './empire.js'
 
 export const meter = (value, of) => fill('meter', { share: Math.max(0, Math.min(100, value / of * 100)), full: value >= of ? ' full' : '' })
 
@@ -26,10 +27,10 @@ return fill('ask-panel', { head: fill('head', { title: 'Spend your gold' }), tex
 export const spendRows = () => {
 const s = game.state
 const rows = ownCities().flatMap((c) => [
-(c.buyable.length || s.tilePrice > s.gold) && { act: 'spendland', b: c.id, price: s.tilePrice, can: s.tilePrice <= s.gold, text: `${c.name}: buy land (${s.tilePrice} gold)` },
-c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn (${c.price} gold)` : `${c.name}: buy ${itemName(c.item)} now (${c.price} gold)` },
+(c.buyable.length || s.tilePrice > s.gold) && { act: 'spendland', b: c.id, price: s.tilePrice, can: s.tilePrice <= s.gold, art: '--pic:url(i-farm.webp)', text: `${c.name}: buy land` },
+c.item >= 0 && !(c.item >= 100 && (game.rules.buildings[c.item - 100].wonder || game.rules.buildings[c.item - 100].convert)) && { act: 'finish', b: c.id, price: c.price, can: c.buy, art: itemArt(c.item), text: c.item < 100 ? `${c.name}: buy ${itemName(c.item)}, moves next turn` : `${c.name}: buy ${itemName(c.item)} now` },
 ]).filter(Boolean).sort((a, b) => a.price - b.price)
-return rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, text: r.text, note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) })).join('')
+return rows.map((r) => fill(r.can ? 'spend' : 'spend-off', { act: r.act, b: r.b, art: r.art, text: r.text, price: r.price, coin: icon('gold'), note: r.can ? '' : fill('answer-note', { text: r.price > s.gold ? `You need ${r.price - s.gold} more gold` : 'Not possible this turn' }) })).join('')
 }
 
 export const askPanel = () => {
@@ -145,13 +146,13 @@ if (u.exploring || u.goal >= 0) orders.push(fill('order-on', { verb: 'halt', sig
 if (!['civil', 'air'].includes(kind.class) && !u.exploring) orders.push(fill(u.noExplore ? 'order-off' : 'order', { verb: 'explore', label: 'Explore', why: u.noExplore }))
 if (u.escort >= 0 || u.canLink) orders.push(fill('order', { verb: 'link', label: u.escort >= 0 ? 'Unlink escort' : 'Escort formation' }))
 if (idle(u)) orders.push(fill('order', { verb: 'skip', label: 'Skip turn' }))
-if (kind.name !== 'Settler' || ownCities().length) orders.push(fill('disband'))
+if (kind.name !== 'Settler' || ownCities().length) orders.push(u.health < 100 && kind.class !== 'civil' ? fill('order-off', { verb: 'disband', label: 'Disband', why: 'A wounded unit cannot be disbanded' }) : fill('disband'))
 const way = u.goal >= 0 ? turnsAlong(u, route(u.hex, u.goal)) : 0
 const stopped = { enemy: 'It stopped: it saw an enemy.', healed: 'It is healthy again.', blocked: 'It stopped exploring because the way is blocked.', explored: 'It has explored all it can reach.' }[u.woke]
 const press = fine.matches ? 'Right-click' : 'Tap'
-const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.name === 'Scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
+const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.name === 'Scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : kind.name === 'Settler' && advice(u).some((s) => s.hex === u.hex) ? 'A good place for a city.' : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
 const tip = narrow.matches && kind.name === 'Settler' && advice(u).find((s) => s.hex === game.advice)
-const hint = tip ? `${tip.words}.${tip.hex === u.hex ? '' : ' Tap it again to go there.'}` : u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped && u.noExplore ? u.noExplore : stopped || word
+const hint = tip ? `${tip.words}.${tip.hex === u.hex ? '' : ' Tap it again to go there.'}` : u.held ? `${u.held}. ${u.targets?.length ? word : 'It can move again next turn.'}` : u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped && u.noExplore ? u.noExplore : stopped || word
 const text = {
 can: afloat(u.hex) ? 'At sea. Cannot fight, and is weak against fire from land.' : hint,
 half: afloat(u.hex) ? 'At sea. Cannot fight, and is weak against fire from land.' : hint,
@@ -378,7 +379,7 @@ move: ['Tap a tile to move. Hold it to look.', () => narrow.matches && mine && u
 attack: [fine.matches ? 'Right-click the red tile to attack.' : 'Tap the red tile to attack.', () => mine && unit.moves > 0 && goodTarget(unit)],
 research: ['Technologies open new units, buildings and land work.', () => $('research').open ? game.branch === 'techs' && '#research .node[data-state=open]' : game.sel?.kind === 'research' && '#side [data-act=study]'],
 build: ['Your city makes one thing at a time.', () => list && city.item < 0 && '#side [data-act=produce]'],
-village: ['The first to walk in gets a gift.', () => inView((site) => site === 1)],
+village: ['Village: the first to walk in gets a gift.', () => inView((site) => site === 1)],
 camp: ['Raiders come from here. Clear it for gold.', () => inView((site) => site > 1)],
 builder: ['Walk here to improve this tile.', () => mine?.name === 'Builder' && unit.moves > 0 && !unit.improve?.length && nearest(buildSites().filter((x) => x.known).map((x) => x.hex))],
 resource: ['A Builder on this tile makes its resource yours.', () => {

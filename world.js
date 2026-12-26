@@ -119,7 +119,7 @@ if (before?.visible && (cleared || before.improvement !== t.improvement && t.imp
 if (!before || before.visible !== t.visible) unveiled = true
 if (before ? before.river !== t.river : t.river >= 0 || near[t.hex].some((n) => n >= 0 && tiles[n]?.river >= 0)) flowed = true
 const slot = hexSlot(t.hex); hexData[slot] = t.owner + 1
-if (!natural.has(t.hex)) hexData[slot + 3] = rules.features[t.feature]?.name === 'Reef' ? 4 : 0
+if (!natural.has(t.hex)) hexData[slot + 3] = (rules.features[t.feature]?.name === 'Reef' ? 4 : 0) | (t.cliff || t.terrain <= lake && near[t.hex].some((n) => tiles[n]?.cliff) ? 8 : 0)
 if (!before || before.feature !== t.feature) for (const h of [t.hex, ...near[t.hex]]) if (h >= 0) rebuilt.add(h)
 if (!before || ['improvement', 'owner', 'site', 'resource', 'feature'].some((k) => before[k] !== t[k])) touched.add(t.hex)
 }

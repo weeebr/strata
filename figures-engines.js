@@ -190,6 +190,14 @@ m.paint(0xffffff, 'owner').sheet((u, v) => [0, 2.46 - v * .32 - .02 * Math.sin(u
 beam(m, [0, 2.0, -.35], [0, 2.52, -.37], .028)
 }
 
+export const barrow = (m) => {
+wheel(m, 0, .3, .62, .3)
+for (const x of [-.3, .3]) { beam(m, [x * .2, .3, .62], [x, .72, -.55], .05, 0x5a3d26); beam(m, [x, .72, -.55], [x, 0, -.5], .045, 0x4a331f) }
+m.paint(0x8a5f3c, 'wood').box([0, .66, .02], .66, .2, .78, .04)
+for (const [x, y, z] of [[-.17, .86, -.18], [.16, .86, -.16], [-.15, .86, .2], [.17, .86, .2], [0, 1.08, .02]]) m.paint(0xe4d6b4, 'stone').box([x, y, z], .28, .2, .3, .02)
+m.paint(0xffffff, 'owner').box([0, .66, -.4], .7, .09, .08, .02)
+}
+
 export const marksman = (m) => {
 const body = man(m, { feet: [[.14, .26], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x41603c, trim: 0x26301f, trousers: 0x6e5c3e, boots: 0x2a2018, sleeves: 1, hem: .58, face: { beard: .5 } }), [x, y, z] = body.head
 firearm(m, 1.15, 0x3a3e42)

@@ -146,7 +146,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 </button>
 <div id="legend" class="k-plate" hidden></div>
 <div id="lenses" class="panel" popover aria-label="Map lenses">
-<button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button>
+<button id="lens-yields" data-act="yields" aria-pressed="false">Yields</button> <button id="lens-resources" data-act="resources" aria-pressed="false">Resources</button>
 <button data-act="lens" data-b="settle" title="Key 4">Settler</button>
 <button data-act="lens" data-b="political" title="Key 6" data-rule="Map lenses">Owners</button>
 <button data-act="lens" data-b="government" title="Key 5">Governments</button>
@@ -279,7 +279,7 @@ them.
 >
 </div>
 <small class="level-line" ><span data-l="1">Rivals play as well as they know how.</span
-><span data-l="0" >Rivals play as they did one version ago.</span
+><span data-l="0" >Rivals found fewer cities and plan less well.</span
 ></small
 >
 </fieldset>
@@ -423,37 +423,35 @@ them.
 <svg class="icon"><use href="#i-close" /></svg>
 </button>
 </header>
-<dl>
-<dt><kbd>Enter</kbd> <kbd>Space</kbd></dt> <dd>Next step, end the turn; <kbd>Space</kbd> skips a selected unit</dd>
-<dt><kbd>Shift</kbd> <kbd>Enter</kbd></dt> <dd>End the turn at once</dd>
-<dt><kbd>C</kbd></dt> <dd>Civics</dd>
-<dt><kbd>Y</kbd></dt> <dd>Yields on the map</dd>
-<dt><kbd>O</kbd></dt> <dd>Next map lens</dd>
-<dt><kbd>K</kbd></dt> <dd>Flat view of the map</dd>
-<dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt> <dd>Settler, government and owner lens</dd>
-<dt><kbd>/</kbd></dt> <dd>Search the map</dd>
-<dt><kbd>I</kbd> <kbd>F9</kbd></dt> <dd>Encyclopedia</dd>
-<dt><kbd>P</kbd></dt> <dd>Cities and units</dd>
-<dt><kbd>F7</kbd></dt> <dd>Government</dd>
-<dt><kbd>G</kbd></dt> <dd>Stronger hex grid</dd>
-<dt><kbd>N</kbd> <kbd>.</kbd> <kbd>Tab</kbd></dt> <dd>Next unit that can still move</dd>
-<dt><kbd>M</kbd> arrows <kbd>Enter</kbd></dt> <dd>Move or attack</dd>
-<dt><kbd>B</kbd></dt> <dd>Found city</dd>
-<dt><kbd>F</kbd></dt> <dd>Fortify</dd>
-<dt><kbd>X</kbd> <kbd>Space</kbd></dt> <dd>Skip turn</dd>
-<dt><kbd>Z</kbd> <kbd>H</kbd></dt> <dd>Sleep, heal or wake</dd>
-<dt><kbd>E</kbd></dt> <dd>Explore</dd> <dt><kbd>R</kbd></dt> <dd>Aim an attack</dd> <dt>Drag a unit, or hold the right button</dt> <dd>Show the way, let go to move</dd>
-<dt><kbd>U</kbd></dt> <dd>Upgrade the unit</dd>
+<div class="keysets">
+<section><h3>Units</h3><dl>
+<dt><kbd>N</kbd> <kbd>.</kbd> <kbd>Tab</kbd></dt> <dd>Next unit that can still move</dd> <dt><kbd>M</kbd> arrows <kbd>Enter</kbd></dt> <dd>Move or attack</dd>
+<dt><kbd>B</kbd></dt> <dd>Found city</dd> <dt><kbd>F</kbd></dt> <dd>Fortify</dd>
+<dt><kbd>X</kbd> <kbd>Space</kbd></dt> <dd>Skip turn</dd> <dt><kbd>Z</kbd> <kbd>H</kbd></dt> <dd>Sleep, heal or wake</dd>
+<dt><kbd>E</kbd></dt> <dd>Explore</dd> <dt><kbd>R</kbd></dt> <dd>Aim an attack</dd>
+<dt>Drag a unit, or hold the right button</dt> <dd>Show the way, let go to move</dd> <dt><kbd>U</kbd></dt> <dd>Upgrade the unit</dd>
 <dt><kbd>Delete</kbd></dt> <dd>Disband, asks first</dd>
-<dt><kbd>T</kbd></dt> <dd>Research</dd>
-<dt><kbd>V</kbd> <kbd>F1</kbd></dt> <dd>Nations</dd>
-<dt><kbd>L</kbd></dt> <dd>News</dd>
-<dt><kbd>?</kbd></dt> <dd>This list</dd>
-<dt>Arrows, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt> <dd>Move the view</dd>
-<dt><kbd>Q</kbd>, <kbd>Shift</kbd> <kbd>Q</kbd></dt> <dd>Turn the view</dd>
-<dt><kbd>+</kbd> <kbd>-</kbd></dt> <dd>Zoom</dd>
-<dt><kbd>Esc</kbd></dt> <dd>Back one step, then the menu</dd>
-</dl>
+</dl></section>
+<section><h3>Map</h3><dl>
+<dt>Arrows, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt> <dd>Move the view</dd> <dt><kbd>Q</kbd>, <kbd>Shift</kbd> <kbd>Q</kbd></dt> <dd>Turn the view</dd>
+<dt><kbd>+</kbd> <kbd>-</kbd></dt> <dd>Zoom</dd> <dt><kbd>/</kbd></dt> <dd>Search the map</dd>
+<dt><kbd>Y</kbd></dt> <dd>Yields on the map</dd> <dt><kbd>O</kbd></dt> <dd>Next map lens</dd>
+<dt><kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd></dt> <dd>Settler, government and owner lens</dd> <dt><kbd>K</kbd></dt> <dd>Flat view of the map</dd>
+<dt><kbd>G</kbd></dt> <dd>Stronger hex grid</dd>
+</dl></section>
+<div>
+<section><h3>Turn</h3><dl>
+<dt><kbd>Enter</kbd> <kbd>Space</kbd></dt> <dd>Next step, end the turn; <kbd>Space</kbd> skips a selected unit</dd> <dt><kbd>Shift</kbd> <kbd>Enter</kbd></dt> <dd>End the turn at once</dd>
+<dt><kbd>Esc</kbd></dt> <dd>Back one step, then the menu</dd> <dt><kbd>?</kbd></dt> <dd>This list</dd>
+</dl></section>
+<section><h3>Screens</h3><dl>
+<dt><kbd>T</kbd></dt> <dd>Research</dd> <dt><kbd>C</kbd></dt> <dd>Civics</dd>
+<dt><kbd>F7</kbd></dt> <dd>Government</dd> <dt><kbd>V</kbd> <kbd>F1</kbd></dt> <dd>Nations</dd>
+<dt><kbd>P</kbd></dt> <dd>Cities and units</dd> <dt><kbd>L</kbd></dt> <dd>News</dd>
+<dt><kbd>I</kbd> <kbd>F9</kbd></dt> <dd>Encyclopedia</dd>
+</dl></section>
+</div>
+</div>
 </dialog>
 
 <dialog id="end">
