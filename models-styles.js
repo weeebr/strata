@@ -5,7 +5,7 @@ const own = 0xffffff, gold = 0xd9a93a, base = 0x9d917c
 
 export const foot = (p, w, d) => { p.paint(base, 'stone'); p.box(0, -.15, 0, w * 1.08, .165, d * 1.08) }
 export const door = (p, z, h = .05, w = .028, x = .02) => { p.paint(dark); p.box(x, 0, z, w, h, .006) }
-export const flag = (p, x, y, z, tall = .09) => { p.paint(timber); p.box(x, y, z, .006, tall, .006); p.paint(own, 'owner'); p.box(x + .022, y + tall - .028, z, .038, .026, .004) }
+export const flag = (p, x, y, z, tall = .09) => { p.paint(timber); p.box(x, y, z, .01, tall, .01); p.paint(gold); p.ball(x, y + tall + .004, z, .009, .009, .009, 6, 4); p.paint(own, 'owner'); p.box(x + .022, y + tall - .044, z, .038, .042, .008) }
 export const dome = (p, x, y, z, r, colour) => { p.paint(colour, 'stone'); p.cone(x, y, z, r, r, r * .35, 10); p.paint(colour, 'roof'); p.ball(x, y + r * .42, z, r, r * .9, r, 10, 6); p.paint(gold); p.cone(x, y + r * 1.25, z, r * .12, 0, r * .6, 5) }
 
 const slab = (p, x, z, w, h, d, wall, trim) => {
@@ -56,7 +56,7 @@ if (tier === 2) for (const x of [-.14, .14]) { p.paint(white, 'stone'); p.box(x,
 flag(p, .13, .02, .09, .12)
 })
 
-const eastRoofs = [0x6c7886, 0x2f7a5c, 0x50687e]
+const eastRoofs = [0x8795a4, 0x3d9470, 0x668299]
 const pagoda = (tier) => lot((p) => {
 const roof = eastRoofs[tier], red = 0xa8362a, floors = 2 + tier
 p.raise(1.15); foot(p, .3, .24)
@@ -123,7 +123,7 @@ for (const x of [-.07, .07]) { p.paint(wood); p.box(x, -.02, .12, .018, .17, .01
 })
 
 const stave = (tier) => lot((p) => {
-const wall = [0x6e4c2e, 0x7a4630, 0x8a3c2e][tier], roof = [0x6c6846, 0x6a6a76, 0x55647a][tier]
+const wall = [0x6e4c2e, 0x7a4630, 0x8a3c2e][tier], roof = [0x8a865c, 0x858598, 0x7088a0][tier]
 p.raise(1.15); foot(p, .28, .22)
 for (let k = 0; k < 2 + Math.min(tier, 1); k++) { const w = .2 - k * .055, y = k * .1; p.paint(wall); p.box(0, y - .02, 0, w * .82, .1, w * .6); p.paint(roof, 'roof'); p.gable(0, y + .075, 0, w * 1.12, .085, w * .95); p.paint(gold); for (const x of [-w * .56, w * .56]) p.cone(x, y + .075, 0, .006, 0, .04, 4) }
 p.paint(timber); p.cone(0, .2 + Math.min(tier, 1) * .1, 0, .012, 0, .09, 5); door(p, .061, .066, .038, 0)

@@ -1,8 +1,18 @@
 import { shape } from './models-base.js'
-import { stone } from './models-shapes.js'
+import { dark, stone } from './models-shapes.js'
 
 export const modelsWondersSpace = {
-rocket: shape((p) => { p.paint(0xf0f0ee); p.cone(0, 0, 0, .04, .04, .3, 10); p.cone(0, .3, 0, .04, 0, .09, 10); p.paint(0xc8493a); for (let i = 0; i < 4; i++) p.at(0, 0, 0, i * Math.PI / 2, 1, () => p.box(.055, 0, 0, .04, .09, .008, .6)); p.paint(0x6b7278); p.box(-.11, -.06, 0, .035, .42, .035); p.box(-.07, .24, 0, .06, .012, .012); p.box(0, -.06, 0, .26, .06, .2) }),
+rocket: shape((p) => {
+p.paint(0x8a8c88, 'stone'); p.cone(0, -.04, 0, .24, .22, .06, 10); p.paint(0x55585a); p.box(0, .02, .13, .07, .004, .16); p.cone(-.02, .02, 0, .1, .09, .028, 10)
+p.paint(0xeef1f3); p.cone(-.02, .09, 0, .046, .046, .2, 12); p.cone(-.02, .29, 0, .046, .032, .045, 12); p.cone(-.02, .335, 0, .032, .032, .1, 12); p.cone(-.02, .435, 0, .032, .012, .05, 12)
+p.paint(dark); for (const y of [.11, .27, .34]) p.cone(-.02, y, 0, .0475, .0475, .014, 12)
+p.paint(0xc9ced4); p.cone(-.02, .485, 0, .014, .012, .035, 8); p.paint(0xc23a26); p.cone(-.02, .52, 0, .005, .004, .045, 5)
+for (const a of [.6, 2.17, 3.74, 5.31]) { const c = Math.cos(a), s = Math.sin(a); p.paint(0xeef1f3); p.cone(-.02 + c * .044, .05, s * .044, .014, .016, .06, 7); p.paint(0x55585a); p.cone(-.02 + c * .044, .035, s * .044, .019, .012, .022, 7); p.paint(0xc23a26); p.vane([-.02 + c * .046, .15, s * .046], [-.02 + c * .09, .06, s * .09], [-.02 + c * .046, .07, s * .046]) }
+p.paint(0xffb347, 'glow'); p.cone(-.02, .048, 0, .034, .02, .042, 8)
+p.paint(0xb5483a); for (const x of [.075, .12]) for (const z of [-.022, .022]) p.box(x, .02, z, .008, .48, .008); for (let i = 1; i < 10; i++) { p.box(.0975, i * .05, -.022, .05, .006, .006); p.box(.0975, i * .05, .022, .05, .006, .006); p.box(.075, i * .05, 0, .006, .006, .044) }
+for (const y of [.2, .41]) p.box(.04, y, 0, .07, .01, .014); p.box(.0975, .5, 0, .07, .012, .06); p.paint(0xffd77a, 'glow'); p.ball(.0975, .52, 0, .009, .009, .009, 5, 3)
+p.paint(0xeef1f3); p.ball(.17, .05, .09, .045, .045, .045, 10, 6); p.paint(0xd5d8da, 'stone'); p.box(-.16, .02, .07, .09, .05, .07); p.paint(0xffffff, 'owner'); p.box(-.16, .07, .07, .095, .012, .075)
+}),
 satellite: shape((p) => {
 p.paint(0x8a857c, 'stone'); p.box(0, -.06, 0, .32, .08, .22)
 p.paint(0xe8ecee); p.cone(-.07, .02, 0, .032, .032, .27, 10); p.cone(-.07, .29, 0, .032, 0, .08, 10); p.paint(0xc8493a); p.cone(-.07, .2, 0, .0335, .0335, .02, 10); for (const x of [-.11, -.03]) p.box(x, .02, 0, .012, .09, .03, .3)

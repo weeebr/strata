@@ -82,7 +82,7 @@ if (!dome) return
 p.paint(wall, 'stone'); p.cone(x, y - .004, z, size, size, size * .4, 8); p.paint(dome, 'roof'); p.ball(x, y + size * .4, z, size, size * .95, size, 9, 5); p.paint(0xd9a93a); p.cone(x, y + size * 1.3, z, size * .14, 0, size * .6, 4)
 }
 
-const flag = (p, x, z, tall = .1) => { p.paint(beam); p.cone(x, 0, z, .004, .003, tall, 4); p.paint(0xffffff, 'owner'); p.box(x + .018, tall - .032, z, .032, .028, .003) }
+const flag = (p, x, z, tall = .1) => { p.paint(foot, 'stone'); p.cone(x, -.04, z, .016, .012, .055, 6); p.paint(beam); p.cone(x, 0, z, .0068, .0055, tall, 5); p.paint(0xd9a93a); p.ball(x, tall + .004, z, .009, .009, .009, 6, 4); p.paint(0xffffff, 'owner'); p.box(x + .02, tall - .046, z, .034, .042, .008) }
 
 const long = (p, m) => {
 const w = .15, d = .07, h = m.tall, z = d / 2
@@ -210,7 +210,7 @@ const looks = {
 marble: { ...gable, roof: 0xbd754a, walls: [0xf6ebcc, 0xebd19a, 0xf8f0d8], early: [0xead3a0, 0xd9b77e, 0xf2e5c0], thatched: [1, 0, 1] },
 nile: { ...flat, roof: 0xbf9c68, walls: [0xead3a0, 0xd9b478, 0xf2e4c2], early: [0xd2a86c, 0xc29258, 0xdcb77e], band: 0x2f7d8a, awning: 0xb8503a },
 sand: { ...flat, roof: 0xc4a676, walls: [0xe4c690, 0xcfa76e, 0xf0e2c0], early: [0xc99a66, 0xb8875a, 0xd6ae7a], dome: 0x3f8fa8, awning: 0x3f7f9c },
-east: { ...gable, curved: true, chimney: false, roof: 0x667889, walls: [0xf0e6cc, 0xdcc59a, 0xf6efd9], early: [0xd8c090, 0xc4a875, 0xe6d4ac], posts: 0x9c3a2c, thatched: [0, 1, 0] },
+east: { ...gable, curved: true, chimney: false, roof: 0x8496a8, walls: [0xf0e6cc, 0xdcc59a, 0xf6efd9], early: [0xd8c090, 0xc4a875, 0xe6d4ac], posts: 0x9c3a2c, thatched: [0, 1, 0] },
 indus: { ...flat, roof: 0xd9b896, walls: [0xc2674a, 0xd98a78, 0xe0b183], early: [0xb06a48, 0xc27f58, 0xa85c40], band: 0xf2e8d2, dome: 0xf2e8d2 },
 lotus: { ...gable, curved: true, chimney: false, rise: .05, roof: 0xa8502e, walls: [0xa87850, 0xd2b47e, 0x93643e], early: [0x9a6c46, 0xb08a5c, 0x86603e], stilts: true, thatched: [1, 1, 1] },
 sun: { ...flat, roof: 0xbfae88, walls: [0xdcc8a0, 0xcab28a, 0xeee0bc], early: [0xc4a47c, 0xb0906a, 0xd2b892], band: 0xa8432c },
@@ -218,7 +218,7 @@ earth: { ...huts, roof: 0x9c7a40, walls: [0xb57346, 0xc98a54, 0xd8a870], early: 
 sahel: { ...flat, roof: 0xb4885c, walls: [0xbd8050, 0xc99260, 0xd8a874], early: [0xac7248, 0x9c6440, 0xbd8458], toron: true },
 steppe: { set: 'yurt', rise: 0, roof: 0xd8ccb0, walls: [0xece4d0, 0xd6c6a2, 0xf4efe0], early: [0xd8cbab, 0xc2ae88, 0xe4d9bc], band: 0xa8432c },
 plains: { set: 'tipi', rise: 0, roof: 0x9c7c54, walls: [0xe2d2ac, 0xcdb48a, 0xeadfc0], early: [0xd6c29a, 0xc0a47c, 0xe0d0a8], band: 0x9a4a32 },
-north: { ...gable, rise: .052, roof: 0x6f7e50, walls: [0x9a5a40, 0x8a6244, 0xc9b48a], early: [0x8a6244, 0x79553a, 0x9c7450], thatched: [1, 0, 1] },
+north: { ...gable, rise: .052, roof: 0x8a9a64, walls: [0x9a5a40, 0x8a6244, 0xc9b48a], early: [0x8a6244, 0x79553a, 0x9c7450], thatched: [1, 0, 1] },
 rus: { ...gable, rise: .054, roof: 0x3d6b50, walls: [0x8c6440, 0xd9cdb0, 0x9ab4bc], early: [0x7a5436, 0x6b482e, 0x8a6240], band: 0xf0ebdc, thatched: [1, 1, 0] },
 isle: { ...gable, chimney: false, rise: .056, roof: 0x9a7a44, walls: [0xa57f55, 0xc4a472, 0x8c6844], early: [0x957048, 0xb0905e, 0x7e5c3c], stilts: true, thatched: [1, 1, 1] },
 tudor: { ...gable, rise: .05, roof: 0x6e5a50, walls: [0xf2ead6, 0xe8d8b4, 0xf7f0e0], early: [0xd6c098, 0xc4ac84, 0xe2d0a8], beams: true, thatched: [1, 0, 1] },

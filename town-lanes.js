@@ -24,7 +24,7 @@ for (const a of ways) for (let d = .26; d < Math.min(reach + .06, far + .08); d 
 const [wx, wz] = at(ways[0] + 1.05, .2)
 put('well', wx, wz, .62)
 for (let k = 0; k < 52; k++) {
-const a = k < 22 ? k / 22 * Math.PI * 2 + roll(k, 34) * .2 : roll(k, 34) * Math.PI * 2, d = k < 22 ? far + .08 + roll(k, 35) * .05 : .3 + Math.max(0, far - .24) * Math.sqrt(roll(k, 35)), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d
+const a = k < 22 ? k / 22 * Math.PI * 2 + roll(k, 34) * .2 : roll(k, 34) * Math.PI * 2, d = k < 22 ? Math.min(reach + .08, far + .08 + roll(k, 35) * .05) : .3 + Math.max(0, far - .24) * Math.sqrt(roll(k, 35)), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d
 if (ways.some((way) => Math.cos(a - way) > 0 && d * Math.abs(Math.sin(a - way)) < .07) || !free(x, z, .016)) continue
 const what = k % 4
 if (what === 0) { put('plot', x, z, .9, -a); taken.push([x, z, .04]) } else if (what === 1) put('hedge', x, z, .62, Math.PI / 2 - a); else { put(k % 8 > 3 ? 'oak' : 'linden', x, z, .34 + roll(k, 40) * .2, k); taken.push([x, z, .022]) }

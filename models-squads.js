@@ -16,8 +16,16 @@ import { modelsStyles } from './models-styles.js'
 import { modelsLate } from './models-late.js'
 import { planned, modelsStreets } from './models-plans.js'
 import { dresses } from './figures-dress.js'
+import { modelsWalls } from './models-walls.js'
+import { modelsCity } from './models-city.js'
+import { modelsCityMid } from './models-city-mid.js'
+import { modelsCityYard } from './models-city-yard.js'
+import { modelsCityLate } from './models-city-late.js'
+import { modelsCityFun } from './models-city-fun.js'
+import { modelsCityTech } from './models-city-tech.js'
+import { modelsCityWorship } from './models-city-worship.js'
 
-export const models = { ...modelsBoats, ...modelsWild, ...modelsTown, ...modelsWondersAncient, ...modelsWondersSacred, ...modelsWondersCivic, ...modelsWondersSpace, ...modelsSites, ...modelsWorks, ...modelsFaith, ...modelsDistricts, ...modelsDistrictsMore, ...modelsDistrictsOwn, ...modelsDistrictEdges, ...modelsStyles, ...planned, ...modelsStreets, ...modelsLate }
+export const models = { ...modelsBoats, ...modelsWild, ...modelsTown, ...modelsWondersAncient, ...modelsWondersSacred, ...modelsWondersCivic, ...modelsWondersSpace, ...modelsSites, ...modelsWorks, ...modelsFaith, ...modelsDistricts, ...modelsDistrictsMore, ...modelsDistrictsOwn, ...modelsDistrictEdges, ...modelsStyles, ...planned, ...modelsStreets, ...modelsLate, ...modelsWalls, ...modelsCity, ...modelsCityMid, ...modelsCityYard, ...modelsCityLate, ...modelsCityFun, ...modelsCityTech, ...modelsCityWorship }
 
 export const squads = {
 Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['timberCart', -.08, -.08, 1.15]],

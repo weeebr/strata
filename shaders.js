@@ -135,7 +135,7 @@ v_colour = pow(c, vec3(2.2)) * (mote ? 1. : mix(.46, 1., smoothstep(-.01, .09, a
 in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; in vec3 v_uv; uniform sampler2D u_leaves; out vec4 o;
 void main() {
 vec2 card = texture(u_leaves, v_uv.xy).ra;
-float cover = v_uv.z > .5 ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) : 1.;
+float cover = v_uv.z > .5 ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.;
 vec3 g = texture(u_noise, v_pos.xz * 1.9 + v_pos.y * vec2(1.3, 2.1)).rgb, n = normalize(v_norm), colour = v_colour;
 float away = distance(u_eye, v_pos), close = smoothstep(13., 6., away), leaf = v_kind == 4 ? 1. : 0.;
 colour *= 1. + (g.r - .5) * (.3 + leaf * .9 * (1. - v_uv.z));

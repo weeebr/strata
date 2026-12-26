@@ -1,6 +1,7 @@
 import { shape } from './models-base.js'
 import { plaster, stone, dark, timber, tile, wood } from './models-shapes.js'
-import { gable, windows, banner, court, dome, columns } from './models-districts.js'
+import { gable, windows, banner, court, dome, columns, arch, folk } from './models-districts.js'
+import { door, roof, walls } from './models-parts-house.js'
 
 const marble = 0xe9e2d0, water = 0x4f95c0, foam = 0xd8e8ee, gold = 0xd8b04a, straw = 0xc9a55a, mud = 0xb98556
 
@@ -21,11 +22,21 @@ export const modelsDistrictsOwn = {
 harbourWater: shape((p) => {
 deck(p, 0x9a9080); jetty(p, .06, .2, .08, .46); jetty(p, .34, .14, .08, .34)
 p.paint(0x6e6a60, 'stone'); around(9, .66, (x, z) => p.cone(x, -.08, z, .06, .04, .11, 6), .25, Math.PI * .75)
-p.paint(0x8a6238); for (const [x, z] of [[.04, -.06], [.09, -.05], [.06, -.1]]) p.box(x, .03, z, .045, .045, .045)
+p.paint(0x8a6238); for (const [x, z] of [[.04, -.06], [.09, -.05], [.06, -.1], [-.14, .26], [-.3, .08]]) p.box(x, .03, z, .045, .045, .045)
+for (const [x, z] of [[-.02, -.36], [.24, -.34]]) p.at(x, .03, z, 0, 1, () => { walls(p, .19, .1, .12, { wall: 0xd9c7a2 }); roof(p, .1, .2, .125, { rise: .06, ...(x < 0 ? { colour: 0xbcb6b0, tone: 'ownerRoof' } : { colour: 0xa9745a }), wall: 0xd9c7a2 }); door(p, -.04, .062, .04, .06); for (const dx of [.02, .065]) arch(p, dx, .03, .061, .022, .045) })
+p.paint(0x6b4a2f); for (const z of [-.02, .12, .26, .4]) p.cone(.108, .02, z, .011, .009, .045, 6); p.paint(0xcbb78a); for (const [x, z] of [[-.36, -.1], [-.33, -.14], [-.1, .2]]) p.ball(x, .05, z, .024, .022, .024, 7, 4)
+p.paint(timber); p.box(-.34, .03, -.3, .016, .17, .016); p.box(-.29, .19, -.3, .13, .014, .014); p.paint(dark); p.box(-.235, .11, -.3, .004, .08, .004); p.paint(0x8a6238); p.box(-.235, .075, -.3, .04, .036, .04)
+for (const [x, z, turn] of [[-.02, .34, .1], [.25, .33, 1.4]]) p.at(x, 0, z, turn, 1, () => { p.paint(0x7a5230); p.box(0, -.03, 0, .055, .055, .12, 1.25); p.paint(timber); p.box(0, .02, 0, .007, .15, .007); p.paint(0xf1ead6); p.face3([0, .165, 0], [0, .055, .002], [0, .055, .062], [1, 0, 0]) })
 }),
 parkWater: shape((p) => {
 deck(p, 0xd9cdb0); jetty(p, .2, .02, .5, .07)
-for (const [x, z] of [[.24, .24], [.42, .14], [.12, .4]]) { p.paint(0xd9a33a); p.cone(x, -.03, z, .05, .05, .05, 8); p.paint(0xb5483a); p.cone(x, .02, z, .06, 0, .06, 8) }
+p.paint(0xd9cdb0, 'stone'); p.box(.26, -.08, -.24, .34, .11, .3); p.box(.14, -.08, .2, .36, .11, .24)
+for (const [x, z, w, d] of [[.28, -.24, .24, .18], [.15, .22, .26, .15]]) { p.paint(0xf1ece0, 'stone'); p.box(x, .03, z, w + .03, .01, d + .03); p.paint(0x3fa9d4, 'glow'); p.box(x, .032, z, w, .01, d) }
+for (const [x, z, c] of [[.22, -.26, 0xe05a3a], [.33, -.19, 0xf2b233], [.1, .2, 0xf2b233], [.21, .25, 0x5f9a44]]) { p.paint(c); p.tube(Array.from({ length: 9 }, (_, i) => [x + Math.cos(i * Math.PI / 4) * .022, .047, z + Math.sin(i * Math.PI / 4) * .022, .006]), 4); p.paint(0xd6a67f); p.ball(x, .056, z, .01, .011, .01, 5, 3) }
+for (let i = 0; i < 5; i++) { const x = -.4 + i * .1, c = i % 2 ? 0x3f7fb0 : 0xb5483a; p.paint(0xefe6d2, 'stone'); p.box(x, .03, -.4, .07, .06, .06); p.paint(c); p.cone(x, .09, -.4, .056, 0, .048, 4); p.paint(dark); p.pane(x, .03, -.369, .024, .042, 0, 1) }
+for (const [x, z, c] of [[-.32, .2, 0xd9a33a], [-.22, .32, 0xb5483a], [.4, -.04, 0x3f7fb0], [-.1, -.02, 0x8a55b5]]) { p.paint(timber); p.box(x, .03, z, .006, .07, .006); p.paint(c); p.cone(x, .09, z, .05, 0, .028, 8); p.paint(0xf4efe0); p.box(x + .028, .03, z + .01, .024, .012, .045) }
+for (const [x, z] of [[-.43, -.2], [.44, -.38], [-.41, .34], [.33, .3]]) { p.paint(0x8a6a48); p.tube([[x, .02, z, .008], [x + .012, .09, z, .007], [x + .008, .16, z, .005]], 5); p.paint(0x5f8a40, 'leaf'); for (let i = 0; i < 6; i++) { const a = i * 1.047; p.vane([x + .008, .16, z], [x + Math.cos(a) * .058, .145, z + Math.sin(a) * .058], [x + Math.cos(a + .5) * .026, .183, z + Math.sin(a + .5) * .026]) } }
+folk(p, [[-.3, -.3, 0xe05a3a], [-.12, -.3, 0x3f7fb0], [.05, -.1, 0xf2b233], [-.36, .08, 0x5f9a44], [.34, .08, 0xe6dcc4]])
 }),
 cothon: shape((p) => {
 deck(p, 0xc9b48c)
