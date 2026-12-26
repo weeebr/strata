@@ -1,7 +1,7 @@
 import { boot } from './engine.js'
 import { createHost } from './host.js'
 
-const build = '5e3a45a48563'
+const build = '25d6b54b8a17'
 
 const openStore = (name) => new Promise((done, fail) => {
 const request = indexedDB.open(name, 1)
@@ -21,6 +21,7 @@ transaction.oncomplete = () => resolve(operation.result)
 transaction.onabort = () => reject(transaction.error)
 })
 done({
+close: () => database.close(),
 get: (kind, key) => ask(kind, 'readonly', (table) => table.get(key)),
 put: (kind, key, value) => ask(kind, 'readwrite', (table) => table.put(value, key)),
 del: (kind, ...keys) => ask(kind, 'readwrite', (table) => keys.map((key) => table.delete(key)).at(-1) ?? {}),
@@ -60,7 +61,8 @@ for (const { name } of await indexedDB.databases?.() ?? []) {
 if (!name.startsWith('strata-3-') || name === own) continue
 const past = await openStore(name)
 older ||= (await past.all('runs')).some((run) => run.count)
-await past.del('files', IDBKeyRange.bound('mark:', 'states\uffff'))
+past.close()
+indexedDB.deleteDatabase(name)
 }
 } catch (error) {
 console.warn('Old games were not looked at:', error.message)

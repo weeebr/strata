@@ -7,13 +7,17 @@ const held = game.advised
 if (held?.state === game.state && held.id === unit.id && held.hex === unit.hex) return held.sites
 const before = new Set(held?.sites.map((s) => s.hex))
 const picked = []
-const all = rounds(unit.hex, 5).flatMap((ring, away) => ring.flatMap((hex) => judge(hex, away, before.has(hex)))).sort((a, b) => b.score - a.score)
+const rings = rounds(unit.hex, 20)
+const around = (from, to) => rings.slice(from, to).flatMap((ring, i) => ring.flatMap((hex) => judge(hex, from + i, before.has(hex))))
+const near = around(0, 6)
+const first = near.length ? 0 : rings.findIndex((ring, away) => away > 5 && ring.some((hex) => judge(hex, away, false).length))
+const all = (near.length || first < 0 ? near : around(first, first + 3)).sort((a, b) => b.score - a.score)
 const wet = all.filter((s) => s.wet)
 for (const found of wet.length ? wet : all) {
 if (picked.length === 3 || picked.length && found.score < picked[0].score * .7) break
 if (picked.every((s) => gap(s.hex, found.hex) > 2)) picked.push(found)
 }
-const sites = picked.map((s, i) => ({ hex: s.hex, best: !i, words: `${i ? 'Recommended' : 'Best place'}: ${s.words}` }))
+const sites = picked.map((s, i) => ({ hex: s.hex, best: !i, far: s.away > 5 ? s.away : 0, words: `${i ? 'Recommended' : 'Best place'}: ${s.words}` }))
 game.advised = { state: game.state, id: unit.id, hex: unit.hex, sites }
 return sites
 }
@@ -48,5 +52,5 @@ strategic.length && `${strategic.map((r) => game.rules.resources[r].name.toLower
 sum(near, 0) >= 13 && 'plenty of food',
 sum(near, 1) >= 7 && 'good production',
 ].filter(Boolean).join(', ')
-return [{ hex, words, wet: fresh || coast, score: (fresh ? 14 : coast ? 8 : 0) + worth(near) + worth(wide) * .35 + luxuries.length * 4 + strategic.length * 2 + (tile.hills ? 1.5 : 0) - away * 1.2 + (kept ? away ? 3 : 8 : 0) }]
+return [{ hex, away, words, wet: fresh || coast, score: (fresh ? 14 : coast ? 8 : 0) + worth(near) + worth(wide) * .35 + luxuries.length * 4 + strategic.length * 2 + (tile.hills ? 1.5 : 0) - away * 1.2 + (kept ? away ? 3 : 8 : 0) }]
 }

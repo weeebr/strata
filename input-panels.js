@@ -172,6 +172,7 @@ nation,
 world: +form.get("world"),
 level: +form.get("level"),
 rivals: +form.get("rivals"),
+picks: form.getAll("pick").map(Number),
 speed: +form.get("speed"),
 options:
 +!form.get("raiders") |

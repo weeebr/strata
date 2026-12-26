@@ -138,7 +138,7 @@ live.start = (acts, { fast = false, onHit } = {}) => {
 quiet()
 const t = live.clock, motions = new Map(), walkers = new Map(), tracks = new Map(), ready = new Map(), where = new Map(), hp = new Map(), hits = [], timers = [], cues = [], merged = new Set()
 const theirs = acts.some((a) => (a.k === 'move' ? a.owner : a.k === 'hit' ? a.by : 0) !== 0)
-const pace = (fast ? .6 : 1) * (theirs ? .85 : 1)
+const pace = (fast ? .6 : 1) * (theirs ? .85 : 1) * (localStorage.quick === '1' ? .45 : 1)
 let resolve, segment = null
 const promise = new Promise((done) => resolve = done)
 const put = (kind, x, y, z, turn, size, phase, mode, range, tint, fx, fy, fz, from, long = 0) => {
@@ -267,10 +267,10 @@ tail = Math.max(tail, when - t + 1.1 * pace)
 continue
 }
 if (act.k === 'wonder') {
-const raised = when + .9
+const raised = when + .9, built = [...scenery[act.hex]?.values() ?? []].flat().filter((i) => i[6] === 18.3).sort((a, b) => b[4] - a[4])[0], x = built?.[0] ?? X[act.hex], z = built?.[2] ?? Z[act.hex]
 ring(act.hex, raised)
-for (let i = 0; i < 24; i++) { const a = i * 2.4; puff('clash', X[act.hex] + Math.cos(a) * (.2 + (i % 4) * .08), Z[act.hex] + Math.sin(a) * (.2 + (i % 4) * .08), 1.5, raised + i * .09, .7, .12 + (i % 8) * .06) }
-for (let i = 0; i < 4; i++) puff('shine', X[act.hex], Z[act.hex], 3 - (i % 2) * .7, raised + i * .55, 1.1, .08)
+for (let i = 0; i < 24; i++) { const a = i * 2.4; puff('clash', x + Math.cos(a) * (.1 + (i % 4) * .05), z + Math.sin(a) * (.1 + (i % 4) * .05), 1.5, raised + i * .09, .7, .12 + (i % 8) * .06) }
+for (let i = 0; i < 4; i++) puff('shine', x, z, 2.2 - (i % 2) * .5, raised + i * .55, 1.1, .08)
 tail = Math.max(tail, raised - t + 3.2)
 continue
 }

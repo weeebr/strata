@@ -26,7 +26,8 @@ both.length && `You ${list(both)}.`,
 export const drawDeal = () => {
 const table = game.state.table
 if (!table) return $('deal').close()
-const { nation, terms, sides, reply, why, gap, balk } = table
+const { nation, terms, sides, reply, gap } = table
+const why = wanting(table.why, nation), balk = wanting(table.balk, nation)
 const name = nationName(nation), type = game.state.nations[nation].type
 const titles = ['Gold', 'Gold a turn', '', 'Open borders', 'Friendship', 'Peace', '', 'War on', 'Alliance']
 const notes = ['Paid at once', `Every turn for ${game.rules.tuning.friendTurns} turns`, '', `Units may cross for ${game.rules.tuning.openTurns} turns`, `${game.rules.tuning.friendTurns} turns without war`, 'The war ends', '', 'You both declare war', 'No war between you, open borders']
@@ -60,4 +61,18 @@ const line = said ?? (demand ? 'Pay us this gold. We will remember it if you ref
 paint($('deal-body'), fill('deal', { type, name, mood: `${leaderOf(nation) ? `${leaderOf(nation).name} \u00b7 ` : ''}` + (table.war ? 'At war' : table.friends ? 'Your friend' : 'At peace'), line, mine: column(0), theirs: column(1), mutual: demand ? '' : mutual, footer: reply === 1 && !terms.length ? fill('deal-done') : table.offer ? fill('deal-theirs') : fill('deal-own', { go: table.demand ? 'Make demand' : 'Propose deal', asked: why ? 'hidden' : terms.length && gap > 0 ? '' : 'disabled', ready: terms.length && !why ? '' : 'disabled' }) }))
 $('deal').style.setProperty('--painting', `url(bg-nation-${type}.webp)`)
 $('deal').style.setProperty('--painting-t', `var(--t-bg-nation-${type}, none)`)
+}
+
+const wanting = (refusal, nation) => {
+if (refusal !== 'They are not friendly enough yet') return refusal
+if (game.state.turn < 25) return `${refusal}: no nation is that close before turn 25`
+const { reasons = [] } = game.state.nations[nation]
+const short = 9 - reasons.reduce((sum, [, points]) => sum + points, 0)
+const help = [
+[['Your delegation', 'Your embassy'], 'a delegation (+3)'],
+[['Trade between you'], 'a trade route between you (+6)'],
+[['Your gift'], 'a gift (+6)'],
+[['Open borders'], 'open borders (+3)'],
+].filter(([felt]) => !reasons.some(([text]) => felt.includes(text))).map(([, words]) => words).slice(0, 3)
+return `${refusal}, ${short} ${short === 1 ? 'point' : 'points'} short${help.length ? `. It helps to add ${help.join(', ')}` : ''}`
 }

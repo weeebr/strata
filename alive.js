@@ -10,6 +10,7 @@ war: [{ scale: 1 }, { scale: 1.08, filter: 'brightness(1.3) sepia(.6) hue-rotate
 export const liven = () => {
 const dialog = $('leader'), face = $('leader-body').querySelector('.leader-face'), i = game.leader, n = game.state.nations[i]
 face.dataset.air = n.war ? 'embers' : airOf(game.rules.nations[n.type]?.name)
+face.dataset.mood = !n.alive ? '' : n.war ? 'war' : n.friend || n.ally ? 'warm' : n.canDenounce ? '' : 'cold'
 face.style.setProperty('--at', `${-(performance.now() % 144000)}ms`)
 const goods = [n.friend, n.ally, n.open, n.vow, n.arms].filter(Boolean).length
 const nays = (game.state.news ?? []).filter(([, , , text]) => text.includes(nationName(i)) && /refuse/i.test(text)).length

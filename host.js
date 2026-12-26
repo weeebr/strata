@@ -244,14 +244,23 @@ missed.push(...state.news)
 return { hash: state.hash, ended: state.ended }
 }
 
+const quicksave = async () => {
+if (current) await written('put', 'files', 'quick', { run: current.id, count: current.commands.length })
+return { saved: !!current }
+}
+
 const resume = async (body) => {
-let source = await hydrate(await store.get('runs', String(body.run)))
+const mark = body.quick && await store.get('files', 'quick')
+if (body.quick && !mark) throw new RangeError('There is no quick save yet. F5 makes one.')
+let source = await hydrate(await store.get('runs', String(mark ? mark.run : body.run)))
 if (!compatible(source?.setup)) throw new RangeError('there is no such run')
 const turn = body.turn == null ? null : Math.trunc(+body.turn)
 if (turn !== null) {
 if (!(turn >= 1 && turn <= (source.commands.length ? turnOf(source.commands.at(-1)) : 1))) throw new RangeError('that run has no such turn')
 const count = turn === 1 ? 0 : source.commands.findIndex((command) => turnOf(command) >= turn) + 1
 source = { id: await freeId(), setup: { ...source.setup, from: { run: source.id, turn } }, commands: source.commands.slice(0, count) }
+} else if (mark && (current?.id !== source.id || mark.count !== source.commands.length)) {
+source = { id: await freeId(), setup: { ...source.setup, from: { run: source.id, turn: mark.count ? turnOf(source.commands[mark.count - 1]) : 1 } }, commands: source.commands.slice(0, mark.count) }
 } else if (current?.id === source.id) return look()
 if (source.setup.two) source.setup = { ...source.setup, left: false, two: { ...source.setup.two, gone: true } }
 await replay(source)
@@ -262,7 +271,7 @@ return look()
 const start = async (body) => {
 const number = (key, fallback) => clamp(+(body[key] ?? fallback) || 0, 0, 100)
 try {
-const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined, { options: clamp(+body.options || 0, 0, 8388607) })
+const opening = await newRun(clamp(+body.seed || randomSeed(), 1, 2 ** 31 - 1), number('nation', 0), number('world', 0), number('rivals', 2), 'level' in body ? clamp(+body.level || 0, 0, 1) : undefined, 'speed' in body ? clamp(+body.speed || 0, 0, 4) : undefined, { options: clamp(+body.options || 0, 0, 8388607), ...Array.isArray(body.picks) && body.picks.some((pick) => pick >= 0) && { picks: body.picks.slice(0, 16).map((pick) => clamp(Math.trunc(pick), -1, 255)) } })
 return answer(opening)
 } catch (error) {
 console.warn(error.message)
@@ -312,14 +321,14 @@ if (data?.strata !== format || !Array.isArray(data.runs) || Object.keys(data).le
 const found = []
 for (const { id, setup, commands, used, state, marks = [] } of data.runs) {
 if (!compatible(setup)) throw new Unstartable('This file is from another version of the game and cannot be opened here.')
-const { seed, nation, world, rivals, level, speed, options, turns, start, from, guest, seat, two } = setup
+const { seed, nation, world, rivals, level, speed, options, turns, start, from, guest, seat, two, picks } = setup
 if (![seed, nation, world, rivals, level, speed, options, turns].every(Number.isInteger) || speed < 0 || speed > 4 || seed < 1 || seed > 2147483647 ||
-!table.nations[nation] || !table.worlds[world] || rivals < 0 || rivals > 100 || ![0, 1].includes(level) ||
+!table.nations[nation] || !table.worlds[world] || picks !== undefined && !(Array.isArray(picks) && picks.length <= 16 && picks.every(Number.isInteger)) || rivals < 0 || rivals > 100 || ![0, 1].includes(level) ||
 !Array.isArray(commands) || !commands.length || !commands.every((line) => typeof line === 'string' && order.test(line)) ||
 !/^\d+$/.test(id) || !Number.isFinite(used) ||
 !Array.isArray(marks) || !state && marks.length ||
 ![...state ? [state] : [], ...marks].every((row) => Number.isInteger(row?.count) && row.count >= 1 && row.count <= commands.length && typeof row.data === 'string' && /^[A-Za-z0-9+/]+=*$/.test(row.data))) throw new RangeError('Invalid save.')
-const clean = { format, seed, nation, world, rivals, level, speed, options, turns, name: table.nations[nation].name, start, rules: digest, program }
+const clean = { format, seed, nation, world, rivals, level, speed, options, turns, name: table.nations[nation].name, start, rules: digest, program, ...picks && { picks } }
 if (two) {
 if (![0, 1].includes(seat) || !Number.isInteger(guest) || !table.nations[guest]) throw new RangeError('Invalid seats.')
 Object.assign(clean, { guest, seat, two: { seat, nations: [nation, guest], gone: true } })
@@ -383,6 +392,7 @@ const routes = {
 '/new': start,
 '/play': play,
 '/resume': resume,
+'/quicksave': quicksave,
 '/export': pack,
 '/import': unpack,
 }

@@ -32,6 +32,7 @@ bird: { variants: 8, gain: .8, send: .6 },
 cricket: { variants: 2, gain: .07, send: .3 },
 murmur: { variants: 6, gain: .5, send: .5 },
 gull: { variants: 4, gain: .35, send: .7 },
+crow: { variants: 4, gain: .35, send: .8 },
 }
 
 export const nations = [
@@ -235,7 +236,7 @@ timpani: 'r:4 @.55 D2~4 @1 D2',
 choir: 'r:4 @.6 D3+A3:4^ D3+A3+D4:2',
 } },
 peace: { length: 4.5, weight: 1, beat: .75, lines: { violins: '@.4 B4+D5:2 A4+C#5:1.5 A4+D5:3^', cellos: '@.4 G2+D3+B3:2 A2+E3:1.5 D2+A2+F#3:3', horns: '@.4 D4:2 E4:1.5 F#4:3', harp: 'r:3.5 %.25 @.5 D3 A3 D4 F#4 A4' } },
-hurt: { length: 1.4, weight: 1.1, beat: .22, lines: { horns: '@.6 A3:.7 D#4:2.5', drum: '@.5 x r:.5 x', metal: '@.3 x' }, else: [
+hurt: { length: 1.4, weight: 1.7, beat: .22, lines: { horns: '@.6 A3:.7 D#4:2.5', drum: '@.5 x r:.5 x', metal: '@.3 x' }, else: [
 { horns: '@.6 D4:.7 G#3:2.5', drum: '@.5 x:.5 x', metal: 'r:.5 @.3 x' },
 ] },
 fire: { length: 1.8, weight: 1.02, beat: .25, lines: { boom: '@.45 x r:2 @.25 x', muted: '@.65 D3+G#3:1 D3+A3:3', drum: 'r:1 @.45 x x', wood: 'r:2 @.45 x:.5 x' } },
@@ -289,12 +290,12 @@ disembark: { length: 2.2, weight: 1.22, beat: .28, lines: { wood: '@.8 x:1.5 @.5
 'select jet': { length: .9, weight: 4.47, beat: .14, lines: { rumble: '@.75 x', metal: 'r:2 @.3 x r @.35 x' } },
 'select tank': { length: .6, weight: 1.35, beat: .12, lines: { rumble: '@.5 x', metal: 'r @.3 x' } },
 'select city': { length: .7, weight: 0.89, beat: .12, lines: { wood: 'r @.35 x:1.2 x', metal: 'r:2.5 @.2 x', harp: '@.25 D4+A4:3' } },
-'turn breath': { length: .9, weight: 0.48, beat: .3, lines: { timpani: '@.22 D2', harp: 'r:.5 @.22 A4:2' }, else: [
+'turn breath': { length: .9, weight: 0.8, beat: .3, lines: { timpani: '@.22 D2', harp: 'r:.5 @.22 A4:2' }, else: [
 { timpani: '@.2 A2', harp: 'r:.5 @.22 F#4:2' },
 { timpani: '@.22 D2', harp: 'r:.5 @.2 D5:2' },
 { timpani: '@.18 A2', harp: 'r:.5 @.22 E4:2' },
 ] },
-'your turn': { length: 1.6, weight: 1.8, beat: .35, lines: { horns: '@.5 A3 D4:2.5', harp: 'r @.55 D4:.3 A4' }, else: [
+'your turn': { length: 1.6, weight: 2.3, beat: .35, lines: { horns: '@.5 A3 D4:2.5', harp: 'r @.55 D4:.3 A4' }, else: [
 { harp: '%.3 @.5 D4 F#4 A4:2' },
 { cellos: '@.4 A2 D3:2.5', harp: 'r @.35 F#4' },
 { harp: '%.3 @.45 A4 E4 D4:2' },

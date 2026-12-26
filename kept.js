@@ -1,3 +1,4 @@
+import { newsMark } from './log.js'
 import { bad, fill, game, icon, paint } from './page.js'
 
 const routine = [0, 1, 3, 21, 24, 28, 30]
@@ -22,12 +23,10 @@ game.kept = [{ run: game.state.run, entry }, ...game.kept.filter((k) => k.entry[
 return []
 }
 
-const face = (entry) => bad(entry) ? 'melee' : [2, 6, 7, 19].includes(entry[0]) ? 'nations' : entry[4] === 'gold' ? 'gold' : entry[3].startsWith('Eureka') ? 'science' : entry[3].startsWith('Inspiration') ? 'culture' : 'news'
-
 export const drawKept = () => {
 const shown = game.state.ending ? [] : game.kept.filter((k) => k.run === game.state.run && !game.news.some((line) => line[3] === k.entry[3]))
 rail.hidden = !shown.length
-paint(rail, shown.map(({ entry }) => fill(bad(entry) ? 'kept-bad' : 'kept', { act: newsAct(entry), hex: entry[1], text: entry[3], face: icon(face(entry)) })).join(''))
+paint(rail, shown.map(({ entry }) => fill(bad(entry) ? 'kept-bad' : 'kept', { act: newsAct(entry), hex: entry[1], text: entry[3], face: entry[4] === 'gold' ? icon('gold') : newsMark(entry[0], entry[3]) })).join(''))
 }
 
 const forget = (e) => {

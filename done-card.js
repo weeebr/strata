@@ -40,7 +40,7 @@ card = document.body.appendChild(document.createElement('aside'))
 card.id = 'studied'
 card.setAttribute('role', 'status')
 const shown = waiting.slice(0, 2)
-card.innerHTML = shown.map(({ kind, thing }, i) => `<section><i class="art"></i><div><small>${icon(kind === 'Civic' ? 'culture' : 'science')}${kind} finished</small><b>${thing.name}</b>${!i && sayings[thing.name] ? `<q>${sayings[thing.name]}</q>` : ''}<p>${kind === 'Civic' ? civicMarks(thing) : techMarks(thing.name, 6)}</p></div></section>`).join('')
+card.innerHTML = shown.map(({ kind, thing }, i) => `<section><i class="art"></i><div><small>${icon(kind === 'Civic' ? 'culture' : 'science')}${kind} finished</small><b>${thing.name}</b>${!i && sayings[thing.name] ? `<q>${sayings[thing.name]}</q>` : ''}<p>${kind === 'Civic' ? civicMarks(thing) : techMarks(thing.name)}</p></div></section>`).join('')
 for (const [i, { attr, thing }] of shown.entries()) card.querySelectorAll('.art')[i].style.backgroundImage = artOf(attr, thing.name)
 addEventListener('pointerdown', dismiss, { capture: true })
 addEventListener('keydown', dismiss, { capture: true })
@@ -65,7 +65,7 @@ const asks = (e.target.closest?.('#main') || ['Enter', ' '].includes(e.key)) && 
 if (card && !card.hidden && !asks) close()
 }
 
-const artOf = (attr, name) => {
+export const artOf = (attr, name) => {
 const rules = [...document.styleSheets].filter((s) => /pictures|style-07-tree/.test(s.href ?? '')).flatMap((s) => [...s.cssRules])
 const named = rules.findLast((r) => r.selectorText?.includes(`[data-${attr}="${name}"]`) && r.style.backgroundImage)
 const spare = rules.find((r) => r.selectorText?.includes(`:where([data-${attr}])`))

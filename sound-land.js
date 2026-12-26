@@ -16,6 +16,10 @@ gull: [() => weights.sea * (1 - weights.height * .6), (t, w) => {
 note([t, 'gull', 0, 0, w * (.3 + Math.random() * .5)], kit.land)
 return 4 + Math.random() * 7 / w
 }],
+crow: [() => Math.max(weights.cold, weights.height), (t, w) => {
+note([t, 'crow', 0, 0, w * (.3 + Math.random() * .5)], kit.land)
+return 5 + Math.random() * 8 / w
+}],
 cricket: [() => Math.max(weights.desert, weights.forest * .5) * (1 - weights.height * .7), (t, w) => {
 note([t, 'cricket', 0, 0, w], kit.land)
 return .7 + Math.random() * 2

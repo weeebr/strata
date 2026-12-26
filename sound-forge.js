@@ -239,6 +239,20 @@ at += long + .04 + rnd() * .1
 }
 send(`gull:${i}`, level([x], .08))
 }
+for (let i = 0; i < 4; i++) {
+const x = new Float32Array(Math.round(sr * 1.5)), base = 480 + rnd() * 140
+let at = .02, phase = 0
+for (let n = 2 + Math.floor(rnd() * 2); n > 0 && at < 1.1; n--) {
+const long = .16 + rnd() * .12
+for (let k = 0; k < long * sr; k++) {
+const u = k / long / sr
+phase += tau * base * (1.08 - .2 * u + .02 * spread()) / sr
+x[Math.round(at * sr) + k] += (2 * (phase / tau % 1) - 1 + spread() * .7) * Math.sin(Math.PI * u) ** .5 * (.6 + .4 * Math.sin(tau * 34 * k / sr) ** 2)
+}
+at += long + .12 + rnd() * .12
+}
+send(`crow:${i}`, level([filter(filter(x, 'band', 1150, 1.6), 'low', 2600, .7)], .07))
+}
 for (let i = 0; i < 2; i++) {
 const x = filter(noise(sr * .6), 'band', 4400 + i * 500, 22)
 for (let k = 0; k < x.length; k++) x[k] *= Math.max(0, Math.sin(tau * (17 + i * 3) * k / sr)) ** 3 * Math.sin(Math.PI * k / x.length)

@@ -2,8 +2,9 @@ import { actions } from './actions.js'
 import { draw } from './hud.js'
 import { $, eras, fill, game, icon, inTurns, narrow, noUnlocks, paint, turnsFor, yieldNames } from './page.js'
 import { barred, drawWaits } from './panels.js'
+import { choose } from './play.js'
 
-import { civicCard, queuePlaces, techMarks } from './tree-marks.js'
+import { civicMarks, queuePlaces, techMarks } from './tree-marks.js'
 export const unlocks = (name) => {
 const r = game.rules, mine = r.nations[game.state.nations[0].type].name
 const units = r.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine) && !r.units.some((o) => o.nation === mine && o.replaces === u.name))
@@ -28,7 +29,7 @@ text: (e[2] || e[1] < 2 ? deed : `${deed} (${e[0]} of ${e[1]})`).replace(/^./, (
 })
 }
 
-export const techRow = (t, note, open) => fill(open ? 'tech' : 'tech-off', { tech: t, chosen: String(t === game.state.research), advised: String(open && t === game.state.advice?.tech[0]), name: game.rules.techs[t].name, note, deed: deedOf(t), unlocks: techMarks(game.rules.techs[t].name, 8) + ({ Sailing: 'Land units can cross coasts and lakes', Astronomy: 'Land units can cross the open sea' }[game.rules.techs[t].name] ?? '') || noUnlocks })
+export const openStudy = (kind) => choose(game.sel?.kind === kind ? null : { kind }, -1)
 
 export const openResearch = (branch = 'techs') => {
 game.branch = branch
@@ -68,6 +69,7 @@ game.governing = !!governing
 game.draft = undefined
 game.cardKind = ''
 game.slot = Math.max(0, culture().slots.findIndex(([, card]) => card < 0))
+$('government').returnValue = ''
 $('government').showModal()
 requestAnimationFrame(() => setTimeout(() => {
 draw()
@@ -170,7 +172,7 @@ return `${d}L${way.at(-1)}`
 export const layTree = function* (width) {
 const techs = game.rules[game.branch], phone = width <= 700
 const cols = phone ? 2 : width < 900 ? 3 : width < 1100 ? 4 : 5, gutter = phone ? 24 : 28, head = phone ? 64 : 40, base = phone ? 30 : game.branch === 'civics' ? 44 : 36
-const pitch = (width - gutter) / cols, card = { w: Math.floor(pitch - gutter), h: phone ? 136 : 128 }
+const pitch = (width - gutter) / cols, card = { w: Math.floor(pitch - gutter), h: phone ? 154 : 152 }
 const middle = (col) => Math.round(gutter + card.w / 2 + col * pitch), side = (col) => Math.round(gutter / 2 + col * pitch)
 const above = []
 const ancestors = (t) => above[t] ??= new Set(needsOf(t, techs).flatMap((n) => [n, ...ancestors(n)]))
@@ -418,7 +420,7 @@ const cards = r.civics.map((civic, i) => {
 const entry = open.get(i), node = nodes[i]
 const state = known.has(i) ? 'known' : i === c.current ? 'studied' : entry ? 'open' : 'later'
 return fill('civic-node', {
-civic: i, state, name: civic.name, ...civicCard(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : c.rate > 0 ? inTurns(turnsFor(civic.cost, c.rate)) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
+civic: i, state, name: civic.name, gives: civicMarks(civic), icon: icon('culture'), turns: known.has(i) ? 'Known' : entry?.[3] > 0 ? inTurns(entry[3]) : c.rate > 0 ? inTurns(turnsFor(civic.cost, c.rate)) : `${civic.cost} culture`, mood: i === c.goal && !known.has(i) ? ' goal' : path.has(i) && state !== 'studied' ? ' path' : '',
 advised: String(i === game.state.advice?.civic[0] && state === 'open'), queue: state === 'studied' ? '' : places.get(i) ?? '',
 needs: node.left ? fill('node-needs', { text: node.left }) : '', deed: deedOf(i, true),
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h,

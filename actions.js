@@ -18,7 +18,7 @@ import './find.js'
 import { setLens } from './lens.js'
 import { produce, reorder, toggleQueue } from './queue.js'
 import { drawEmpire, openEmpire } from './empire.js'
-import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch } from './tree.js'
+import { culture, drawGovernment, drawResearch, layCard, openGovernment, openResearch, openStudy } from './tree.js'
 import { reward } from './reward.js'
 
 export const actions = {
@@ -274,7 +274,7 @@ place: ({ b }, button) => {
 for (const open of document.querySelectorAll('dialog[open]')) open.close()
 game.world.focus(+b)
 },
-research: () => openResearch(),
+research: () => openStudy('research'),
 waits: () => {
 const ask = waitingAsk()
 for (const open of document.querySelectorAll('dialog[open]')) open.close()
@@ -401,7 +401,7 @@ study: ({ b }) => {
 const tech = +b, open = game.state.studies.some(([t]) => t === tech)
 if (!open && game.state.techs.includes(tech)) return
 if (open) {
-$('research').close()
+$('research').close(); if (game.sel?.kind === 'research') choose(null)
 if (tech !== game.state.research) say([verbs.research, tech, 0])
 return
 }
@@ -421,12 +421,12 @@ game.branch = b
 drawResearch()
 actions.studying()
 },
-civics: () => openResearch('civics'),
+civics: () => openStudy('civics'), tree: ({ b }) => openResearch(b),
 civic: ({ b }) => {
 const c = culture()
 if (c.known.includes(+b)) return
 if (!c.open.some(([id]) => id === +b)) return say([verbs.civic, +b, 1]).then(drawResearch)
-$('research').close()
+$('research').close(); if (game.sel?.kind === 'civics') choose(null)
 if (+b !== c.current) say([verbs.civic, +b, 0])
 },
 slot: ({ b }) => {
@@ -443,7 +443,7 @@ const want = [...game.draft], had = culture().slots.map((slot) => slot[1])
 for (const [i, card] of had.entries()) if (card >= 0 && want[i] !== card && !await say([verbs.card, i, -1])) return
 for (const [i, card] of want.entries()) if (card >= 0 && had[i] !== card && !await say([verbs.card, i, card])) return
 game.draft = undefined
-$('government').close()
+$('government').close('seated')
 },
 cardkind: ({ b }) => {
 game.cardKind = b

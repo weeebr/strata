@@ -129,7 +129,7 @@ m.paint(0xffffff, 'owner'); for (const x of [-.39, .39]) m.box([x, -.06, -.1], .
 })
 }
 
-const aloft = (draw) => (m) => m.at([0, 4.3, 0], {}, () => draw(m))
+const aloft = (draw) => (m) => m.at([0, 1.2, 0], {}, () => draw(m))
 const plane = (m, { y, long, span, sweep, body, skin, engines, props = true }) => {
 m.paint(skin, 'metal').tube([[0, y, -long, .04], [0, y, -long * .6, body * .6], [0, y, long * .2, body], [0, y, long * .7, body * .8], [0, y, long, .05]], { sides: 14 })
 m.paint(skin, 'metal').sheet((u, v) => { const x = (u - .5) * 2 * span, k = Math.abs(x) / span; return [x, y - .02, lerp(.34, -.18, v) * (1 - .55 * k) - k * sweep] }, 20, 4)

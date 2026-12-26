@@ -138,7 +138,7 @@ if (kind.name !== 'Settler' || ownCities().length) orders.push(u.health < 100 &&
 const way = u.goal >= 0 ? turnsAlong(u, route(u.hex, u.goal)) : 0
 const stopped = { enemy: 'It stopped: it saw an enemy.', healed: 'It is healthy again.', blocked: 'It stopped exploring because the way is blocked.', explored: 'It has explored all it can reach.' }[u.woke]
 const press = fine.matches ? 'Right-click' : 'Tap'
-const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.name === 'Scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : kind.name === 'Settler' && advice(u).some((s) => s.hex === u.hex) ? 'A good place for a city.' : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
+const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.name === 'Scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : kind.name === 'Settler' && advice(u).some((s) => s.hex === u.hex) ? 'A good place for a city.' : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches && !JSON.parse(localStorage.hints ?? '[]').includes('move') ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
 const tip = narrow.matches && kind.name === 'Settler' && advice(u).find((s) => s.hex === game.advice)
 const hint = tip ? `${tip.words}.${tip.hex === u.hex ? '' : ' Tap it again to go there.'}` : u.held ? `${u.held}. ${u.targets?.length ? word : 'It can move again next turn.'}` : u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped && u.noExplore ? u.noExplore : stopped || word
 const boat = kind.range || ['civil', 'air'].includes(kind.class) ? 'At sea. Cannot fight, and is weak against fire from land.' : `At sea. It can attack an enemy on the shore beside it at -${game.rules.tuning.seaAttack}, and is weak against fire from land.`
@@ -156,7 +156,7 @@ const aimText = game.drop?.verb === 'airlift' ? `Choose a city below, or ${fine.
 const flights = aiming && game.drop.verb === 'airlift' ? fill('flights', { rows: ownCities().filter((c) => u.airlift.includes(c.hex)).map((c) => fill('flight', { b: c.hex, name: c.name })).join('') }) : ''
 const note = narrow.matches && !text && !aiming ? '' : fill('unit-state', { state, word: unitWord(u), text: aiming ? aimText : text, mark })
 const line = narrow.matches ? factLine([[`${mark} ${facts[0][0]}`, facts[0][1]], ...facts.slice(1)]) + meter(u.health, 100) : table
-return fill('unit-panel', { head, table: line, note, found: flights + (blocked && fill('small', { text: u.goal >= 0 || !barsCity(u.hex) || advice(u).length ? blocked : `${blocked} No good place within 5 tiles. Look farther, or send a scout.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : '') || ''), orders: orders.join('') })
+return fill('unit-panel', { head, table: line, note, found: flights + (blocked && fill('small', { text: u.goal >= 0 || !barsCity(u.hex) ? blocked : !advice(u).length ? `${blocked} No good place in sight. Send a scout.` : advice(u)[0].far ? `${blocked} Nearest good place: ${advice(u)[0].far} tiles away, marked on the map.` : blocked }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : '') || ''), orders: orders.join('') })
 }
 
 export const buildSites = () => {
@@ -217,7 +217,7 @@ return town ? `Too close to ${town.name}: a city needs ${game.rules.tuning.cityD
 
 export const unsettled = (u) => barsCity(u.hex) || (u.moves ? 'Too close to a city you have not seen.' : 'No moves left this turn. It can found next turn.')
 
-export const growth = (c) => c.surplus > 0 ? `Grows in ${inTurns(turnsFor(c.need - c.food, c.surplus))}${c.housing - c.people <= 1 ? '. Little room: growing slowly.' : ''}` : c.surplus < 0 ? 'Starving' : c.people >= c.housing ? 'No room to grow. A Granary or an Aqueduct makes room.' : 'No spare food. A farm would help.'
+export const growth = (c) => c.held && c.surplus >= 0 ? 'Occupied: it grows again once there is peace with its founders.' : c.surplus > 0 ? `Grows in ${inTurns(turnsFor(c.need - c.food, c.surplus))}${c.housing - c.people <= 1 ? '. Little room: growing slowly.' : ''}` : c.surplus < 0 ? 'Starving' : c.people >= c.housing ? 'No room to grow. A Granary or an Aqueduct makes room.' : 'No spare food. A farm would help.'
 
 export const effect = (item) => {
 if (item < 100) {
@@ -349,60 +349,63 @@ const armed = game.armed === game.hover
 paint($('hover'), fight + tileText(t) + (armed ? fill('again', { text: 'Tap again to attack.' }) : keys))
 }
 
-export const hintIds = ['found', 'danger', 'move', 'attack', 'research', 'build', 'village', 'camp', 'builder', 'resource', 'escort', 'wonder', 'buy', 'land', 'veteran', 'boats']
+export const hintIds = ['danger', 'fortify', 'village', 'camp', 'escort', 'resource', 'trade', 'housing', 'wonder', 'boats', 'move']
 
 export const drawHint = () => {
 const el = $('hint'), now = performance.now()
 if (game.sim || !game.state || now < game.quiet) return hideHint()
-const blocked = localStorage.hintsOff === '1' || !$('choice').hidden || game.state.ending || game.moment || game.waiting.length && !document.querySelector('dialog[open]') || game.allNews && narrow.matches || game.busy || game.walking || game.error || !$('hover').hidden || document.querySelector($('research').open ? '#new[open]' : 'dialog[open], #menu:popover-open')
-if (blocked) return hideHint()
-if (!game.hint && hintIds.every((id) => JSON.parse(localStorage.hints ?? '[]').includes(id))) return hideHint()
+const blocked = !$('choice').hidden || game.state.ending || game.moment || game.waiting.length && !document.querySelector('dialog[open]') || game.busy || game.walking || !$('hover').hidden || document.querySelector('dialog[open], #menu:popover-open')
+if (blocked || !game.stop && (localStorage.hintsOff === '1' || game.state.turn === 1 || game.error || $('news').checkVisibility() || $('studied')?.checkVisibility())) return hideHint()
+if (!game.hint && !game.stop && hintIds.every((id) => JSON.parse(localStorage.hints ?? '[]').includes(id))) return hideHint()
 const unit = selectedUnit(), city = selectedCity()
 const mine = unit?.owner === 0 ? game.rules.units[unit.type] : null
 const list = city?.owner === 0 && !!city.options.length && !!document.querySelector('#side [data-act=produce]')
 const nearest = (hexes) => hexes.toSorted((a, b) => gap(a, unit.hex) - gap(b, unit.hex)).find(spotOf)
 const inView = (site) => game.tiles.find((t) => t?.visible && site(t.site) && spotOf(t.hex))?.hex
+const near = (from, reach) => game.state.units.filter(hostile).some((u) => gap(u.hex, from) < reach)
 const rows = {
-found: ['Your first city becomes your capital.', () => !ownCities().length && mine?.name === 'Settler' && (narrow.matches ? '#main' : '#side [data-verb=found]')],
+stop: [game.stop?.text ?? '', () => game.stop && (selectedUnit() ? '#side .orders' : '#main')],
 danger: ['A soldier inside the city helps defend it.', () => {
-const { X, Z } = game.world
-const foes = game.state.units.filter(hostile), soldiers = ownUnits().filter((u) => game.rules.units[u.type].class !== 'civil')
-const town = ownCities().find((c) => foes.some((u) => Math.hypot(X[u.hex] - X[c.hex], Z[u.hex] - Z[c.hex]) < 8) && !soldiers.some((u) => u.hex === c.hex))
+const soldiers = ownUnits().filter((u) => game.rules.units[u.type].class !== 'civil')
+const town = ownCities().find((c) => near(c.hex, 8) && !soldiers.some((u) => u.hex === c.hex))
 return town && `[data-key="c${town.id}"]`
 }],
-move: ['Tap a tile to move. Hold it to look.', () => narrow.matches && mine && unit.moves > 0 && !!unit.reach?.length && !unit.targets?.length && '#side .facts'],
-attack: [fine.matches ? 'Right-click the red tile to attack.' : 'Tap the red tile to attack.', () => mine && unit.moves > 0 && goodTarget(unit)],
-research: ['Technologies open new units, buildings and land work.', () => $('research').open ? game.branch === 'techs' && '#research .node[data-state=open]' : game.sel?.kind === 'research' && '#side [data-act=study]'],
-build: ['Your city makes one thing at a time.', () => list && city.item < 0 && '#side [data-act=produce]'],
+fortify: ['Fortify: a unit that holds its ground defends better.', () => mine && !['civil', 'air'].includes(mine.class) && unit.moves > 0 && near(unit.hex, 5) && '#side [data-verb=fortify]'],
 village: ['Village: the first to walk in gets a gift.', () => inView((site) => site === 1)],
 camp: ['Raiders come from here. Clear it for gold.', () => inView((site) => site > 1)],
-builder: ['Walk here to improve this tile.', () => mine?.name === 'Builder' && unit.moves > 0 && !unit.improve?.length && nearest(buildSites().filter((x) => x.known).map((x) => x.hex))],
+escort: ['Take a soldier along. Alone it can be captured.', () => mine?.name === 'Settler' && !!ownCities().length && `[data-key="u${unit.id}"]`],
 resource: ['A Builder on this tile makes its resource yours.', () => {
 if (mine?.name !== 'Builder') return
 return nearest(buildSites().filter((x) => x.known && x.resource).map((x) => x.hex))
 }],
-escort: ['Take a soldier along. Alone it can be captured.', () => mine?.name === 'Settler' && !!ownCities().length && `[data-key="u${unit.id}"]`],
+trade: ['A trade route brings food, production or gold every turn.', () => city?.owner === 0 && !!city.targets?.length && game.state.freeRoutes > 0 && '#side [data-act=sends]'],
+housing: ['Housing is short, so this city grows slowly. Farms or a Granary make room.', () => city?.owner === 0 && city.housing - city.people <= 1 && '#side .pulse'],
 wonder: ['Only one nation can finish each wonder.', () => {
 const item = list && city.options.find(([i]) => i >= 100 && game.rules.buildings[i - 100].wonder)?.[0]
 return item && `#side [data-act=produce][data-b="${item}"]`
 }],
-buy: ['Gold finishes this at once.', () => city?.owner === 0 && '#side [data-act=buy]:not([aria-disabled])'],
-land: ['Pick the tile your city takes next.', () => game.sel?.kind === 'offer' && '#side [data-act=border]'],
-veteran: ['A veteran fights better than a new unit.', () => mine && unit.level > 0 && '#side .state'],
-boats: ['Boats cross coast and lake tiles. Put a soldier ashore first, then bring settlers.', () => game.state.techs.includes(game.rules.techs.findIndex((t) => t.name === 'Sailing')) && mine && '#side .facts'],
+boats: ['Boats cross coast and lake tiles. Put a soldier ashore first, then bring settlers.', () => mine && unit.moves > 0 && !afloat(unit.hex) && !!unit.reach?.some((h) => water.includes(game.tiles[h]?.terrain)) && '#side .facts'],
+move: ['Tap a tile to move. Hold it to look.', () => narrow.matches && mine && unit.moves > 0 && !!unit.reach?.length && !unit.targets?.length && '#side .facts'],
 }
 let hint = game.hint, at = null
 if (hint) {
 hint.left -= el.matches('[data-over]') ? 0 : Math.min(500, now - hint.last)
 at = rows[hint.id][1]()
-if (hint.left <= 0 || !spotOf(at) || $('research').open && hint.id !== 'research') hint = game.hint = null
+if (hint.left <= 0 || !spotOf(at) || game.stop && hint.id !== 'stop') {
+if (hint.id === 'stop') game.stop = null
+hint = game.hint = null
+}
 }
 if (!hint) {
 const seen = JSON.parse(localStorage.hints ?? '[]')
-const id = Object.keys(rows).find((key) => !seen.includes(key) && (!$('research').open || key === 'research') && spotOf(at = rows[key][1]()))
+const turn = `${game.state.run}:${game.state.turn}`
+const id = game.stop ? spotOf(at = rows.stop[1]()) && 'stop' : game.hinted !== turn && hintIds.find((key) => !seen.includes(key) && spotOf(at = rows[key][1]()))
 if (id) {
 hint = game.hint = { id, left: 3000 + 300 * rows[id][0].split(' ').length }
+if (id !== 'stop') {
 learn(id)
+game.hinted = turn
+}
 }
 }
 if (!hint) return hideHint()
@@ -436,6 +439,11 @@ el.dataset.side = aside ? 'right' : above || top < spot.top ? 'above' : 'below'
 el.style.left = `${Math.round(left)}px`
 el.style.setProperty('--at', `${Math.max(14, Math.min(w - 14, (spot.left + spot.right) / 2 - left))}px`)
 el.style.top = `${Math.round(top)}px`
+if (narrow.matches) {
+const floor = $('feed').getBoundingClientRect().bottom + 8
+if (top < floor && floor + h > (panel || block).top && block.width) return hideHint()
+el.style.top = `${Math.round(Math.max(top, floor))}px`
+}
 el.toggleAttribute('data-over', !!game.pointer && game.pointer[0] >= left && game.pointer[0] <= left + w && game.pointer[1] >= top && game.pointer[1] <= top + h)
 }
 

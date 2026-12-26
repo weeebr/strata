@@ -7,12 +7,12 @@ import { written, compose } from './sound-write.js'
 
 export const createSound = () => {
 let ctx = null, out = null, convolver = null, ready = null, hall = null, music = null, stage = null, land = null, piece = null, timer = 0, offline = false
-const parts = { music: 2.7, moments: .7, land: 1 }
+const parts = { music: 2.7, moments: .7, land: 1 }, share = { music: 1, moments: 1, land: 1 }
 let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, form = 0, told = false, quiet = false, warred = false
 let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
 const buffers = new Map(), own = new Map(), running = {}, recent = {}
-const next = { bird: 0, cricket: 0, hammer: 0, murmur: 0, gull: 0 }
+const next = { bird: 0, crow: 0, cricket: 0, hammer: 0, murmur: 0, gull: 0 }
 let sounding = [], duckedUntil = 0, deep = false
 const marks = { fights: [], foughtAt: -9, movedAt: -9, blowAt: -9, landAt: -9 }
 const last = {}
@@ -120,12 +120,12 @@ source.start(at)
 } }
 }
 
-const duck = (now) => {
+const duck = (now, depth = .34, hold = .8) => {
 if (now < duckedUntil) return
 for (const g of [music.dry.gain, music.wet.gain]) {
 g.cancelScheduledValues(now)
-g.setTargetAtTime(.34, now, .06)
-g.setTargetAtTime(.75, now + .8, .6)
+g.setTargetAtTime(depth, now, .06)
+g.setTargetAtTime(.75, now + hold, .6)
 }
 }
 
@@ -225,7 +225,7 @@ hall.gain.value = 1.3
 hall.connect(convolver).connect(sides, 0, 0)
 convolver.connect(far).connect(sides, 0, 1)
 sides.connect(out)
-mix = Object.fromEntries(Object.entries(parts).map(([name, gain]) => [name, bus(null, gain)]))
+mix = Object.fromEntries(Object.entries(parts).map(([name, gain]) => [name, bus(null, gain * share[name])]))
 music = bus(mix.music, .75)
 stage = bus(mix.moments, 1)
 land = bus(mix.land, .85)
@@ -294,8 +294,8 @@ warm: () => { if (!ctx && !muted) build() },
 volume: (v, part) => {
 const to = Math.max(0, Math.min(1, v))
 if (part) {
-parts[part] = to
-if (mix) fade(mix[part], to, ctx.currentTime, .06)
+share[part] = to
+if (mix) fade(mix[part], parts[part] * to, ctx.currentTime, .06)
 } else {
 level = to
 loud()
@@ -369,7 +369,7 @@ let t = Math.max(now, after, past.length ? past.at(-1) + (big ? length * .8 : Ma
 if (!closing && (big || notice)) t = Math.max(t, noticeAt, big ? bigAt : 0)
 if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : name === 'discovery' || name === 'civic' ? 9 : 5.5 : notice ? 5.5 : .7) || past.length > (big ? 0 : 4) || ending && big)) return
 past.push(t)
-if (name === 'your turn') duck(t)
+if (['your turn', 'end turn', 'hurt'].includes(name)) duck(t, .16, 1.5)
 noticeAt = big ? bigAt = t + Math.min(length * .75, 5) : notice ? t + Math.min(length * .7, 1.1) : noticeAt
 if (big) [deep, duckedUntil] = [!!full || deep && duckedUntil > now, Math.max(duckedUntil, t + lead + length)]
 if (closing) {

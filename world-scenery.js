@@ -1,3 +1,4 @@
+import { district } from './world-districts.js'
 import { workModels, townStyles, townGroups } from './works.js'
 import { slotFloats, blocks, coast, lake, plains, desert, tundra, snow, mountains, forest, rainforest, marsh, oasis, animals, twins, fruit, ores, pack, white, chimneys } from './world-tables.js'
 
@@ -28,6 +29,7 @@ put('plume', x + cx * c + cz * d, z + cz * c - cx * d, kind === 'works' ? 1.7 : 
 }
 if (mode === 1) { if (!out.has('shade')) out.set('shade', []); out.get('shade').push([x, y, z, turn, scale * 1.1, phase, mode, range, tint, ...from]) }
 }
+if (t.district && district(t, X[h], Z[h], put, t.owner >= 0 ? pack(live.colours[t.owner]) : white, heightOf(X[h], Z[h]) + .02, (test) => { const d = near[h].findIndex((n, d) => n >= 0 && tiles[n] && test(tiles[n], n, live.cityAt.has(n), d)); return d < 0 ? null : [X[near[h][d]] - X[h], Z[near[h][d]] - Z[h]] }, age({ period: live.reached[t.owner] ?? 0 }))) return out
 const roll = (i, k) => chance(h, i, k), spot = (i, k, reach = .8) => { const a = roll(i, k) * Math.PI * 2, d = Math.sqrt(roll(i, k + 1)) * reach; return [X[h] + Math.cos(a) * d, Z[h] + Math.sin(a) * d] }
 const roam = (kind, x, z, scale, range) => { const y = heightOf(x, z), e = .1; put(kind, x, z, scale, 0, { mode: 1, range, from: [(heightOf(x + e, z) - y) / e, (heightOf(x, z + e) - y) / e, 0, 0], tint: kind === 'walker' || kind === 'worker' ? ink(t.owner) : white }) }
 const ink = (owner) => owner >= 0 ? pack(live.colours[owner]) : white
@@ -167,7 +169,7 @@ for (const { points, spring } of courses[h] ?? []) if (spring) for (let i = 0; i
 const minor = !city && live.minors.get(h)
 if (minor) {
 const tint = pack({ Scientific: 0x3f8fd2, Cultural: 0x8a55b5, Trade: 0xe0ac2b, Industrial: 0xd9702a, Militaristic: 0xb5322c }[minor.type] ?? 0xcfc8ba)
-for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d === 1 ? 'gate' : 'wall', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.18, -a + Math.PI / 2, { tint }); put('turret', X[h] + Math.cos(c) * .6, Z[h] + Math.sin(c) * .6, 1, 0, { tint }) }
+for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d === 1 ? 'gate' : 'wall', X[h] + Math.cos(a) * .52, Z[h] + Math.sin(a) * .52, 1.18, -a + Math.PI / 2, { tint }); put('rampartTower', X[h] + Math.cos(c) * .6, Z[h] + Math.sin(c) * .6, .8, 0, { tint }) }
 put('seat1', X[h], Z[h] - .08, 1.35, 0, { tint })
 for (let i = 0; i < 7; i++) { const a = -.5 + i * .68, x = X[h] + Math.cos(a) * .35, z = Z[h] + Math.sin(a) * .35; if (Math.abs(x - X[h]) > .07 || z < Z[h]) put(['cottage', 'gabled', 'villa', 'timber'][i % 4], x, z, 1, -a, { tint }) }
 for (const side of [-1, 1]) { const x = X[h] + side * .24, z = Z[h] + .3; put('banner', x, z, 2.8, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }

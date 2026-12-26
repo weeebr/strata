@@ -129,7 +129,7 @@ const slot = hexSlot(t.hex); hexData[slot] = t.owner + 1
 if (!natural.has(t.hex)) hexData[slot + 3] = (rules.features[t.feature]?.name === 'Reef' ? 4 : 0) | (t.cliff || t.terrain <= lake && near[t.hex].some((n) => tiles[n]?.cliff) ? 8 : 0) | (t.polder ? 16 : t.terrain > lake && near[t.hex].some((n) => tiles[n]?.polder) ? 32 : 0)
 if (t.polder) for (const n of near[t.hex]) if (n >= 0 && tiles[n]?.terrain > lake && !tiles[n].polder && !natural.has(n)) hexData[hexSlot(n) + 3] |= 32
 if (!before || before.feature !== t.feature) for (const h of [t.hex, ...near[t.hex]]) if (h >= 0) rebuilt.add(h)
-if (!before || ['improvement', 'owner', 'site', 'resource', 'feature'].some((k) => before[k] !== t[k])) touched.add(t.hex)
+if (!before || ['improvement', 'owner', 'site', 'resource', 'feature', 'district', 'pillaged', 'building'].some((k) => before[k] !== t[k]) || String(before.built) !== String(t.built)) touched.add(t.hex)
 }
 if (natural.size) land.build(natural)
 for (const t of state.changed) if (!live.cityAt.has(t.hex)) sow(t.hex)
@@ -430,7 +430,7 @@ const slide = (dx, dy) => { const scale = live.goal.away * .62 / canvas.clientHe
 live.glide = (h, away, dx = 0, dy = 0) => { live.goal.x = X[h]; live.goal.z = Z[h]; live.goal.away = away; slide(dx, dy) }
 
 return {
-update, recolour, mark, wake: live.wake, stats, hexes, X, Z, near, adjacent, play: show, finish: live.finish, fighting: (h) => !!live.play?.fights.has(h),
+update, recolour, mark, wake: live.wake, stats, hexes, X, Z, near, adjacent, play: show, finish: live.finish, fighting: (h) => h === undefined ? !!live.play?.fights.size : !!live.play?.fights.has(h),
 pick: (px, py) => hexAt(...groundUnder(px, py)),
 place: (h, up = 0) => {
 const walker = !live.cityAt.has(h) && live.crowd.get(h)?.length === 1 && live.play?.walkers.get(h)

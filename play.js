@@ -5,7 +5,7 @@ import { endMoment } from './moments.js'
 import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign, trace } from './way.js'
-import { barsCity, buildSites, drawHover, drawNews, errand, pending } from './panels.js'
+import { barsCity, buildSites, drawHint, drawHover, drawNews, errand, pending } from './panels.js'
 import { minorAt } from './city-states.js'
 import { advice } from './sites.js'
 import { confirmThen, hasEnded, otherName, pairWait } from './screens.js'
@@ -30,8 +30,10 @@ if (step.label === 'Unit needs orders' && step.sel.id === selectedUnit()?.id) {
 step.run()
 if (keyed) $('side').querySelector('button[data-verb]:not([data-why])')?.focus()
 const guard = ['civil', 'air'].includes(game.rules.units[step.sel.type].class) ? '' : ', F to fortify'
-game.error = fine.matches ? `Right-click a tile to move, or give an order. Press Space to skip${guard}.` : 'Tap a tile to move, or give an order: Skip turn or Sleep.'
-drawNews()
+game.stop = { text: fine.matches ? `Right-click a tile to move, or give an order. Press Space to skip${guard}.` : 'Tap a tile to move, or give an order: Skip turn or Sleep.' }
+game.hint = null
+game.quiet = 0
+drawHint()
 for (const button of $('side').querySelectorAll('.orders button')) button.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 450, iterations: 2 })
 return
 }
@@ -251,7 +253,7 @@ if (sel) sound.play(sel.kind === 'city' ? 'select city' : sel.kind === 'unit' ? 
 const left = pending().find((p) => p.sel.kind === game.sel?.kind && p.sel.id === game.sel.id)
 if (left && !['pick', 'deal'].includes(left.sel.kind) && (sel?.kind !== left.sel.kind || sel.id !== left.sel.id)) game.passed.add(left.key)
 clearTimeout(game.glide)
-game.due = !sel && ['offer', 'land', 'spend', 'pick'].includes(game.sel?.kind) ? performance.now() + 250 : 0
+game.due = !sel && ['offer', 'land', 'spend', 'pick', 'research', 'civics'].includes(game.sel?.kind) ? performance.now() + 250 : 0
 game.full = full
 game.back = ['offer', 'land', 'spend', 'pick'].includes(sel?.kind) && (sel.kind !== game.sel?.kind || sel.id !== game.sel.id) ? game.sel : null
 game.sel = sel

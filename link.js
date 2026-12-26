@@ -123,7 +123,7 @@ game.told.add(u.type)
 const { name, upgrade } = game.rules.units[u.type], mine = game.rules.nations[state.nations[0].type].name
 fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.find((x) => x.nation === mine && x.replaces === upgrade)?.name ?? upgrade} for ${u.upgrade} gold.`])
 }
-game.news.push(...fresh.filter(([, , , text]) => game.sim || before?.run !== state.run || !text.startsWith('Your scholars learned ')))
+game.news.push(...fresh.filter(([kind, hex, , text]) => game.sim || (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run !== state.run || !text.startsWith('Your scholars learned '))))
 const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
 if (struck) {
 game.world.focus(struck[1])
@@ -139,7 +139,7 @@ const u = selectedUnit()
 if (!u || u.type !== game.sel.type || u.owner !== game.sel.owner) game.sel = null
 }
 if (game.sel?.kind === 'city' && selectedCity()?.owner !== 0) game.sel = null
-if (game.sel?.kind === 'research' && (state.research >= 0 || !state.studies.length)) game.sel = null
+if (game.sel?.kind === 'research' && !state.studies.length || game.sel?.kind === 'civics' && !state.civics?.open.length) game.sel = null
 if (game.sel?.kind === 'pick' && (!state.picks?.[game.sel.id] || state.picks[game.sel.id].hex !== (game.sel.hex ?? state.picks[game.sel.id].hex) || state.picks[game.sel.id].kind !== game.sel.of)) game.sel = null
 if (['offer', 'land'].includes(game.sel?.kind) && !ownCities().find((c) => c.id === game.sel.id)?.[game.sel.kind === 'offer' ? 'offer' : 'buyable']?.length) game.sel = null
 const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 'nation'].includes(p.kind) && !before.picks?.some((q) => q.kind === p.kind && q.hex === p.hex && q.nation === p.nation)) ?? -1 : -1
@@ -239,7 +239,8 @@ if ([verbs.move, 'go'].includes(verb) && words[2] >= 0 && state.units.find((u) =
 const woke = verb === verbs.sleep && words[2] === 1
 if (woke) game.passed.delete(`stay${a}:${state.turn}`)
 else if ([verbs.skip, verbs.fortify, verbs.sleep].includes(verb)) game.passed.add(`stay${a}:${state.turn}`)
-const lessons = { [verbs.found]: ['found'], [verbs.research]: ['research'], [verbs.produce]: ['build'], [verbs.attack]: ['attack'], [verbs.improve]: ['builder', 'resource'], [verbs.buy]: ['buy'], [verbs.border]: ['land'] }
+const lessons = { [verbs.move]: ['move'], go: ['move'], [verbs.fortify]: ['fortify'], [verbs.link]: ['escort'], [verbs.route]: ['trade'], [verbs.improve]: ['resource'] }
+game.stop = null
 learn(...lessons[verb] ?? [])
 if (verb === verbs.upgrade && game.sel?.id === a) game.sel.type = state.units.find((u) => u.id === a)?.type
 receive(state)

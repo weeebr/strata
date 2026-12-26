@@ -43,7 +43,9 @@ const all = new Uint8Array(memory.buffer)
 return decoder.decode(all.subarray(at, all.indexOf(0, at)))
 }
 return {
-start: ({ seed, nation, world, rivals, level = 1, guest = -1, seat = 0, speed = 2, options = 0 }, rules, bare) => {
+start: ({ seed, nation, world, rivals, level = 1, guest = -1, seat = 0, speed = 2, options = 0, picks = [] }, rules, bare) => {
+exports.strata_want(-1, -1)
+for (const [rival, pick] of picks.entries()) exports.strata_want(rival, pick)
 send(rules)
 return receive(exports.strata_start(seed, nation, world, rivals, level | 2 | (bare ? 4 : 0), guest, seat, speed, options))
 },

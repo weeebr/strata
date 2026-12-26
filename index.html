@@ -26,7 +26,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 <link rel="stylesheet" data-href="./pictures-2.css" />
 <link rel="stylesheet" href="./sheets-2.css" />
 <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-3.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./sheets-4.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./sheets-4.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -148,12 +148,7 @@ content="Lead a nation from its first city to Spaceflight: found cities, researc
 <hr />
 <button popovertarget="lenses">Map lenses</button>
 <button id="yields-menu" data-act="yields" aria-pressed="false"> Yields on the map </button>
-<button id="keys-menu" data-act="keys">Keys</button>
-<hr />
-<button id="hints" data-act="hints" aria-pressed="true">Hints</button>
-<button data-act="rehint">Show hints again</button>
-<button id="moments-mode" data-act="moments">Moments: Full</button>
-<button id="follow" data-act="follow" aria-pressed="true">Jump to next event</button>
+<button data-act="options">Options</button>
 <hr />
 <div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
 </div>
@@ -249,6 +244,7 @@ them.
 <summary>More settings</summary>
 <p class="ways"><span>Ways to win</span> <label><input type="checkbox" name="way" value="1" checked /> Science</label> <label><input type="checkbox" name="way" value="2" checked /> Domination</label> <label><input type="checkbox" name="way" value="4" checked /> Score</label> <label><input type="checkbox" name="raiders" value="1" checked /> Raiders</label></p>
 <div class="grid"><label>Start era<select name="era"><option value="0">Ancient</option><option value="1">Classical</option><option value="2">Medieval</option><option value="3">Renaissance</option><option value="4">Industrial</option><option value="5">Modern</option><option value="6">Atomic</option><option value="7">Information</option></select></label> <label>World age<select name="age"><option value="0">Standard</option><option value="1">New</option><option value="2">Old</option></select></label> <label>Temperature<select name="temperature"><option value="0">Standard</option><option value="1">Cold</option><option value="2">Hot</option></select></label> <label>Rainfall<select name="rainfall"><option value="0">Standard</option><option value="1">Arid</option><option value="2">Wet</option></select></label> <label>Sea level<select name="sea"><option value="0">Standard</option><option value="1">Low</option><option value="2">High</option></select></label> <label>Resources<select name="resources"><option value="0">Standard</option><option value="1">Sparse</option><option value="2">Abundant</option></select></label> <label>City-states<select name="towns"><option value="">By map size</option><option value="0">None</option><option value="3">3</option><option value="6">6</option><option value="9">9</option><option value="12">12</option><option value="15">15</option><option value="18">18</option><option value="22">22</option></select></label> <label>World number (optional)<input id="pick-seed" name="seed" type="number" min="1" max="99999" placeholder="random" /></label></div>
+<div class="grid rivals" id="pick-rivals"></div>
 <small>The same number gives the same map.</small>
 </details>
 <p id="kept-here" hidden>
@@ -378,6 +374,10 @@ them.
 <article id="pedia-page"></article>
 </div>
 </dialog>
+<dialog id="options"><header><h1>Options</h1><button class="quiet square" data-act="dismiss" aria-label="Close"><svg class="icon"><use href="#i-close" /></svg></button></header>
+<div class="mixes"><label>Music <input type="range" min="0" max="1" step="0.05" data-mix="music" /></label><label>Effects <input type="range" min="0" max="1" step="0.05" data-mix="moments" /></label><label>Ambience <input type="range" min="0" max="1" step="0.05" data-mix="land" /></label></div>
+<div class="switches"><button id="quick-mode" data-act="quick">Animations: Normal</button><button id="moments-mode" data-act="moments">Moments: Full</button><button id="follow" data-act="follow" aria-pressed="true">Jump to next event</button><button id="hints" data-act="hints" aria-pressed="true">Hints</button><button data-act="rehint">Show hints again</button><button id="keys-menu" data-act="keys">Keys</button></div>
+</dialog>
 <dialog id="keys">
 <header>
 <h1>Keys</h1>
@@ -404,7 +404,7 @@ them.
 <div>
 <section><h3>Turn</h3><dl>
 <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt> <dd>Next step, end the turn; <kbd>Space</kbd> skips a selected unit</dd> <dt><kbd>Shift</kbd> <kbd>Enter</kbd></dt> <dd>End the turn at once</dd>
-<dt><kbd>Esc</kbd></dt> <dd>Back one step, then the menu</dd> <dt><kbd>?</kbd></dt> <dd>This list</dd>
+<dt><kbd>Esc</kbd></dt> <dd>Back one step, then the menu</dd> <dt><kbd>?</kbd></dt> <dd>This list</dd> <dt><kbd>F5</kbd> <kbd>F8</kbd></dt> <dd>Quick save, quick load</dd>
 </dl></section>
 <section><h3>Screens</h3><dl>
 <dt><kbd>T</kbd></dt> <dd>Research</dd> <dt><kbd>C</kbd></dt> <dd>Civics</dd>

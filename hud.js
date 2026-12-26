@@ -14,7 +14,8 @@ import { drawLeader } from './leader.js'
 import { drawNations, hasEnded, standings } from './screens.js'
 import { drawDeal } from './deal.js'
 import standIns from './pictures.js'
-import { culture, drawGovernment, drawResearch, techRow, turnsToLearn } from './tree.js'
+import { studyPanel } from './study.js'
+import { culture, drawGovernment, drawResearch, turnsToLearn } from './tree.js'
 import { drawFrame, drawMinimap } from './minimap.js'
 import { drawFlat } from './strategic.js'
 import { frameTiles } from './frame.js'
@@ -62,6 +63,15 @@ drawFrame()
 
 const artOf = (kind, name, file = `${kind}-${name.toLowerCase().replace(/ /g, '-')}`) => `${standIns[file] ?? file}.webp`
 
+const calendar = ({ turn, span, era }) => {
+let left = Math.round((turn - 1) * 500 / span) + [0, 75, 135, 200, 260, 320, 370, 420][era ?? 0], year = -4000
+for (const [span, step] of [[75, 40], [60, 25], [25, 20], [50, 10], [60, 5], [50, 2], [Infinity, 1]]) {
+year += Math.min(left, span) * step
+left = Math.max(0, left - span)
+}
+return year < 0 ? `${-year} BC` : `${year || 1} AD`
+}
+
 export const drawTop = () => {
 const s = game.state
 $('crest').textContent = nationName(0)
@@ -73,8 +83,11 @@ const score = ageTurns && deeds >= 0 ? `${deeds}/${deeds < ageDark ? ageDark : a
 const age = ageTurns && s.turn > ageTurns && own !== undefined ? fill('age-mark', { age: ['dark', 'normal', 'golden', 'heroic'][own + 1], name: `${['Dark Age', 'Normal Age', 'Golden Age', 'Heroic Age'][own + 1]} ${score}` }) : score && fill('age-count', { name: score, tip: `Deeds toward your next age, counted at turn ${ageTurns}: under ${ageDark} brings a dark age, ${ageGolden} or more a golden age.` })
 const studied = c?.open.find(([id]) => id === c.current), learning = c?.current >= 0 ? game.rules.civics[c.current].name : ''
 const boost = (e) => e ? e[2] ? 'lit' : 'open' : ''
+const year = calendar(s)
+const used = ownCities().reduce((all, city) => all + city.routes.length, 0), cap = used + (s.freeRoutes ?? 0)
+const tally = (cap ? fill('tally-routes', { icon: icon('route'), used, cap }) : '') + (s.envoys ? fill('tally-envoys', { icon: icon('envoy'), left: s.envoys }) : '')
 const civic = learning ? fill('study-civic', { name: learning, turns: studied?.[3] > 0 ? studied[3] : '', art: artOf('c', learning), done: studied ? Math.min(1, studied[2] / studied[1]).toFixed(2) : 0, boost: boost(c.inspirations?.[c.current]) }) : c && !s.ending ? fill('study-civic-none', { name: c.open.length ? 'Choose civic' : 'All civics known' }) : ''
-paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: s.beyond || !(s.ways & 4) ? fill('turn-on', { turn: s.turn, age }) : left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), dry: s.gold + s.income < 0 ? ' bad-text' : '', goldTitle: s.gold + s.income < 0 ? 'Your treasury runs dry. Once you owe 10 gold, a soldier outside your cities leaves for every 10 gold.' : 'gold: income and upkeep', gold: narrow.matches && s.gold >= 10000 ? `${Math.floor(s.gold / 1000)}k` : s.gold, income: narrow.matches && s.gold >= 10000 ? '' : `${s.income < 0 ? '' : '+'}${s.income}` }))
+paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: s.beyond || !(s.ways & 4) ? fill('turn-on', { turn: s.turn, year, age }) : left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, year, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), tally, dry: s.gold + s.income < 0 ? ' bad-text' : '', goldTitle: s.gold + s.income < 0 ? 'Your treasury runs dry. Once you owe 10 gold, a soldier outside your cities leaves for every 10 gold.' : 'gold: income and upkeep', gold: narrow.matches && s.gold >= 10000 ? `${Math.floor(s.gold / 1000)}k` : s.gold, income: narrow.matches && s.gold >= 10000 ? '' : `${s.income < 0 ? '' : '+'}${s.income}` }))
 const { near, mine } = standings()
 const wars = [...s.nations.filter((n) => n.alive), ...s.cityStates ?? []].filter((n) => n.war).length
 paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { wars }) : '', near: s.ending ? '' : near && fill('near', { mine: mine ? ' mine' : '', near }) }))
@@ -85,7 +98,7 @@ $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('
 }
 
 export const advance = () => {
-if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.moment || game.waiting.length || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
+if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.world.fighting?.() || game.moment || game.waiting.length || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
 game.due = 0
 const s = game.state
 if (game.sim || s.ending || localStorage.follow === 'off' || hasEnded(0)) return
@@ -96,11 +109,11 @@ const step = nextStep()
 if (step.label === 'End turn' || step.sel?.kind === 'deal' || step.sel?.kind === 'pick' && game.warned.has(`pick${step.sel.id}:${s.turn}`)) return
 const settler = step.label === 'Found city' && !step.sel && ownUnits().find((u) => u.found)
 const sel = settler ? { kind: 'unit', id: settler.id, type: settler.type, owner: 0 } : step.sel
-if (!sel) {
+if (!sel) return
+if (['research', 'civics'].includes(sel.kind)) {
 const key = `auto:${step.label}:${s.turn}`
-if (step.label !== 'Choose civic' || game.passed.has(key)) return
+if (game.passed.has(key)) return
 game.passed.add(key)
-return step.run()
 }
 if (step.label === 'City can strike') return step.run()
 const hex = settler ? settler.hex : step.hex
@@ -139,7 +152,7 @@ paint($('war'), askPanel())
 }
 if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
-const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} ${stat('science', 'science')}${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : ['research', 'civics'].includes(game.sel?.kind) ? studyPanel() : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
 $('side').classList.toggle('city', city?.owner === 0 && !managing)

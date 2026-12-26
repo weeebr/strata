@@ -1,5 +1,6 @@
-import { fill, game, icon } from './page.js'
+import { fill, game } from './page.js'
 import standIns from './pictures.js'
+import { signs } from './tree-signs.js'
 
 export const civicGifts = (civic) => {
 const r = game.rules
@@ -36,22 +37,26 @@ const file = `${prefix}-${x.name.toLowerCase().replace(/ /g, '-')}`
 return `${standIns[file] ?? file.normalize('NFD').replace(/[\u0300-\u036f]/g, '')}.webp`
 }
 
-const marks = { gov: () => 'capital', b: (x) => x.wonder ? 'capital' : 'city', i: () => 'civil', r: () => 'civil', unit: (x) => x.name === 'Settler' ? 'settler' : x.class }
+const sign = (kind, name, more = '') => {
+const [label, shape, glyph] = signs[kind]
+return fill('node-gift', { kind, more, shape, glyph, name, title: `${label}: ${name}` })
+}
 
-const medal = ([prefix, x]) => prefix === 'card' ? fill('node-policy', { kind: x.kind[0], title: x.name })
-: fill('node-medal', { icon: icon(marks[prefix](x)), pic: giftPicture(prefix, x), title: prefix === 'r' ? `Reveals ${x.name}` : x.name })
+const mark = (tech) => ([prefix, x]) => {
+if (prefix === 'card') return sign('card', x.name, x.kind[0])
+if (prefix === 'unit') return sign(game.rules.units.some((u) => u.upgrade === (x.replaces ?? x.name)) ? 'upgrade' : 'unit', x.name)
+if (prefix === 'b') return sign(x.district ? 'district' : x.program || game.rules.buildings.some((b) => b.program === x.name) ? 'project' : x.wonder ? 'wonder' : 'building', x.name)
+if (prefix === 'i') return x.tech === tech || x.civic === tech ? sign('improvement', x.name) : sign('better', `Better ${x.name}`)
+return sign({ gov: 'government', r: 'resource' }[prefix], x.name)
+}
 
 export const civicMarks = (civic) => {
 const { things, words } = civicGifts(civic)
-return things.map(medal).join('') + words.map((text) => fill('node-gift', { text })).join('')
+return things.map(mark(civic.name)).join('') + words.map((text) => sign('ability', text)).join('')
 }
 
-export const civicCard = (civic) => {
-const { things, words } = civicGifts(civic)
-return { gives: things.map(medal).join(''), reward: words.length ? fill('node-reward', { text: words[0], more: words.length > 1 ? `+${words.length - 1}` : '', title: words.join(', ') }) : '' }
-}
-
-export const techMarks = (name, most = 4) => techGifts(name).slice(0, most).map(medal).join('')
+export const techMarks = (name) => techGifts(name).map(mark(name)).join('')
++ ({ Sailing: ['Cross coasts and lakes'], Astronomy: ['Cross the open sea'] }[name] ?? []).map((text) => sign('ability', text)).join('')
 
 export const queuePlaces = (list, path, known, current) => {
 const have = new Set(known), left = new Set(path), places = new Map()

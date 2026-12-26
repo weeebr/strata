@@ -1,4 +1,5 @@
 document.currentScript.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+<symbol id="i-route" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h15m-4-4l4 4-4 4M20 16H5m4-4l-4 4 4 4" /></symbol>
 <symbol id="i-envoy" viewBox="0 0 24 24">
 <path fill="currentColor" fill-opacity=".3" d="M3 6h18v12H3z" />
 <path d="M3.500 6.800L12 13l8.500-6.200" />

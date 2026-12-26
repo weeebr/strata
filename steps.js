@@ -1,4 +1,4 @@
-import { drawPick } from './hud.js'
+import { draw, drawPick } from './hud.js'
 import { say } from './link.js'
 import { dedicationDue, showMoment } from './moments.js'
 import { $, game, idle, ownCities, ownUnits, selectedCity, selectedUnit, verbs } from './page.js'
@@ -6,7 +6,7 @@ import { afloat } from './sea.js'
 import { errand, pending } from './panels.js'
 import { openEnd } from './screens.js'
 import { advice } from './sites.js'
-import { culture, fits, openGovernment, openResearch } from './tree.js'
+import { culture, fits, openGovernment } from './tree.js'
 import { threatened, asks, drawMain, choose, order, gap } from './play.js'
 import { aimAt } from './aim.js'
 
@@ -23,7 +23,7 @@ if (settler) return {
 label: 'Found city',
 run: () => say([verbs.found, settler.id, 0]),
 }
-if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => openResearch() }
+if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => choose({ kind: 'research' }, -1) }
 const civic = civicStep()
 if (civic?.label === 'Choose civic') return civic
 const near = (hex) => game.at >= 0 && game.world ? gap(hex, game.at) : 0
@@ -101,9 +101,15 @@ return free > game.routesAsked && ownCities().find((c) => c.targets?.length)
 export const civicStep = () => {
 const c = culture()
 if (!c) return
-if (c.current < 0 && c.open.length) return { label: 'Choose civic', run: () => openResearch('civics') }
-if (game.passed.has(`government:${game.state.turn}`)) return
-if (c.new.governments.length && c.governments.length > 1) return { label: 'Choose government', run: () => openGovernment(true) }
+if (c.current < 0 && c.open.length) return { label: 'Choose civic', sel: { kind: 'civics' }, run: () => choose({ kind: 'civics' }, -1) }
+const seen = game.passed.has(`government:${game.state.turn}`)
+if (!seen && c.new.governments.length && c.governments.length > 1) return { label: 'Choose government', run: () => openGovernment(true) }
 const fillable = c.slots.some(([kind, card]) => card < 0 && c.cards.some((i) => fits(kind, i) && !c.slots.some((slot) => slot[1] === i)))
-if (c.slots.length && c.free && (fillable || c.new.cards.some((i) => c.slots.some(([kind]) => fits(kind, i))))) return { label: 'Choose cards', run: () => openGovernment() }
+const owed = fillable && !$('government').open && !game.passed.has(`cards:${game.state.turn}`)
+if (c.slots.length && c.free && (owed || !seen && c.new.cards.some((i) => c.slots.some(([kind]) => fits(kind, i))))) return { label: 'Choose cards', run: () => openGovernment() }
 }
+
+$('government').addEventListener('close', () => {
+if ($('government').returnValue) game.passed.add(`cards:${game.state.turn}`)
+draw()
+})

@@ -22,7 +22,7 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)')
 export const fine = matchMedia('(pointer: fine)')
 export const beside = matchMedia('(min-width: 1200px) and (hover: hover)')
 
-export const game = { quiet: 0, rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), dropped: new Set(), kept: [], folded: new Set(JSON.parse(localStorage.folded ?? '[]')), branch: 'techs', governing: false, slot: 0, moment: null, sited: null, waiting: [], staged: 0, breath: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
+export const game = { quiet: 0, rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), dropped: new Set(), kept: [], hinted: '', stop: null, folded: new Set(JSON.parse(localStorage.folded ?? '[]')), branch: 'techs', governing: false, slot: 0, moment: null, sited: null, waiting: [], staged: 0, breath: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
 export const labels = new Map()
 export let tips = null
 export const bindTips = (next) => { tips = next }
