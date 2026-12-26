@@ -373,7 +373,7 @@ opacity 0.25s;
 background: linear-gradient(#f4eddf1f, #f4eddf0a);
 color: var(--text);
 box-shadow:
-inset 0 -3px 0 #efbf4f,
+inset 0 -3px 0 #e9c35b,
 inset 0 0 0 1px var(--bronze);
 }
 #research #tree button.node {

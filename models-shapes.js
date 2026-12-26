@@ -107,11 +107,11 @@ export const courses = (p, y, w, h, d, colour) => { if (p.coarse) return; p.pain
 export const windows = (p, spots, wide, high, shutter = 0x5d4a3a) => { if (p.coarse) return; for (const [x, y, z, nx, nz] of spots) { p.paint(0xf0e6d0); p.pane(x + nx * .002, y - high * .16, z + nz * .002, wide * 1.45, high * 1.32, nx, nz); p.paint(0xffc45c, 'glow'); p.pane(x + nx * .004, y, z + nz * .004, wide, high, nx, nz); p.paint(shutter); for (const side of [-1, 1]) p.pane(x + nx * .0045 + nz * side * wide * .86, y - high * .06, z + nz * .0045 - nx * side * wide * .86, wide * .34, high * 1.12, nx, nz) } }
 export const house = (wall, roof, w, h, d, more = () => {}) => lot((p) => {
 p.paint(0xa2967f, 'stone'); p.box(0, -.15, 0, w * 1.07, .167, d * 1.07)
-p.paint(wall, 'stone'); p.box(0, .015, 0, w, h - .015, d); p.paint(roof, roof === 0xffffff ? 'ownerRoof' : 'roof'); p.gable(0, h, 0, w * 1.18, h * .72, d * 1.26)
-courses(p, h, w * 1.185, h * .72, d * 1.26, (roof >> 1 & 0x7f7f7f) + (roof >> 2 & 0x3f3f3f))
+p.paint(wall, 'stone'); p.box(0, .015, 0, w, h - .015, d); p.paint(roof, roof === 0xffffff ? 'ownerRoof' : 'roof'); p.gable(0, h, 0, w * 1.18, Math.min(h * .72, .062), d * 1.26)
+courses(p, h, w * 1.185, Math.min(h * .72, .062), d * 1.26, (roof >> 1 & 0x7f7f7f) + (roof >> 2 & 0x3f3f3f))
 p.paint(0x4a3426); p.box(w * .2, 0, d / 2, w * .22, h * .62, .008); p.paint(0xc4b79c, 'stone'); p.box(w * .2, 0, d / 2 + .012, w * .3, .014, .022); p.box(w * .2, h * .62, d / 2 + .003, w * .27, .01, .01)
 windows(p, [[-w * .22, h * .42, d / 2, 0, 1], [w * .12, h * .42, -d / 2, 0, -1], [w / 2, h * .42, 0, 1, 0], [-w / 2, h * .42, 0, -1, 0]], w * .15, h * .25)
-p.paint(0xe8dcc0); p.box(0, h * 1.72 - .004, 0, w * 1.19, .008, .011); p.paint(0x5a4636); for (const z of [d * .63, -d * .63]) p.box(0, h - .008, z, w * 1.19, .008, .007)
+p.paint(0xe8dcc0); p.box(0, h + Math.min(h * .72, .062) - .004, 0, w * 1.19, .008, .011); p.paint(0x5a4636); for (const z of [d * .63, -d * .63]) p.box(0, h - .008, z, w * 1.19, .008, .007)
 p.paint(0x6e625a, 'stone'); p.box(-w * .28, h, -d * .2, .018, h * .7, .018); p.paint(0x3a322b); p.box(-w * .28, h * 1.7, -d * .2, .022, .008, .022)
 more(p)
 })

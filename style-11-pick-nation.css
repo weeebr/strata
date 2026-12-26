@@ -164,7 +164,7 @@ line-height: 1.4;
 }
 #pick-nation em > span > strong {
 display: block;
-color: #e8c98a;
+color: #f4d991;
 font: 400 18px var(--serif);
 }
 @media (max-width: 700px) {

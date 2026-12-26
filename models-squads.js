@@ -3,9 +3,10 @@ import { modelsWild } from './models-wild.js'
 import { modelsWorks } from './models-works.js'
 import { modelsTown } from './models-town.js'
 import { modelsStyles } from './models-styles.js'
+import { modelsEarly } from './models-early.js'
 import { dresses } from './figures-dress.js'
 
-export const models = { ...modelsWild, ...modelsTown, ...modelsWorks, ...modelsStyles }
+export const models = { ...modelsWild, ...modelsTown, ...modelsWorks, ...modelsStyles, ...modelsEarly }
 
 export const squads = {
 Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['timberCart', -.08, -.08, 1.15]],

@@ -38,11 +38,11 @@ margin-right: 5px;
 font-size: 12px;
 }
 .age-mark[data-age="golden"] {
-color: #efbf4f;
+color: #e9c35b;
 }
 .age-mark[data-age="heroic"] {
 color: #21180e;
-background: #efbf4f;
+background: #e9c35b;
 box-shadow: 0 0 12px #efbf4f80;
 }
 .age-mark[data-age="dark"] {

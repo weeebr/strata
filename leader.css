@@ -62,7 +62,7 @@ display: flex;
 align-items: center;
 gap: var(--s2);
 margin: 0;
-color: #e8c98a;
+color: #f4d991;
 }
 #leader .mood::before {
 content: "";

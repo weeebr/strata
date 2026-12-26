@@ -38,7 +38,7 @@ height: 108px;
 font: 400 28px/1.1 var(--serif);
 }
 #deal header small {
-color: #d9b669;
+color: #e9c35b;
 letter-spacing: .12em;
 text-transform: uppercase;
 }
@@ -100,7 +100,7 @@ height: 26px;
 animation: rise var(--move);
 }
 #deal .k-row[aria-pressed=true] {
-border-color: #f0d8a0;
+border-color: #f4d991;
 box-shadow: 0 0 12px #f0c25a66;
 }
 #deal .nothing {

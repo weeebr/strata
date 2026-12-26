@@ -81,7 +81,9 @@ font-size: var(--t1);
 }
 #splash {
 position: fixed;
+z-index: 30;
 inset: 0;
+transition: opacity .3s;
 display: grid;
 place-content: center;
 background:
@@ -90,6 +92,18 @@ url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAA
 center / cover,
 var(--sand);
 text-align: center;
+}
+#splash.lifted {
+opacity: 0;
+pointer-events: none;
+}
+#splash.under div {
+opacity: 0;
+transition: opacity var(--move);
+}
+#home.over-splash:not(#_) {
+--painting-t: none;
+background-color: transparent;
 }
 #splash div {
 color: var(--text);
@@ -109,7 +123,6 @@ color: var(--quiet);
 body.loading {
 background: #19130e;
 }
-body:not(.loading) #splash,
 body.loading :is(#minimap, #lens, #legend, #overlay),
 body.loading #main:disabled,
 body.loading.main-ready:not(#_) #splash p {

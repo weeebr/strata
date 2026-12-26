@@ -467,4 +467,5 @@ font-size: 16px;
 }
 @media (min-width: 1000px) and (min-height: 521px) {
 #pedia #pedia-page .pedia-art { float: right; width: 340px; height: 340px; margin: 0 0 16px 32px; }
+#pedia #pedia-page .pedia-art:is([style*="(card-"], [style*="(i-"]) { height: 213px; }
 }

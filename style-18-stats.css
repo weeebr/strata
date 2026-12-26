@@ -41,8 +41,8 @@ background: #000000b0;
 #research #tree button.node i.node-bar i {
 display: block;
 height: 100%;
-background: linear-gradient(90deg, #c99a3a, #ffd778);
-box-shadow: 0 0 8px #efbf4f;
+background: linear-gradient(90deg, #c99a3a, #e9c35b);
+box-shadow: 0 0 8px #e9c35b;
 }
 #research #tree .node-opens > i:not(.medal) {
 width: 26px;
@@ -132,7 +132,7 @@ box-shadow: 0 16px 40px #000a;
 }
 #research.eras #tree-eras button {
 min-height: 44px;
-border-radius: 4px;
+border-radius: var(--r1);
 font: 400 18px var(--serif);
 }
 #research #tree .band {
@@ -158,7 +158,7 @@ cursor: pointer;
 #research #tree .band > span::after {
 display: block;
 font: italic 400 14px/1.4 var(--serif);
-color: #d9b669;
+color: #e9c35b;
 background: linear-gradient(90deg, transparent, #a8864a, transparent)
 bottom / 70% 1px no-repeat;
 padding-bottom: 4px;

@@ -9,7 +9,7 @@
 .council.first > .wall { align-items: center; text-align: center; gap: var(--s3); }
 .council.first h3 { margin: 0; font: 400 28px/1.2 var(--serif); }
 .council.first .wall p { margin: 0; color: #f0dcc0; }
-.council.first .wall p b { color: #e8c98a; }
+.council.first .wall p b { color: #f4d991; }
 .council.first .opening { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s3); }
 .council.first .opening .k-card { width: 114px; }
 .council.first .opening .k-band { font-size: 14px; }
@@ -172,7 +172,7 @@ font-size: 14px;
 #side.city .sources th:first-child { text-align: left; }
 #side.city .sources thead th { text-align: right; }
 #side.city .sources .icon { width: 14px; height: 14px; vertical-align: -2px; }
-#side.city .sources tr.total :is(th, td) { color: #f4d791; border-top: 1px solid rgb(244 215 145 / .35); }
+#side.city .sources tr.total :is(th, td) { color: #f4d991; border-top: 1px solid rgb(244 215 145 / .35); }
 body.moment-up:not(#_) #tip { display: none; }
 @media (max-width: 700px) { .council .wall .k-holder .k-card > .k-band { padding-inline: 0; hyphens: auto; overflow-wrap: anywhere; } }
 #news li:not(.more) > button:disabled { color: var(--text); box-shadow: none; }
@@ -221,3 +221,9 @@ body.moment-up:not(#_) #tip { display: none; }
 #side#side .scroll h3 .fold::after { content: "›"; margin-left: auto; rotate: 90deg; transition: rotate 0.12s; }
 #side#side .scroll h3 .fold[aria-expanded="false"]::after { rotate: 0deg; }
 @media (pointer: coarse) { #side#side .scroll h3 .fold { min-height: 44px; } }
+#side#side .sends button.route { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); align-items: baseline; text-align: left; padding: var(--s2) 28px var(--s2) var(--s3); }
+#side#side .sends button.route > b { font: 400 16px/1.2 var(--serif); }
+#side#side .sends button.route > small { font-size: 12px; opacity: .75; }
+#side#side .sends button.route > em { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s2); font-style: normal; font-size: 14px; }
+#side#side .sends button.route > em > span { font-size: 12px; opacity: .75; }
+#side .sends .route .icon, #empire .routes small .icon { width: 14px; height: 14px; vertical-align: -2px; }

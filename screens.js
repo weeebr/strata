@@ -405,6 +405,8 @@ if (window.browserOnly) {
 $('home-multi').hidden = false
 await pairAsk({ do: 'peek' })
 }
+$('home').classList.toggle('over-splash', !!$('splash'))
+$('splash')?.classList.add('under')
 $('home').showModal()
 sound.bed('menu')
 await drawHome()

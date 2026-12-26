@@ -131,7 +131,7 @@ isolation: isolate;
 use:is(
 [href="#i-settler"],
 [href="#i-civil"],
-[href="#i-support"],
+[href="#i-support"], [href="#i-aagun"], [href="#i-sam"], [href="#i-balloon"], [href="#i-drone"], [href="#i-supply"],
 [href="#i-scout"],
 [href="#i-melee"],
 [href="#i-ranged"],
@@ -166,7 +166,7 @@ height: 22px;
 use:is(
 [href="#i-settler"],
 [href="#i-civil"],
-[href="#i-support"],
+[href="#i-support"], [href="#i-aagun"], [href="#i-sam"], [href="#i-balloon"], [href="#i-drone"], [href="#i-supply"],
 [href="#i-scout"],
 [href="#i-melee"],
 [href="#i-ranged"],

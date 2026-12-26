@@ -310,6 +310,7 @@ const reach = c.nextTile > 0 ? fill('small', { text: `The border takes new land 
 const about = `${land}${reach}${factLine(facts)}${c.strikes.length ? fill('order-line', { text: `City can strike: ${fine.matches ? 'right-click' : 'tap'} a red tile.` }) : ''}`
 const built = c.built.length ? fill('small', { text: `Built: ${c.built.map((b) => itemName(100 + b)).join(', ')}` }) : ''
 const head = panelHead(c.owner, 'city', c.name, narrow.matches ? numbers : '', ownCities().length > 1 ? fill('city-steps') : '', game.state.ending ? c.name : fill(game.renaming === `c${c.id}` ? 'rename-field' : 'rename-name', { key: `c${c.id}`, name: c.name }))
+$('side').style.setProperty('--era-pic', `url(bg-era-${Math.min(5, Math.max(0, ...game.state.techs.map((t) => game.rules.techs[t].era)))}.webp)`)
 if (!narrow.matches) return fill('city-wide', { head, numbers, pulse: game.state.ending ? '' : pulse, about, current: current + queueList(c), list: trade.sends + list + trade.running, built, focus })
 return fill('city-sheet', { grip: fill('grip', { label: game.full ? 'Show less' : 'Show more' }), head, pulse: game.state.ending ? '' : pulse, current: current + queueList(c), list: trade.sends + list + trade.running, about, built, focus })
 }

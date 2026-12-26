@@ -36,7 +36,7 @@ export const templatesMap = {
 'route-by': `<button data-act="routesort" data-b="{b}" aria-pressed="{chosen}" title="{name}" aria-label="{name}">{face}</button>`,
 'sends': `<div class="sends"><button data-act="sends" aria-expanded="{open}">{text}</button>{rows}</div>`,
 'running': `<div class="running"><small>{text}</small><button data-act="repeat" data-b="{target}" aria-pressed="{on}" title="Start this route again by itself when it ends">Repeat</button></div>`,
-'route': `<button class="row" data-act="route" data-b="{target}"><span><b>{name}</b></span><em>{note}</em></button>`,
+'route': `<button class="row route" data-act="route" data-b="{target}"><b>{name}</b><small>{turns}</small><em>{gain}<span>{post}</span></em></button>`,
 'suggested': `<small title="Open until your next turn ends. Then this answer is taken.">Taken if you wait</small>`,
 'spend-off': `<button class="row spend" data-act="{act}" data-b="{b}" disabled><i style="{art}"></i><span><b>{text}</b>{note}</span><em>{price}{coin}</em></button>`,
 'meet-card': `<div class="meet k-open"><div class="k-frame leader"><i style="--art:url({art}.webp);--art-t:var(--t-{art}, none)" role="img" aria-label="{name}"></i></div><div class="words"><h2 id="war-title">{name}</h2><p class="ruler">{ruler}</p><p class="said">{greeting}</p><p class="heard">{text}</p><div class="answers">{rows}</div></div></div>`,

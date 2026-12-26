@@ -49,13 +49,13 @@ animation: rise var(--move);
 position: fixed;
 z-index: 60;
 border-radius: var(--r2);
-box-shadow: 0 0 0 2px #f2cf7a, 0 0 18px 6px #f2cf7ab3, inset 0 0 14px #f2cf7a80;
+box-shadow: 0 0 0 2px #f4d991, 0 0 18px 6px #f2cf7ab3, inset 0 0 14px #f2cf7a80;
 pointer-events: none;
 }
 .gain {
 position: fixed;
 z-index: 60;
-color: #f2cf7a;
+color: #f4d991;
 font: 700 var(--t2) / 1 var(--sans);
 text-shadow: 0 1px 4px #000, 0 0 8px #000;
 pointer-events: none;

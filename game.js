@@ -91,14 +91,19 @@ const joining = location.hash.startsWith("#join=");
 const fresh = state.turn === 1 && !state.cities.length;
 let arrived;
 game.ready = new Promise((done) => (arrived = done));
+const gesture = new Promise((done) => {
+for (const type of ["pointerdown", "keydown"]) addEventListener(type, done, { once: true, capture: true });
+});
 setTimeout(async () => {
 for (const sheet of document.querySelectorAll("link[data-href]")) sheet.href = sheet.dataset.href;
 await game.ready;
+await gesture;
 const made = (await import("./sound.js")).createSound();
 bindSound(made);
 if (localStorage.audio !== "off") made.warm();
 sound.volume(+(localStorage.volume ?? 0.8));
 if ($("home").open) sound.bed("menu");
+wake();
 }, 1500);
 if (!joining) {
 game.arriving = state;

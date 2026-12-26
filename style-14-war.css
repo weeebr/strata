@@ -51,7 +51,7 @@ width: 100%;
 cursor: grab;
 }
 .council .hand .k-card.fit:not(:disabled, :focus-visible) {
-outline: 2px solid #e8c98a;
+outline: 2px solid #f4d991;
 outline-offset: 1px;
 }
 .council .hand .k-card[aria-pressed="true"] {
@@ -248,7 +248,7 @@ font-size: var(--t2);
 line-height: 1.35;
 }
 .council .laidsay > b {
-color: #e8c98a;
+color: #f4d991;
 margin-right: 4px;
 }
 }

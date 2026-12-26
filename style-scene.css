@@ -26,7 +26,7 @@ body.moment-stage:not(#_) #side {
 display: none;
 }
 #moment.stage[data-age="golden"] {
---age: #efbf4f;
+--age: #e9c35b;
 }
 #moment.stage[data-age="heroic"] {
 --age: #ffd66b;

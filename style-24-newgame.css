@@ -61,7 +61,7 @@ display: none;
 #new #new-form legend {
 margin: 8px 0 6px;
 padding: 0;
-color: #d9b669;
+color: #e9c35b;
 font: italic 400 18px var(--serif);
 }
 #new #new-form > #pick-nation {
@@ -222,7 +222,7 @@ flex: none;
 width: 100%;
 height: 34px;
 margin: 0;
-border-radius: 4px;
+border-radius: var(--r1);
 }
 #new #pick-size,
 #new #pick-speed,
@@ -254,7 +254,7 @@ min-width: 180px;
 }
 #new fieldset.choice p {
 margin: 8px 0 4px;
-color: #d9b669;
+color: #e9c35b;
 font: italic 400 16px var(--serif);
 }
 #new fieldset.choice small {
@@ -369,7 +369,7 @@ width: 18px;
 height: 18px;
 margin: 0;
 border: 1px solid var(--brass);
-border-radius: 4px;
+border-radius: var(--r1);
 background: #120d09;
 cursor: pointer;
 }

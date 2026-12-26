@@ -95,7 +95,7 @@ await rest()
 const { climates, hexSlot, hexData, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData } = live
 sceneryWorld(live)
 await rest()
-const { sacked, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, settle } = live
+const { sacked, period, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, settle } = live
 const update = (state) => {
 live.finish()
 live.stirred = live.clock
@@ -108,7 +108,9 @@ live.razed = scorched
 const struck = [...toxic].filter((h) => !live.tainted.has(h) && tiles[h])
 live.tainted = toxic
 if (state.nations) live.kin = state.nations.map((n) => rules.nations[n.type]?.name)
+if (state.nations) { const eras = rules.techs.map((t) => t.era).sort((a, b) => a - b); live.reached = state.nations.map((n) => Math.min(5, eras[n.techs - 1] ?? 0)) }
 live.cityAt = new Map(state.cities.map((c) => [c.hex, c]))
+for (const c of state.cities) c.period = period(c)
 if (state.wonders) {
 natural = new Map(state.wonders)
 for (const h of natural.keys()) hexData[hexSlot(h) + 3] = 2
@@ -133,7 +135,7 @@ if (natural.size) land.build(natural)
 for (const t of state.changed) if (!live.cityAt.has(t.hex)) { const code = live.razed.has(t.hex) ? 150 : { Farm: 100, Polder: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
 for (const hex of oldCities.keys()) if (!live.cityAt.has(hex)) { hexData[hexSlot(hex) + 2] = 0; touched.add(hex) }
 for (const c of state.cities) {
-const was = oldCities.get(c.hex), key = (x) => [x.owner, x.people, x.built.join(), x.health < rules.tuning.cityHealth * .85].join('/')
+const was = oldCities.get(c.hex), key = (x) => [x.owner, x.people, x.period, x.built.join(), x.health < rules.tuning.cityHealth * .85].join('/')
 if (was && was.owner !== c.owner) sacked.add(c.hex)
 if (sacked.has(c.hex) && c.health >= rules.tuning.cityHealth) sacked.delete(c.hex)
 if (!was || key(was) !== key(c) || was.health >= rules.tuning.cityHealth !== c.health >= rules.tuning.cityHealth) touched.add(c.hex)
@@ -294,6 +296,12 @@ stats.quality = live.quality
 late = onTime = 0
 }
 
+const lift = () => {
+const cover = document.getElementById('splash')
+if (!cover || cover.classList.contains('lifted')) return
+cover.classList.add('lifted')
+setTimeout(() => cover.remove(), 320)
+}
 const render = () => {
 const begun = performance.now()
 if (live.hexDirty) { sendHexes(); live.hexDirty = false }
@@ -318,7 +326,7 @@ const p = live.kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(p
 use(programs.mist); gl.bindVertexArray(mistArray); gl.drawArrays(gl.TRIANGLES, 0, 6)
 gl.depthMask(true); gl.bindVertexArray(null)
 if (timed) gl.endQuery(timer.TIME_ELAPSED_EXT)
-if (!stats.frames++) document.getElementById('splash')?.remove(); stats.cpuMs = stats.cpuMs * .9 + (performance.now() - begun) * .1
+stats.frames++; if (!live.unlaid.size && !live.bare.size && !live.dirty.size) lift(); stats.cpuMs = stats.cpuMs * .9 + (performance.now() - begun) * .1
 }
 let programs; live.masks = undefined; let shadowMap, shadowFrame; live.groundBuffer = undefined; let groundArray
 live.kinds = {}

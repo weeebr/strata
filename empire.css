@@ -7,7 +7,7 @@
 #empire > header [data-act=dismiss] { align-self: center; border-radius: 50%; background: #0d0906d9; color: #f4eddf; }
 #empire-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4); }
 #empire #empire-body > .nothing { margin-bottom: var(--s3); }
-#empire h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s2); padding-bottom: var(--s1); border-bottom: 1px solid #c9a45c73; color: #e8c98a; font: 400 16px var(--serif); letter-spacing: .08em; text-transform: uppercase; }
+#empire h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s2); padding-bottom: var(--s1); border-bottom: 1px solid #c9a45c73; color: #f4d991; font: 400 16px var(--serif); letter-spacing: .08em; text-transform: uppercase; }
 #empire h3 small { color: #cbb894; font-size: 14px; letter-spacing: 0; text-transform: none; }
 #empire h3 em { color: #f4eddf; font-style: normal; }
 #empire i[style] { display: block; flex: none; width: 36px; height: 36px; border-radius: var(--r1); background: var(--pic) center / cover; }

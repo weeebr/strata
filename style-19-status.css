@@ -208,7 +208,7 @@ min-height: 66px;
 align-items: flex-end;
 background:
 linear-gradient(#140d0833 0%, #140d08f2),
-url(m-first-city.webp) center 35% / cover, var(--t-m-first-city, none) center 35% / cover;
+var(--era-pic, url(m-first-city.webp)) center 35% / cover, var(--t-m-first-city, none) center 35% / cover;
 border-bottom: 2px solid #c9a45c;
 }
 #side#side.city .head h2 {
@@ -290,14 +290,14 @@ inset 0 0 10px #000a;
 #side#side.city .now .meter {
 height: 7px;
 border: 1px solid #c9a45c73;
-border-radius: 4px;
---brass: #d9a93f;
+border-radius: var(--r1);
+--brass: #e9c35b;
 }
 #side#side.city .scroll h3 {
 display: flex;
 align-items: center;
 gap: var(--s2);
-color: #e8c98a;
+color: #f4d991;
 font: 400 16px var(--serif);
 letter-spacing: 0.12em;
 text-transform: uppercase;
@@ -377,11 +377,11 @@ display: none;
 }
 #side#side.city button.row[data-act="produce"]:hover:not(:disabled) {
 translate: 0 -2px;
-border-color: #f0d8a0;
+border-color: #f4d991;
 }
 #side#side.city button.row[data-act="produce"][aria-pressed="true"] {
 box-shadow:
-0 0 0 2px #f0d8a0,
+0 0 0 2px #f4d991,
 0 0 16px #f0c25a80;
 }
 #side#side.city button.row[data-act="produce"] {

@@ -18,7 +18,7 @@
 body dialog#log#log[open]:has(.roll) { inset: 0; width: min(940px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 48px); margin: auto; border: 1px solid #c9a45c; border-radius: var(--r2); background: #120d09; box-shadow: inset 0 0 0 3px #150f0a, inset 0 0 0 4px #c9a45c59, 0 24px 60px #000c; }
 body dialog#log#log[open]:has(.roll) > header { padding: var(--s3) var(--s4); border-bottom: 1px solid #c9a45c73; background: linear-gradient(#120d0966, #120d09f2), url(bg-government.webp) center 30% / cover, #120d09; }
 body dialog#log#log[open]:has(.roll) > #log-body { flex: 0 1 auto; padding: var(--s3) var(--s4) var(--s4); }
-#log .roll h3 { margin: var(--s2) 0 0; color: #d9b669; font: italic 400 18px var(--serif); }
+#log .roll h3 { margin: var(--s2) 0 0; color: #e9c35b; font: italic 400 18px var(--serif); }
 #log #log-body .roll-row.head button { color: #cbb894; font: 400 14px var(--serif); letter-spacing: .06em; text-transform: uppercase; }
 #log #log-body .roll button.roll-row:not(.head) { min-height: 56px; border-left: 4px solid #c9a45c; font: 400 16px var(--serif); }
 #log .roll-row > i { display: grid; place-items: center; }

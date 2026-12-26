@@ -1,10 +1,11 @@
-import { workModels, townStyles } from './works.js'
+import { workModels, townStyles, townGroups } from './works.js'
 import { slotFloats, blocks, coast, lake, plains, desert, tundra, snow, mountains, forest, rainforest, marsh, oasis, animals, twins, fruit, ores, pack, white, chimneys } from './world-tables.js'
 
 export const sceneryWorld = (live) => {
 const { rules, hexes, tiles, heightOf, chance, X, Z, stream, land, near, courses, wooded, glade, noise, r, radius, blockOf, gl, layGround } = live
-const ages = [['Library', 'Market', 'Temple', 'Aqueduct', 'Colosseum', 'Great Library'], ['University', 'Bank', 'Workshop', 'Oxford University', 'Taj Mahal'], ['Factory', 'Public School', 'Eiffel Tower', 'Zoo', 'Ferris Wheel', 'Water Park'], ['Research Lab', 'Broadcast Centre', 'Aerodrome', 'Refinery', 'Seaport', 'Food Market', 'Power Plant', 'Moon Landing', 'Data Centre', 'Nuclear Plant', 'Network Hub', 'AI Institute', 'Arcology', 'Airfield', 'War College', 'Laser Defence', 'Fusion Plant', 'Floating Farm', 'Cell Works', 'Cybernetics Lab', 'Forecasting Office', 'Hangar', 'Airport', 'Shopping Mall', 'Aquatics Center', 'Hydroelectric Dam']]
-const age = (city) => { const names = city.built.map((b) => rules.buildings[b].name); return 1 + ages.findLastIndex((group) => group.some((name) => names.includes(name))) }
+const ages = [['Library', 'Market', 'Temple', 'Aqueduct', 'Colosseum', 'Great Library'], ['University', 'Workshop', 'Medieval Walls'], ['Bank', 'Oxford University', 'Taj Mahal', 'Renaissance Walls'], ['Factory', 'Public School', 'Eiffel Tower', 'Zoo', 'Ferris Wheel', 'Water Park'], ['Research Lab', 'Broadcast Centre', 'Aerodrome', 'Refinery', 'Seaport', 'Food Market', 'Power Plant', 'Moon Landing', 'Data Centre', 'Nuclear Plant', 'Network Hub', 'AI Institute', 'Arcology', 'Airfield', 'War College', 'Laser Defence', 'Fusion Plant', 'Floating Farm', 'Cell Works', 'Cybernetics Lab', 'Forecasting Office', 'Hangar', 'Airport', 'Shopping Mall', 'Aquatics Center', 'Hydroelectric Dam']]
+const period = (city) => { const names = city.built.map((b) => rules.buildings[b].name); return Math.max(live.reached[city.owner] ?? 0, 1 + ages.findLastIndex((group) => group.some((name) => names.includes(name)))) }
+const age = (city) => [0, 1, 2, 2, 3, 4][city.period]
 const grade = (city) => city.people < 3 ? 0 : city.people < 7 ? 1 : city.people < 13 ? 2 : 3
 
 const scenery = new Array(hexes).fill(null), dirty = new Set()
@@ -13,7 +14,7 @@ const flying = new Set(), busy = new Set()
 const mounts = new Set(['fighter', 'mustang', 'hetairoi', 'blackArmy', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'mainTank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
 const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'hedge', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
 const sacked = new Set()
-live.razed = new Set(), live.kin = [], live.minors = new Map()
+live.razed = new Set(), live.kin = [], live.reached = [], live.minors = new Map()
 live.sieged = new Map()
 const furnish = (h) => {
 const t = tiles[h], out = new Map()
@@ -38,6 +39,11 @@ put('fire', X[h] + Math.cos(away + .4) * .42, Z[h] + Math.sin(away + .4) * .42, 
 }
 const resource = t.resource >= 0 ? rules.resources[t.resource].name : '', work = t.improvement >= 0 && !live.razed.has(h) && !live.tainted.has(h) ? rules.improvements[t.improvement].name : ''
 if (live.tainted.has(h)) put('fallout', X[h], Z[h], 1.2, roll(0, 71) * 6)
+else if (live.razed.has(h) && !live.cityAt.has(h) && t.improvement < 0) {
+put('scorch', X[h], Z[h], 2.3, roll(0, 71) * 6)
+for (let k = 0; k < 11; k++) { const [x, z] = spot(k, 74, .56); put('ruin', x, z, 1.1 + roll(k, 75) * .7, k * 2.4) }
+for (let k = 0; k < 2; k++) { const [x, z] = spot(k, 76, .3); for (let j = 0; j < 5; j++) put('plume', x, z, 2.6 - j * .22, 0, { y: heightOf(x, z) + .1 + j * .09, phase: j / 5 + k * .4 }) }
+}
 else if (live.razed.has(h) && !live.cityAt.has(h)) {
 put('scorch', X[h], Z[h], 1.2, roll(0, 71) * 6)
 for (let k = 0; k < 3; k++) { const [x, z] = spot(k, 72, .45); put(k ? 'ruin' : 'fire', x, z, k ? .9 : 1.6, k * 2); for (let j = 0; !k && j < 5; j++) put('plume', x, z, 3 - j * .25, 0, { y: heightOf(x, z) + .2 + j * .09, phase: j / 5 }) }
@@ -66,8 +72,10 @@ const era = age(city), size = grade(city), reach = .56 + size * .09
 const free = (x, z, s) => !taken.some(([tx, tz, o]) => Math.hypot(tx - x, tz - z) < s + o) && stream(h, x, z) > .09 + s && heightOf(x, z) > .02
 const spoke = (x, z) => { const dx = x - X[h], dz = z - Z[h], a = Math.atan2(dz, dx); return Math.hypot(dx, dz) * Math.abs(Math.sin(((a + Math.PI / 6 + Math.PI * 4) % (Math.PI / 3)) - Math.PI / 6)) }
 const build = (kind, distance, angle, scale, facing = [0, 0]) => { const x = X[h] + Math.cos(angle) * distance, z = Z[h] + Math.sin(angle) * distance; put(kind, x, z, scale, Math.atan2(facing[0] - Math.cos(angle) * distance, facing[1] - Math.sin(angle) * distance), { tint }); taken.push([x, z, scale * .12]) }
-const court = city.capital && size >= 2, look = townStyles[live.kin[city.owner]], tier = Math.min(2, era)
-put(look && era < 3 ? size ? `${look}Seat${tier}` : `${look}${tier}a` : court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.35, 1.5][size - 2] : size ? [1.3, 1.45, 1.6][size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
+const court = city.capital && size >= 2, look = townStyles[live.kin[city.owner]], tier = Math.max(0, Math.min(2, city.period - 2)), early = city.period < 2 && townGroups[look]
+const style = city.period === 2 && townGroups[look] === 'europe' && !['north', 'rus'].includes(look) ? 'tudor' : look
+const dwelling = (side) => early ? `${early}Old${city.period}${side}` : `${style}${tier}${side}`
+put(look && era < 3 ? size ? early ? `${early}Old${city.period}Seat` : `${style}Seat${tier}` : dwelling('a') : court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.35, 1.5][size - 2] : size ? [1.3, 1.45, 1.6][size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
 if (era === 3 && size && !burnt) for (const [turn, far] of [[.55, .56], [2.5, .58]].slice(0, size > 1 ? 2 : 1)) { const x = X[h] + Math.cos(turn) * far, z = Z[h] - Math.sin(turn) * far; if (heightOf(x, z) > .02 && stream(h, x, z) > .17) { put('works', x, z, 1.25, turn, { tint }); taken.push([x, z, .1]) } }
 if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
 const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
@@ -106,6 +114,7 @@ for (const side of [-1, 1]) for (let step = 0; step < 4; step++) { const d = .3 
 for (const d of [.48, .68, .8]) lots.push([d, k * Math.PI / 3 + Math.PI / 6, null])
 }
 lots.sort((p, q) => p[0] + roll(Math.round(p[1] * 100), 30) * .1 - q[0] - roll(Math.round(q[1] * 100), 30) * .1)
+const share = city.period === 4 ? 2 : 4
 const wanted = Math.min(30 - (grand ? wonders.length * 1.6 : 0), 6 + city.people * 1.9)
 const street = (x, z) => z > Z[h] && Math.abs(x - X[h]) < .12
 let n = 0, i = 0
@@ -115,8 +124,8 @@ if (d > (has('Walls') ? Math.min(reach, .62) : reach) || n >= wanted) continue
 const far = d + (roll(i, 36) - .5) * .08, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
 if (d < (Math.sin(a) < .25 ? .28 : .38) || street(x, z) || !free(x, z, .07) || spoke(x, z) < .085) continue
 const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
-const kind = look && (era < 3 || i % 4 === 0) ? `${look}${tier}${'ab'[(i + n) % 2]}` : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
-put(burnt && n % 3 ? 'ruin' : era > 2 && d > .4 && i % 4 ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, (size ? d < .46 ? 1.5 : 1.3 : 1.35) + roll(i, 32) * .25, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .068]); n++
+const kind = look && (era < 3 || i % share === 0) ? dwelling('ab'[(i + n) % 2]) : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
+put(burnt && n % 3 ? 'ruin' : era > 2 && d > .4 && i % share ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, (size ? d < .46 ? 1.5 : 1.3 : 1.35) + roll(i, 32) * .25, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .068]); n++
 }
 for (let k = 0; k < (grand ? 34 : 12); k++) {
 const d = .34 + .4 * Math.sqrt(roll(k, 34)), a = roll(k, 35) * Math.PI * 2, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d
@@ -335,5 +344,5 @@ if (live.reshadow && !left && !dirty.size) { live.reshadow = false; live.sceneCh
 
 const unlaid = new Set(), bare = new Set(), urgent = new Set(), tops = new Float32Array(hexes).fill(NaN)
 live.reshadow = false, live.clock = 0, live.stirred = 0, live.sceneChanged = true, live.last = 0, live.awake = true, live.spots = new Map(), live.stopped = false
-Object.assign(live, { sacked, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, mounts, busy, urgent, gather, flying, settle })
+Object.assign(live, { sacked, period, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, mounts, busy, urgent, gather, flying, settle })
 }

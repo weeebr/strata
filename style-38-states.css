@@ -18,7 +18,7 @@ stroke-width: 3.5;
 opacity: 1;
 }
 #research #tree path.edge.lit {
-stroke: #ffd778;
+stroke: #e9c35b;
 stroke-width: 2.5;
 stroke-dasharray: 7 4;
 opacity: 1;
@@ -27,7 +27,7 @@ opacity: 1;
 opacity: 0.15;
 }
 #research #tree path.edge.point {
-stroke: #ffd778;
+stroke: #e9c35b;
 stroke-width: 3;
 opacity: 1;
 }
@@ -45,7 +45,7 @@ background: linear-gradient(#0000 30%, #3a2b10c7 62%, #2f230f);
 #research #tree button.node[data-state="known"] .node-name {
 background: linear-gradient(#6a5024, #503b18);
 border-bottom-color: #b8944a80;
-color: #f1dfb2;
+color: #f4d991;
 }
 #research #tree button.node[data-state="known"] .node-turns {
 display: grid;
@@ -57,7 +57,7 @@ padding: 0;
 border-radius: 50%;
 background: #54401b;
 box-shadow: 0 0 0 1.5px #c9a45c;
-color: #f4dc9a;
+color: #f4d991;
 font-size: 0;
 text-shadow: none;
 }
@@ -196,7 +196,7 @@ filter: grayscale(1) brightness(0.55);
 .ladder .k-plate[aria-pressed="true"] > b {
 justify-self: stretch;
 padding: 1px 8px;
-border-radius: 4px;
+border-radius: var(--r1);
 background: linear-gradient(#f4d991, #c89c45);
 color: #21170a;
 }

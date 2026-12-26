@@ -3,10 +3,10 @@ import { izba, haveli, shikhara } from './models-homes.js'
 
 const own = 0xffffff, gold = 0xd9a93a, base = 0x9d917c
 
-const foot = (p, w, d) => { p.paint(base, 'stone'); p.box(0, -.15, 0, w * 1.08, .165, d * 1.08) }
-const door = (p, z, h = .05, w = .028, x = .02) => { p.paint(dark); p.box(x, 0, z, w, h, .006) }
-const flag = (p, x, y, z, tall = .09) => { p.paint(timber); p.box(x, y, z, .006, tall, .006); p.paint(own, 'owner'); p.box(x + .022, y + tall - .028, z, .038, .026, .004) }
-const dome = (p, x, y, z, r, colour) => { p.paint(colour, 'stone'); p.cone(x, y, z, r, r, r * .35, 10); p.paint(colour, 'roof'); p.ball(x, y + r * .42, z, r, r * .9, r, 10, 6); p.paint(gold); p.cone(x, y + r * 1.25, z, r * .12, 0, r * .6, 5) }
+export const foot = (p, w, d) => { p.paint(base, 'stone'); p.box(0, -.15, 0, w * 1.08, .165, d * 1.08) }
+export const door = (p, z, h = .05, w = .028, x = .02) => { p.paint(dark); p.box(x, 0, z, w, h, .006) }
+export const flag = (p, x, y, z, tall = .09) => { p.paint(timber); p.box(x, y, z, .006, tall, .006); p.paint(own, 'owner'); p.box(x + .022, y + tall - .028, z, .038, .026, .004) }
+export const dome = (p, x, y, z, r, colour) => { p.paint(colour, 'stone'); p.cone(x, y, z, r, r, r * .35, 10); p.paint(colour, 'roof'); p.ball(x, y + r * .42, z, r, r * .9, r, 10, 6); p.paint(gold); p.cone(x, y + r * 1.25, z, r * .12, 0, r * .6, 5) }
 
 const slab = (p, x, z, w, h, d, wall, trim) => {
 p.paint(wall, 'stone'); p.box(x, -.02, z, w, h + .02, d)
@@ -14,14 +14,14 @@ p.paint(trim, 'stone'); for (const k of [-1, 1]) { p.box(x, h, z + k * (d / 2 - 
 }
 const beams = (p, y, w, d) => { if (p.coarse) return; p.paint(timber); for (let k = -2; k <= 2; k++) p.box(k * w * .2, y, d / 2 + .006, .007, .007, .014) }
 
-const hip = (p, y, w, d, rise, colour, lift = .022) => {
+export const hip = (p, y, w, d, rise, colour, lift = .022) => {
 const c = (i, k) => [i * w / 2, y + lift, k * d / 2], e = (i, k) => [i * w / 2, y, k * d / 2], r = (i) => [i * w * .2, y + rise, 0]
 p.paint(colour, 'roof')
 for (const k of [-1, 1]) { p.face3(c(-1, k), e(0, k), r(-1), [0, 1, k]); p.face3(e(0, k), r(1), r(-1), [0, 1, k]); p.face3(e(0, k), c(1, k), r(1), [0, 1, k]) }
 for (const i of [-1, 1]) { p.face3(c(i, -1), e(i, 0), r(i), [i, 1, 0]); p.face3(e(i, 0), c(i, 1), r(i), [i, 1, 0]) }
 p.paint(dark); p.box(0, y + rise - .004, 0, w * .42, .01, .012)
 }
-const posts = (p, y, h, w, d, colour) => { p.paint(colour); for (const i of [-1, 0, 1]) for (const k of [-1, 1]) p.box(i * w / 2, y, k * d / 2, .01, h, .01) }
+export const posts = (p, y, h, w, d, colour) => { p.paint(colour); for (const i of [-1, 0, 1]) for (const k of [-1, 1]) p.box(i * w / 2, y, k * d / 2, .01, h, .01) }
 
 const sand = (tier, v) => lot((p) => {
 const wall = [0xc9a06a, 0xd9b884, 0xeadfc4][tier], trim = [0xa67f4e, 0xb8623a, 0x3f7f9c][tier]
