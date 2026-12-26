@@ -1,7 +1,7 @@
 import { drawEmpire } from './empire.js'
 import { blastAt } from './war.js'
 import { pointers } from './input.js'
-import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yields } from './page.js'
+import { $, css, fill, fine, floats, game, icon, idle, inTurns, labels, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, spacing, still, tips, unitState, yields, unitIcon } from './page.js'
 import { askPanel, cityPanel, drawHint, drawHover, drawNews, meter, naturalAt, tileText, unitPanel, drawWaits } from './panels.js'
 import { envoySigns, minorAt, minorPanel, stateStyle } from './city-states.js'
 import { pinParts, pinRow } from './rename.js'
@@ -224,7 +224,7 @@ const inside = Map.groupBy(units.filter((u) => cityHexes.has(u.hex) && !behind(u
 for (const [order, u] of units.entries()) {
 const kind = game.rules.units[u.type], row = inside.get(u.hex)
 const picked = game.sel?.kind === 'unit' && game.sel.id === u.id
-label('u' + u.id, u.hex, row ? town : .85, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(kind.name === 'Settler' ? 'settler' : kind.support && kind.name !== 'Military Engineer' ? 'support' : kind.class), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
+label('u' + u.id, u.hex, row ? town : .85, `badge${row ? ' housed' : ''}${picked ? ' picked' : ''}${u.escort >= 0 ? ' linked' : ''}${behind(u) ? ' behind' : ''}${u.owner === 0 && !idle(u) ? ' spent' : ''}${u.owner === 0 && (kind.class === 'civil' || u.health < 50) && foes.some((f) => gap(f.hex, u.hex) < 3.6) ? ' danger' : ''}${u.owner === 0 && u.upgrade ? ' upgradable' : ''}${u.health < 34 ? ' low' : u.health < 67 ? ' half' : ''}`, fill('badge', { title: `${nationName(u.owner)} ${kind.name}`, mark: u.owner === 0 && !game.state.ending ? fill('mark-' + unitState(u), { place: 'position:absolute;right:-7px;top:-7px' }) : '', nation: nationStyle(u.owner), icon: icon(unitIcon(kind)), meter: meter(u.health, 100) }), behind(u) ? { stack: 'u' + u.escort } : row ? { under: true, dx: (row.indexOf(u) - (row.length - 1) / 2) * spacing } : { order })
 }
 if (['offer', 'land'].includes(game.sel?.kind)) {
 const land = game.sel.kind === 'land', town = ownCities().find((c) => c.id === game.sel.id)
@@ -245,7 +245,7 @@ const turns = turnsAlong(walker, route(walker.hex, walker.goal))
 label('goal', walker.goal, .4, 'goal', fill('goal', { text: turns ? inTurns(turns) : 'this turn' }))
 }
 for (const [c, minor] of game.state.cities.map((c) => [c, minorAt(c.hex)])) label('c' + c.id, c.hex, town, `banner${c.health < game.rules.tuning.cityHealth / 3 ? ' low' : c.health < game.rules.tuning.cityHealth * 2 / 3 ? ' half' : ''}`, fill('banner', { nation: minor ? stateStyle(minor.type) : nationStyle(c.owner), people: c.people, name: minor ? `${c.name} · ${minor.type}` : c.name, capital: !minor && c.capital ? icon('capital') : '', envoys: minor ? envoySigns(minor) : '', walls: c.wallMax ? fill('meter', { share: c.wall / c.wallMax * 100, full: ' walls' }) : '', meter: c.health < game.rules.tuning.cityHealth ? meter(c.health, game.rules.tuning.cityHealth) : '' }))
-for (const c of game.state.cityStates ?? []) if (!game.state.cities.some((x) => x.hex === c.hex)) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.people, name: `${c.name} · ${c.type}`, capital: '', envoys: envoySigns(c), walls: '', meter: '' }))
+for (const c of game.state.cityStates ?? []) if (c.found && !game.state.cities.some((x) => x.hex === c.hex)) label('s' + c.hex, c.hex, 1, 'banner', fill('banner', { nation: stateStyle(c.type), people: c.people, name: `${c.name} · ${c.type}`, capital: '', envoys: envoySigns(c), walls: '', meter: '' }))
 for (const [hex, text] of game.state.pins ?? []) label(`pin${hex}`, hex, .3, 'pin', fill('pin-mark', pinParts(text)), { under: true })
 drawNaturals()
 for (const [key, item] of labels) if (!item.live) {

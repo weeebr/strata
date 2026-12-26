@@ -92,6 +92,18 @@ d="M7.500 5.2C13 2.2 20.5 4.500 21.500 14c-2.500-4-5-6-7.900-6.400z"
 <path fill="currentColor" fill-opacity=".3" d="M4 8.500h16v11H4z" />
 <path d="M8.500 8.500V5h7v3.500M12 11v6M9 14h6" />
 </symbol>
+<symbol id="i-ram" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M3.500 10L12 4.500l8.5 5.500z" />
+<path d="M5.500 10v6M18.500 10v6M2 13h19.500M21.500 11v4" />
+<circle cx="7" cy="18.500" r="2.200" />
+<circle cx="17" cy="18.500" r="2.200" />
+</symbol>
+<symbol id="i-tower" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M8 7h8l2 11H6z" />
+<path d="M7.500 7V3h3v2h3V3h3v4M7 12.500h10" />
+<circle cx="8" cy="20" r="1.800" />
+<circle cx="16" cy="20" r="1.800" />
+</symbol>
 <symbol id="i-scout" viewBox="0 0 24 24">
 <path fill="currentColor" fill-opacity=".3" d="M2.500 16.500l5-2.900 2.9 5-5 2.9z" />
 <path d="M7.500 13.600l6-3.500 2.9 5-6 3.500" />

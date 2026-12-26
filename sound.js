@@ -396,7 +396,7 @@ const now = ctx.currentTime + .03
 const picked = name?.match(/^select (.+)$/)?.[1], worked = name?.match(/^work (.+)$/)?.[1]
 if (picked) shot('ui:select', 4, side)?.start()
 else if (buffers.has(`ui:${name}:0`)) {
-shot(`ui:${name}`, { select: 4, done: 5.6, button: 4.4, card: 2.4, pin: 2.2, refuse: 2.2, 'end turn': 2.7, order: 3.4, culture: 2.6, built: 2.6, close: 2.3 }[name] ?? 2, side)?.start()
+shot(`ui:${name}`, { select: 4, done: 5.6, button: 4.4, card: 2.4, pin: 2.2, refuse: 2.2, 'end turn': 3.1, patrol: 1.7, rename: 1.7, 'dark card': 1.7, order: 3.4, culture: 2.6, built: 2.6, close: 2.3 }[name] ?? 2, side)?.start()
 if (name !== 'end turn') return
 }
 if (name?.startsWith('hit') && now - marks.foughtAt < 1.5 || name?.startsWith('march') && now - marks.movedAt < .8) return

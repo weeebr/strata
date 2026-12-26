@@ -27,7 +27,7 @@ return ownCities().map((c) => {
 const health = Math.round(c.health / game.rules.tuning.cityHealth * 100)
 const work = c.item < 0 ? 'Nothing' : game.rules.buildings[c.item - 100]?.convert || c.stock >= c.cost ? itemName(c.item) : `${itemName(c.item)}, ${inTurns(turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]))}`
 return {
-key: `c${c.id}`, name: c.name, sub: `${c.people === 1 ? '1 citizen' : `${c.people} citizens`}. ${growth(c)}`, art: '', mark: icon('city'), thumb: c.item < 0 ? '' : fill('roll-thumb', { art: art(c.item) }), health,
+key: `c${c.id}`, name: c.name, sub: `${c.people === 1 ? '1 citizen' : `${c.people} citizens`}. ${growth(c).split('.')[0]}`, art: '', mark: icon('city'), thumb: c.item < 0 ? '' : fill('roll-thumb', { art: art(c.item) }), health,
 place: c === capital ? 'Capital' : placeFrom(c.hex, capital), far: gap(c.hex, capital.hex), state: work, rank: c.item < 0 ? 0 : 1, yields: c.yield,
 }
 })

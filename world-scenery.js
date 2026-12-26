@@ -68,6 +68,7 @@ const spoke = (x, z) => { const dx = x - X[h], dz = z - Z[h], a = Math.atan2(dz,
 const build = (kind, distance, angle, scale, facing = [0, 0]) => { const x = X[h] + Math.cos(angle) * distance, z = Z[h] + Math.sin(angle) * distance; put(kind, x, z, scale, Math.atan2(facing[0] - Math.cos(angle) * distance, facing[1] - Math.sin(angle) * distance), { tint }); taken.push([x, z, scale * .12]) }
 const court = city.capital && size >= 2, look = townStyles[live.kin[city.owner]], tier = Math.min(2, era)
 put(look && era < 3 ? size ? `${look}Seat${tier}` : `${look}${tier}a` : court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.35, 1.5][size - 2] : size ? [1.3, 1.45, 1.6][size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
+if (era === 3 && size && !burnt) for (const [turn, far] of [[.55, .56], [2.5, .58]].slice(0, size > 1 ? 2 : 1)) { const x = X[h] + Math.cos(turn) * far, z = Z[h] - Math.sin(turn) * far; if (heightOf(x, z) > .02 && stream(h, x, z) > .17) { put('works', x, z, 1.25, turn, { tint }); taken.push([x, z, .1]) } }
 if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
 const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
 for (let k = 0; k < guards; k++) { const a = [5, 4, 1, 2][k] * Math.PI / 3 + Math.PI / 6, d = .36 + size * .05, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14 && heightOf(x, z) > .02) { put('watch', x, z, .85 + size * .1, 0, { tint }); taken.push([x, z, .07]) } }

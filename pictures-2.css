@@ -197,14 +197,14 @@ button.row[data-act=produce][data-name="Huey Teocalli"]::before { background: ur
 .now[data-b="203"]::before { background: url(b-huey-teocalli.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Angkor Wat"]::before { background: url(b-angkor-wat.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="204"]::before { background: url(b-angkor-wat.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Campus Research Grants"]::before { background: url(b-campus-research-grants.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="205"]::before { background: url(b-campus-research-grants.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Theater Square Performances"]::before { background: url(b-theater-square-performances.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="206"]::before { background: url(b-theater-square-performances.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Commercial Hub Investment"]::before { background: url(b-commercial-hub-investment.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="207"]::before { background: url(b-commercial-hub-investment.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Harbor Shipping"]::before { background: url(b-harbor-shipping.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="208"]::before { background: url(b-harbor-shipping.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Research Grants"]::before { background: url(b-research-grants.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="205"]::before { background: url(b-research-grants.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Stage Performances"]::before { background: url(b-stage-performances.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="206"]::before { background: url(b-stage-performances.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Trade Investment"]::before { background: url(b-trade-investment.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="207"]::before { background: url(b-trade-investment.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Harbour Shipping"]::before { background: url(b-harbour-shipping.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="208"]::before { background: url(b-harbour-shipping.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Great Zimbabwe"]::before { background: url(b-great-zimbabwe.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="209"]::before { background: url(b-great-zimbabwe.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Ruhr Valley"]::before { background: url(b-ruhr-valley.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
@@ -251,10 +251,10 @@ button.row[data-act=produce][data-name="Repair Outer Defenses"]::before { backgr
 .now[data-b="230"]::before { background: url(b-repair-outer-defenses.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Bread and Circuses"]::before { background: url(b-bread-and-circuses.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="231"]::before { background: url(b-bread-and-circuses.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Encampment Training"]::before { background: url(b-encampment-training.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="232"]::before { background: url(b-encampment-training.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-button.row[data-act=produce][data-name="Industrial Zone Logistics"]::before { background: url(b-industrial-zone-logistics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
-.now[data-b="233"]::before { background: url(b-industrial-zone-logistics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Barracks Drill"]::before { background: url(b-barracks-drill.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="232"]::before { background: url(b-barracks-drill.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+button.row[data-act=produce][data-name="Workshop Logistics"]::before { background: url(b-workshop-logistics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
+.now[data-b="233"]::before { background: url(b-workshop-logistics.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Consulate"]::before { background: url(b-customs-house.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 .now[data-b="234"]::before { background: url(b-customs-house.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }
 button.row[data-act=produce][data-name="Chancery"]::before { background: url(b-bank.webp) center / cover, linear-gradient(#fdfaf3, var(--sand)); }

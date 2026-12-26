@@ -1,4 +1,4 @@
-import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName } from './page.js'
+import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon } from './page.js'
 import { routePanel } from './routes.js'
 import { drawDeal } from './deal.js'
 import { askedHead, askedText } from './emergency.js'
@@ -95,7 +95,7 @@ return price > game.state.gold ? `You need ${price - game.state.gold} more gold`
 export const unitPanel = (u) => {
 const kind = game.rules.units[u.type]
 const key = `u${u.id}`, renames = u.owner === 0 && u.level > 0 && !game.state.ending
-const head = panelHead(u.owner, kind.name === 'Settler' ? 'settler' : kind.support && kind.name !== 'Military Engineer' ? 'support' : kind.class, kind.name, u.title ? fill('rename-kind', { name: kind.name }) : '', renames && game.renaming !== key ? fill('rename-pencil', { key }) : '', renames && game.renaming === key ? fill('rename-field', { key, name: unitName(u) }) : unitName(u))
+const head = panelHead(u.owner, unitIcon(kind), kind.name, u.title ? fill('rename-kind', { name: kind.name }) : '', renames && game.renaming !== key ? fill('rename-pencil', { key }) : '', renames && game.renaming === key ? fill('rename-field', { key, name: unitName(u) }) : unitName(u))
 const facts = [['Health', u.health + '\u2009/\u2009100']]
 if (u.owner === 0) facts.unshift(['Moves', `${u.moves}\u2009/\u2009${u.move ?? kind.move}`])
 if (kind.strength) facts.push(['Strength', kind.strength])

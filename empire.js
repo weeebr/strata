@@ -25,7 +25,10 @@ return `--pic:url(${standIns[file] ?? file}.webp)`
 const signed = (v) => v > 0 ? `+${v}` : `${v}`
 
 const cities = () => {
-const list = ownCities()
+const [by, way] = game.sorts?.e ?? ['', 1]
+const value = { name: (c) => c.name, people: (c) => -c.people, housing: (c) => c.housing - c.people, border: (c) => c.nextTile < 0 ? Infinity : c.nextTile, work: (c) => c.item < 0 ? -1 : (c.cost - c.stock) / (c.rate || c.yield[1] || 1), ...Object.fromEntries(yieldNames.map((name, i) => [name, (c) => -c.yield[i]])) }[by]
+const list = value ? ownCities().toSorted((a, b) => way * (by === 'name' ? a.name.localeCompare(b.name) : value(a) - value(b))) : ownCities()
+const head = (key, title, label, mood = '') => fill('empire-head', { key, title, label, mood, pressed: String(by === key) })
 const sum = (of) => list.reduce((all, c) => all + of(c), 0)
 const numbers = (values) => values.map((value, i) => fill('empire-number', { i, value })).join('')
 const rows = list.map((c) => {
@@ -36,8 +39,8 @@ const border = c.nextTile < 0 ? 'No free land' : c.nextTile ? inTurns(c.nextTile
 const free = c.housing - c.people
 return fill('empire-city', { id: c.id, name: c.name, capital: c.capital ? icon('capital') : '', people: c.people, housing: c.housing, free: free > 0 ? `${free} free` : 'full', border, grows, numbers: numbers(c.yield), art: c.item < 0 ? '' : itemArt(c.item), item: c.item < 0 ? 'Nothing' : itemName(c.item), work: c.item < 0 ? 'Choose something' : work })
 }).join('')
-const heads = yieldNames.map((name, i) => fill('empire-head', { i, name, icon: icon(name) })).join('')
-return fill('empire-cities', { heads, rows, people: sum((c) => c.people), totals: numbers(yieldNames.map((_, i) => sum((c) => c.yield[i]))) })
+const heads = yieldNames.map((name, i) => head(name, name.toLowerCase(), icon(name), `y${i}`)).join('')
+return fill('empire-cities', { heads, rows, name: head('name', 'name', 'City'), housing: head('housing', 'free housing', 'Housing'), border: head('border', 'next border tile', 'Border'), work: head('work', 'what finishes first', 'Building'), total: sum((c) => c.people), people: head('people', 'citizens', 'Citizens'), totals: numbers(yieldNames.map((_, i) => sum((c) => c.yield[i]))) })
 }
 
 const gold = () => {

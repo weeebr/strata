@@ -50,8 +50,9 @@ padding: 6px 2px;
 width: 100%;
 cursor: grab;
 }
-.council .hand .k-card.dim {
-filter: saturate(0.35) brightness(0.62);
+.council .hand .k-card.fit:not(:disabled, :focus-visible) {
+outline: 2px solid #e8c98a;
+outline-offset: 1px;
 }
 .council .hand .k-card[aria-pressed="true"] {
 box-shadow:

@@ -103,3 +103,9 @@
 #empire .ledger-row.sum > span:empty { display: none; }
 #empire .goods > div { grid-template-columns: minmax(0, 1fr); }
 }
+#empire .ledger-head { position: sticky; top: calc(-1 * var(--s4)); z-index: 2; margin-block: calc(-1 * var(--s2)) 0; padding-block: var(--s2); background: #140e0a; }
+#empire .ledger-head button { min-width: 0; min-height: 30px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+#empire .ledger-head button[class^="y"] { justify-self: center; width: 30px; border: 1px solid #c9a45c73; border-radius: 50%; background: #0d0906; }
+#empire .ledger-head button:hover, #empire .ledger-head button[aria-pressed="true"] { color: #f4d991; }
+#empire .ledger-head button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+#empire .ledger-head button[class^="y"][aria-pressed="true"] { border-color: #f4d991; box-shadow: 0 0 0 2px #f4d991; }

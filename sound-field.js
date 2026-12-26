@@ -16,7 +16,7 @@ kit.marks.foughtAt = now
 const [gait, missile] = units[by] ?? (by ? [] : [, kit.era >= 3 ? 'cannon' : 'bow'])
 const flown = ['air', 'bombs'].includes(missile)
 const weapon = missile === 'bow' ? 'arrow' : missile ?? (gait === 'horse' ? 'hoof' : ['Spearman', 'Pikeman', 'Hoplite'].includes(by) ? 'spear' : 'blade')
-const level = .62 ** crowd
+const level = .62 ** crowd * (missile === 'air' ? .78 : 1)
 const wind = crowd < 3 && shot(`wind:${weapon}`, .8 * level, side, .1)
 const blow = shot(`hit:${weapon}`, level, side, .14)
 const wall = city && shot('hit:stone', .45 * level, side, .14)
@@ -53,11 +53,11 @@ if (!kit.ctx || !tiles?.length || !kit.offline && kit.ctx.state !== 'running') r
 const now = kit.ctx.currentTime, long = Math.min(900, ms ?? 110 * tiles.length) / 1000, gait = units[unit]?.[0] ?? 'foot'
 kit.marks.movedAt = now
 if (['prop', 'jet'].includes(gait)) {
-const flight = shot(`fly:${gait}`, 1.2, side)
+const flight = shot(`fly:${gait}`, .88, side)
 flight?.start(now + wait)
 return { stop: () => flight?.source.stop() }
 }
-const [pace, gain] = { foot: [.058, .85], horse: [.042, .62], wheels: [.09, .58], tank: [.085, 1.1], rotor: [.07, .6] }[gait]
+const [pace, gain] = { foot: [.058, .85], horse: [.042, .62], wheels: [.09, .72], tank: [.085, 1.1], rotor: [.07, .6] }[gait]
 const steps = []
 for (let at = 0; at < long - .02; at += pace * (.85 + Math.random() * .3)) {
 const tile = tiles[Math.floor(at / long * tiles.length)]

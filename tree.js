@@ -107,7 +107,7 @@ return holders && fill('bench', { kind: ['m', 'e', 'w'][row], icon: slotSigns[ro
 }).join('')
 const hand = c.cards.filter((i) => !game.cardKind || r.cards[i].kind === game.cardKind).sort((a, b) => r.cards[b].kind.localeCompare(r.cards[a].kind)).map((i) => {
 const at = draft.indexOf(i)
-return card(i, { pressed: String(at >= 0), mood: fits(kind, i) ? '' : ' dim', off: !c.free && (now[game.slot] >= 0 || now.includes(i)) })
+return card(i, { pressed: String(at >= 0), mood: kind !== 2 && fits(kind, i) ? ' fit' : '', off: !c.slots.some(([slot], place) => (c.free || now[place] < 0) && fits(slot, i)) || !c.free && now.includes(i) })
 }).join('')
 const kinds = ['', 'military', 'economic'].map((value) => fill('card-kind', { b: value, pressed: String(value === game.cardKind), name: { '': 'All', military: 'Military', economic: 'Economic' }[value] })).join('')
 const sum = cardYields(draft).flatMap((n, y) => n ? [fill('stat', { icon: icon(yieldNames[y]), value: `+${n}` })] : []).join('')

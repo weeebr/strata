@@ -12,7 +12,7 @@ const add = (hex, name) => game.tiles[hex] && text.set(hex, `${text.get(hex) ?? 
 for (const tile of game.tiles) if (tile) add(tile.hex, tile.site ? tile.site === 1 ? 'Village' : 'Raider camp' : '')
 for (const city of game.state.cities) add(city.hex, `City, ${city.name}, ${city.owner ? nationName(city.owner) : 'Yours'}`)
 for (const unit of game.state.units) add(unit.hex, `${unitName(unit)}, ${unit.owner ? nationName(unit.owner) : 'Yours'}`)
-for (const state of game.state.cityStates ?? []) add(state.hex, `City-state, ${state.name}`)
+for (const state of game.state.cityStates ?? []) if (state.found) add(state.hex, `City-state, ${state.name}`)
 return text
 }
 

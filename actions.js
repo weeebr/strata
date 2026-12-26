@@ -102,7 +102,7 @@ place()
 shutLenses()
 },
 lens: ({ b }) => {
-setLens(b)
+setLens(localStorage.lens === b ? '' : b)
 shutLenses()
 },
 flat: () => {
@@ -198,7 +198,7 @@ openEmpire()
 },
 rollsort: ({ b }) => {
 game.sorts = { ...game.sorts, [b[0]]: [b.slice(1), game.sorts?.[b[0]]?.[0] === b.slice(1) ? -game.sorts[b[0]][1] : 1] }
-drawRoll()
+;(b[0] === 'e' ? drawEmpire : drawRoll)()
 },
 empiretab: ({ b }) => {
 game.empire = b

@@ -39,6 +39,7 @@ export const fill = (name, values) => templates[name].replace(/\{(\w+)\}/g, (_, 
 export const css = (colour) => '#' + colour.toString(16).padStart(6, '0')
 export const nationStyle = (owner) => fill('nation', { colour: css(game.colours[owner]) })
 export const icon = (name) => fill('icon', { name })
+export const unitIcon = (kind) => ({ Settler: 'settler', 'Battering Ram': 'ram', 'Siege Tower': 'tower', 'Military Engineer': kind.class }[kind.name] ?? (kind.support ? 'support' : kind.class))
 export const yields = (values, all) => values.map((v, i) => all || v ? fill('yield', { i, name: yieldNames[i], icon: icon(yieldNames[i]), value: `${all && v >= 0 ? '+' : ''}${v}` }) : '').join('')
 export const paint = (el, html) => {
 if (el.shown === html) return

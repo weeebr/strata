@@ -232,7 +232,7 @@ else if (town && game.rules.buildings[value].wonder) found.push({ id: 6, scene: 
 }
 const lost = state.news.find(([k]) => k === 5)
 const veteran = lost && before.units.find((u) => u.owner === 0 && u.type === lost[2] && u.level && !state.units.some((o) => o.id === u.id))
-if (veteran) found.push({ id: 7, scene: standIns[`unit-${game.rules.units[veteran.type].name.toLowerCase().replaceAll(' ', '-')}`] ?? `unit-${game.rules.units[veteran.type].name.toLowerCase().replaceAll(' ', '-')}`, owner: 0, symbol: game.rules.units[veteran.type].class, hex: lost[1], headline: `Your ${unitName(veteran)} has fallen`, sentence: '', numbers: '', time: 4000 })
+if (veteran) found.push({ id: 7, scene: `unit-${game.rules.units[veteran.type].name.toLowerCase().replaceAll(' ', '-')}`, owner: 0, symbol: game.rules.units[veteran.type].class, hex: lost[1], headline: `Your ${unitName(veteran)} has fallen`, sentence: '', numbers: '', time: 4000 })
 return found
 }
 

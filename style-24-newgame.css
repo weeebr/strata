@@ -394,7 +394,7 @@ grid-column: 1 / -1;
 min-height: 44px;
 }
 }
-@media (min-width: 701px) {
+@media (min-width: 1100px) {
 #new #pick-size {
 display: flex;
 flex-wrap: nowrap;
@@ -415,5 +415,18 @@ box-shadow: none;
 #new #pick-size > label:has(:checked) {
 background: var(--ox);
 box-shadow: inset 0 0 0 1px var(--brass);
+}
+}
+@media (min-width: 960px) and (max-width: 1099px) and (min-height: 501px) {
+#new {
+--middle: calc(var(--edge-x) + 246px);
+}
+#new #new-form {
+grid-template-columns: 230px 330px minmax(0, 1fr);
+column-gap: 16px;
+}
+#new #pick-nation > label:has(:checked)::before,
+#new #pick-nation > label:has(:checked) em {
+width: 330px;
 }
 }

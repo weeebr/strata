@@ -23,7 +23,7 @@ basses: `@.3 ${root}:12`,
 : name === 'victory' ? (() => {
 const whole = tune + beats(n.answer), beat = Math.min(.9, 22 / (whole + 6))
 const [floor, pad] = harmony(n, tune)
-return { length: (whole + 6) * beat, weight: 1, beat, full: true, lines: {
+return { length: (whole + 6) * beat, weight: 1.33, beat, full: true, lines: {
 horns: `@.6 ${n.motif} @.75 ${n.answer} D4+F#4+A4:6`,
 violins: `r:${tune} @.65 ${n.answer} @.85 F#5+A5+D6:6`,
 cellos: `@.45 ${pad} @.55 ${pad} @.7 D2+A2+F#3:6`,
@@ -34,7 +34,7 @@ timpani: `r:${tune} @.45 D2 r:${whole - tune - 3} A2~2 @.7 D2`,
 : name === 'domination' ? (() => {
 const beat = Math.min(1.1, 20 / (tune + 8)), bar = tune / n.chords.length
 const [floor, pad] = harmony(n, tune)
-return { length: (tune + 8) * beat, weight: .72, beat, full: true, lines: {
+return { length: (tune + 8) * beat, weight: .9, beat, full: true, lines: {
 horns: `@.75 ${n.motif} @1 D4+F#4+A4:8`,
 trumpets: `@.6 ${n.motif} @1 A5:8`,
 brass: `@.65 ${pad} @1 D2+D3+F#3+A3:8`,
@@ -81,7 +81,7 @@ cymbal: `r:${tune} @.55 x`,
 const theirs = winner >= 0 ? nations[winner % nations.length] : rival(), first = beats(theirs.motif)
 const beat = Math.min(.85, 19 / (first + 8))
 const [floor, pad] = harmony(theirs, first)
-return { length: (first + 8) * beat, weight: 1.7, beat, full: true, lines: {
+return { length: (first + 8) * beat, weight: 2.04, beat, full: true, lines: {
 flute: `@.6 ${theirs.motif} @.4 A5:8`,
 violins: `@.35 ${theirs.motif} @.3 D5+A5:8`,
 choir: `@.3 ${pad} @.35 D3+A3+E4:8`,

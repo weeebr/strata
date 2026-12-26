@@ -1,6 +1,6 @@
 import { fill, game, icon, inTurns, minorColours, article, nationName, nationStyle } from './page.js'
 
-export const minorAt = (hex) => game.state.cityStates?.find((c) => c.hex === hex)
+export const minorAt = (hex) => game.state.cityStates?.find((c) => c.found && c.hex === hex)
 
 export const stateStyle = (type) => fill('nation', { colour: minorColours[type] ?? '#8d877a' })
 

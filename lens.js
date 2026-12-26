@@ -59,7 +59,7 @@ colour: owned((n) => css(game.colours[n])),
 }),
 government: () => {
 const rule = (n) => game.state.nations[n]?.government ?? -1
-const colour = (g) => g < 0 ? '#e8dfc8' : governmentColours[g % governmentColours.length]
+const colour = (g) => g < 0 ? '#6c7076' : governmentColours[g % governmentColours.length]
 return {
 title: 'Governments', outline: false,
 keys: [...new Set(holders().map(rule))].map((g) => [colour(g), g < 0 ? 'None yet' : game.rules.governments[g].name]),
