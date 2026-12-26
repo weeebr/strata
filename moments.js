@@ -294,7 +294,7 @@ for (const [kind, at, value, text, cue] of state.news) {
 const deed = kind !== 2 ? null : text.startsWith('You begin ') ? 'space begun' : text.includes(' to stop them') ? 'space rival' : text.startsWith('You were first with') ? 'wonder short' : text.includes(' was first with') ? 'lost' : text.includes('Your work on') ? '' : text.includes(' is stopped: ') ? 'victory near' : null
 const name = deed ?? (cue || kind === 16 ? cue : kind === 0 ? text.startsWith('You') && 'found city' : kind === 2 ? actor(text) === 0 ? game.rules.buildings[value]?.victory ? 'moon landing' : 'wonder' : /Moon/.test(text) ? 'moon' : 'lost' : kind === 6 ? actor(text) === 0 ? 'city taken' : text.includes('your city') && (before?.cities.some((c) => c.hex === at && c.capital && c.owner === 0) ? 'capital lost' : 'city lost') : kind === 7 ? /you/i.test(text) && 'war' : kind === 8 ? text.startsWith('Peace') ? 'peace' : text.startsWith('You met') ? 'city-state met' : text.endsWith(' now follows you.') && 'friendship' : cues[kind])
 if (name) sound.play(/ intercepted /.test(text) ? 'intercept' : kind === 1 ? value >= 100 ? 'built' : game.rules.buildings[value]?.site === 'coast' ? 'build coast' : name : name)
-if (kind === 12) sound.play(actor(text) === 0 ? 'city taken' : 'lost')
+if (kind === 12 && !(actor(text) === 0 && state.news.some(([k]) => k === 6))) sound.play(actor(text) === 0 ? 'city taken' : 'lost')
 }
 if (before?.seed === state.seed && state.units.some((u) => u.owner === 0 && before.units.some((o) => o.id === u.id && o.level < u.level))) sound.play('promoted')
 if (before?.seed === state.seed && state.cities.some((c) => c.owner === 0 && before.cities.some((o) => o.id === c.id && o.people < c.people))) sound.play('grow')

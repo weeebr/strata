@@ -153,14 +153,15 @@ const press = fine.matches ? 'Right-click' : 'Tap'
 const word = u.targets?.length ? goodTarget(u) >= 0 ? `${press} a red tile to attack.${kind.name === 'Scout' ? ' A Scout is weak in a fight.' : ''}` : 'An attack from here would go badly.' : kind.name === 'Builder' && !u.improve?.length && u.moves ? idleBuilder(u.hex) : kind.name === 'Settler' && advice(u).some((s) => s.hex === u.hex) ? 'A good place for a city.' : goldDots(u).length ? `${press} a ${kind.name === 'Settler' ? 'recommended tile' : 'tile with a gold dot'}.` : u.moves && u.reach?.length && !narrow.matches ? fine.matches ? 'Right-click a tile to move.' : 'Tap a tile to move. Hold it to look.' : ''
 const tip = narrow.matches && kind.name === 'Settler' && advice(u).find((s) => s.hex === game.advice)
 const hint = tip ? `${tip.words}.${tip.hex === u.hex ? '' : ' Tap it again to go there.'}` : u.held ? `${u.held}. ${u.targets?.length ? word : 'It can move again next turn.'}` : u.targets?.length ? `${stopped ? `${stopped} ` : ''}${word}` : stopped && u.noExplore ? u.noExplore : stopped || word
+const boat = kind.range || ['civil', 'air'].includes(kind.class) ? 'At sea. Cannot fight, and is weak against fire from land.' : `At sea. It can attack an enemy on the shore beside it at -${game.rules.tuning.seaAttack}, and is weak against fire from land.`
 const text = {
-can: afloat(u.hex) ? 'At sea. Cannot fight, and is weak against fire from land.' : hint,
-half: afloat(u.hex) ? 'At sea. Cannot fight, and is weak against fire from land.' : hint,
-done: afloat(u.hex) ? 'At sea. Cannot fight, and is weak against fire from land.' : u.moves ? 'Skipped, but it can still be moved.' : '',
+can: afloat(u.hex) && !u.targets?.length ? boat : hint,
+half: afloat(u.hex) && !u.targets?.length ? boat : hint,
+done: afloat(u.hex) && !u.targets?.length ? boat : u.moves ? 'Skipped, but it can still be moved.' : '',
 rest: u.post >= 0 ? 'It meets enemy aircraft that attack its tile or the tiles next to it, until it gets another order.' : 'Move it or give it an order to wake it.',
 asleep: u.health < 100 ? 'It wakes when healthy.' : ['civil', 'air'].includes(game.rules.units[u.type].class) ? 'Wakes for new work or a near enemy.' : 'Wakes when an enemy comes near.',
 explore: 'Goes on by itself. Stops when a new enemy comes into sight or it is hurt.',
-travel: `${u.moves ? 'To the marked tile' : 'Moves next turn'}, ${arrival(way)}. Any other order cancels it.`,
+travel: `${u.held ? `${u.held}. Moves next turn` : u.moves ? 'To the marked tile' : 'Moves next turn'}, ${arrival(way)}. Any other order cancels it.`,
 }[state]
 const mark = fill('mark-' + state, { place: 'vertical-align:-2px' })
 const aimText = game.drop?.verb === 'airlift' ? `Choose a city below, or ${fine.matches ? 'click' : 'tap'} one that is outlined on the map. The flight takes the turn.` : game.drop?.verb === 'paradrop' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to jump there.` : game.drop?.verb === 'patrol' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to guard it. It meets enemy aircraft on that tile and next to it.` : `${fine.matches ? 'Click' : 'Tap'} an outlined tile to drop it there. The red tiles are the blast.`

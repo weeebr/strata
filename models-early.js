@@ -58,7 +58,7 @@ band(p, -.03, .048)
 },
 med: (p, c, v) => {
 hall(p, c, .11, .08, .07); panes(p, .11, .08, .07); door(p, .04, .048, .024, .022)
-if (v) { flat(p, .11, .08, .07, c); p.paint(c.roof, 'roof'); p.gable(-.02, .07, -.012, .064, .026, .056) }
+if (v) { flat(p, .11, .08, .07, { plaster: c.plaster, roof: 0xd5c6a4 }); p.paint(c.roof, 'roof'); p.gable(-.018, .07, -.008, .078, .034, .064) }
 else { p.paint(c.roof, 'roof'); p.gable(0, .07, 0, .128, .034, .102) }
 p.paint(0xfaf6ea); columns(p, .1, .014, 0, .048, 4, 0); p.paint(c.roof, 'roof'); p.box(0, .048, .052, .116, .007, .03)
 band(p, -.028, .044)

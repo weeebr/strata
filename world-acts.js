@@ -252,6 +252,11 @@ tail = Math.max(tail, when - t + 4)
 end = Math.max(end, when - t + 1.6)
 continue
 }
+if (act.k === 'claim') {
+for (let i = 0; i < 2; i++) puff('shine', X[act.hex], Z[act.hex], 2.6 - i, when + i * .2 * pace, .5 * pace, .08)
+tail = Math.max(tail, when - t + .8 * pace)
+continue
+}
 if (act.k === 'wonder') {
 const raised = when + .9
 ring(act.hex, raised)

@@ -97,11 +97,14 @@ for (const s of [1, -1]) m.paint(0x342b24, 'leather').tube([[s * .09, 1.07, .54,
 }
 
 export const manAtArms = (m) => {
-const body = man(m, { hands: [[.3, 1.0, .28], [-.33, 1.34, .2]], elbows: [[1, -.3, -.6], [-1, -.7, -.3]], grips: [[0, 1, 0], [-.15, .95, .25]], tunic: 0x555d68, trim: 0x2c3038, trousers: 0x3c424c, boots: 0x2a2e34, sleeves: 1, hem: .56, face: { beard: .4 } })
+const body = man(m, { hands: [[.05, 1.1, .38], [-.05, 1.24, .36]], elbows: [[1, -.6, -.2], [-1, -.5, -.2]], grips: [[0, 1, .08], [0, 1, .08]], tunic: 0x555d68, trim: 0x2c3038, trousers: 0x3c424c, boots: 0x2a2e34, sleeves: 1, hem: .56, face: { beard: .4 } })
 mail(m, body.shoulders, { drop: .24, colour: 0x59616d })
 for (const at of body.shoulders) m.paint(0x8b939f, 'metal').ball([at[0], at[1] + .04, at[2]], .12, .085, .11, { sides: 9, rings: 5 })
-m.wrist('strike', [], () => sword(m, [-.33, 1.34, .2], [-.15, .95, .25], { long: .9 }))
-m.wrist('left', [], () => board(m, [.37, 1.04, .34], { wide: .62, high: .9, round: .3, field: 0xffffff, rim: palette.steel, boss: palette.steel, ry: .12, curve: .1, stripes: 0xf0e4c0 }))
+m.wrist('strike', [], () => {
+m.paint(0xf1f3f8, 'metal').tube([[0, 1.36, .39, .095, .024], [0, 2.4, .47, .085, .022], [0, 2.62, .49, .003]], { sides: 8 })
+m.paint(palette.gold, 'metal').tube([[-.24, 1.33, .39, .03], [.24, 1.33, .39, .03]], { sides: 8 })
+m.paint(palette.darkLeather, 'leather').tube([[0, 1.02, .37, .03], [0, 1.33, .39, .03]], { sides: 8 })
+})
 kettle(m, add(body.head, [0, .012, 0]), { colour: 0x8b939f })
 m.paint(0xffffff, 'owner').tube([[body.head[0], body.head[1] + .15, body.head[2], .025], [body.head[0], body.head[1] + .34, body.head[2] - .08, .075], [body.head[0], body.head[1] + .28, body.head[2] - .26, .012]], { sides: 7 })
 m.paint(0xffffff, 'owner').sheet((u, v) => [(u - .5) * (.26 + .1 * v), 1.34 - v * .7, .15 + .02 * Math.sin(u * 8) * v], 10, 12)
@@ -138,9 +141,10 @@ owned(m, body, 23, .2)
 }
 
 export const courser = (m) => mounted(m, {
-coat: 0xa06a3c, mane: 0x3a2410, hands: [[.14, 1.1, .34], [-.3, 1.3, .22]], spec: { tunic: 0x7a6a44, trim: 0x46381f, sleeves: .8, trousers: 0x5a4a34, grips: [[0, 1, 0], [-.1, .9, .45]] },
+coat: 0xd9d6ce, mane: 0x8a867e, hands: [[.14, 1.1, .34], [-.3, 1.3, .22]], spec: { tunic: 0xc89a34, trim: 0x6a4a18, sleeves: .8, trousers: 0x5a4a34, grips: [[0, 1, 0], [-.1, .9, .45]] },
 seat: (m, [x, y, z], shoulders) => {
-spear(m, [-.31, 1.0, -.2], [-.31, 2.1, .7], { head: .2, metal: palette.steel })
+spear(m, [-.31, .9, -.05], [-.31, 2.9, .5], { head: .22, metal: palette.steel })
+m.paint(0xffffff, 'owner').sheet((u, v) => [-.31 + .03 * Math.sin(u * 7), 2.66 - u * .16 - v * .46 * (1 - u * .9), .43 - u * .72 - v * .1], 10, 6)
 if (!hatted(m, [x, y, z])) m.paint(0x5a4028, 'leather').loft([[x, y + .04, z, .105, .118], [x, y + .12, z, .085, .095], [x, y + .17, z - .03, .02, .02]], { sides: 18 })
 m.paint(0xffffff, 'owner').tube([[x, y + .15, z - .02, .016], [x, y + .28, z - .1, .03], [x, y + .26, z - .24, .004]], { sides: 6 })
 riderCloak(m, shoulders, 9)

@@ -5,7 +5,7 @@ import { afloat, openTile } from './sea.js'
 
 export const turnsAlong = (unit, path) => {
 const move = afloat(unit.hex) ? game.rules.tuning.seaMove ?? 3 : unit.move ?? game.rules.units[unit.type].move
-let turns = unit.moves ? 0 : 1, left = unit.moves || move
+let turns = unit.moves && !unit.held ? 0 : 1, left = (!unit.held && unit.moves) || move
 for (let i = 1; i < path.length; ++i) {
 const cost = stepCost(path[i], path[i - 1]), full = afloat(path[i - 1]) ? game.rules.tuning.seaMove ?? 3 : move
 if (!left || cost < 99 && cost > left && left < full) {
@@ -28,7 +28,7 @@ if (path.length < 2) return ''
 const shore = afloat(path[0]) !== afloat(path[1])
 const mate = swapMate(unit, hex)
 if (mate) return `${game.aim >= 0 ? 'Enter' : fine.matches ? 'Right-click' : 'Tap'} to swap places with your ${unitName(mate)}.`
-return `${game.dragging ? 'Release to move' : game.aim >= 0 ? 'Enter to move' : fine.matches ? 'Right-click to move' : unit.moves ? 'Tap to move' : 'Tap to send it there'}: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn.' : 'Landing ends the turn.') : arrival(turnsAlong(unit, path))}.`
+return `${game.dragging ? 'Release to move' : game.aim >= 0 ? 'Enter to move' : fine.matches ? 'Right-click to move' : unit.moves ? 'Tap to move' : 'Tap to send it there'}: ${shore ? (afloat(path[1]) ? 'Boarding ends the turn' : 'Landing ends the turn') : arrival(turnsAlong(unit, path))}.`
 }
 
 export const swapMate = (unit, hex) => {

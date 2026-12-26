@@ -6,6 +6,24 @@ const hut = (p, x, z, w, d, h, wall, roof) => { p.paint(wall, 'stone'); p.box(x,
 
 
 export const modelsWorks = {
+trader: shape((p) => {
+p.paint(0x7a5532); p.ball(.038, .036, 0, .026, .017, .015, 8, 5); p.tube([[.054, .042, 0, .009], [.072, .062, 0, .007]], 5); p.ball(.078, .064, 0, .012, .008, .007, 6, 4)
+for (const x of [.022, .052]) for (const z of [-.008, .008]) p.box(x, 0, z, .006, .028, .006)
+p.paint(0x6b4a2f); p.box(-.022, .026, 0, .058, .012, .042); p.tube([[.006, .032, .012, .0025], [.028, .036, .012, .0025]], 4)
+p.paint(0xe9dfc4); p.tube([[-.046, .048, 0, .02], [.002, .048, 0, .02]], 8, true, true)
+p.paint(0xffffff, 'owner'); p.tube([[-.03, .048, 0, .0212], [-.014, .048, 0, .0212]], 8)
+for (const side of [-1, 1]) { p.paint(0x3a2a1c); p.tube([[-.024, .019, side * .022, .019], [-.024, .019, side * .028, .019]], 9, true, true) }
+}),
+grainSilo: shape((p) => {
+p.paint(0xa2967f, 'stone'); p.box(.02, -.08, 0, .2, .095, .11)
+for (const [x, high] of [[-.035, .2], [.05, .17]]) { p.paint(0xc9ced4, 'metal'); p.cone(x, .015, 0, .04, .04, high, 12); p.paint(0x7d8890); for (let k = 1; k < 4; k++) p.cone(x, .015 + k * high / 4, 0, .0415, .0415, .006, 12); p.paint(0x9aa4ad, 'metal'); p.cone(x, .015 + high, 0, .043, .006, .036, 12) }
+p.paint(0x6d757c); p.tube([[.1, .015, .02, .006], [.052, .215, .008, .005]], 4)
+}),
+tractor: shape((p) => {
+p.paint(0xc23a26); p.box(.012, .022, 0, .074, .03, .036); p.box(-.022, .05, 0, .03, .012, .04)
+p.paint(0x2b2a28); p.box(-.024, .062, 0, .03, .03, .034); p.paint(0xe6e2d6); p.box(-.024, .092, 0, .042, .006, .044); p.paint(0x3a3a38); p.box(.032, .052, .01, .006, .032, .006)
+for (const [x, r, z] of [[-.026, .028, .027], [.036, .017, .023]]) for (const side of [-1, 1]) { p.paint(0x1c1a18); p.tube([[x, r, side * z - .007, r], [x, r, side * z + .007, r]], 9, true, true); p.paint(0xe8b93a); p.tube([[x, r, side * z - .0085, r * .42], [x, r, side * z + .0085, r * .42]], 7, true, true) }
+}),
 quarryFace: shape((p) => {
 p.paint(0xb49263); p.cone(0, -.02, 0, .34, .33, .024, 10)
 const profile = [[.24, -.02], [.25, .055], [.295, .06], [.3, .115], [.345, .12], [.355, .17], [.4, .14], [.45, -.04]]

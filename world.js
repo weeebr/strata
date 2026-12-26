@@ -1,3 +1,4 @@
+import { tradeWalks } from './world-trade.js'
 import * as shaders from './shaders.js'
 import { models, stride } from './models.js'
 import { offsetOnHex } from './placing.js'
@@ -96,6 +97,11 @@ const { climates, hexSlot, hexData, reflow, digRivers, paintMask, inView, runs, 
 sceneryWorld(live)
 await rest()
 const { sacked, period, age, grade, tops, unlaid, bare, refit, scenery, clutter, dirty, settle } = live
+let wasModern = []
+const sow = (h) => {
+const t = tiles[h], name = rules.improvements[t.improvement]?.name, code = live.razed.has(h) ? 150 : name === 'Farm' && live.reached[t.owner] >= 5 ? 106 : { Farm: 100, Polder: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[name]
+hexData[hexSlot(h) + 2] = code ? code + Math.floor(chance(h, 0, 50) * (code === 106 ? 3 : 6)) : 0
+}
 const update = (state) => {
 live.finish()
 live.stirred = live.clock
@@ -108,7 +114,9 @@ live.razed = scorched
 const struck = [...toxic].filter((h) => !live.tainted.has(h) && tiles[h])
 live.tainted = toxic
 if (state.nations) live.kin = state.nations.map((n) => rules.nations[n.type]?.name)
-if (state.nations) { const eras = rules.techs.map((t) => t.era).sort((a, b) => a - b); live.reached = state.nations.map((n) => Math.min(5, eras[n.techs - 1] ?? 0)) }
+if (state.nations) { const eras = rules.techs.map((t) => t.era).sort((a, b) => a - b); live.reached = state.nations.map((n) => Math.min(5, eras[Math.min(n.techs, eras.length) - 1] ?? 0)) }
+const modern = live.reached.map((era) => era >= 5), turned = modern.flatMap((now, owner) => now !== wasModern[owner] ? [owner] : [])
+wasModern = modern
 live.cityAt = new Map(state.cities.map((c) => [c.hex, c]))
 for (const c of state.cities) c.period = period(c)
 if (state.wonders) {
@@ -117,10 +125,12 @@ for (const h of natural.keys()) hexData[hexSlot(h) + 3] = 2
 live.hexDirty = true
 }
 if (state.cityStates) live.minors = new Map(state.cityStates.map((c) => [c.hex, c]))
+const claimed = []
 for (const got of state.changed) {
 const sent = rules.improvements[got.improvement]?.name === 'Polder' ? { ...got, terrain: grassland, hills: false, polder: true } : got
 const t = natural.has(sent.hex) && sent.terrain === mountains && !shaped.has(natural.get(sent.hex)) ? { ...sent, terrain: natural.get(sent.hex) === 'Uluru' ? desert : grassland } : sent, before = tiles[t.hex]
 tiles[t.hex] = t
+if (before?.visible && t.visible && before.owner < 0 && t.owner >= 0) claimed.push(t.hex)
 const cleared = !!before?.visible && !!before.feature && !t.feature
 if (before?.visible && (cleared || before.improvement !== t.improvement && t.improvement >= 0)) worked.set(t.hex, cleared && [...scenery[t.hex] ?? []].filter(([kind]) => /^(oak|linden|elm|birch|fir|spruce|scots|snowFir|snowSpruce|jungle|kapok|palm|bush|reeds)$/.test(kind)).flatMap(([kind, rows]) => rows.map((row) => [kind, ...row])))
 if (!before || before.visible !== t.visible) unveiled = true
@@ -132,7 +142,7 @@ if (!before || before.feature !== t.feature) for (const h of [t.hex, ...near[t.h
 if (!before || ['improvement', 'owner', 'site', 'resource', 'feature'].some((k) => before[k] !== t[k])) touched.add(t.hex)
 }
 if (natural.size) land.build(natural)
-for (const t of state.changed) if (!live.cityAt.has(t.hex)) { const code = live.razed.has(t.hex) ? 150 : { Farm: 100, Polder: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[t.improvement]?.name]; hexData[hexSlot(t.hex) + 2] = code ? code + Math.floor(chance(t.hex, 0, 50) * 6) : 0 }
+for (const t of state.changed) if (!live.cityAt.has(t.hex)) sow(t.hex)
 for (const hex of oldCities.keys()) if (!live.cityAt.has(hex)) { hexData[hexSlot(hex) + 2] = 0; touched.add(hex) }
 for (const c of state.cities) {
 const was = oldCities.get(c.hex), key = (x) => [x.owner, x.people, x.period, x.built.join(), x.health < rules.tuning.cityHealth * .85].join('/')
@@ -141,6 +151,7 @@ if (sacked.has(c.hex) && c.health >= rules.tuning.cityHealth) sacked.delete(c.he
 if (!was || key(was) !== key(c) || was.health >= rules.tuning.cityHealth !== c.health >= rules.tuning.cityHealth) touched.add(c.hex)
 hexData[hexSlot(c.hex) + 2] = 1 + Math.min(age(c), 3) + 4 * grade(c); hexData[hexSlot(c.hex) + 3] = c.capital ? 1 : 0
 }
+for (const t of tiles) if (t && turned.includes(t.owner) && rules.improvements[t.improvement]?.name === 'Farm' && !live.cityAt.has(t.hex)) { sow(t.hex); touched.add(t.hex) }
 const known = [...rebuilt].filter((h) => tiles[h])
 if (flowed) { reflow(); tops.fill(NaN); shots.clear() }
 for (const h of new Set([...live.tunnels, ...state.tunnels ?? []])) if (live.tunnels.has(h) !== !!state.tunnels?.includes(h)) touched.add(h)
@@ -157,8 +168,11 @@ return [[X[a], Z[a], x, z, rail], [x, z, X[b], Z[b], rail]]
 }))
 digRivers()
 }
+const walks = tradeWalks(live, state.cities, state.roads)
+for (const h of new Set([...live.walks.keys(), ...walks.keys()])) if (String(live.walks.get(h)) !== String(walks.get(h))) touched.add(h)
+live.walks = walks
 for (const h of known) touched.add(h)
-for (const h of relit) { touched.add(h); if (!live.cityAt.has(h)) { const code = live.razed.has(h) ? 150 : { Farm: 100, Polder: 100, Plantation: 100, Pasture: 110, Mine: 120, Quarry: 130, Camp: 140 }[rules.improvements[tiles[h].improvement]?.name]; hexData[hexSlot(h) + 2] = code ? code + Math.floor(chance(h, 0, 50) * 6) : 0 } }
+for (const h of relit) { touched.add(h); if (!live.cityAt.has(h)) sow(h) }
 for (const h of known) { unlaid.add(h); tops[h] = NaN }
 if (known.length) shots.clear()
 if (touched.size > many) for (const h of touched) bare.add(h)
@@ -174,6 +188,7 @@ seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.h
 }
 const passed = state.units.some((u) => u.owner === 0 && u.moves > prior.get(u.id)?.moves)
 live.extras = !prior.size || still ? [] : state.cities.filter((c) => tiles[c.hex]?.visible && c.built?.some((b) => rules.buildings[b].wonder && oldCities.get(c.hex)?.built?.includes(b) === false)).map((c) => ({ k: 'wonder', hex: c.hex, owner: c.owner })).concat([...worked].flatMap(([hex, trees]) => [...prior.values()].filter((u) => u.hex === hex && /Builder|Military Engineer/.test(rules.units[u.type].name)).slice(0, 1).map((u) => ({ k: 'work', hex, id: u.id, type: u.type, owner: u.owner, trees }))), struck.length > 2 ? [{ k: 'nuke', hex: struck.reduce((best, h) => struck.filter((n) => live.apart(h, n) <= 1).length > struck.filter((n) => live.apart(best, n) <= 1).length ? h : best), size: struck.length > 7 ? 1.5 : 1 }] : [])
+if (prior.size && !still && claimed.length < 4) live.extras.push(...claimed.map((hex) => ({ k: 'claim', hex })))
 const acts = !prior.size || still ? [] : (state.acts ?? live.derive(prior, seen, oldCities, state.cities, !passed)).concat(live.extras)
 const camped = live.sieged
 live.sieged = new Map()
@@ -243,7 +258,7 @@ set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.marked
 set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5)
 set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_tanstone', 'uniform4fv', land.span('Torres del Paine')); set('u_palestone', 'uniform4fv', land.span('Yosemite')); set('u_chalk', 'uniform4fv', land.span('Cliffs of Dover')); set('u_horn', 'uniform4fv', land.span('Matterhorn')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', localStorage.grid === 'on' ? 1 : clamp(1.5 - live.camera.away / 16, .12, .42))
 }
-const tiny = { tuft: 17, meadow: 30, flower: 20, stones: 26, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, bush: 28, reeds: 28, hedge: 32 }
+const tiny = { tuft: 17, meadow: 30, flower: 20, stones: 26, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, trader: 30, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, bush: 28, reeds: 28, hedge: 32 }
 const ground = (all) => {
 gl.bindVertexArray(groundArray)
 for (let b = 0, from = -1; b <= inView.length; b++) {

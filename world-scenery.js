@@ -14,7 +14,7 @@ const flying = new Set(), busy = new Set()
 const mounts = new Set(['fighter', 'mustang', 'hetairoi', 'blackArmy', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'mainTank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
 const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'hedge', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
 const sacked = new Set()
-live.razed = new Set(), live.kin = [], live.reached = [], live.minors = new Map()
+live.razed = new Set(), live.kin = [], live.walks = new Map(), live.reached = [], live.minors = new Map()
 live.sieged = new Map()
 const furnish = (h) => {
 const t = tiles[h], out = new Map()
@@ -31,6 +31,7 @@ if (mode === 1) { if (!out.has('shade')) out.set('shade', []); out.get('shade').
 const roll = (i, k) => chance(h, i, k), spot = (i, k, reach = .8) => { const a = roll(i, k) * Math.PI * 2, d = Math.sqrt(roll(i, k + 1)) * reach; return [X[h] + Math.cos(a) * d, Z[h] + Math.sin(a) * d] }
 const roam = (kind, x, z, scale, range) => { const y = heightOf(x, z), e = .1; put(kind, x, z, scale, 0, { mode: 1, range, from: [(heightOf(x + e, z) - y) / e, (heightOf(x, z + e) - y) / e, 0, 0], tint: kind === 'walker' || kind === 'worker' ? ink(t.owner) : white }) }
 const ink = (owner) => owner >= 0 ? pack(live.colours[owner]) : white
+if (t.visible) for (const [ax, az, bx, bz, k, steps] of live.walks.get(h) ?? []) put('trader', ax, az, 2.2, 0, { y: (heightOf(ax, az) + heightOf(bx, bz)) / 2, mode: 19, range: k, phase: steps, from: [ax, az, bx, bz] })
 const foe = live.sieged.get(h)
 if (foe && t.visible) {
 const away = Math.atan2(Z[h] - foe[1], X[h] - foe[0])
@@ -74,8 +75,9 @@ const spoke = (x, z) => { const dx = x - X[h], dz = z - Z[h], a = Math.atan2(dz,
 const build = (kind, distance, angle, scale, facing = [0, 0]) => { const x = X[h] + Math.cos(angle) * distance, z = Z[h] + Math.sin(angle) * distance; put(kind, x, z, scale, Math.atan2(facing[0] - Math.cos(angle) * distance, facing[1] - Math.sin(angle) * distance), { tint }); taken.push([x, z, scale * .12]) }
 const court = city.capital && size >= 2, look = townStyles[live.kin[city.owner]], tier = Math.max(0, Math.min(2, city.period - 2)), early = city.period < 2 && townGroups[look]
 const style = city.period === 2 && townGroups[look] === 'europe' && !['north', 'rus'].includes(look) ? 'tudor' : look
+const later = look && era > 2 && (townGroups[look] ?? { steppe: 'east', plains: 'europe', isle: 'america' }[look])
 const dwelling = (side) => early ? `${early}Old${city.period}${side}` : `${style}${tier}${side}`
-put(look && era < 3 ? size ? early ? `${early}Old${city.period}Seat` : `${style}Seat${tier}` : dwelling('a') : court ? 'capitol' : size ? `seat${era}` : 'longhouse', X[h], Z[h], court ? [1.35, 1.5][size - 2] : size ? [1.3, 1.45, 1.6][size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
+put(look && (era < 3 || (era === 3 && size && !court)) ? size ? early ? `${early}Old${city.period}Seat` : `${style}Seat${tier}` : dwelling('a') : court ? 'capitol' : size ? `seat${era}` : later ? `${later}${era}b` : era > 2 ? 'flats' : 'longhouse', X[h], Z[h], court ? [1.35, 1.5][size - 2] : size ? [1.3, 1.45, 1.6][size - 1] : city.capital ? 1.65 : 1.45, 0, { tint }); taken.push([X[h], Z[h], court ? .22 : .13 + size * .02])
 if (era === 3 && size && !burnt) for (const [turn, far] of [[.55, .56], [2.5, .58]].slice(0, size > 1 ? 2 : 1)) { const x = X[h] + Math.cos(turn) * far, z = Z[h] - Math.sin(turn) * far; if (heightOf(x, z) > .02 && stream(h, x, z) > .17) { put('works', x, z, 1.25, turn, { tint }); taken.push([x, z, .1]) } }
 if (!size) { const [wx, wz] = spot(0, 33, .3); put('well', wx + .08, wz - .16, .75) }
 const guards = size < 2 ? 0 : city.capital ? 4 : [2, 4][size - 2]
@@ -90,10 +92,10 @@ const sites = [[.44, 1], [.44, 5], [.44, 7], [.44, 11], [.44, 9], [.55, 0], [.55
 const wonders = city.built.map((b) => rules.buildings[b]).filter((b) => b.wonder).map((b) => ({ Stonehenge: 'ring', 'Great Pyramid': 'pyramid', 'Great Library': 'library', 'Hanging Gardens': 'gardens', Colosseum: 'arena', 'Great Wall': 'rampart', 'Oxford University': 'oxford', 'Taj Mahal': 'dome', 'Eiffel Tower': 'spire', 'Moon Landing': 'rocket', 'Great Lighthouse': 'pharos', Colossus: 'colossus', Petra: 'petra', 'Hagia Sophia': 'sophia', 'Potala Palace': 'potala', 'Forbidden City': 'forbidden', 'Big Ben': 'bigBen', 'Golden Gate Bridge': 'goldenGate', 'Satellite Launch': 'satellite', Biosphere: 'biosphere', 'Mars Colony': 'marsColony', 'Deep Space Array': 'spaceArray', 'Monument to Tomorrow': 'tomorrow', Etemenanki: 'ziggurat', 'Great Bath': 'greatBath', 'Temple of Artemis': 'artemis', Oracle: 'oracle', Apadana: 'apadana', 'Mausoleum at Halicarnassus': 'mausoleum', 'Jebel Barkal': 'barkal', 'Machu Picchu': 'machu', Hermitage: 'hermitage', 'Estadio do Maracana': 'maracana', 'Terracotta Army': 'terracotta', Alhambra: 'alhambra', 'Chichen Itza': 'chichen', 'Mont St Michel': 'montStMichel', 'Huey Teocalli': 'teocalli', 'Angkor Wat': 'angkor', 'Great Zimbabwe': 'zimbabwe', 'Ruhr Valley': 'ruhr', 'Bolshoi Theatre': 'bolshoi', 'Broadway': 'broadway', 'Cristo Redentor': 'redentor', 'Sydney Opera House': 'opera', 'Kotoku-in': 'buddha', 'Meenakshi Temple': 'gopuram', 'University of Sankore': 'sankore', 'Kilwa Kisiwani': 'kilwa', 'Casa de Contratacion': 'contratacion', "St. Basil's Cathedral": 'basil', 'Torre de Belem': 'belem', 'Orszaghaz': 'orszaghaz', 'Statue of Liberty': 'liberty', 'Amundsen-Scott Research Station': 'amundsen' })[b.name]).filter(Boolean)
 const tall = ['zimbabwe', 'ruhr', 'bolshoi', 'broadway', 'redentor', 'opera', 'buddha', 'gopuram', 'sankore', 'kilwa', 'contratacion', 'basil', 'belem', 'orszaghaz', 'liberty', 'amundsen', 'angkor', 'chichen', 'montStMichel', 'teocalli', 'hermitage', 'maracana', 'alhambra', 'terracotta', 'ziggurat', 'machu', 'mausoleum', 'apadana', 'barkal', 'artemis', 'oracle', 'greatBath', 'spire', 'tomorrow', 'rocket', 'satellite', 'spaceArray', 'marsColony', 'biosphere', 'bigBen', 'dome', 'potala', 'sophia', 'pharos', 'colossus', 'oxford', 'college', 'library', 'forbidden', 'goldenGate', 'pyramid', 'petra', 'rampart', 'gardens', 'arena', 'ring'], grand = wonders.length > 3
 wonders.sort((p, q) => tall.indexOf(p) - tall.indexOf(q))
-if (grand) wonders.forEach((kind, i) => build(kind, i < 10 ? .57 : .8, (9 + [0, -1, 1, -2, 2, -3, 3, -4, 4, 5][i % 10] * 1.12) * Math.PI / 6, wonders.length > 7 ? 1 : 1.2))
+if (grand) wonders.forEach((kind, i) => build(kind, i < 10 ? .57 : .8, (9 + [0, -1, 1, -2, 2, -3, 3, -4, 4, 5][i % 10] * 1.12) * Math.PI / 6, wonders.length > 7 ? 1.25 : 1.55))
 const minor = special.filter(([, kind], i) => special.findIndex((other) => other[1] === kind) === i && !(grand && (kind === 'obelisk' || kind === 'hall')))
 if (grand) minor.slice(-11).forEach(([, kind], i) => build(kind, .7, (9 + [.55, -.55, 1.7, -1.7, 2.8, -2.8, 3.9, -3.9, 5, -5, 0][i % 11]) * Math.PI / 6, kind === 'works' ? .85 : .46))
-else { const grounds = [[.53, 5], [.53, 1], [.56, 11]].slice(0, wonders.length), open = sites.filter(([d, a]) => !grounds.some(([e, b]) => Math.hypot(d * Math.cos(a * Math.PI / 6) - e * Math.cos(b * Math.PI / 6), d * Math.sin(a * Math.PI / 6) - e * Math.sin(b * Math.PI / 6)) < .24)); wonders.forEach((kind, i) => build(kind, grounds[i][0], grounds[i][1] * Math.PI / 6, 1.65)); minor.slice(wonders.length - 16).forEach(([, kind], i) => build(kind, open[i % open.length][0], open[i % open.length][1] * Math.PI / 6, kind === quarter ? .9 : kind === own?.[1] ? 1.05 : kind === 'works' ? 1.15 : size ? .72 : .55)) }
+else { const grounds = [[.54, 5], [.54, 1], [.57, 11]].slice(0, wonders.length), open = sites.filter(([d, a]) => !grounds.some(([e, b]) => Math.hypot(d * Math.cos(a * Math.PI / 6) - e * Math.cos(b * Math.PI / 6), d * Math.sin(a * Math.PI / 6) - e * Math.sin(b * Math.PI / 6)) < .24)); wonders.forEach((kind, i) => build(kind, grounds[i][0], grounds[i][1] * Math.PI / 6, 2.3)); minor.slice(wonders.length - 16).forEach(([, kind], i) => build(kind, open[i % open.length][0], open[i % open.length][1] * Math.PI / 6, kind === quarter ? .9 : kind === own?.[1] ? 1.05 : kind === 'works' ? 1.15 : size ? .72 : .55)) }
 const water = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].terrain <= lake ? d : -1).filter((d) => d >= 0)
 if (water.length) {
 const piers = water.slice(0, size >= 2 ? 2 : 1)
@@ -108,6 +110,7 @@ if (has('Lighthouse')) { const a = water[water.length - 1] * Math.PI / 3 - .3; p
 for (const [kind, turn, list] of [[has('Seaport') ? 'dockCrane' : 'quay', .36, ['Harbour', 'Seaport']], ['shipway', -.36, ['Slipway', 'Shipyard', 'Admiralty']]]) if (list.some(has)) { const a = water[0] * Math.PI / 3 + turn, x = X[h] + Math.cos(a) * .74, z = Z[h] + Math.sin(a) * .74; put(kind, x, z, 1.15, Math.atan2(Math.cos(a), Math.sin(a)), { y: .01 }); taken.push([x, z, .1]) }
 }
 const styles = [['hut', 'roundhouse', 'longhouse', 'cottage', 'hut'], ['villa', 'court', 'wing', 'townhouse', 'villa'], ['timber', 'gabled', 'narrow', 'timber', 'wing'], ['tenement', 'flats', 'brickhouse', 'narrow', 'flats'], ['tower', 'slab', 'office', 'flats', 'office']][era]
+let towers = later ? Math.round([[0, 0], [0, 2], [2, 5], [4, 9]][size][era - 3] / (grand ? 2 : 1)) : 0
 const lots = []
 for (let k = 0; k < 6; k++) {
 for (const side of [-1, 1]) for (let step = 0; step < 4; step++) { const d = .3 + step * .15, a = k * Math.PI / 3 + side * Math.atan(.13 / d); lots.push([d, a, k * Math.PI / 3]) }
@@ -124,8 +127,10 @@ if (d > (has('Walls') ? Math.min(reach, .62) : reach) || n >= wanted) continue
 const far = d + (roll(i, 36) - .5) * .08, x = X[h] + Math.cos(a) * far, z = Z[h] + Math.sin(a) * far
 if (d < (Math.sin(a) < .25 ? .28 : .38) || street(x, z) || !free(x, z, .07) || spoke(x, z) < .085) continue
 const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
-const kind = look && (era < 3 || i % share === 0) ? dwelling('ab'[(i + n) % 2]) : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
-put(burnt && n % 3 ? 'ruin' : era > 2 && d > .4 && i % share ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, (size ? d < .46 ? 1.5 : 1.3 : 1.35) + roll(i, 32) * .25, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .068]); n++
+const high = towers > 0 && d < .58 && Math.sin(a) < .2 && i % 2
+if (high) towers--
+const kind = high ? `${later}Tall${era}` : later ? `${later}${era}${d > .5 ? 'a' : 'ab'[(i + n) % 2]}` : look ? dwelling('ab'[(i + n) % 2]) : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
+put(burnt && n % 3 ? 'ruin' : !later && era > 2 && d > .4 && i % share ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, high ? 1.1 + size * .12 + roll(i, 32) * .2 : (size ? d < .46 ? 1.5 : 1.3 : 1.35) + roll(i, 32) * .25, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .068]); n++
 }
 for (let k = 0; k < (grand ? 34 : 12); k++) {
 const d = .34 + .4 * Math.sqrt(roll(k, 34)), a = roll(k, 35) * Math.PI * 2, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d
@@ -144,7 +149,7 @@ if (era >= 2) for (let k = 0; k < 6; k++) for (const d of era > 2 ? [.3, .52] : 
 if (has('Walls')) for (let d = 0; d < 6; d++) { const a = d * Math.PI / 3, c = a + Math.PI / 6; put(d % 2 ? 'wall' : 'gate', X[h] + Math.cos(a) * .76, Z[h] + Math.sin(a) * .76, has('Renaissance Walls') ? 1.76 : has('Medieval Walls') ? 1.74 : 1.72, -a + Math.PI / 2, { tint }); put(has('Renaissance Walls') ? 'bastion' : 'turret', X[h] + Math.cos(c) * .87, Z[h] + Math.sin(c) * .87, (city.capital ? 1.15 : 1) * (has('Renaissance Walls') ? 1.2 : has('Medieval Walls') ? 1.1 : 1) * (.86 + roll(d, 67) * .28), has('Renaissance Walls') ? -c + Math.PI / 2 : 0, { tint }) }
 if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h] - .12, .6, 1) }
 if (era < 3 && !burnt) for (const [kind, dx, dz, scale] of [['cart', -.17, .3, 1.2], ['barrels', .19, .27, 1.3], ['market', .28, .44, .62]].slice(0, 2 + Math.min(1, size))) { const x = X[h] + dx, z = Z[h] + dz; if (kind !== 'market' || !has('Market')) if (heightOf(x, z) > .02 && stream(h, x, z) > .14) put(kind, x, z, scale, roll(Math.round(dx * 90), 68) * 6, { tint }) }
-if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 4; k++) { const [x, z] = spot(k, 37, .5); put('fire', x, z, 1.5); for (let j = 0; k < 2 && j < 5; j++) put('plume', x, z, 2.6 - j * .2, 0, { y: heightOf(x, z) + .22 + j * .1, phase: j / 5 + k * .43 }) }
+if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 5; k++) { const [x, z] = spot(k, 37, .48); put('fire', x, z, 2.4, 0, { y: heightOf(x, z) + (k % 2 ? .13 : .02) }); for (let j = 0; k < 3 && j < 5; j++) put('plume', x, z, 2.9 - j * .22, 0, { y: heightOf(x, z) + .26 + j * .1, phase: j / 5 + k * .43 }) }
 if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
 for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * .2, z = Z[h] + .2; put('banner', x, z, city.capital ? 1.3 + size * .2 : .8 + size * .2, 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
 for (const flag of out.get('banner')) flag[10] = flag[1]
@@ -198,7 +203,13 @@ for (const [off, colour] of [[-.52, 'Yellow'], [-.19, 'Red'], [-.08, 'White'], [
 const [mx, mz] = along(0, -.76); put('windmill', mx, mz, 1.05, heading, { tint: ink(t.owner) })
 const [wx, wz] = along(-.1, .4); roam('worker', wx, wz, .7, .2)
 }
-if (work === 'Farm' || work === 'Plantation') {
+if (work === 'Farm' && live.reached[t.owner] >= 5) {
+const [bx, bz] = [X[h] + .42, Z[h] - .3]; if (stream(h, bx, bz) > .15) { put('barn', bx, bz, 1.1, 0); put('grainSilo', bx - .22, bz - .04, 1.35, 0) }
+for (let row = 0; row < 3; row++) for (let i = 0; i < 7; i++) { const x = X[h] - .44 + i * .085, z = Z[h] + .1 + row * .11; if (stream(h, x, z) > .14) put('grain', x, z, 1.25, row, { tint: white }) }
+for (const [dx, dz, turn] of [[.24, .24, 0], [-.3, -.22, 3.14]]) if (stream(h, X[h] + dx, Z[h] + dz) > .14) put('tractor', X[h] + dx, Z[h] + dz, 1.7, turn)
+for (let i = 0; i < 3; i++) { const x = X[h] + .12 + i * .14, z = Z[h] + .46; if (stream(h, x, z) > .14) put('hay', x, z, .5, i) }
+}
+else if (work === 'Farm' || work === 'Plantation') {
 const lay = Math.floor(roll(1, 50) * 3), [home, stack, idle] = [[[.55, .02], [.05, .05], [-.4, -.3]], [[-.5, .2], [.2, -.25], [.3, .35]], [[.1, -.55], [-.25, .15], [.35, .2]]][lay]
 const [bx, bz] = along(...home); if (stream(h, bx, bz) > .15) { put(roll(2, 50) < .25 ? 'windmill' : 'gabled', bx, bz, 1.05, heading, { tint: ink(t.owner) }); const [sx, sz] = along(home[0] - .17, home[1] + .14); put('storehouse', sx, sz, .7, heading) }
 for (let i = 0; i < 4; i++) { const [x, z] = along(stack[0] + (i % 2) * .15, stack[1] + Math.floor(i / 2) * .14); if (stream(h, x, z) > .12) put('hay', x, z, .42, i) }

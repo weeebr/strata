@@ -97,6 +97,12 @@ for (const type of ["pointerdown", "keydown"]) addEventListener(type, done, { on
 setTimeout(async () => {
 for (const sheet of document.querySelectorAll("link[data-href]")) sheet.href = sheet.dataset.href;
 await game.ready;
+const probe = document.createElement("div");
+probe.style.cssText = "position:fixed;left:-2000px;top:0;visibility:hidden";
+probe.innerHTML = [12, 14, 16, 18, 22, 28].flatMap((size) => ["var(--serif)", "var(--sans)"].flatMap((face) => ["400", "600", "700", "italic 400"].map((weight) => `<span style="font:${weight} ${size}px ${face}">Ag 0 \u00b7</span>`))).join("");
+document.body.append(probe);
+probe.offsetWidth;
+probe.remove();
 await gesture;
 const made = (await import("./sound.js")).createSound();
 bindSound(made);

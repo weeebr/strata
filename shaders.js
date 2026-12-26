@@ -172,13 +172,16 @@ float row = floor(w.y * 1.05); w.x += fract(row * .618) * 5.;
 vec2 g = vec2(w.x * .72, w.y * 1.05), plot = floor(g);
 float pick = fract(sin(dot(plot, vec2(12.99, 78.23))) * 437.5), inside = city > 99. ? (here.a & 16u) > 0u ? 1. : smoothstep(.95, .74, length(l) + (mid.r - .5) * .3) : 0.;
 if ((here.a & 32u) > 0u) for (int i = 0; i < 6; i++) { ivec2 o = ivec2[](ivec2(1, 0), ivec2(0, 1), ivec2(-1, 1), ivec2(-1, 0), ivec2(0, -1), ivec2(1, -1))[i]; vec2 h = k.xy + vec2(o); if ((hexData(h).a & 16u) > 0u) inside = max(inside, smoothstep(1.3, .92, length(p.xz - vec2(1.73205 * (h.x + h.y * .5), 1.5 * h.y)) + (mid.r - .5) * .34)); }
+float machine = step(105.5, city);
+if (machine > .5) { g = p.xz * 1.15 + vec2(.5, .3); plot = floor(g); pick = fract(sin(dot(plot, vec2(12.99, 78.23))) * 437.5); }
 float across = pick > .55 ? g.x * 1.45 : g.y, strip = across * 5. + pick * 3., own = fract(sin(dot(plot, vec2(39.35, 11.13)) + floor(strip) * 4.71) * 913.7);
 vec3 field = own < .34 ? vec3(.44, .34, .11) : own < .6 ? vec3(.21, .29, .07) : own < .74 ? vec3(.25, .175, .09) : own < .9 ? vec3(.34, .33, .10) : vec3(.48, .40, .18);
-field = mix(vec3(.34, .31, .11), field, .6 + .35 * close);
+if (machine > .5) field = pick < .4 ? vec3(.55, .43, .10) : pick < .75 ? vec3(.17, .34, .055) : vec3(.40, .30, .14);
+else field = mix(vec3(.34, .31, .11), field, .6 + .35 * close);
 float lines = across * 34., keen = 1. - smoothstep(.25, .6, fwidth(lines));
-field *= (.9 + .2 * fine.g) * (1. + .13 * sin(lines * 6.2832) * keen) * (1. - .16 * smoothstep(.42, .5, abs(fract(strip) - .5)) * keen);
+field *= (.9 + .2 * fine.g) * (1. + .13 * sin(lines * 6.2832) * keen) * (1. - .16 * smoothstep(.42, .5, abs(fract(strip) - .5)) * keen * (1. - machine));
 vec2 edge = abs(fract(g) - .5) * vec2(1.39, .95);
-field = mix(field, grass * 1.1, max(smoothstep(.655, .68, edge.x), smoothstep(.44, .47, edge.y)) * .85);
+field = machine > .5 ? mix(field, vec3(.52, .44, .28), smoothstep(.455, .475, max(abs(fract(g.x) - .5), abs(fract(g.y) - .5)))) : mix(field, grass * 1.1, max(smoothstep(.655, .68, edge.x), smoothstep(.44, .47, edge.y)) * .85);
 c = mix(c, field, inside * .93);
 } else if (city > 0.) {
 float code = city - 1., era = mod(code, 4.), size = floor(code / 4.), reach = .42 + size * .12;
@@ -382,6 +385,7 @@ else if (r < 1.5) { place.y -= (1. - c) * (1. - c) * .34; if (since < 0.) shown 
 else { shown = since < 0. || since > lasts ? 0. : 1. + .4 * sin(c * 3.1416); flash = sin(c * 3.1416) * .5; }
 }
 else if (mode == 8) { place.y += sin(t * 1.7) * .006; p.y += p.x * sin(t * 1.3) * .05 + p.z * sin(t * 1.9) * .09; }
+else if (mode == 19) { float walk = mod(u_time * .55, ph * 2.), q = min(abs(walk - ph), ph - .001); shown = floor(q) == r ? 1. : 0.; vec2 way = i_from.zw - i_from.xy; place.xz = i_from.xy + way * (q - r); turn = atan(-way.y, way.x) + step(walk, ph) * 3.14159; }
 else if (mode == 1) { float w = t * .22, q = w + sin(w); go = .5 + .5 * cos(w); vec2 move = r * vec2(cos(q), sin(q * 2.) * .5); place.xz += move; place.y += dot(i_from.xy, move); turn = atan(-cos(q * 2.), -sin(q)); }
 else if (mode == 3) { float q = t * .13; vec2 move = r * vec2(cos(q), sin(q)); place.xz += move; turn = atan(-cos(q), -sin(q)); place.y += sin(t * 1.4) * .008; p.y += p.x * sin(t * 1.1) * .06; }
 else if (mode == 4) { float q = t * .35; place += vec3(r * cos(q), sin(t * .6) * .05, r * sin(q)); turn = atan(-cos(q), -sin(q)); p.y += p.z * .35; }

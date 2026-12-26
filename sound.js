@@ -13,7 +13,7 @@ let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], 
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
 const buffers = new Map(), own = new Map(), running = {}, recent = {}
 const next = { bird: 0, cricket: 0, hammer: 0 }
-let sounding = [], duckedUntil = 0
+let sounding = [], duckedUntil = 0, deep = false
 const marks = { fights: [], foughtAt: -9, movedAt: -9, blowAt: -9, landAt: -9 }
 const last = {}
 
@@ -437,11 +437,11 @@ const past = recent[name] = (recent[name] ?? []).filter((s) => s > now - 2)
 const big = length > 2, notice = !big && !/^(march|hit|work|fortify|sleep|disband|upgrade|coins|chosen)\b/.test(name)
 const after = ['unit lost', 'victory near', 'hurt'].includes(name) ? marks.blowAt + .35 : ['camp', 'village', 'city lost', 'city taken', 'capital lost'].includes(name) ? marks.landAt : 0
 let t = Math.max(now, after, past.length ? past.at(-1) + (big ? length * .8 : Math.max(.15, length * .6)) : now)
-if (!closing && (big || notice)) t = Math.max(t, big ? bigAt : noticeAt)
-if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : 3.5 : notice ? 3.5 : .7) || past.length > 4 || ending && big)) return
+if (!closing && (big || notice)) t = Math.max(t, noticeAt, big ? bigAt : 0)
+if (!closing && (t - Math.max(now, after) > (big ? name.startsWith('space') || name === 'capital lost' ? 12 : 5.5 : notice ? 5.5 : .7) || past.length > 4 || ending && big)) return
 past.push(t)
 noticeAt = big ? bigAt = t + Math.min(length * .75, 5) : notice ? t + Math.min(length * .7, 1.1) : noticeAt
-if (big) duckedUntil = t + lead + length
+if (big) [deep, duckedUntil] = [!!full || deep && duckedUntil > now, Math.max(duckedUntil, t + lead + length)]
 if (closing) {
 if (ending) fade(ending, 0, now, .3)
 if (piece) fade(piece, 0, now, .6)
@@ -462,8 +462,8 @@ musicAt = t + lead + length + 8
 if (big) {
 for (const g of [music.dry.gain, music.wet.gain]) {
 g.cancelScheduledValues(now)
-g.setTargetAtTime(full ? .03 : .3, now, .25)
-g.setTargetAtTime(.75, t + lead + length, 1.5)
+g.setTargetAtTime(deep ? .03 : .3, now, .25)
+g.setTargetAtTime(.75, duckedUntil, 1.5)
 }
 }
 for (const event of events) {

@@ -379,14 +379,14 @@ background-color: var(--ox);
 color: #faf6ec;
 }
 #main.act:not(:has(i), :disabled, [aria-disabled="true"]) {
-background-color: #d2b06a;
+background: radial-gradient(circle at 50% 0, #f4d991, #d2a94e);
 color: #21180e;
 }
 #main:hover:not(:disabled, [aria-disabled="true"]) {
 background-color: var(--ox-over);
 }
-#main:hover:not(:has(i), :disabled, [aria-disabled="true"]) {
-background-color: #e0c07c;
+#main.act:hover:not(:has(i), :disabled, [aria-disabled="true"]) {
+background: radial-gradient(circle at 50% 0, #fbe9b4, #deb95f);
 }
 #main.act:active:not(:disabled, [aria-disabled="true"]) {
 translate: 0 1px;

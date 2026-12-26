@@ -50,12 +50,13 @@ const lines = { ...war.lines, ...[
 { horns: 'r', violins: '@.4 D5:4^ D#5:4 D5:4^ C#5:4 D5:4^ F5:4 E5:4^ C#5:4' },
 ][count % 4],
 ...count % 2 === 0 && { horns: 'r', [n.lead]: `@.7 ${n.motif} ${n.answer}`.replace(/([FC])#/g, '$1') },
+...count % 2 === 1 && { [n.lead]: `@.55 ${wander(n, count)} ${wander(n, count + 1)}`.replace(/([FC])#/g, '$1') },
 ...era > 2 && { snare: Array(8).fill('@.4 x x:.5 x:.5 @.25 x x').join(' ') },
 ...era > 5 && { 'spicc.2': `@.4 %.5 ${ostinato} ${ostinato}`.replace(/(?<=[A-G]#?)\d/g, (octave) => +octave + 1) },
 }
 return { beat: war.beat, lines: weights.war > .8 ? lines : { ...lines, choir: 'r', ...count % 2 === 0 && { brass: 'r' } } }
 }
-const phrase = count % 2 ? n.answer : n.motif
+const phrase = [n.motif, n.answer, wander(n, count), wander(n, count + 1)][count % 4]
 const total = beats(phrase), bar = total / n.chords.length
 const [floor, pad] = harmony(n, total)
 if (kind === 'after') return { beat: 2, lines: { basses: `@.18 ${floor}`, cellos: `@.22 ${pad}` } }
@@ -102,4 +103,25 @@ return { beat: n.beat, lines: late ? { ...late, ...count % 4 === 3 && { [lead]: 
 { basses: `@.4 ${floor}`, cellos: `@.4 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.4 ${phrase}`, 'horns.4': `@.3 ${pad}`, harp: `@.35 ${harp}`, ...pulse },
 { basses: `@.45 ${floor}`, cellos: `@.45 ${pad}`, [lead]: `@.6 ${phrase}`, [`${n.second}.2`]: `@.45 ${phrase}`, 'violins.3': `@.5 ${phrase}`, 'horns.4': `@.35 ${pad}`, brass: `@.3 ${floor}`, choir: `@.25 ${pad}`, harp: `@.35 ${harp}`, timpani: `@.3 D2 r:${total - 3} @.2 A2~2`, ...pulse },
 ][stage] }
+}
+
+export const wander = (n, seed) => {
+const height = (pitch) => 12 * +pitch.slice(-1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[pitch[0]] + (pitch[1] === '#' ? 1 : 0)
+const pool = [...new Set(`${n.motif} ${n.answer}`.match(/[A-G]#?\d/g))].sort((a, b) => height(a) - height(b))
+const roll = (sides) => (seed = seed * 48271 % 2147483647) % sides
+const bar = beats(n.motif) / n.chords.length
+let at = pool.indexOf(n.motif.match(/[A-G]#?\d/)[0])
+seed = seed * 7919 + 1
+return n.chords.flatMap((chord, i) => {
+const held = chord.split(/[ +]/).map((tone) => tone.slice(0, -1)), words = []
+for (let left = bar; left > 0;) {
+const long = Math.min(left, i === n.chords.length - 1 && left <= 2 ? left : [.5, 1, 1, 1.5, 2][roll(5)])
+const near = pool.map((pitch, index) => index).filter((index) => held.includes(pool[index].slice(0, -1))).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))
+at = left === bar && near.length ? near[roll(Math.min(2, near.length))] : Math.max(0, Math.min(pool.length - 1, at + [-2, -1, -1, 1, 1, 2][roll(6)]))
+if (i === n.chords.length - 1 && long === left) at = pool.findIndex((pitch) => pitch.startsWith('D') && pitch[1] !== '#')
+words.push(`${pool[Math.max(0, at)]}:${long}`)
+left -= long
+}
+return words
+}).join(' ')
 }
