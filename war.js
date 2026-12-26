@@ -28,10 +28,10 @@ return true
 export const dropAt = (hex) => {
 const { id, verb, hexes } = game.drop
 if (!hexes.includes(hex)) {
-refuse({ patrol: 'It cannot patrol there.', paradrop: 'It cannot jump there.' }[verb] ?? 'It cannot strike there.')
+refuse({ patrol: 'It cannot patrol there.', paradrop: 'It cannot jump there.', airlift: 'No flight goes there.' }[verb] ?? 'It cannot strike there.')
 return true
 }
-if (verb === 'patrol' || verb === 'paradrop') {
+if (['patrol', 'paradrop', 'airlift'].includes(verb)) {
 game.drop = null
 say([verbs[verb], id, hex])
 return true
@@ -50,6 +50,14 @@ await say([verbs[verb], id, hex])
 return true
 }
 
+export const dropTip = (hex) => {
+if (!game.drop) return
+const { verb, hexes } = game.drop
+if (!['nuke', 'fusion'].includes(verb) || !hexes.includes(hex)) return null
+const blast = blastAt(hex, verb), towns = game.state.cities.filter((c) => blast.has(c.hex)).map((c) => c.name), units = game.state.units.filter((u) => blast.has(u.hex)).length
+return [`Drop the ${verb === 'fusion' ? 'thermonuclear device' : 'atomic bomb'} here`, [towns.length && `Hits ${towns.join(', ')}`, units && `Destroys ${units === 1 ? '1 unit' : `${units} units`}`, 'The red tiles are destroyed and poisoned'].filter(Boolean)]
+}
+
 export const blastAt = (hex, verb) => {
 const blast = new Set([hex, ...neighbours(hex)])
 if (verb === 'fusion') for (const h of [...blast]) for (const n of neighbours(h)) blast.add(n)
@@ -65,7 +73,7 @@ const gone = before.units.filter((u) => blast.has(u.hex) && (mine || u.owner ===
 const fallen = Object.entries(Object.groupBy(gone, (u) => `${u.owner ? `${nationName(u.owner)} ` : mine ? 'your ' : ''}${game.rules.units[u.type].name}`)).map(([name, all]) => all.length > 1 ? `${name} \u00d7${all.length}` : name)
 const hurt = towns.map((c) => {
 const now = state.cities.find((o) => o.hex === c.hex)?.people
-return `${c.name} ${now < c.people ? `${c.people} \u2192 ${now} citizens, ` : ''}walls down`
+return `${c.name} ${now < c.people ? `${c.people} \u2192 ${now} citizens, ` : ''}${c.wallMax ? 'walls down' : 'defences down'}`
 })
 const [town] = towns, place = town?.name ?? text.match(/ near ([^.]+)/)?.[1]
 const device = kind ? 'a thermonuclear device' : 'an atomic bomb', who = !mine && nationName(nation)

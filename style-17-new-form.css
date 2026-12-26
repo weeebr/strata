@@ -373,7 +373,7 @@ inset 0 -3px 0 #efbf4f,
 inset 0 0 0 1px var(--bronze);
 }
 #research #tree button.node {
-border-radius: 5px;
+border-radius: var(--r1);
 box-shadow:
 0 0 0 1px var(--bronze),
 inset 0 0 0 1px #ffecbe40,

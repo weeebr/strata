@@ -200,7 +200,7 @@ harp: 'r:2 %.2 @.55 D3 A3 D4 E4 F#4 A4 D5 E5 F#5',
 'era 6': { length: 4.6, weight: 1.1, beat: .55, lines: { tamtam: '@.5 x', brass: '@.6 D2+G#2:2^ @.75 C#2+A2:2 D2+A2+F#3:4', muted: '@.6 r G#4:1^ A4:2', violins: 'r @.35 D5+G#5:3^ D5+F#5:4', timpani: '@.4 D2~3 r:1 @.6 D2' } },
 'era 7': { length: 3.6, weight: 1.1, beat: .3, lines: { harp: '@.55 D4:.5 A4:.5 E5:.5 A4:.5 F#4:.5 B4:.5 F#5:.5 B4:.5 G4:.5 D5:.5 A5:.5 D5:.5 A4:.5 E5:.5 D6:3', violins: '@.35 D4+A4:4^ E4+B4:2 F#4+D5:5', flute: 'r:6 @.5 A5 D6:4', basses: '@.4 D2:4 G2:2 D2:5' } },
 'era 8': { length: 4.8, weight: 1.1, beat: .55, lines: { choir: '@.45 D3+A3+E4:3^ E3+B3+G#4:2^ D3+A3+F#4+C#5:4', violins: '@.3 A5:3 B5:2 C#6+E6:4^', horns: 'r @.45 D4 A4:2 G#4:1 A4:3', harp: 'r:4 %.25 @.45 D4 F#4 A4 C#5 E5 A5 C#6', cellos: '@.35 D2+A2:5 D2+A2+F#3:4' } },
-boost: { length: 1.2, weight: 1.15, beat: .18, lines: { harp: '@.65 A4 E5:4', flute: 'r @.55 E6:3.5', metal: 'r @.2 x' }, else: [
+boost: { length: 1.2, weight: 1.45, beat: .18, lines: { harp: '@.65 A4 E5:4', flute: 'r @.55 E6:3.5', metal: 'r @.2 x' }, else: [
 { harp: '@.65 D4 A4:4', flute: 'r @.55 A5:3.5', metal: 'r @.2 x' },
 { harp: '@.65 F#4 D5:4', flute: 'r @.55 D6:3.5', metal: 'r @.2 x' },
 ] },
@@ -299,7 +299,7 @@ disembark: { length: 2.2, weight: 1.05, beat: .28, lines: { wood: '@.8 x:1.5 @.5
 { flute: '@.35 A5:.6 D5:2', harp: 'r @.3 D4' },
 { horns: '@.35 D4 A3:2.5' },
 ] },
-'unit lost': { length: 3, weight: 1, beat: .6, lines: { cellos: '@.6 A3 F3 D3:2.5', basses: '@.45 r:2 D2:2.5', drum: '@.35 r:2 x' }, else: [
+'unit lost': { length: 3, weight: 1.3, beat: .6, lines: { cellos: '@.6 A3 F3 D3:2.5', basses: '@.45 r:2 D2:2.5', drum: '@.35 r:2 x' }, else: [
 { cellos: '@.6 F3 D3 C#3:2.5', basses: '@.45 r:2 A1:2.5', drum: '@.35 r:2 x' },
 { cellos: '@.6 G3 F3 D3:2.5', basses: '@.45 r:2 D2:2.5', drum: '@.35 r x' },
 ] },

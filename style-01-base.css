@@ -299,7 +299,7 @@ min-height: 28px;
 padding: 2px var(--s3) 2px 3px;
 background: var(--glass);
 color: #f4eddf;
-border-radius: 16px;
+border-radius: var(--r2);
 box-shadow:
 inset 0 -2px 0 var(--nation),
 0 0 0 1px #c9a45c59,
@@ -312,7 +312,7 @@ place-items: center;
 min-width: 24px;
 height: 24px;
 padding: 0 5px;
-border-radius: 12px;
+border-radius: var(--r2);
 background: var(--nation);
 color: #fff;
 text-shadow:
@@ -451,12 +451,13 @@ button.danger {
 color: var(--danger);
 }
 button.act {
-background: var(--ox);
+border: 1px solid #c9a45c73;
+background: radial-gradient(circle at 50% 0, #9a3138, #5c161c);
 color: var(--ivory);
 font-weight: 600;
 }
 button.act:hover:not(:disabled, [aria-disabled="true"]) {
-background: var(--ox-over);
+filter: brightness(1.15);
 }
 button.square {
 flex: none;

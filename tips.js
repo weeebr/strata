@@ -56,7 +56,7 @@ const left = state.fallout?.find(([h]) => h === hex)?.[1]
 return left ? `Radioactive fallout for ${left} more ${left === 1 ? 'turn' : 'turns'}: nothing grows or is built here, a unit ending its turn here loses 50 health. A Builder can clean it up` : ''
 }
 
-export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick, way, fine, word, levelsUp }) => {
+export const createTips = ({ fill, rules, coming, state, tiles, sel, place, pick, way, fine, word, levelsUp, dropTip }) => {
 const line = (text) => fill('tip-line', { text })
 const advised = (pick, id) => pick?.[0] === id ? line(`Your adviser recommends this: ${pick[1]}.`) : ''
 const bad = (text) => fill('tip-bad', { text })
@@ -141,6 +141,8 @@ return { title, lines: [line(grows), line(makes), line(yields(c.yield))], more: 
 }
 
 const foe = (hex) => {
+const aimed = dropTip(hex)
+if (aimed !== undefined) return aimed && { title: aimed[0], lines: aimed[1].map((text) => line(text)), more: [] }
 const me = selected(), town = cityAt(hex), them = unitAt(hex)
 const enemy = town?.owner ? town : them?.owner ? them : null
 if (!me || !enemy || rules.units[me.type].class === 'civil') return null
@@ -351,7 +353,7 @@ else reveal()
 const onMap = (hex, x, y, delay) => {
 const me = selected(), them = unitAt(hex), town = cityAt(hex)
 if (me?.hex === hex) return hide()
-const fight = me && rules.units[me.type].class !== 'civil' && (town ? town.owner : them?.owner)
+const aimed = dropTip(hex), fight = aimed !== undefined ? aimed : me && rules.units[me.type].class !== 'civil' && (town ? town.owner : them?.owner)
 const kind = fight ? 'foe' : town ? 'city' : them ? 'unit' : 'tile'
 show(kind, fight || kind === 'tile' ? hex : (town ?? them).id, x, y, area(hex), delay)
 }

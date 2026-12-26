@@ -39,7 +39,7 @@ min-width: 64px;
 height: auto;
 min-height: var(--tap);
 padding: 6px;
-border-radius: 12px;
+border-radius: var(--r2);
 }
 #side .orders button:has(> .icon) > span {
 position: static;
@@ -224,7 +224,7 @@ min-width: 64px;
 height: auto;
 min-height: var(--tap);
 padding: 6px;
-border-radius: 12px;
+border-radius: var(--r2);
 }
 #side .orders button:has(> .icon) > span {
 position: static;
@@ -356,7 +356,7 @@ top: 2px;
 right: 2px;
 min-width: 16px;
 height: 16px;
-border-radius: 8px;
+border-radius: var(--r1);
 background: #b3372c;
 color: #fff;
 font: 600 12px/16px var(--sans);

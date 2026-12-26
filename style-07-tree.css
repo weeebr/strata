@@ -110,7 +110,7 @@ background: var(--ivory);
 flex: none;
 min-height: 60px;
 padding: var(--s2) var(--s4) var(--s2) 24px;
-border-bottom: 1px solid #a8864a80;
+border-bottom: 1px solid #c9a45c73;
 box-shadow: 0 6px 18px #2b211814;
 z-index: 2;
 }
@@ -130,7 +130,7 @@ margin: 0 auto;
 }
 #tree .band {
 position: absolute;
-border-top: 1px solid #a8864a80;
+border-top: 1px solid #c9a45c73;
 pointer-events: none;
 }
 #tree .band:nth-of-type(even) {
@@ -295,7 +295,7 @@ justify-items: center;
 align-content: start;
 row-gap: 0;
 padding: 4px 2px 2px;
-border-radius: 14px;
+border-radius: var(--r2);
 text-align: center;
 }
 #tree i.art {

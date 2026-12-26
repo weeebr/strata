@@ -1,5 +1,5 @@
 #nations-body article[data-nation] > .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-self: stretch; margin-top: auto; }
-#nations-body article[data-nation] .acts > button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: var(--s1) var(--s2); border-radius: 8px; }
+#nations-body article[data-nation] .acts > button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: var(--s1) var(--s2); border-radius: var(--r1); }
 #nations-body article[data-nation] .acts > button > small { display: block; font: 400 12px/1.3 var(--sans, system-ui); }
 #nations-body article[data-nation] .acts > button > small:empty { display: none; }
 #nations-body article[data-nation] .acts > button[data-act="place"] { grid-column: 1 / -1; min-height: 36px; background: none; }
@@ -38,7 +38,7 @@
 #nations-body h3 + div > article > .name,
 #nations-body h3 + div > article[data-nation] > .name { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.15fr) 216px; grid-template-areas: "dot who standing figures" "dot ruler detail figures" "dot talk detail figures"; grid-template-rows: auto auto auto; align-content: center; align-items: center; justify-items: start; column-gap: var(--s4); row-gap: 0; text-align: left; }
 #nations-body h3 + div > article > .name > .dot,
-#nations-body h3 + div > article[data-nation] > .name > .dot { grid-area: dot; width: 72px; height: 84px; aspect-ratio: auto; align-self: center; margin: 0; border: 2px solid #8a6a34; border-bottom: 4px solid var(--nation); border-radius: 6px; background-position: 50% 12%; }
+#nations-body h3 + div > article[data-nation] > .name > .dot { grid-area: dot; width: 72px; height: 84px; aspect-ratio: auto; align-self: center; margin: 0; border: 2px solid #8a6a34; border-bottom: 4px solid var(--nation); border-radius: var(--r1); background-position: 50% 12%; }
 #nations-body h3 + div > article > .name > b,
 #nations-body h3 + div > article[data-nation] > .name > b { grid-area: who; align-self: end; border: 0; padding: 0; font: 400 22px/1.2 var(--serif); }
 #nations-body h3 + div > article[data-nation] > .name > .ruler { grid-area: ruler; min-height: 1lh; }
@@ -48,7 +48,7 @@
 #nations-body h3 + div > article[data-nation] > .name > small:not(.ruler, .detail) { grid-area: detail; }
 #nations-body h3 + div > article > .name > .figures { grid-area: figures; justify-self: stretch; align-self: center; }
 #nations-body h3 + div > article[data-nation] > .acts { display: flex; align-self: center; justify-content: flex-end; margin: 0; }
-#nations-body h3 + div > article[data-nation] > .acts > button { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 8px; font-size: 14px; }
+#nations-body h3 + div > article[data-nation] > .acts > button { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: var(--r1); font-size: 14px; }
 #nations-body h3 + div > article[data-nation] > .acts > button:only-child { flex: 0 1 184px; }
 }
 @media (pointer: coarse) { #nations #nations-body [data-act="place"] { min-height: 44px; } }

@@ -127,7 +127,7 @@ z-index: 5;
 padding: var(--s2) !important;
 background: var(--paper);
 border: 1px solid var(--bronze);
-border-radius: 5px;
+border-radius: var(--r1);
 box-shadow: 0 16px 40px #000a;
 }
 #research.eras #tree-eras button {
@@ -199,7 +199,7 @@ max-width: min(280px, calc(100vw - 16px));
 }
 #nations-body article[data-nation] {
 border: 1px solid #c9a45c;
-border-radius: 10px;
+border-radius: var(--r2);
 background: linear-gradient(#3a2a1cf2, #1c130cf2);
 box-shadow:
 inset 0 0 0 3px #1c130c,
@@ -209,7 +209,7 @@ inset 0 0 0 4px #c9a45c4d,
 #nations-body article[data-nation] .dot {
 border: 4px solid #8a6a34;
 border-bottom: 5px solid var(--nation);
-border-radius: 8px;
+border-radius: var(--r1);
 box-shadow:
 0 0 0 1px #2a1d0c,
 0 6px 14px #000a,
@@ -218,7 +218,7 @@ inset 0 0 18px #000b;
 #nations-body article[data-nation] .name > b {
 align-self: stretch;
 padding-bottom: 2px;
-border-bottom: 1px solid #c9a45c80;
+border-bottom: 1px solid #c9a45c73;
 }
 #nations-body article[data-nation] .acts > button {
 border: 1px solid #c9a45c;

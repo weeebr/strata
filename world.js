@@ -58,6 +58,11 @@ if (peak) { const n = 1 - Math.abs(2 * noise(x * 2.1, z * 2.1) - 1), m = 1 - Mat
 if (hill) y += hill ** 2 * ((1 - Math.abs(2 * noise(x * 1.5 + 5, z * 1.5) - 1)) ** 2 * .44 - .12) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .07
 if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
 if (natural.size) y = land.shape(found, x, z, y)
+for (const [t] of found) if (t.cliff) {
+const sea = Math.min(9, ...near[t.hex].filter((n) => n >= 0 && tiles[n]?.terrain <= lake).map((n) => Math.hypot(x - X[n], z - Z[n])))
+const w = clamp((.93 - Math.hypot(x - X[t.hex], z - Z[t.hex]) + (noise(x * 3.7, z * 3.7) - .5) * .24) / .08, 0, 1) * clamp((1.9 - sea) / .5, 0, 1)
+y = y * (1 - w) + w * Math.max(y, .34 + (noise(x * 5, z * 5 + 3) - .5) * .1)
+}
 const shoal = y < 0 ? Math.max(0, Math.min(1, (found.reduce((n, [t, w]) => rules.features[t.feature]?.name === 'Reef' ? n + w : n, 0) / sum - .5) * 4)) * Math.max(0, Math.min(1, (noise(x * 2.7, z * 2.7) - .34) * 5)) : 0
 if (shoal) y = y * (1 - shoal) - shoal * (.02 + .08 * noise(x * 6, z * 6) ** 2)
 return y > 0 ? y + (noise(x * 1.6, z * 1.6 + 30) - .5) * .045 * Math.min(1, y * 10) : y

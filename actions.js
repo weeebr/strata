@@ -316,6 +316,10 @@ drawSwitches()
 drawHint()
 },
 leader: ({ b }) => openLeader(+b),
+fold: ({ b }) => {
+if (!game.folded.delete(b)) game.folded.add(b)
+drawSide()
+},
 plead: ({ b }) => say([verbs.ask, +b, 0]),
 muster: ({ b }) => say([verbs.ask, +b, 1]),
 denounce: ({ b }) => say([verbs.denounce, +b, 0]),

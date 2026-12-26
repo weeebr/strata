@@ -7,7 +7,7 @@ max-width: none;
 max-height: calc(100dvh - 32px);
 padding: var(--s4);
 border: 2px solid #c9a45c;
-border-radius: 14px;
+border-radius: var(--r2);
 color: var(--text);
 background: linear-gradient(#19130ed6, #19130ef2 55%), var(--painting, linear-gradient(#0000, #0000)) left top / auto max(200%, 640px), var(--painting-t, none) left top / auto max(200%, 640px), #19130e;
 overflow: auto;
@@ -73,7 +73,7 @@ gap: var(--s2);
 #deal .put {
 min-height: 76px;
 padding: var(--s2);
-border-radius: 10px;
+border-radius: var(--r2);
 background: #0006;
 box-shadow: inset 0 3px 12px #000c, 0 1px 0 #ffffff14;
 }
@@ -333,7 +333,7 @@ body.deal-open #leader > .square { display: none; }
 @media (min-width: 701px) {
 #deal h3 { text-align: center; border-bottom-color: #c9a45c; }
 #deal :is(.put, .have) { grid-template-columns: repeat(auto-fit, minmax(104px, 132px)); justify-content: center; }
-#deal .put { border: 1px solid #c9a45c59; background: radial-gradient(ellipse at 50% 30%, #3a2818, #140d07); box-shadow: inset 0 3px 14px #000c; }
+#deal .put { border: 1px solid #c9a45c73; background: radial-gradient(ellipse at 50% 30%, #3a2818, #140d07); box-shadow: inset 0 3px 14px #000c; }
 #deal .put > .amount { grid-column: 1 / -1; }
 #deal .put > .nothing { font: italic 14px var(--serif); }
 }

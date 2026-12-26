@@ -14,7 +14,7 @@ width: 100%;
 min-height: 29px;
 padding: 2px 9px;
 background: color-mix(in srgb, var(--veil) 93%, transparent);
-border-bottom: 1px solid #c9a45c80;
+border-bottom: 1px solid #c9a45c73;
 text-shadow: none;
 }
 #research #tree button.node .node-turns {
@@ -44,7 +44,7 @@ height: 24px;
 background-image: var(--pic);
 }
 #tree .node-opens > i.policy {
-border-radius: 5px;
+border-radius: var(--r1);
 box-shadow: 0 0 0 1.5px #c9a45c;
 }
 #tree .node-opens > i.policy.m {
@@ -86,7 +86,7 @@ background-position: 50% 30%;
 background-size: cover;
 }
 #tip .tip-gift i.gift-policy {
-border-radius: 6px;
+border-radius: var(--r1);
 background-image: var(--pic);
 }
 #tip .tip-gift b {

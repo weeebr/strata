@@ -23,7 +23,12 @@ const card = $('choice'), path = words ? route(unit.hex, words[2]) : []
 const turns = words && (words[0] === 'go' || !unit.moves) ? turnsAlong(unit, path) : 0
 const { kind } = others.at(-1)
 const walk = words && swapMate(unit, hex) ? 'Swap places' : why ? 'Move next to it' : { city: 'Move in', unit: 'Move here', tile: 'Go there' }[kind]
-const looks = others.map((o, i) => fill('choice-look', { i, label: { city: 'Open city', unit: o.kind === 'unit' && `Select ${unitName(game.state.units.find((u) => u.id === o.id))}`, tile: 'Tile info' }[o.kind] })).join('')
+const stacked = others.map((o) => o.kind === 'unit' && game.state.units.find((u) => u.id === o.id))
+const looks = others.map((o, i) => {
+const u = stacked[i], same = u ? stacked.filter((other) => other && unitName(other) === unitName(u)) : []
+const which = same.length > 1 ? ` ${same.indexOf(u) + 1} \u00b7 ${u.health} health${u.moves ? '' : ', no moves'}` : ''
+return fill('choice-look', { i, label: { city: 'Open city', unit: u && `Select ${unitName(u)}${which}`, tile: 'Tile info' }[o.kind] })
+}).join('')
 paint(card, fill('choice', { why, walk: turns ? `${walk}, ${inTurns(turns)}` : walk, off: words ? '' : ' hidden', looks }))
 card.hidden = false
 card.onclick = (e) => {

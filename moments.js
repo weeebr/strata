@@ -197,7 +197,7 @@ headline: old.original ? `${town.name} has fallen to you` : `${town.name} is you
 sentence: old.owner > state.nations.length ? 'The city-state is yours now.' : old.original ? `The heart of ${nationName(old.owner)} is in your hands.` : `Taken from ${nationName(old.owner)}.`,
 numbers: old.original ? `${capitalsHeld(0)} of ${state.nations.length} capitals` : [town.people === 1 ? '1 citizen' : `${town.people} citizens`, gain > 0 && `+${gain} points`].filter(Boolean).join(' \u00b7 '),
 time: old.original ? 8000 : 6000,
-} : { id: 8, stage: old.original, stays: true, scene: old.original ? 'm-capital-lost' : 'm-city-lost', owner: town.owner, symbol: 'city', hex, headline: `${old.name} has fallen`, sentence: `${nationName(town.owner)} ${agree(nationName(town.owner), 'holds', 'hold')} it now.${seat ? ` ${seat.name} is your capital now.` : ''}`, numbers: gain < 0 ? `${-gain} points lost` : '', time: 6000 })
+} : { id: 8, stage: old.original, stays: true, scene: old.original ? 'm-capital-lost' : 'm-city-lost', owner: town.owner, symbol: 'city', hex, headline: `${old.name} has fallen to ${nationName(town.owner)}`, sentence: seat ? `${seat.name} is your capital now.` : '', numbers: gain < 0 ? `${-gain} points lost` : '', time: 6000 })
 }
 for (const declared of all(7, 'declared war on you')) {
 const rival = actor(declared[3]), name = nationName(rival)
@@ -298,6 +298,11 @@ if (kind === 12) sound.play(actor(text) === 0 ? 'city taken' : 'lost')
 }
 if (before?.seed === state.seed && state.units.some((u) => u.owner === 0 && before.units.some((o) => o.id === u.id && o.level < u.level))) sound.play('promoted')
 if (before?.seed === state.seed && state.cities.some((c) => c.owner === 0 && before.cities.some((o) => o.id === c.id && o.people < c.people))) sound.play('grow')
+const raiding = (s) => s.units.some((u) => u.owner === s.nations.length)
+if (before?.seed === state.seed && raiding(state) && !raiding(before) && !(Math.abs(state.turn - game.raided) < 10)) {
+game.raided = state.turn
+sound.play('army')
+}
 }
 
 export const listen = () => {

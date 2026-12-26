@@ -10,6 +10,7 @@ things: [...owns('gov', r.governments), ...owns('b', r.buildings), ...owns('i', 
 words: [
 civic.name === r.bordersCivic && 'Closed borders',
 civic.name === r.allianceCivic && 'Alliances',
+civic.name === 'Rapid Deployment' && 'Airlift between Airports',
 ['War of Reclaiming', 'War of Liberation', 'War of Retribution', 'Colonial War', 'War of Expansion', 'War of Ideas'][r.casusCivics.indexOf(civic.name)],
 civic.name === r.plant.civic && `Plant ${r.plant.feature.toLowerCase()}s`,
 civic.envoys && `+${civic.envoys} ${civic.envoys > 1 ? 'envoys' : 'envoy'}`,

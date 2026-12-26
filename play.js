@@ -280,7 +280,7 @@ const claims = (hex) => ['offer', 'land'].includes(game.sel?.kind) && !game.stat
 
 export const order = (hex, city = selectedCity(), unit = selectedUnit()) => {
 if (game.state.ending || hex < 0) return
-if (game.drop?.id < 0 || ['patrol', 'paradrop'].includes(game.drop?.verb)) return dropAt(hex)
+if (game.drop?.id < 0 || ['patrol', 'paradrop', 'airlift'].includes(game.drop?.verb)) return dropAt(hex)
 if (game.busy) {
 if (city?.strikes?.includes(hex)) queue('city', city.id, hex)
 else if (unit?.owner === 0 && hex !== unit.hex) queue('unit', unit.id, hex)

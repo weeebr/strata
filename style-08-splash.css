@@ -93,7 +93,7 @@ text-align: center;
 #splash div {
 color: var(--text);
 padding: var(--s3) var(--s4);
-border-radius: 16px;
+border-radius: var(--r2);
 background: var(--paper);
 box-shadow: var(--shadow);
 }
@@ -325,14 +325,14 @@ margin: var(--s2);
 padding: 3px;
 gap: 2px;
 border: 0;
-border-radius: 12px;
+border-radius: var(--r2);
 background: var(--fill);
 }
 #side.city .foot button {
 min-height: var(--tap);
 background: transparent;
 box-shadow: none;
-border-radius: 9px;
+border-radius: var(--r1);
 }
 #side.city .foot button[aria-pressed="true"] {
 background: var(--lift);

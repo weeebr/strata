@@ -11,7 +11,7 @@ return taken
 }
 export const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Information', 'Future']
 export const yieldNames = ['food', 'production', 'gold', 'science', 'culture']
-export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, delegate: 49, ask: 47, patrol: 48, paradrop: 50, levy: 51, retire: 52 }
+export const verbs = { move: 0, attack: 1, found: 2, improve: 3, fortify: 4, skip: 5, disband: 6, upgrade: 7, produce: 8, buy: 9, focus: 10, research: 11, strike: 12, war: 13, peace: 14, end: 15, sleep: 16, goal: 17, border: 18, buytile: 19, shop: 33, answer: 20, link: 21, civic: 22, government: 23, card: 24, unlock: 25, pillage: 26, labour: 27, route: 28, reorder: 29, queue: 30, dedicate: 31, envoy: 32, swap: 34, clear: 35, harvest: 36, plant: 37, citizen: 38, table: 40, term: 41, deal: 42, pave: 43, denounce: 39, onward: 44, nuke: 45, fusion: 46, delegate: 49, ask: 47, patrol: 48, paradrop: 50, levy: 51, retire: 52, airlift: 53 }
 export const water = [0, 1, 2, 8]
 export const spacing = 40
 export const noUnlocks = 'Leads to later technologies'
@@ -22,7 +22,7 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)')
 export const fine = matchMedia('(pointer: fine)')
 export const beside = matchMedia('(min-width: 1200px) and (hover: hover)')
 
-export const game = { quiet: 0, rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), branch: 'techs', governing: false, slot: 0, moment: null, sited: null, waiting: [], staged: 0, breath: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
+export const game = { quiet: 0, rules: null, state: null, world: null, tiles: [], colours: [], sel: null, hover: -1, armed: -1, aim: -1, column: -1, busy: false, news: [], error: '', ended: false, full: false, allNews: false, log: [], since: 0, way: '', suggest: null, hand: -1e4, following: false, chart: null, scale: 1, centre: [0, 0], heard: false, hint: null, queued: new Map(), route: [], pair: null, own: null, asks: 0, passed: new Set(), folded: new Set(), branch: 'techs', governing: false, slot: 0, moment: null, sited: null, waiting: [], staged: 0, breath: 0, glide: 0, glided: -1000, due: 0, at: -1, near: [], warned: new Set(), sim: null }
 export const labels = new Map()
 export let tips = null
 export const bindTips = (next) => { tips = next }
@@ -56,8 +56,8 @@ export const minorOf = (owner) => game.state.cityStates?.find((c) => c.seat === 
 export const atWar = (owner) => owner === game.state.nations.length || !!(game.state.nations[owner] ?? minorOf(owner))?.war
 export const minorTerms = (minor) => `You lose your envoys there.${minor.led > 0 ? ` ${nationName(minor.led)} ${agree(nationName(minor.led), 'leads', 'lead')} it and will hold 100 grievances against you.` : ''}${minor.sent.some(([n]) => n !== minor.led) ? ' Others with envoys there will hold 50 grievances against you.' : ''}`
 export const warReasons = (n) => {
-const list = game.state.nations[n]?.casus
-if (!list?.length) return ''
+const list = [...game.state.nations[n]?.casus ?? []].sort((a, b) => a[2] - b[2])
+if (!list.length) return ''
 const [[, name, held, others]] = list
 if (list.length === 1) return fill('war-only', { text: `A ${name.toLowerCase()}: ${nationName(n)} ${agree(nationName(n), 'gains', 'gain')} ${held} grievances against you, every other nation that knows you both ${others}.` })
 return fill('war-reasons', { rows: list.map(([code, name, held, others], i) => fill(i ? 'war-reason' : 'war-reason-first', { code, name, held, others })).join(''), them: nationName(n) })

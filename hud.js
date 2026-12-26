@@ -175,7 +175,7 @@ const unit = selectedUnit(), city = selectedCity()
 if (game.drop) {
 for (const h of game.drop.hexes) add(h, 65)
 const aim = game.drop.hexes.includes(game.hover) ? game.hover : game.drop.at
-if (aim !== undefined && game.drop.verb !== 'paradrop') for (const h of blastAt(aim, game.drop.verb)) add(h, game.drop.verb === 'patrol' ? 4 : 2)
+if (aim !== undefined && !['paradrop', 'airlift'].includes(game.drop.verb)) for (const h of blastAt(aim, game.drop.verb)) add(h, game.drop.verb === 'patrol' ? 4 : 2)
 }
 if (unit) {
 for (const h of game.drop ? [] : unit.reach ?? []) add(h, 1)

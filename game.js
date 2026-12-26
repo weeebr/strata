@@ -5,6 +5,7 @@ import "./fade.js";
 import { joinByLink } from "./input.js";
 import { beat, begin, request, say } from "./link.js";
 import { listen, showMoment, soundOn, wake } from "./moments.js";
+import { dropTip } from "./war.js";
 import {
 $,
 bindSound,
@@ -72,6 +73,7 @@ return new Promise(() => {});
 game.rules = rules;
 bindTips(
 createTips({
+dropTip,
 fill,
 rules,
 coming,

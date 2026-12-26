@@ -215,6 +215,10 @@ d="M4.500 16.800L3.2 8.200l5.100 4L12 5.400l3.700 6.800 5.100-4-1.3 8.6z"
 <circle fill="currentColor" fill-opacity=".3" cx="12" cy="12" r="9" />
 <path d="M12 6.5v11M7 11h10M9.5 16h5M21 12l-2.5-2M21 12l2-2.5" />
 </symbol>
+<symbol id="i-o-airlift" viewBox="0 0 24 24">
+<path fill="currentColor" fill-opacity=".3" d="M12 2.500c1 0 1.600 1 1.600 2.500v3.500l7.400 4.500v2l-7.400-2.300v3.800l2.400 1.800v1.500l-4-1.200-4 1.200v-1.500l2.400-1.800v-3.800L3 15v-2l7.400-4.500V5c0-1.500.6-2.500 1.600-2.500z" />
+<path d="M4 22h16" />
+</symbol>
 <symbol id="i-o-goto" viewBox="0 0 24 24">
 <path
 fill="currentColor"

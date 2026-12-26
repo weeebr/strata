@@ -66,7 +66,7 @@ justify-content: center;
 min-height: 60px;
 padding: var(--s2) var(--s3);
 border: 0;
-border-bottom: 1px solid #c9a45c33;
+border-bottom: 1px solid #c9a45c40;
 border-radius: 0;
 background: linear-gradient(90deg, #3a2a1ce6, #3a2a1c00);
 box-shadow: inset 3px 0 0 #c9a45c;

@@ -192,7 +192,7 @@ display: block;
 display: block;
 height: 220px;
 margin-bottom: var(--s3);
-border-radius: 8px;
+border-radius: var(--r1);
 background: var(--pic) center / contain no-repeat, var(--pic-t, none) center / contain no-repeat;
 }
 .pedia-art[style="--pic:"] {
@@ -441,7 +441,7 @@ font-size: 16px;
 #pedia-page { padding-inline: var(--s4); }
 #pedia-page .pedia-art { float: left; width: 300px; height: 300px; margin: 0 24px 16px 0; border: 1px solid var(--brass); border-radius: var(--r2, 10px); background-size: cover; box-shadow: 0 8px 24px #0008; }
 #pedia-page h2 { font-size: 34px; font-weight: 600; line-height: 1.15; }
-#pedia-page > small { display: block; margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid #c9a45c66; color: var(--quiet); }
+#pedia-page > small { display: block; margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid #c9a45c73; color: var(--quiet); }
 #pedia-page > p { max-width: 62ch; font-size: 16px; line-height: 1.55; }
 #pedia-page dd { font-weight: 600; }
 #pedia-page section { overflow: hidden; }
@@ -456,7 +456,7 @@ font-size: 16px;
 #pedia #pedia-kinds button[aria-pressed="true"] { color: #f9eed8; background: linear-gradient(90deg, #c9a45c4d, #0000); box-shadow: inset 3px 0 0 var(--brass); }
 #pedia #pedia-book { grid-template-columns: 250px minmax(0, 1fr); gap: var(--s5, 32px); }
 #pedia #pedia-list { gap: 0; }
-#pedia #pedia-list .k-row { border: 0; border-bottom: 1px solid #c9a45c26; border-radius: 0; background: none; box-shadow: none; }
+#pedia #pedia-list .k-row { border: 0; border-bottom: 1px solid #c9a45c40; border-radius: 0; background: none; box-shadow: none; }
 #pedia #pedia-list .k-row:hover { background: var(--fill); translate: none; }
 #pedia #pedia-list .k-row[aria-pressed="true"] { background: linear-gradient(90deg, #c9a45c3d, #0000); box-shadow: inset 3px 0 0 var(--brass); }
 #pedia #pedia-page > small { display: flow-root; }

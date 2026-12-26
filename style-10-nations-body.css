@@ -102,7 +102,7 @@ padding: 0 max(var(--s4), (100% - 1040px) / 2);
 :is(#new, #nations, #log, #saves) header {
 margin: 0;
 padding: var(--s3) 0 var(--s2);
-border-bottom: 1px solid #a8864a80;
+border-bottom: 1px solid #c9a45c73;
 background: var(--ivory);
 }
 :is(#new, #nations, #log, #saves) header h1 {

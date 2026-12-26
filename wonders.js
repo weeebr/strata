@@ -67,15 +67,16 @@ return y * (1 - w) + w * (.12 + rock + gullies(u, v, g.x, g.z, 2) * .7 * near01(
 },
 'Torres del Paine': (g, x, z, y) => {
 const w = near01((1.5 - nearest(g, x, z)) / .35), [u, v] = warp(x, z, .1), [along, across] = axial(g, u, v)
-const tower = (a, b, wide, high) => { const d = Math.hypot(along - a, (across - b) * .85); return high * near01((wide - d) / (wide * .5)) ** .6 * (1 - .2 * near01(d / wide)) }
-const spires = Math.max(tower(-.52, -.14, .24, 1.3), tower(-.02, -.3, .27, 1.75), tower(.5, -.1, .23, 1.45))
+const tower = (a, b, wide, high) => { const d = Math.hypot(along - a, (across - b) * .85); return high * near01(1 - d / wide) ** .62 * (1 + (noise(u * 11, v * 11) - .5) * .12) }
+const spires = Math.max(tower(-.52, -.14, .31, 1.42), tower(-.02, -.3, .34, 1.86), tower(.5, -.1, .3, 1.56))
 const base = Math.max(horn(u, v, [g.x, g.z - .14, .95, .42, .3], 5, .9), ...g.hexes.map((h, i) => horn(u, v, [X[h] + (i ? .34 : -.34), Z[h] + .12, .42, .48, 1.3 + i])))
-if (Math.hypot((x - g.x) * .7, z - g.z - .66) + (noise(x * 5, z * 5) - .5) * .2 < .34) return -.07
+const front = g.hexes.reduce((best, h) => Z[h] > Z[best] ? h : best)
+if (Math.hypot((x - X[front]) * .75, z - Z[front] - .4) + (noise(x * 5, z * 5) - .5) * .12 < .25) return -.07
 return y * (1 - w) + w * (.11 + Math.max(base + (ridge(4.2, 3, u, v) - .6) * .2 * near01(base * 3), spires + base * .2))
 },
 Yosemite: (g, x, z, y) => {
 const w = near01((1.5 - nearest(g, x, z)) / .35), [u, v] = warp(x, z, .1), [along, across] = axial(g, u, v)
-if (Math.abs(along + .08 * Math.sin(across * 5)) < .11 && Math.abs(across) < 1) return -.07
+if (Math.abs(along + .08 * Math.sin(across * 5)) < .11 && Math.abs(across) < .4) return -.07
 const round = Math.hypot(along + .8, across + .12) / .62, dome = 1.34 * Math.sqrt(near01(1 - round * round)) * near01((.22 - across) / .14)
 const block = Math.max(Math.abs(along - .74) / .48, Math.abs(across + .1) / .52), wall = .98 * near01((1 - block) / .2) * (1 - .18 * near01((along - .5) / .6))
 const spires = Math.max(horn(u, v, [g.x - g.ax * .5, g.z - g.az * .5 + .52, .26, .5, .4]), horn(u, v, [g.x + g.ax * 1.2, g.z + g.az * 1.2 + .46, .3, .62, 1.6]))
@@ -156,5 +157,5 @@ x += Math.cos(d * Math.PI / 3) * weight; z += Math.sin(d * Math.PI / 3) * weight
 const long = Math.hypot(x, z)
 return long > .1 ? [x / long, z / long] : [-g.az, g.ax]
 }
-return { build, shape, furnish, karst, span, ocean }
+return { build, shape, furnish, karst, span, ocean, has: (h) => groups.has(h) }
 }

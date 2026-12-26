@@ -3,6 +3,7 @@ import { gap } from './play.js'
 import standIns from './pictures.js'
 
 export const openLeader = (nation) => {
+if (game.state.nations[nation].type < 0) return
 game.leader = nation
 drawLeader()
 $('leader').showModal()

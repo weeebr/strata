@@ -298,7 +298,7 @@ return narrow.matches
 export const chart = (width) => {
 const { history: all, moments = [], turn } = game.state
 const history = all.map((nations) => nations.map((row) => row[game.measure ?? 0]))
-const height = Math.round(width * (width < 500 ? .6 : .45))
+const height = Math.min(Math.round(width * (width < 500 ? .6 : .45)), Math.max(220, innerHeight - 450))
 const top = Math.ceil(Math.max(1, ...history.flat()) / 2) * 2
 const left = Math.max(32, 12 + String(top).length * 8)
 const names = game.state.nations.map((n, i) => i || game.sim ? nationName(i) : 'You')

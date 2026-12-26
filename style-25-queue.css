@@ -92,7 +92,7 @@ flex: none;
 width: 52px;
 height: 52px;
 border: 1px solid #c9a45c;
-border-radius: 10px;
+border-radius: var(--r2);
 object-fit: cover;
 object-position: 50% 0;
 }

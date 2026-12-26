@@ -9,7 +9,7 @@ letter-spacing: .08em;
 text-transform: uppercase;
 }
 #log #log-body .turns li {
-border-bottom: 1px solid #c9a45c26;
+border-bottom: 1px solid #c9a45c40;
 }
 #log #log-body .turns li > :is(div, button) {
 display: flex;
@@ -19,7 +19,7 @@ width: 100%;
 min-height: 44px;
 padding: 6px var(--s2);
 border: 0;
-border-radius: 8px;
+border-radius: var(--r1);
 background: none;
 box-shadow: none;
 color: var(--text);

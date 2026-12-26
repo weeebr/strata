@@ -7,7 +7,7 @@
 #c9a45c
 );
 padding: 5px;
-border-radius: 10px;
+border-radius: var(--r2);
 background: var(--edge);
 box-shadow:
 0 8px 22px #000a,
@@ -17,7 +17,7 @@ inset 0 0 0 1px #2a1d0c;
 display: block;
 width: 100%;
 height: 100%;
-border-radius: 6px;
+border-radius: var(--r1);
 box-shadow:
 inset 0 0 0 1px #120c05,
 inset 0 0 26px #000b;
@@ -36,7 +36,7 @@ gap: var(--s1);
 min-width: 0;
 padding: var(--s2);
 border: 1px solid #c9a45c;
-border-radius: 10px;
+border-radius: var(--r2);
 background: linear-gradient(#3a2a1cf2, #1c130cf2);
 color: #f4eddf;
 box-shadow:
@@ -47,7 +47,7 @@ text-align: center;
 }
 .k-plate > .k-art {
 height: 92px;
-border-radius: 5px;
+border-radius: var(--r1);
 background: var(
 --art,
 radial-gradient(circle at 50% 35%, #6b4a32, #24180f)
@@ -84,7 +84,7 @@ width: 104px;
 aspect-ratio: 5 / 7;
 padding: 0;
 border: 2px solid var(--kind, #c9a45c);
-border-radius: 10px;
+border-radius: var(--r2);
 background:
 radial-gradient(circle at 50% 40%, #000a, #0006 70%), #140d08;
 color: var(--kind, #c9a45c);
@@ -186,7 +186,7 @@ position: absolute;
 inset: 0;
 width: 100%;
 border: 0;
-border-radius: 7px;
+border-radius: var(--r1);
 }
 .k-card {
 display: flex;
@@ -200,7 +200,7 @@ aspect-ratio: 5 / 7;
 padding: 3px;
 overflow: hidden;
 border: 2px solid var(--kind, #c9a45c);
-border-radius: 10px;
+border-radius: var(--r2);
 background: #241911;
 color: #f4eddf;
 box-shadow:
@@ -302,8 +302,8 @@ align-items: center;
 gap: var(--s3);
 min-height: 60px;
 padding: var(--s1) var(--s3) var(--s1) var(--s1);
-border: 1px solid #c9a45c59;
-border-radius: 10px;
+border: 1px solid #c9a45c73;
+border-radius: var(--r2);
 background: linear-gradient(90deg, #3a2a1ccc, #1c130ccc);
 color: #f4eddf;
 text-align: left;
@@ -312,7 +312,7 @@ text-align: left;
 flex: none;
 width: 50px;
 height: 50px;
-border-radius: 6px;
+border-radius: var(--r1);
 border: 1px solid #c9a45c;
 background: var(
 --pic,
@@ -460,7 +460,7 @@ place-items: center;
 width: 24px;
 height: 28px;
 border: 1.5px solid var(--kind);
-border-radius: 5px;
+border-radius: var(--r1);
 background: #120c05;
 color: var(--kind);
 }
@@ -470,8 +470,8 @@ height: 14px;
 }
 .wall {
 padding: var(--s3);
-border: 1px solid #c9a45c80;
-border-radius: 14px;
+border: 1px solid #c9a45c73;
+border-radius: var(--r2);
 background: linear-gradient(#1a0c10d9, #0f070ae6);
 box-shadow:
 inset 0 0 0 4px #241017,
@@ -487,7 +487,7 @@ justify-content: center;
 flex-wrap: wrap;
 gap: var(--s2);
 padding-bottom: var(--s2);
-border-bottom: 1px solid #c9a45c33;
+border-bottom: 1px solid #c9a45c40;
 }
 @media (min-width: 701px) and (max-width: 900px) and (min-height: 501px) {
 #legend {

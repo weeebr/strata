@@ -131,10 +131,11 @@ if (u.pillage) orders.push(fill('order-on', { verb: 'pillage', sign: 'pillage', 
 if (u.labour) orders.push(fill('order-on', { verb: 'labour', sign: 'labour', b: 0, label: `Work in the city: +${u.labour} production` }))
 for (const [verb, what, have] of [['nuke', 'an atomic bomb', 0], ['fusion', 'a thermonuclear device', 1]]) if (u[verb]?.length) orders.push(fill('order-on', { verb: 'aim', sign: verb, b: verb, label: `Drop ${what} (${game.state.devices[have]} ready)` }))
 if (u.paradrop?.length && game.drop?.id !== u.id) orders.push(fill('order-on', { verb: 'aim', sign: 'goto', b: 'paradrop', label: 'Paradrop' }))
+if (u.airlift?.length && game.drop?.id !== u.id) orders.push(fill('order-on', { verb: 'aim', sign: 'airlift', b: 'airlift', label: 'Airlift' }))
 for (const [hex, type] of u.raid ?? []) orders.push(fill('order-on', { verb: 'attack', sign: 'pillage', b: -1 - hex, label: `Raid the ${game.rules.units[type].name}` }))
 if (u.patrol?.length && game.drop?.id !== u.id) orders.push(fill('order-on', { verb: 'aim', sign: 'patrol', b: 'patrol', label: u.post >= 0 ? 'Patrol elsewhere' : 'Patrol' }))
 const aiming = game.drop?.id === u.id
-if (aiming) orders.unshift(fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: game.drop.verb === 'patrol' ? 'Cancel the patrol' : game.drop.verb === 'paradrop' ? 'Cancel the jump' : 'Cancel the drop' }))
+if (aiming) orders.unshift(fill('order-on', { verb: 'unaim', sign: 'stop', b: 0, label: game.drop.verb === 'patrol' ? 'Cancel the patrol' : game.drop.verb === 'paradrop' ? 'Cancel the jump' : game.drop.verb === 'airlift' ? 'Cancel the flight' : 'Cancel the drop' }))
 if (u.upgrade) orders.push(fill('order', { verb: 'upgrade', label: `Upgrade to ${better} (${u.upgrade} gold)` }))
 if (!['civil', 'air'].includes(kind.class) && !u.fortified && !afloat(u.hex)) orders.push(fill('order', { verb: 'fortify', label: 'Fortify' }))
 if (u.asleep || u.canSleep) orders.push(fill('order-on', { verb: 'sleep', sign: u.asleep ? 'wake' : u.health < 100 ? 'heal' : 'sleep', b: u.asleep ? 1 : 0, label: u.asleep ? 'Wake' : u.health < 100 ? 'Heal' : 'Sleep' }))
@@ -161,10 +162,11 @@ explore: 'Goes on by itself. Stops when a new enemy comes into sight or it is hu
 travel: `${u.moves ? 'To the marked tile' : 'Moves next turn'}, ${arrival(way)}. Any other order cancels it.`,
 }[state]
 const mark = fill('mark-' + state, { place: 'vertical-align:-2px' })
-const aimText = game.drop?.verb === 'paradrop' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to jump there.` : game.drop?.verb === 'patrol' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to guard it. It meets enemy aircraft on that tile and next to it.` : `${fine.matches ? 'Click' : 'Tap'} an outlined tile to drop it there. The red tiles are the blast.`
+const aimText = game.drop?.verb === 'airlift' ? `Choose a city below, or ${fine.matches ? 'click' : 'tap'} one that is outlined on the map. The flight takes the turn.` : game.drop?.verb === 'paradrop' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to jump there.` : game.drop?.verb === 'patrol' ? `${fine.matches ? 'Click' : 'Tap'} an outlined tile to guard it. It meets enemy aircraft on that tile and next to it.` : `${fine.matches ? 'Click' : 'Tap'} an outlined tile to drop it there. The red tiles are the blast.`
+const flights = aiming && game.drop.verb === 'airlift' ? fill('flights', { rows: ownCities().filter((c) => u.airlift.includes(c.hex)).map((c) => fill('flight', { b: c.hex, name: c.name })).join('') }) : ''
 const note = narrow.matches && !text && !aiming ? '' : fill('unit-state', { state, word: unitWord(u), text: aiming ? aimText : text, mark })
 const line = narrow.matches ? factLine([[`${mark} ${facts[0][0]}`, facts[0][1]], ...facts.slice(1)]) + meter(u.health, 100) : table
-return fill('unit-panel', { head, table: line, note, found: blocked && fill('small', { text: u.goal >= 0 || !barsCity(u.hex) || advice(u).length ? blocked : `${blocked} No good place within 5 tiles. Look farther, or send a scout.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : ''), orders: orders.join('') })
+return fill('unit-panel', { head, table: line, note, found: flights + (blocked && fill('small', { text: u.goal >= 0 || !barsCity(u.hex) || advice(u).length ? blocked : `${blocked} No good place within 5 tiles. Look farther, or send a scout.` }) + (u.pillage ? fill('small', { text: `Pillage burns this ${game.rules.improvements[game.tiles[u.hex].improvement]?.name.toLowerCase() ?? 'work'}: ${u.pillage}.` }) : '') || ''), orders: orders.join('') })
 }
 
 export const buildSites = () => {
@@ -292,12 +294,12 @@ const button = fill(off ? 'produce-off' : 'produce', { item: i, chosen: String(i
 const [price, refusal] = shop.get(i) ?? []
 return price === undefined ? button : fill(refusal ? 'option-off' : 'option', { row: button, item: i, price, why: refusal || 'Buy now', coin: icon(yieldNames[2]) })
 }
-const groups = [['Units', (i) => i < 100], ['Buildings', (i) => i >= 100 && !game.rules.buildings[i - 100].wonder && !game.rules.buildings[i - 100].convert], ['Projects', (i) => i >= 100 && !!game.rules.buildings[i - 100].convert], ['Wonders', (i) => i >= 100 && game.rules.buildings[i - 100].wonder]]
+const groups = [['Buildings', (i) => i >= 100 && !game.rules.buildings[i - 100].wonder && !game.rules.buildings[i - 100].convert], ['Wonders', (i) => i >= 100 && game.rules.buildings[i - 100].wonder], ['Units', (i) => i < 100], ['Projects', (i) => i >= 100 && !!game.rules.buildings[i - 100].convert]]
 const list = groups.map(([title, fits]) => {
 const rows = c.options.filter(([i]) => fits(i)).map(([i, cost, have]) => row(i, game.rules.buildings[i - 100]?.convert ? 'Repeats' : inTurns(turnsFor(cost - have, prod))))
 if (title === 'Units' && c.people < 2) rows.push(row(settler, 'needs 2 citizens', true))
 rows.push(...(c.wants ?? []).filter(([i]) => fits(i)).map(([i, why]) => row(i, why, true)))
-return rows.length ? fill('group', { title, rows: rows.join('') }) : ''
+return rows.length ? fill('group', { title, open: String(!game.folded.has(title)), rows: game.folded.has(title) ? '' : rows.join('') }) : ''
 }).join('')
 const trade = routePanel(c)
 const focus = fill('foot', { buttons: ['Balanced', ...yieldNames].map((name, i) => fill('focus', { i: i - 1, b: i, chosen: String(i === c.focus), name, face: i ? icon(name) : name })).join('') + fill('citizens', { chosen: String(game.manage === c.id) }) })

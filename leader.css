@@ -101,7 +101,7 @@ gap: 2px;
 min-height: 52px;
 padding: var(--s2) var(--s3);
 border: 0;
-border-bottom: 1px solid #c9a45c33;
+border-bottom: 1px solid #c9a45c40;
 border-radius: 0;
 background: linear-gradient(90deg, #3a2a1ce6, #3a2a1c00);
 color: #f4eddf;
@@ -145,8 +145,8 @@ gap: var(--s3);
 max-height: calc(100dvh - 112px);
 overflow-y: auto;
 padding: var(--s3);
-border: 1px solid #c9a45c59;
-border-radius: 10px;
+border: 1px solid #c9a45c73;
+border-radius: var(--r2);
 background: #19130ecc;
 }
 #leader h3 {

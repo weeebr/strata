@@ -26,6 +26,13 @@ color: var(--quiet);
 color: var(--danger);
 font-weight: 600;
 }
+.flights {
+display: flex;
+flex-wrap: wrap;
+gap: var(--s1);
+max-height: 92px;
+overflow: auto;
+}
 .orders {
 display: flex;
 flex-wrap: wrap;
@@ -327,7 +334,7 @@ right: 14px;
 bottom: 120px;
 min-height: 36px;
 padding: 0 var(--s3);
-border-radius: 18px;
+border-radius: var(--r2);
 background: var(--glass);
 color: var(--text);
 box-shadow: var(--shadow);
@@ -371,7 +378,7 @@ display: inline-block;
 min-width: 20px;
 margin-top: 2px;
 padding: 0 6px;
-border-radius: 10px;
+border-radius: var(--r2);
 background: #faf6ec2e;
 font-style: normal;
 font-weight: 600;
@@ -393,7 +400,7 @@ text-overflow: ellipsis;
 white-space: nowrap;
 background: var(--glass);
 color: var(--quiet);
-border-radius: 14px;
+border-radius: var(--r2);
 box-shadow: var(--shadow);
 font-weight: 400;
 font-size: var(--t1);
@@ -402,7 +409,7 @@ dialog {
 color: inherit;
 background: var(--ivory);
 border: 0;
-border-radius: 16px;
+border-radius: var(--r2);
 box-shadow: 0 24px 70px #1c12085c;
 padding: var(--s2) var(--s4) var(--s4);
 width: min(600px, calc(100% - 24px));
