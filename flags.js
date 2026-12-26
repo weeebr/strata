@@ -32,3 +32,9 @@ new ResizeObserver(() => {
 const { bottom, height } = $('news').getBoundingClientRect()
 if (height) document.body.style.setProperty('--under-news', `${Math.round(bottom) + 6}px`)
 }).observe($('news'))
+
+new ResizeObserver(() => {
+const { bottom, height } = $('status').getBoundingClientRect()
+if (height && matchMedia('(max-width: 700px)').matches) document.body.style.setProperty('--top', `${Math.round(bottom) - 4}px`)
+else document.body.style.removeProperty('--top')
+}).observe($('status'))

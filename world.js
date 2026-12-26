@@ -177,7 +177,7 @@ if (unveiled) paintMask()
 
 const seen = new Map(), prior = live.spots
 for (const u of state.units) {
-const was = prior.get(u.id), same = was && was.type === u.type && was.owner === u.owner, [dx, dz] = offsetOnHex(u, state.units, rules.units, live.cityAt.has(u.hex)), x = X[u.hex] + dx, z = Z[u.hex] + dz
+const was = prior.get(u.id), same = was && was.type === u.type && was.owner === u.owner, [dx, dz] = offsetOnHex(u, state.units, rules.units, live.cityAt.has(u.hex) || !!tiles[u.hex]?.district), x = X[u.hex] + dx, z = Z[u.hex] + dz
 const moved = same && was.hex !== u.hex && Math.hypot(was.x - x, was.z - z) < 9, turn = moved ? live.heading(was.x, was.z, x, z) : same ? was.turn : [-1.1, -2.05, -1.55][u.owner % 3]
 seen.set(u.id, { id: u.id, type: u.type, owner: u.owner, hex: u.hex, health: u.health, moves: u.moves, x, z, turn, done: u.owner === 0 && u.moves === 0, rest: u.owner === 0 && !!u.rest && !u.exploring, sleeps: u.owner === 0 && !!u.asleep, goes: u.owner === 0 && u.goal >= 0 })
 }

@@ -17,7 +17,7 @@ const soon = (n) => !n ? 'no progress' : n === 1 ? '1 turn' : n + ' turns'
 const signed = (v) => (v < 0 ? '−' : '+') + Math.abs(v)
 
 export const perks = (b, tuning) => [
-b.victory && tuning.moonPoints && `Worth ${tuning.moonPoints + tuning.scorePerWonder} points`,
+b.space === 2 && `Worth ${tuning.moonPoints} points`,
 b.yield && plus(b.yield),
 b.percent?.map((v, i) => v ? `+${v}% ${yieldNames[i]}` : '').filter(Boolean).join(', '),
 b.convert?.map((v, i) => v ? `${v}% of production becomes ${yieldNames[i]}, turn after turn` : '').filter(Boolean).join(', '),

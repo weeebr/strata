@@ -61,13 +61,13 @@ const feature = rules.features[t.feature]?.name
 const steam = (dx, dz, up, size) => { for (let j = 0; j < 5; j++) put('plume', X[h] + dx, Z[h] + dz, size - j * .12, 0, { y: heightOf(X[h] + dx, Z[h] + dz) + up + j * .05, phase: j / 5, range: 1 }) }
 if (wet) {
 if (feature === 'Ice') put(`pack${Math.floor(roll(0, 83) * 3)}`, X[h], Z[h], 1, Math.floor(roll(0, 85) * 6) * Math.PI / 3, { y: 0 })
-if (resource === 'Whales') { put('whale', X[h], Z[h], 1, 0, { mode: 5, range: .16, y: -.02 }); put('whale', X[h] - .3, Z[h] + .22, .95, roll(0, 24) * 6, { mode: 8, y: -.025 }) }
-if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
+if (resource === 'Whales') { put('whale', X[h] - .12, Z[h] - .08, 1.45, 0, { mode: 5, range: .14, y: -.02 }); put('fluke', X[h] + .3, Z[h] + .26, 1.5, .9 + roll(0, 24), { y: -.01 }) }
+if (resource === 'Fish' || resource === 'Crabs' || resource === 'Pearls' || resource === 'Turtles') { for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 20, .55); put('fish', x, z, resource === 'Fish' ? 3 : 1.7, 0, { mode: 5, range: .2, y: -.01 }) } for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 23, .5); put('splash', x, z, 1 + i * .25, i, { y: .006 }) } if (resource === 'Fish') for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 26, .5); put('leaper', x, z, 2.4 - i * .3, i * 2.2, { y: .004 }) } if (resource !== 'Fish') for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 24, .5); put({ Crabs: 'crab', Pearls: 'oyster', Turtles: 'turtle' }[resource], x, z, resource === 'Crabs' ? 1.2 : 1.5, roll(i, 25) * 6, { y: .012, mode: 3, range: .12 }) } }
 if (work === 'Offshore Oil Rig') put('oilDeck', X[h], Z[h], 1.7, heading, { y: 0 })
-if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.4, .2, .5, 1], [.36, -.26, -2.2, .85], [.18, .42, 2.6, .75]]) { put('boat', X[h] + dx, Z[h] + dz, size * 1.75, heading + turn, { mode: 8, y: .012, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .9, turn) }
+if (work === 'Fishing Boats') for (const [dx, dz, turn, size] of [[-.4, .2, .5, 1], [.36, -.26, -2.2, .85], [.18, .42, 2.6, .75]]) { put('smack', X[h] + dx, Z[h] + dz, size * 1.75, heading + turn, { mode: 8, y: .012, tint: ink(t.owner) }); put('logs', X[h] + dx * .45, Z[h] + dz * .45, .9, turn) }
 if (work === 'Offshore Wind Farm') for (const [dx, dz] of [[-.4, .12], [.02, -.34], [.38, .16]]) { put('pile', X[h] + dx, Z[h] + dz, 1, 0, { y: 0 }); put('turbine', X[h] + dx, Z[h] + dz, .95, -1.25, { y: .07, phase: roll(dx > 0 ? 2 : 1, 62) }) }
 if (work === 'Fishery') for (const [dx, dz] of [[-.32, .14], [.3, -.2], [.08, .36]]) put('net', X[h] + dx, Z[h] + dz, 1.9, heading, { y: .006 })
-if (work === 'Fishing Boats') put('net', X[h] - .06, Z[h] - .02, 2.7, heading, { y: .006 })
+if (work === 'Fishing Boats') { put('net', X[h] - .06, Z[h] - .02, 2.7, heading, { y: .006 }); put('fishHut', X[h] + .14, Z[h] - .38, 1.7, -.3, { y: .012 }) }
 else if (t.owner >= 0 && t.terrain === coast && !work && !resource && roll(0, 21) < .34) put('boat', X[h], Z[h], 1.25, 0, { mode: 3, range: .3, y: .01 })
 if (roll(0, 22) < .16) for (let i = 0; i < 3; i++) put('bird', X[h] + i * .09, Z[h] + i * .05, .9, 0, { mode: 4, range: .5 + i * .06, y: .55 + i * .05, phase: roll(1, 22) + i * .004 })
 return out
@@ -138,7 +138,7 @@ if (d < (Math.sin(a) < .25 ? .28 : .38) || street(x, z) || !free(x, z, .07) || s
 const toward = lane === null ? [-Math.cos(a), -Math.sin(a)] : [Math.cos(lane) * d * Math.cos(a - lane) - Math.cos(a) * d, Math.sin(lane) * d * Math.cos(a - lane) - Math.sin(a) * d]
 const high = towers > 0 && d < .58 && Math.sin(a) < .2 && i % 2
 if (high) towers--
-const kind = high ? `${later}Tall${era}` : later ? `${later}${era}${d > .5 ? 'a' : 'ab'[(i + n) % 2]}` : look ? dwelling('ab'[(i + n) % 2]) : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
+const kind = high ? `${later}Tall${era}` : later ? `${later}${size < 2 || d > .62 ? 3 : era}${d > .5 ? 'a' : 'ab'[(i + n) % 2]}` : look ? dwelling('ab'[(i + n) % 2]) : size || era > 1 ? styles[(Math.floor(roll(i, 31) * 2) + n) % styles.length] : ['hut', 'roundhouse', 'hut'][n % 3]
 put(burnt && n % 3 ? 'ruin' : !later && era > 2 && d > .4 && i % share ? ['brickhouse', 'townhouse', 'narrow', 'gabled'][(i + n) % 4] : kind, x, z, high ? 1.1 + size * .12 + roll(i, 32) * .2 : (size ? d < .46 ? 1.5 : 1.3 : 1.35) + roll(i, 32) * .25, Math.atan2(toward[0], toward[1]) + (roll(i, 37) - .5) * .5, { tint }); taken.push([x, z, .068]); n++
 }
 for (let k = 0; k < (planned ? 0 : grand ? 34 : 12); k++) {
@@ -167,7 +167,7 @@ if (!size) { put('fire', X[h] + .14, Z[h] + .08, .8); put('logs', X[h] - .2, Z[h
 if (era < 3 && !burnt) for (const [kind, dx, dz, scale] of [['cart', -.17, .3, 1.2], ['barrels', .19, .27, 1.3], ['market', .28, .44, .62]].slice(0, 2 + Math.min(1, size))) { const x = X[h] + dx, z = Z[h] + dz; if (kind !== 'market' || !has('Market')) if (heightOf(x, z) > .02 && stream(h, x, z) > .14 && !planned) put(kind, x, z, scale, roll(Math.round(dx * 90), 68) * 6, { tint }) }
 if (city.health < rules.tuning.cityHealth * .85) for (let k = 0; k < 5; k++) { const [x, z] = spot(k, 37, .48); put('fire', x, z, 2.4, 0, { y: heightOf(x, z) + (k % 2 ? .13 : .02) }); for (let j = 0; k < 3 && j < 5; j++) put('plume', x, z, 2.9 - j * .22, 0, { y: heightOf(x, z) + .26 + j * .1, phase: j / 5 + k * .43 }) }
 if (burnt) for (let k = 0; k < 7; k++) { const a = k * 2.4, d = k ? .2 + (k % 3) * .14 : 0, x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; put('fire', x, z, 1.7); for (let j = 0; k < 4 && j < 5; j++) put('plume', x, z, 2.5 - j * .2, 0, { y: heightOf(x, z) + .2 + j * .06, phase: j / 5 + k * .07 }) }
-for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * (planned ? .16 : .2), z = Z[h] + (planned ? .14 : .2); put('banner', x, z, (city.capital ? 1.3 + size * .2 : .8 + size * .2) * (planned ? .55 : 1), 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
+for (const side of city.capital ? [-1, 1] : [-1]) { const x = X[h] + side * (planned ? .16 : .2), z = Z[h] + (planned ? .14 : .2); put('banner', x, z, (city.capital ? 1.3 + size * .2 : .8 + size * .2) * (planned ? .55 : era > 2 ? .62 : 1), 0, { tint, mode: 2, from: [x, 0, z, -9] }) }
 for (const flag of out.get('banner')) flag[10] = flag[1]
 for (let k = 0; k < Math.min(7, 2 + city.people / 3); k++) { const a = k * Math.PI / 3 + roll(k, 38), d = .2 + roll(k, 39) * .18; roam(k % 5 === 4 ? 'dog' : 'walker', X[h] + Math.cos(a) * d, Z[h] + Math.sin(a) * d, .55, .12) }
 return out
@@ -196,7 +196,7 @@ else raiders([X[h], Z[h]], put, smoke)
 const stands = (kinds, count) => {
 const open = [0, 1, 2, 3, 4, 5].filter((d) => !wooded(tiles[near[h][d]]))
 const inside = (x, z, spare) => open.every((d) => (x - X[h]) * Math.cos(d * Math.PI / 3) + (z - Z[h]) * Math.sin(d * Math.PI / 3) < .866 - spare)
-const clear = (x, z) => stream(h, x, z) > .13 && heightOf(x, z) > .03 && !(resource === 'Spices' && Math.hypot(x - X[h], z - Z[h]) < .6) && !((resource === 'Furs' || resource === 'Deer') && Math.hypot(x - X[h], z - Z[h]) < .48)
+const clear = (x, z) => stream(h, x, z) > .13 && heightOf(x, z) > .03 && !((resource === 'Spices' || resource === 'Bananas') && Math.hypot(x - X[h], z - Z[h]) < .66) && !((resource === 'Furs' || resource === 'Deer') && Math.hypot(x - X[h], z - Z[h]) < .48)
 for (let g = 0; g < count; g++) {
 const a = g * 2.39996 + roll(0, 40) * 6, d = .86 * Math.sqrt((g + .35) / count), cx = X[h] + Math.cos(a) * d + (roll(g, 41) - .5) * .52, cz = Z[h] + Math.sin(a) * d + (roll(g, 42) - .5) * .52
 if (glade(cx, cz) < .38) { if (clear(cx, cz) && inside(cx, cz, .1)) put('bush', cx, cz, .5 + roll(g, 47) * .35, g); continue }
@@ -219,8 +219,8 @@ if (t.feature === 5) { trees(['reeds', 'bush', 'lily', 'bush'], work ? 6 : 16, .
 if (work === 'Polder') {
 for (const n of near[h]) if (n >= 0 && tiles[n]?.terrain <= lake) { const a = Math.atan2(Z[n] - Z[h], X[n] - X[h]); put('dike', X[h] + Math.cos(a) * .83, Z[h] + Math.sin(a) * .83, 1, Math.atan2(-Math.cos(a), -Math.sin(a))) }
 for (const off of [-.3, .12]) for (let k = 0; k < 5; k++) { const [x, z] = along((k - 2) * .25, off); put('ditch', x, z, 1, heading) }
-for (const [off, colour] of [[-.52, 'Yellow'], [-.19, 'Red'], [-.08, 'White'], [.03, 'Red'], [.23, 'Yellow'], [.34, 'White']]) { const [x, z] = along(off < -.4 ? 0 : .22 * Math.sign(off), off); put(`bloom${colour}`, x, z, 1, heading) }
-const [mx, mz] = along(0, -.76); put('windmill', mx, mz, 1.05, heading, { tint: ink(t.owner) })
+for (const [off, colour] of [[-.5, 'Yellow'], [-.14, 'Red'], [.3, 'Pink']]) { const [x, z] = along(0, off); put(`tulips${colour}`, x, z, 1, heading) }
+const [mx, mz] = along(-.5, -.14); put('windmill', mx, mz, 2, -1.2, { tint: ink(t.owner) })
 const [wx, wz] = along(-.1, .4); roam('worker', wx, wz, .7, .2)
 }
 const plot = landWorks[work] ? work : work !== 'Geothermal Plant' && (workModels[work] || ['Nubian Pyramid', 'Ziggurat', 'Hacienda', 'Pairidaeza', 'Château'].includes(work)) ? 'around' : ''
@@ -245,11 +245,13 @@ if (work === 'Ziggurat') put('stepTemple', X[h], Z[h], 2.2, 0)
 if (work === 'Pairidaeza') put('walledGarden', X[h], Z[h], 1.5, 0)
 if (work === 'Hacienda') put('storehouse', X[h], Z[h], 1.1, 0)
 if (work === 'Border Wall') { const rim = near[h].map((n, d) => n >= 0 && tiles[n] && tiles[n].owner !== t.owner ? d : -1).filter((d) => d >= 0); for (const d of rim.length ? rim : [1]) { const a = d * Math.PI / 3; put('borderWall', X[h] + Math.cos(a) * .8, Z[h] + Math.sin(a) * .8, 1.05, -a + Math.PI / 2, { tint: ink(t.owner) }) } }
-if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 4 : 6); i++) { const [x, z] = spot(i, 53, .42); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, (i > (resource === 'Ivory' ? 2 : 3) ? .42 : .7) + roll(i, 54) * .18, .14 + roll(i, 55) * .12) }
+if (animals[resource]) for (let i = 0; i < (resource === 'Ivory' ? 4 : 6); i++) { const [x, z] = spot(i, 53, .42); roam(i % 2 && twins[animals[resource]] || animals[resource], x, z, ((i > (resource === 'Ivory' ? 2 : 3) ? .42 : .7) + roll(i, 54) * .18) * ({ Sheep: 1.75, Cattle: 1.45 }[resource] ?? 1), .14 + roll(i, 55) * .12) }
 if (resource === 'Wheat') for (let i = 0; i < 9; i++) { const [x, z] = spot(i, 55, .6); if (stream(h, x, z) > .14) put('sheaf', x, z, 1.5, roll(i, 57) * 6) }
 if (resource === 'Wheat' && !work) trees(['grain'], 11, .7, 1)
-if (fruit[resource]) for (let i = 0; i < 7; i++) { const a = i * 2.39996, d = .62 * Math.sqrt((i + .4) / 7), x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14) put(fruit[resource], x, z, resource === 'Spices' ? (i % 2 ? .6 : .85) : 1.35, resource === 'Grapes' ? heading : roll(i, 57) * 6) }
-if (resource === 'Dyes' || resource === 'Honey' || resource === 'Truffles') put({ Dyes: 'dyeVats', Honey: 'beeSkeps', Truffles: 'truffles' }[resource], X[h] + .22, Z[h] + .2, 1.5, roll(0, 58) * 6)
+if (fruit[resource]) for (let i = 0; i < 7; i++) { const a = i * 2.39996, d = .62 * Math.sqrt((i + .4) / 7), x = X[h] + Math.cos(a) * d, z = Z[h] + Math.sin(a) * d; if (stream(h, x, z) > .14) put(fruit[resource], x, z, resource === 'Spices' ? (i % 2 ? .6 : .85) : { Bananas: 1.6, Maize: 1.6, Coffee: 1.7, Tobacco: 1.7 }[resource] ?? 1.35, resource === 'Grapes' ? heading : roll(i, 57) * 6) }
+const goods = { Dyes: ['dyeVats', 2], Honey: ['beeSkeps', 2.7], Truffles: ['truffles', 1.5], Maize: ['cornBasket', 2.4], Sugar: ['sugarPile', 2.1], Coffee: ['coffeeSacks', 2.3], Tobacco: ['leafRack', 2], Bananas: ['bananaPlant', 2] }[resource]
+if (goods) put(goods[0], X[h] + .2, Z[h] + .26, goods[1], resource === 'Tobacco' ? 0 : resource === 'Honey' ? .3 : roll(0, 58) * 6)
+if (resource === 'Dyes') put('dyeCloths', X[h] - .24, Z[h] - .12, 2, .25)
 if (resource === 'Stone') for (let i = 0; i < 3; i++) { const a = i * 2.1 + heading, x = X[h] + Math.cos(a) * .36, z = Z[h] + Math.sin(a) * .36; if (stream(h, x, z) > .14) put('ashlar', x, z, 1.05, roll(i, 59) * 6) }
 if (ores[resource]) for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(ores[resource], x, z, 1.35, roll(i, 61) * 6) }
 if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }

@@ -140,13 +140,6 @@ stumps: shape((p) => {
 for (const [x, z, r] of [[0, 0, .022], [.072, .045, .016], [-.05, .068, .019], [.038, -.07, .015]]) { p.paint(0x6f4a2a, 'wood'); p.cone(x, -.012, z, r * 1.35, r, .04, 8); p.paint(0xe2bd86); p.cone(x, .028, z, r, r * .95, .003, 8); p.paint(0xb98d5a); p.cone(x, .03, z, r * .45, r * .4, .002, 6) }
 p.paint(0xd2ab77); for (const [x, z, a] of [[.03, .022, .7], [-.025, -.03, 2], [.05, -.02, 4]]) p.at(x, 0, z, a, 1, () => p.box(0, 0, 0, .02, .005, .008))
 }),
-sawFrame: shape((p) => {
-p.paint(timber); for (const x of [-.055, .055]) for (const z of [-.028, .028]) p.tube([[x, -.02, z * 1.5, .007], [x, .086, z * .6, .006]], 4)
-p.paint(wood); p.box(0, .083, 0, .14, .012, .042)
-p.paint(0x8c6238, 'wood'); p.tube([[-.11, .105, 0, .02], [.11, .105, 0, .02]], 8); p.paint(0xe2bd86); p.tube([[.11, .105, 0, .019], [.116, .105, 0, .019]], 8, false, true)
-p.paint(0xcfd6dc, 'metal'); p.box(.02, .045, 0, .004, .12, .016); p.paint(dark); p.box(.02, .165, 0, .006, .007, .044); p.box(.02, .038, 0, .006, .007, .044)
-p.paint(0xe2c48f); p.cone(.015, -.004, 0, .034, .004, .022, 7)
-}),
 sawShed: shape((p) => {
 p.paint(timber); for (const x of [-.1, .1]) for (const z of [-.062, .062]) p.box(x, -.02, z, .016, .132, .016)
 p.paint(0x9c7c56, 'wood'); p.box(0, -.005, -.066, .2, .07, .008)

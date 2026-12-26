@@ -309,7 +309,7 @@ if (who) order(hex, kind === 'city' ? who : null, kind === 'unit' ? who : null)
 
 export const begin = async (state) => {
 const canvas = document.createElement('canvas'), colours = [...nationColours(state.nations.map((n) => game.rules.nations[n.type]?.name)), raiderColour, ...seats(state)]
-const world = await createWorld(canvas, { radius: state.radius, seed: state.seed, colours, rules: game.rules, onView: () => { game.heard = false; drawFrame(); place(); tips.moved() } })
+const world = await createWorld(canvas, { radius: state.radius, seed: state.seed, colours, rules: game.rules, onView: () => { if (game.world !== world) return; game.heard = false; drawFrame(); place(); tips.moved() } })
 await new Promise((done) => setTimeout(done))
 document.body.classList.remove('loading')
 game.world?.stop()

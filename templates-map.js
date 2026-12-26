@@ -73,7 +73,7 @@ export const templatesMap = {
 'queue': `<ol class="queue" aria-label="Production queue" data-rule="Production queue">{rows}</ol>`,
 'queued': `<li draggable="true" data-at="{at}" data-b="{item}" data-name="{name}"><b>{name}</b><small>{time}</small><button data-act="move" data-b="{up}" title="Earlier" aria-label="{name} earlier" {first}><svg class="icon"><use href="#i-up"/></svg></button><button data-act="move" data-b="{down}" title="Later" aria-label="{name} later" {last}><svg class="icon"><use href="#i-down"/></svg></button><button data-act="move" data-b="{out}" title="Take out" aria-label="Take {name} out of the queue"><svg class="icon"><use href="#i-close"/></svg></button></li>`,
 'now-project': `<div class="now" data-b="{item}" data-name="{name}"><span><b>{name}</b><small>{note}</small></span></div>`,
-'now': `<div class="now" data-b="{item}" data-name="{name}"><span><b>{name}</b><small>{time} · {stock} / {cost}</small>{meter}{launch}</span>{buy}</div>`,
+'now': `<div class="now" data-b="{item}" data-name="{name}"><span><b>{name}</b><small>{time} · {stock} / {cost}</small>{meter}</span>{buy}</div>`,
 'buy': `<button class="price" data-act="buy" title="{why}" aria-label="Buy for {price} gold">{coin}{price}</button>`,
 'buy-off': `<button class="price" data-act="buy" title="{why}" data-why="{why}" aria-label="Buy for {price} gold" aria-disabled="true"><span>{coin}{price}</span></button>`,
 'produce': `<button data-name="{name}" class="row" data-act="produce" data-b="{item}" data-advised="{advised}" data-queue="{queued}" aria-pressed="{chosen}"><span><b>{name}</b><small>{note}</small></span><em>{effect}</em></button>`,

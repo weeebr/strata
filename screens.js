@@ -121,7 +121,7 @@ export const standings = () => {
 const s = game.state, r = game.rules, count = s.nations.length
 const met = s.nations.map((n, i) => i).filter((i) => i && s.nations[i].score >= 0 && s.nations[i].alive)
 const held = capitalsHeld
-const wonder = r.buildings.find((b) => b.victory)
+const wonder = r.buildings.find((b) => b.space === 2)
 const path = new Set()
 const climb = (name) => {
 const t = r.techs.findIndex((x) => x.name === name)
@@ -131,7 +131,7 @@ r.techs[t].needs.forEach(climb)
 }
 climb(wonder.tech)
 const togo = [...path].filter((t) => !s.techs.includes(t)).length
-const site = ownCities().find((c) => c.item >= game.rules.firstBuilding && r.buildings[c.item - game.rules.firstBuilding].victory)
+const site = ownCities().find((c) => c.item >= game.rules.firstBuilding && r.buildings[c.item - game.rules.firstBuilding].space === 2)
 const landing = site ? Math.max(1, turnsFor(site.cost - site.stock, site.rate ?? site.yield[1])) : 0
 const space = r.techs.findIndex((t) => t.victory), total = r.techs.length - 1
 const flying = met.filter((i) => s.nations[i].study >= 0).sort((a, b) => s.nations[a].study - s.nations[b].study)[0]
@@ -139,8 +139,8 @@ const tooLate = s.nations[0].study > s.turns - s.turn
 const studied = (i) => s.beyond ? ['Decided', -1] : (i ? s.nations[i].techs : s.techs.length) > total ? [`Learned ${r.techs[space].name}`, 1] : !i && tooLate ? [`Too late: turn ${s.turns} ends the game`, 1] : s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
 const lead = (value) => met.toSorted((a, b) => value(b) - value(a) || s.nations[b].score - s.nations[a].score)[0]
 const sage = flying ?? lead((i) => s.nations[i].techs)
-const landed = s.cities.find((c) => c.built.includes(r.buildings.indexOf(wonder)))
-const moonLine = r.tuning.moonPoints && `Moon Landing: ${r.tuning.moonPoints + r.tuning.scorePerWonder} points. ${landed ? landed.owner ? `${nationName(landed.owner)} landed` : 'You landed' : site ? `Lands in ${inTurns(landing)}` : `${togo} technologies to go`}.`
+const landed = s.nations.findIndex((n) => n.space >= 2)
+const moonLine = r.tuning.moonPoints && `Moon Landing: ${r.tuning.moonPoints} points. ${landed >= 0 ? landed ? `${nationName(landed)} landed` : 'You landed' : site ? `Lands in ${inTurns(landing)}` : `${togo} technologies to go`}.`
 const capitalLead = lead(held), scoreLead = lead((i) => s.nations[i].score)
 const gap = met.length ? s.nations[0].score - s.nations[scoreLead].score : 0
 const capitalText = (i) => [`${held(i)} of ${count} capitals`, held(i) / count]
