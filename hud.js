@@ -142,7 +142,7 @@ if (at >= 0) game.world.focus(at, undefined, 0, narrow.matches ? ($('side').getB
 
 const toStudy = () => {
 const s = game.state, c = culture()
-if (!(s.research < 0 && s.studies.length) && !(c?.current < 0 && c.open.length) || game.moment && $('moment').classList.contains('stage')) return
+if (!(s.research < 0 && s.studies.length) && !(c?.current < 0 && c.open.length) || game.moment && $('moment').classList.contains('stage') || game.sel?.kind === 'city' && !game.due) return
 const step = nextStep()
 if (['research', 'civics'].includes(step.sel?.kind) && !game.passed.has(`auto:${step.label}:${s.turn}`)) return step
 }

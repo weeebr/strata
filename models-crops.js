@@ -7,26 +7,44 @@ pole(p, [-.03, -.02, 0], [-.03, .072, 0], .0034, 0x6e5338); pole(p, [0, -.01, 0]
 for (const [x, y, z] of [[-.05, .044, -.006], [.056, .048, .008]]) pole(p, [.006, .032, .004], [x, y, z], .0036, 0x5a422c)
 p.move('sway', .02)
 crown(p, [0x58782e, 0x719038, 0x8ca446], [[-.044, .052, -.008, .032, .022], [.008, .062, .006, .038, .027], [.054, .05, .008, .028, .021]], 16)
-for (const [x, y, z] of [[-.045, .036, .022], [-.006, .04, .036], [.03, .032, .028], [.064, .036, .024], [.012, .034, -.032]]) { p.paint(x > 0 ? 0x6a3f78 : 0x563064); p.tube([[x, y - .026, z, .001], [x, y - .014, z, .0075], [x, y - .002, z, .0105], [x, y + .006, z, .004]], 5) }
+for (const [x, y, z] of [[-.048, .044, .03], [-.008, .05, .046], [.036, .04, .038], [.07, .042, .026], [.01, .044, -.04], [-.04, .048, -.034]].slice(0, p.step ? 6 : 3)) { p.paint(x > 0 ? 0x9a48c4 : 0x7c34a8); p.tube([[x, y - .034, z, .001], [x, y - .022, z, .008], [x, y - .006, z, .013], [x, y + .006, z, .006]], 5) }
 p.move()
 }),
-spice: shape((p) => { p.paint(0xcbb27e); p.cone(0, -.01, 0, .14, .135, .018, 10); [[0, -.055, 0xc0392b], [.062, .042, 0xe0952a], [-.062, .042, 0xe3c23a]].forEach(([x, z, c]) => { p.paint(0x6e4a30); p.cone(x, .005, z, .05, .058, .034, 9); p.paint(c); p.cone(x, .039, z, .053, 0, .07, 9) }); p.move('sway', .02); for (const [x, z] of [[-.12, -.05], [.12, -.06], [0, .12]]) { p.paint(0x55702f, 'leaf'); p.ball(x, .05, z, .045, .05, .045, 6, 4); p.paint(0xd23a22); for (let i = 0; i < 7; i++) { const a = i * 2.4; p.ball(x + Math.cos(a) * .036, .035 + (i % 4) * .018, z + Math.sin(a) * .036, .009, .016, .009, 4, 3) } } p.move() }),
+spice: shape((p) => {
+for (const [x, z, r, heap] of [[-.056, 0, .044, 0xc4180c], [.05, -.008, .042, 0xffb30f], [.004, .058, .036, 0xd8420e]]) {
+p.paint(0xd0b27a, 'cloth'); p.tube([[x, -.006, z, r * .86], [x, .024, z, r * 1.16], [x, .048, z, r * .94]], 8)
+p.paint(0xf0dcae, 'cloth'); p.tube([[x, .044, z, r * 1.02], [x, .062, z, r * 1.2]], 8)
+p.paint(heap); p.ball(x, .056, z, r * .96, r * .72, r * .96, 9, 4); for (let i = 0; p.step && i < 5; i++) { const a = i * 2.4; p.ball(x + Math.cos(a) * r * .5, .056 + r * .55, z + Math.sin(a) * r * .5, r * .16, r * .14, r * .16, 4, 3) }
+}
+if (!p.step) return
+p.paint(0xc4180c); for (const [x, z] of [[-.052, .056], [-.034, .074], [-.078, .046]]) p.tube([[x - .012, .006, z, .002], [x, .008, z + .004, .007], [x + .012, .006, z, .001]], 4)
+}),
 cotton: shape((p) => {
 p.move('sway', .02)
 for (const [x, y, z] of [[-.04, .062, -.012], [.038, .07, -.02], [.014, .055, .042], [-.012, .09, .006]]) pole(p, [0, -.01, 0], [x, y, z], .003, 0x6a4a34)
 crown(p, [0x5a7434, 0x6e863e, 0x829a48], [[-.018, .034, 0, .034, .026], [.022, .04, .008, .032, .028]], 6)
-for (const [i, [x, y, z]] of [[-.04, .064, -.012], [.038, .072, -.02], [.014, .058, .042], [-.012, .092, .006], [-.034, .04, .03], [.046, .044, .018], [.006, .072, .022]].entries()) { p.paint(i % 3 ? 0xf3efe4 : 0xfdfbf6); p.ball(x, y, z, .0125, .011, .0125, 4, 3) }
+for (const [i, [x, y, z]] of [[-.04, .064, -.012], [.038, .072, -.02], [.014, .058, .042], [-.012, .092, .006], [-.034, .04, .03], [.046, .044, .018], [.006, .072, .022]].entries()) { p.paint(i % 3 ? 0xf3efe4 : 0xfdfbf6); p.ball(x, y + .004, z, .019, .017, .019, 5, 3) }
 p.move()
 }),
 spiceBush: shape((p) => {
 pole(p, [0, -.01, 0], [0, .045, 0], .005, 0x6a4a34)
 p.move('sway', .02)
 crown(p, [0x58782e, 0x719038, 0x8aa846], [[0, .058, 0, .048, .04], [-.028, .04, .022, .028, .024]], 16)
-for (let i = 0; i < 11; i++) { const a = i * 2.4, r = .03 + (i % 3) * .012; p.paint(i % 4 ? 0xc43a22 : 0xe08a24); p.ball(Math.cos(a) * r, .036 + (i % 5) * .013, Math.sin(a) * r, .007, .011, .007, 4, 3) }
+for (let i = 0; i < (p.step ? 10 : 4); i++) { const a = i * 2.4, r = .042 + (i % 3) * .01, x = Math.cos(a) * r, z = Math.sin(a) * r, y = .038 + (i % 5) * .013; p.paint(i % 3 ? 0xc41a0c : 0x9c100a); p.tube([[x, y + .012, z, .004], [x * 1.08, y - .002, z * 1.08, .0075], [x * 1.18, y - .024, z * 1.18, .001]], 4) }
+p.paint(0xffc22c); for (let i = 0; i < (p.step ? 7 : 2); i++) { const a = i * 2.4 + 1, r = .008 + (i % 3) * .014; p.ball(Math.cos(a) * r, .098 - r * .45, Math.sin(a) * r, .008, .007, .008, 5, 3) }
 p.move()
 }),
-maize: shape((p) => { p.move('sway', 0); for (let i = 0; i < 6; i++) { const a = i * 2.39996, r = .016 * Math.sqrt(i) * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, h = .12 + .02 * (i % 3); p.paint(0x7ea23c); p.cone(x, 0, z, .006, .004, h, 5); for (let k = 0; k < 3; k++) { const b = a + k * 2.1, y = .03 + k * .028; p.paint(0x6f9a34); p.vane([x, y, z], [x + Math.cos(b) * .045, y + .03, z + Math.sin(b) * .045], [x, y + .022, z]) } p.paint(0xe8c23c); p.cone(x + .01, h * .55, z, .011, .003, .038, 6); p.paint(0xd9c27a); p.cone(x, h, z, .004, .001, .024, 4) } }),
-rice: shape((p) => { p.paint(0x8a7046); p.cone(0, -.022, 0, .112, .1, .03, 7); p.paint(0x6d8f88); p.cone(0, .006, 0, .092, .092, .004, 7); p.move('sway', 0); for (let i = 0; i < 19; i++) { const row = [3, 4, 5, 4, 3], n = i < 3 ? 0 : i < 7 ? 1 : i < 12 ? 2 : i < 16 ? 3 : 4, at = i - [0, 3, 7, 12, 16][n], x = (at - (row[n] - 1) / 2) * .033, z = (n - 2) * .031, h = .04 + (i % 4) * .007; p.paint([0x8fbf3c, 0xa9cc46, 0x78ac36][i % 3]); for (let k = 0; k < 3; k++) p.cone(x + (k - 1) * .008, .008, z + (k % 2) * .007, .0055, .0006, h - (k % 2) * .012, 4); if (i % 5 === 2) { p.paint(0xd8c25a); p.ball(x, .008 + h, z, .006, .008, .006, 4, 3) } } }),
+maize: shape((p) => { p.move('sway', 0); for (let i = 0; i < 6; i++) { const a = i * 2.39996, r = .016 * Math.sqrt(i) * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, h = .12 + .02 * (i % 3); p.paint(0x7ea23c); p.cone(x, 0, z, .006, .004, h, 5); for (let k = 0; k < 3; k++) { const b = a + k * 2.1, y = .03 + k * .028; p.paint(0x6f9a34); p.vane([x, y - .004, z], [x + Math.cos(b) * .056, y + .024, z + Math.sin(b) * .056], [x, y + .034, z]) } p.paint(0xe8c23c); p.cone(x + .01, h * .55, z, .011, .003, .038, 6); p.paint(0xd9c27a); p.cone(x, h, z, .004, .001, .024, 4) } }),
+rice: shape((p) => {
+for (const [x, z, rx, rz] of [[-.035, -.012, .078, .056], [.042, .018, .066, .05], [-.004, .042, .05, .034]]) { p.paint(0x8c8154); p.ball(x, -.002, z, rx + .008, .008, rz + .008, 6, 3); p.paint(0x8fd0dc); p.ball(x, .001, z, rx, .008, rz, 6, 3) }
+p.move('sway', 0)
+for (let i = 0; i < (p.step ? 15 : 8); i++) {
+const a = i * 2.39996, r = Math.sqrt((i + .5) / (p.step ? 15 : 8)), x = Math.cos(a) * r * .096, z = Math.sin(a) * r * .062 + .008, h = .036 + (i % 4) * .008
+p.paint([0xb0d850, 0xd0dc60, 0x98c844][i % 3]); for (let k = 0; k < 3; k++) p.cone(x + (k - 1) * .008, .006, z + (k % 2) * .007, .0055, .0006, h - (k % 2) * .012, 4)
+if (i % 3 === 1) { p.paint(0xf6d45a); p.ball(x, .008 + h, z, .009, .016, .009, 4, 3) }
+}
+p.move()
+}),
 citrus: shape((p) => { p.paint(0x6b4a2f); p.tube([[0, 0, 0, .011], [.004, .05, 0, .008]], 6); crown(p, [0x2c5a30, 0x3c7036, 0x55863c], [[0, .082, 0, .042, .03], [-.028, .072, .016, .028, .022], [.027, .078, -.014, .03, .024], [.008, .106, .008, .026, .022]]); for (let i = 0; i < 17; i++) { const a = i * 2.39996, y = .06 + (i % 6) * .01, r = .046 + (i % 3) * .006 - (i % 6) * .003; p.paint(i % 4 ? 0xff8a0a : 0xffc21a); p.ball(Math.cos(a) * r, y, Math.sin(a) * r, .0092, .0092, .0092, 6, 4) } }),
 cocoaTree: shape((p) => { p.paint(0x7a5232); p.cone(0, 0, 0, .012, .007, .09, 6); p.paint(0x477a32); p.ball(0, .11, 0, .056, .03, .056, 7, 4); for (let i = 0; i < 5; i++) { const a = i * 2.4; p.paint([0xc25a24, 0xd89a2a, 0x8a3a1e][i % 3]); p.ball(Math.cos(a) * .017, .03 + i * .013, Math.sin(a) * .017, .01, .019, .01, 6, 4) } }),
 coffeeBush: shape((p) => { p.paint(0x2f5a2c); p.ball(0, .035, 0, .045, .042, .045, 7, 4); p.ball(.02, .065, .008, .026, .024, .026, 6, 3); for (let i = 0; i < 12; i++) { const a = i * 2.39996, y = .018 + (i % 5) * .012; p.paint(i % 4 ? 0xb3231c : 0xd9702a); p.ball(Math.cos(a) * .043, y, Math.sin(a) * .043, .0075, .0075, .0075, 5, 3) } }),

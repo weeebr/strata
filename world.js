@@ -63,7 +63,7 @@ const wx = x + (noise(x * 1.2 + 7, z * 1.2) - .5) * .55, wz = z + (noise(x * 1.2
 const n = 1 - Math.abs(2 * noise(u * 2.1, v * 2.1) - 1), m = 1 - Math.abs(2 * noise(u * 4.7 + 9, v * 4.7) - 1)
 y += peak ** 1.6 * (n * n * .94 + m * .32 - .48)
 }
-if (hill) y += hill ** 1.7 * (noise(x * 1.5 + 5, z * 1.5) * .34 + .15) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .035
+if (hill) y += hill ** 1.7 * (noise(x * 1.5 + 5, z * 1.5) * .36 + .22) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .035
 if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
 if (natural.size) y = land.shape(found, x, z, y)
 for (const [t] of found) if (t.polder) {

@@ -1,17 +1,29 @@
 import { shape } from './models-base.js'
 import { timber, crag, nugget, wheel } from './models-shapes.js'
 
-const lode = (p, shades, ore, light) => {
-for (const [i, [x, y, z, rx, ry, rz]] of [[-.02, .02, -.012, .072, .062, .06], [-.036, .068, -.012, .04, .028, .034], [.062, .01, .022, .048, .036, .042], [-.064, .004, .048, .032, .024, .028], [.012, .002, .074, .022, .016, .02]].entries()) { p.paint(shades[i % 3], 'stone'); p.ball(x, y, z, rx, ry, rz, 6, i < 3 ? 4 : 3) }
-for (const [i, [x, y, z, size]] of [[-.02, .066, .034, .024], [.022, .048, .03, .02], [-.05, .09, .004, .018], [.072, .042, .036, .018], [-.074, .026, .062, .014], [.036, .006, .09, .014]].entries()) nugget(p, x, y, z, size, i * 2.1, i % 3 === 2 ? light : ore)
+const shard = (p, x, z, wide, high, deep, seed, shades, band) => {
+const sides = p.step ? 6 : 4, jig = (k) => Math.sin(seed * 12.9 + k * 7.3) * Math.cos(seed * 3.1 + k * 4.7)
+const ring = (up, out, k) => Array.from({ length: sides }, (_, i) => { const a = i / sides * Math.PI * 2 + seed + jig(i) * .5, r = out * (1 + jig(i + k) * .38); return [x + Math.cos(a) * wide * r, high * up * (1 + jig(i + k + 9) * .34), z + Math.sin(a) * deep * r] })
+const rows = [ring(-.2, .9, 1), ring(.36, 1.14, 11), ring(.58, 1.04, 21), ring(.92, .68, 31)], top = [x + jig(50) * wide * .3, high * .94, z + jig(51) * deep * .3]
+for (let i = 0; i < sides; i++) {
+const j = (i + 1) % sides, out = [rows[1][i][0] + rows[1][j][0] - 2 * x, high * .3, rows[1][i][2] + rows[1][j][2] - 2 * z]
+for (let r = 1; r < 4; r++) { p.paint(r === 2 ? band : shades[(i + r) % shades.length], 'stone'); p.face3(rows[r - 1][i], rows[r - 1][j], rows[r][j], out); p.face3(rows[r - 1][i], rows[r][j], rows[r][i], out) }
+p.paint(shades[(i + 1) % shades.length], 'stone'); p.face3(rows[3][i], rows[3][j], top, [out[0] * .2, 1, out[2] * .2])
+}
+}
+
+const lode = (p, shades, band, ore, light) => {
+for (const [x, z, wide, high, deep, seed] of [[-.018, -.012, .052, .096, .044, 2], [.058, .02, .036, .058, .034, 5], [-.064, .042, .028, .038, .026, 9], [.008, .066, .022, .022, .02, 4]]) shard(p, x, z, wide, high, deep, seed, shades, band)
+for (const [i, [x, y, z, size]] of [[-.02, .07, .036, .016], [.056, .046, .05, .013], [-.066, .032, .068, .011], [.034, .008, .086, .012]].entries()) nugget(p, x, y, z, size, i * 2.1, ore)
+nugget(p, -.014, .104, -.004, .012, .6, light, 'glow')
 }
 
 export const modelsGoods = {
 stones: shape((p) => { p.paint(0xb4a68a, 'stone'); p.ball(0, .006, 0, .04, .026, .032, 6, 3); p.paint(0x8f8066, 'stone'); p.ball(.05, .002, .032, .022, .016, .02, 5, 3); p.paint(0xc6b99c, 'stone'); p.ball(-.042, .002, .024, .018, .013, .017, 5, 3); p.ball(.008, .03, -.006, .022, .012, .018, 5, 3) }),
 rock: shape((p) => { p.paint(0x807a72, 'stone'); p.ball(-.01, .024, 0, .068, .058, .056, 6, 4); p.paint(0xa9a296, 'stone'); p.ball(-.02, .06, -.006, .044, .026, .038, 6, 3); p.paint(0x928b80, 'stone'); p.ball(.062, .014, .03, .04, .034, .034, 5, 3); p.paint(0xb6afa2, 'stone'); p.ball(.028, .006, .066, .022, .016, .02, 5, 3); p.ball(-.072, .006, .034, .02, .016, .019, 5, 3) }),
-ironRock: shape((p) => lode(p, [0x7e5a4a, 0x96684e, 0x66504a], 0xb4602c, 0xc9a08a)),
-silverRock: shape((p) => lode(p, [0x73757e, 0x8b8d96, 0x5e6069], 0xcfd6e0, 0xf2f6fb)),
-goldRock: shape((p) => lode(p, [0x8c877c, 0xa29c8e, 0x74706a], 0xe9b52c, 0xffdc6a)),
+ironRock: shape((p) => lode(p, [0x74747e, 0x8c8d96, 0x62626a], 0xbc4a26, 0xb4532c, 0xe2e8f2)),
+silverRock: shape((p) => lode(p, [0x6b6d76, 0x84868f, 0x585a63], 0xd6dde8, 0xd6dde8, 0xffffff)),
+goldRock: shape((p) => lode(p, [0x8c877c, 0xa29c8e, 0x74706a], 0xe9b52c, 0xffc422, 0xfff0b0)),
 block: shape((p) => { p.paint(0x9e9686); p.box(0, 0, 0, .1, .06, .07); p.paint(0x8c8475); p.box(.06, 0, .06, .07, .045, .06); p.box(-.01, .06, 0, .06, .04, .05) }),
 ashlar: shape((p) => { p.paint(0x8f8b80, 'stone'); p.ball(-.07, 0, -.05, .11, .075, .085, 6, 4); p.paint(0x9d988c); p.ball(.02, 0, -.085, .085, .095, .065, 5, 4); p.ball(-.14, 0, .02, .05, .034, .045, 5, 3); p.paint(0xaea899); p.box(.035, -.02, .025, .078, .052, .055, .88); p.paint(0xa19b8d); p.box(.112, -.02, .05, .048, .038, .052, .85); p.box(-.02, -.02, .085, .05, .034, .038, .85); p.paint(0x928d81); p.ball(.075, 0, .1, .022, .014, .018, 5, 3); p.ball(-.075, 0, .075, .03, .02, .026, 5, 3) }),
 outcrop: shape((p) => { for (const [i, [x, y, z, rx, ry, rz]] of [[-.045, .026, -.012, .1, .07, .076], [-.07, .08, -.02, .062, .034, .048], [.072, .012, .02, .068, .05, .056], [.084, .052, .012, .038, .022, .034], [-.085, .006, .062, .048, .03, .038], [.02, .004, .086, .032, .022, .028], [.125, .002, .07, .018, .012, .016], [-.02, .002, .105, .014, .009, .012]].entries()) { p.paint([0xaca699, 0xc3bdaf, 0x979184][i % 3], 'stone'); p.ball(x, y, z, rx, ry, rz, 6, i < 4 ? 4 : 3) } }),
@@ -21,7 +33,7 @@ cart: shape((p) => { p.paint(timber); p.box(0, .025, 0, .07, .03, .045); p.paint
 dyeVats: shape((p) => { [[-.055, -.01, 0x6a2a8a], [.05, -.03, 0x1f4fa8], [.01, .055, 0xc0262e]].forEach(([x, z, c]) => { p.paint(0x8a6a4a, 'stone'); p.cone(x, -.005, z, .042, .046, .038, 10); p.paint(c, 'glow'); p.cone(x, .032, z, .037, .037, .003, 10) }); p.paint(0x6b4a2f); p.box(.0, .03, -.09, .006, .09, .006); p.box(.11, .03, -.06, .006, .09, .006); p.paint(0xc8356a); p.vane([.0, .11, -.09], [.11, .11, -.06], [.055, .05, -.075]) }),
 beeSkeps: shape((p) => { p.paint(0x7a5a38); p.box(0, -.005, 0, .17, .016, .07); [[-.052, 0], [.004, .006], [.058, -.004]].forEach(([x, z]) => { p.paint(0xd9ab48); for (let k = 0; k < 4; k++) p.cone(x, .012 + k * .016, z, .028 - k * .005, .024 - k * .005, .016, 9); p.paint(0x2a1c10); p.box(x, .018, z + .027, .012, .01, .004) }); p.paint(0xf2b41a); for (let i = 0; i < 6; i++) p.ball(Math.cos(i * 2.4) * .08, .08 + (i % 3) * .018, Math.sin(i * 2.4) * .045, .005, .004, .004, 4, 2) }),
 truffles: shape((p) => { p.paint(0x6a4a30, 'stone'); p.ball(0, -.006, 0, .07, .016, .06, 8, 3); [[-.025, .0, .022], [.022, .016, .018], [.005, -.028, .015]].forEach(([x, z, r]) => { p.paint(0x2c1e18, 'stone'); p.ball(x, .012, z, r, r * .8, r, 6, 4) }); p.paint(0xd9c8a8); for (const [x, z] of [[.05, -.02], [-.052, -.03]]) { p.cone(x, 0, z, .006, .005, .028, 5); p.paint(0xa8503c); p.ball(x, .03, z, .018, .009, .018, 7, 3); p.paint(0xd9c8a8) } }),
-copperRock: shape((p) => lode(p, [0x8a6e5a, 0xa0806a, 0x73604f], 0x45a487, 0xd8813a)),
+copperRock: shape((p) => lode(p, [0x8a6e5a, 0xa0806a, 0x73604f], 0x3fa68a, 0xe08a40, 0x8fe6c8)),
 amberLumps: shape((p) => { p.paint(0x5a4432, 'stone'); p.ball(0, -.004, 0, .075, .022, .062, 7, 3); [[-.028, .006, .026], [.028, -.012, .022], [.012, .036, .017], [.052, .03, .013]].forEach(([x, z, r], i) => { p.paint(i % 2 ? 0xf2a11e : 0xd9761a, 'glow'); p.ball(x, .024, z, r, r * .85, r, 5, 3) }) }),
 diamonds: shape((p) => { p.paint(0x44444e, 'stone'); p.ball(0, -.002, 0, .08, .03, .068, 7, 3); [[-.026, 0, .02, .07], [.022, -.012, .016, .056], [.012, .03, .012, .038], [-.048, .026, .01, .03]].forEach(([x, z, r, h]) => { p.paint(0xcdeef8, 'glow'); p.cone(x, .018, z, r, r * .9, h * .55, 6); p.paint(0xf4fcff, 'glow'); p.cone(x, .018 + h * .55, z, r * .9, 0, h * .45, 6) }) }),
 jade: shape((p) => { p.paint(0x2f8a5a); p.ball(-.01, .03, 0, .058, .046, .05, 6, 4); p.paint(0x4fae74); p.ball(.052, .018, .026, .032, .028, .03, 5, 3); p.paint(0x8ad8a4, 'glow'); p.ball(-.02, .066, .012, .022, .012, .018, 5, 3); p.paint(0x2f8a5a); p.ball(-.062, .01, .032, .022, .018, .022, 5, 3) }),
