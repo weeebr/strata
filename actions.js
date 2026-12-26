@@ -465,7 +465,9 @@ const change = () => say([verbs.government, +b, 0]).then(back)
 if (turns) return confirmThen(`Going back to ${game.rules.governments[+b].name} means unrest for ${inTurns(turns)}.`, 'Change anyway', change)
 change()
 },
-war: ({ b }) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, warPick()]), minorOf(+b) ? undefined : nationName(+b), warReasons(+b)),
+war: ({ b }, listed = $('nations').open && !minorOf(+b)) => confirmThen(warQuestion(+b), 'Declare war', () => say([verbs.war, +b, warPick()]).then(() => {
+if (listed && game.state.nations[+b].war) $('nations').close(), openLeader(+b)
+}), minorOf(+b) ? undefined : nationName(+b), warReasons(+b)),
 peace: ({ b }) => say([verbs.peace, +b, 0]),
 onward: () => {
 $('end').close()

@@ -69,7 +69,10 @@ game.draft = undefined
 game.cardKind = ''
 game.slot = Math.max(0, culture().slots.findIndex(([, card]) => card < 0))
 $('government').showModal()
-requestAnimationFrame(() => setTimeout(draw))
+requestAnimationFrame(() => setTimeout(() => {
+draw()
+$('government').querySelector('[data-act=lay]')?.focus({ preventScroll: true })
+}))
 }
 
 export const slotSigns = ['i-melee', 'i-gold', 'i-capital']
@@ -213,8 +216,16 @@ yield
 const r = pass % 2 ? rows.length - 1 - index : index, row = rows[r]
 const near = links.filter((link) => rowOf[link.from] <= r && rowOf[link.to] >= r)
 const touches = (p) => rowOf[p.from] === r || rowOf[p.to] === r
-const beside = near.map((p) => links.filter((q) => (touches(p) || touches(q)) && rowOf[p.from] < rowOf[q.to] && rowOf[q.from] < rowOf[p.to]))
-const cost = () => near.reduce((sum, p, n) => sum + bend(p) + 4 * clashes(p, beside[n]), 0)
+const pairs = near.flatMap((p, n) => links.flatMap((q) => {
+const other = near.indexOf(q), meets = (touches(p) || touches(q)) && rowOf[p.from] < rowOf[q.to] && rowOf[q.from] < rowOf[p.to]
+return meets && q !== p && (other < 0 || other > n) ? [p.from, p.to, q.from, q.to, other < 0 ? 4 : 8] : []
+}))
+const cost = () => {
+let sum = 0
+for (const p of near) sum += bend(p)
+for (let i = 0; i < pairs.length; i += 5) if ((column[pairs[i]] - column[pairs[i + 2]]) * (column[pairs[i + 1]] - column[pairs[i + 3]]) < 0) sum += pairs[i + 4]
+return sum
+}
 let kept = row.map((t) => column[t]), low = cost()
 for (const choice of choices[row.length]) {
 row.forEach((t, i) => column[t] = choice[i])

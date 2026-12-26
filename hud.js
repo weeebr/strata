@@ -13,6 +13,7 @@ import { turnsAlong } from './way.js'
 import { drawLeader } from './leader.js'
 import { drawNations, hasEnded, standings } from './screens.js'
 import { drawDeal } from './deal.js'
+import standIns from './pictures.js'
 import { culture, drawGovernment, drawResearch, techRow, turnsToLearn } from './tree.js'
 import { drawFrame, drawMinimap } from './minimap.js'
 import { drawFlat } from './strategic.js'
@@ -59,6 +60,8 @@ drawMarks()
 drawFrame()
 }
 
+const artOf = (kind, name, file = `${kind}-${name.toLowerCase().replace(/ /g, '-')}`) => `${standIns[file] ?? file}.webp`
+
 export const drawTop = () => {
 const s = game.state
 $('crest').textContent = nationName(0)
@@ -68,14 +71,16 @@ const c = culture()
 const own = s.nations[0].age, deeds = s.nations[0].deeds, { ageTurns, ageDark, ageGolden } = game.rules.tuning
 const score = ageTurns && deeds >= 0 ? `${deeds}/${deeds < ageDark ? ageDark : ageGolden}` : ''
 const age = ageTurns && s.turn > ageTurns && own !== undefined ? fill('age-mark', { age: ['dark', 'normal', 'golden', 'heroic'][own + 1], name: `${['Dark Age', 'Normal Age', 'Golden Age', 'Heroic Age'][own + 1]} ${score}` }) : score && fill('age-count', { name: score })
-const civic = c && (c.current >= 0 ? `${game.rules.civics[c.current].name}${c.open.find(([id]) => id === c.current)?.[3] > 0 ? `: <span class="due">${inTurns(c.open.find(([id]) => id === c.current)[3])}</span>` : ''}` : s.ending ? '' : c.open.length ? 'Choose civic' : 'All civics known')
+const studied = c?.open.find(([id]) => id === c.current), learning = c?.current >= 0 ? game.rules.civics[c.current].name : ''
+const boost = (e) => e ? e[2] ? 'lit' : 'open' : ''
+const civic = learning ? fill('study-civic', { name: learning, turns: studied?.[3] > 0 ? studied[3] : '', art: artOf('c', learning), done: studied ? Math.min(1, studied[2] / studied[1]).toFixed(2) : 0, boost: boost(c.inspirations?.[c.current]) }) : c && !s.ending ? fill('study-civic-none', { name: c.open.length ? 'Choose civic' : 'All civics known' }) : ''
 paint($('stats'), fill('stats', { culture: fill(c ? 'culture-button' : 'culture', { icon: icon('culture'), rate: s.culture, civic }), turn: s.beyond || !(s.ways & 4) ? fill('turn-on', { turn: s.turn, age }) : left > 10 || s.ending ? fill('turn', { turn: s.turn, turns: s.turns, age }) : fill('turns-left', { left: left > 1 ? left + ' turns left' : left ? '1 turn left' : 'Last turn' }), goldIcon: icon('gold'), dry: s.gold + s.income < 0 ? ' bad-text' : '', goldTitle: s.gold + s.income < 0 ? 'Your treasury runs dry. Once you owe 10 gold, a soldier outside your cities leaves for every 10 gold.' : 'gold: income and upkeep', gold: narrow.matches && s.gold >= 10000 ? `${Math.floor(s.gold / 1000)}k` : s.gold, income: narrow.matches && s.gold >= 10000 ? '' : `${s.income < 0 ? '' : '+'}${s.income}` }))
 const { near, mine } = standings()
 const wars = [...s.nations.filter((n) => n.alive), ...s.cityStates ?? []].filter((n) => n.war).length
 paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { wars }) : '', near: s.ending ? '' : near && fill('near', { mine: mine ? ' mine' : '', near }) }))
 paint($('ribbon'), s.nations.map((n, i) => i && n.type >= 0 && n.score >= 0 && n.alive ? fill('ribbon-face', { nation: i, type: n.type, war: n.war ? ' war' : '', title: n.war ? `${nationName(i)}, at war` : nationName(i) }) : '').join(''))
 document.body.style.setProperty('--nations', $('nations-button').offsetWidth + 'px')
-paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: `t-${game.rules.techs[s.research].name.toLowerCase().replace(/ /g, '-')}.webp`, done: Math.min(1, study[2] / study[1]).toFixed(2) }) : fill('study-none', { icon: icon('science') }) }))
+paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: artOf('t', game.rules.techs[s.research].name), done: Math.min(1, study[2] / study[1]).toFixed(2), boost: boost(game.state.eurekas?.[s.research]) }) : fill('study-none', { icon: icon('science') }) }))
 $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('nations-button').parentElement.getBoundingClientRect().left ? 'hidden' : ''
 }
 
@@ -134,7 +139,7 @@ paint($('war'), askPanel())
 }
 if (war !== $('war').open) war ? $('war').showModal() : $('war').close()
 const managing = city?.owner === 0 && game.manage === city.id
-const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} ${stat('science', 'science')}${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : tile ? minorAt(tile.hex) ? minorPanel(minorAt(tile.hex)) : fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
+const html = war ? '' : managing ? fill('tile-panel', { head: fill('head', { title: city.name }), tile: `${game.swapped ? `${game.swapped} now works that tile. ` : ''}${fine.matches ? 'Click' : 'Tap'} a tile to keep a citizen there. ${fine.matches ? 'Click' : 'Tap'} it again to free it. ${city.swap?.length ? '"Swap tile" takes one from your other city. ' : ''}` + fill('citizens', { chosen: 'true' }).replace('>Citizens<', '>Done<') }) : ['pick', 'offer', 'land', 'spend'].includes(game.sel?.kind) ? askPanel() : game.sel?.kind === 'research' ? fill('research-panel', { head: fill('head', { title: 'Research' }), rows: game.state.studies.map(([t, cost, progress]) => techRow(t, `${cost} ${stat('science', 'science')}${game.state.science && turnsToLearn(t, cost, progress) <= (game.state.beyond ? 200 : Math.min(200, game.state.turns - game.state.turn)) ? ', ' + inTurns(turnsToLearn(t, cost, progress)) : ''}`, true)).join('') }) : unit ? unitPanel(unit) : city ? cityPanel(city) : game.sel?.kind === 'tile' && minorAt(game.sel.hex) ? minorPanel(minorAt(game.sel.hex)) : tile ? fill('tile-panel', { head: fill('head', { title: naturalAt(tile.hex)?.name ?? 'Tile' }), tile: tileText(tile, true) + siloOrders(tile) + pinRow(tile.hex) }) : ''
 document.body.classList.toggle('selected', !!html)
 $('side').hidden = !html
 $('side').classList.toggle('city', city?.owner === 0 && !managing)

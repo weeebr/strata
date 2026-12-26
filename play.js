@@ -39,6 +39,7 @@ if (!narrow.matches && step.label === 'Choose production' && game.sel?.kind === 
 const open = narrow.matches && ['Choose production', 'Send trade route'].includes(step.label) && game.sel?.kind === 'city' && game.sel.id === step.sel.id
 step.run()
 if (keyed && step.label === 'Choose production') $('side').querySelector('[data-act=produce][data-advised=true]:not(:disabled), [data-act=produce]:not(:disabled)')?.focus()
+if (keyed && step.label === 'Send envoy') $('side').querySelector('[data-act=envoy]')?.focus()
 if (keyed && step.label === 'Send trade route') $('side').querySelector('[data-act=route]')?.focus()
 if (keyed && step.sel?.kind === 'pick') $('side').querySelector('[data-act=answer]')?.focus()
 if (keyed && step.label === 'Choose dedication') $('moment').querySelector('.picks button')?.focus()

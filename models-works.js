@@ -176,7 +176,7 @@ const profile = [[-.11, -.06], [-.055, -.004], [-.028, .012], [-.008, .019], [.0
 const rows = profile.map(([z, y], r) => Array.from({ length: 13 }, (_, c) => [(c / 12 - .5) * 1.04, y + .004 * Math.sin(c * 2.3 + r), z + .014 * Math.sin(c * 1.3 + r * .4) + .006 * Math.sin(c * 3.1)]))
 p.skin(rows, [0xc4ab78, 0x9a9452, 0x75803a, 0x848a46, 0x6f7636], () => [0, 1, -.3], 'plain')
 }),
-ditch: shape((p) => { p.paint(0x6b5a3a); p.box(0, -.048, 0, .25, .049, .044); p.paint(0x4f95a0); p.box(0, -.045, 0, .252, .048, .022) }),
+ditch: shape((p) => { p.paint(0x62803c); p.box(0, -.048, 0, .25, .049, .058); p.paint(0x3d86b4); p.box(0, -.045, 0, .252, .048, .044); p.paint(0x9fd0e4); for (const [x, z] of [[-.08, .008], [.02, -.01], [.09, .006]]) p.box(x, -.02, z, .034, .0234, .004); p.paint(0x55792f); for (const [x, z] of [[-.11, .027], [.04, -.028], [.1, .027]]) p.cone(x, 0, z, .009, 0, .03, 4) }),
 ...Object.fromEntries([['Red', 0xa4584a, 0x8d4a40], ['Yellow', 0xbe9f4c, 0xa88c40], ['White', 0xcdc8b6, 0xb6b39c]].map(([name, colour, shade]) => [`bloom${name}`, shape((p) => { for (let i = 0; i < 8; i++) { p.paint(i % 2 ? colour : shade); p.box((i / 7 - .5) * .52, -.012, .009 * Math.sin(i * 4.1), .058, .024 + .006 * Math.sin(i * 2.7), .032) } })])),
 kampung: shape((p) => {
 p.paint(0x3f86a8, 'glow'); p.cone(0, -.03, 0, .2, .2, .034, 12)

@@ -84,7 +84,7 @@ drawMain()
 const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine && !c.war && (c.mine < 6 || c.led !== 0)).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
 if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, hex: court.hex, run: () => {
 game.passed.add(`envoy:${s.turn}`)
-choose({ kind: 'tile', hex: court.hex }, court.hex)
+choose({ kind: 'tile', hex: court.hex }, court.found ? court.hex : -1)
 } }
 if (civic) return civic
 return { label: 'End turn', run: () => say([verbs.end, 0, 0]) }

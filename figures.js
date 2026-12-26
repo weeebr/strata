@@ -10,5 +10,5 @@ export { warrior, slinger, warakaq, spearman, archer, mason, pilgrim, mounted, r
 export { swordsman, pikeman, crossbowman, legionary, axeman, hoplite, firearm } from './figures-ranks.js'
 export { musketman, janissary, gardeImperiale, pitati, llanero, eagleWarrior, immortal, samurai } from './figures-arms.js'
 export { batteringRam, siegeTower, warCart, cossack, impi, redcoat, hwacha, rifleman, cannon, tank, mainTank, timberCart, barrow, marksman } from './figures-engines.js'
-export { cow, cowPied, mare, grey, stag, hind, ewe, manAtArms, skirmisher, infantry, launcher, courser, cuirassier, trebuchet, bombard } from './figures-beasts.js'
+export { cow, cowPied, mare, grey, stag, hind, ewe, manAtArms, skirmisher, infantry, commando, launcher, courser, cuirassier, trebuchet, bombard } from './figures-beasts.js'
 export { machineGun, helicopter, carrier, howitzer, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, rocketTruck, fighter, propBomber, biplane, jetFighter, jetBomber, bomber, robot, mustang } from './figures-modern.js'

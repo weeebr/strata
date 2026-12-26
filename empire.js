@@ -73,7 +73,7 @@ const guests = list.map((c) => [c.name, 'traders from abroad', c.from[2][3] - c.
 const rows = [...own, ...guests].map(([label, note, got]) => fill('empire-line', { art: '--pic:url(m-caravan.webp)', label, note, amount: yields(got, true) })).join('')
 const free = game.state.freeRoutes
 const offers = free ? routeOffers(list) : []
-const open = offers.length ? routeSort() + offers.map((o) => fill('empire-send', { city: o.city.id, target: o.to, label: `${o.again ? 'Repeat: ' : ''}${o.city.name} \u2192 ${o.name}`, note: `${yields(o.got)} ${o.post ? 'Trading post · ' : ''}${inTurns(game.rules.tuning.routeTurns)}` })).join('') : ''
+const open = offers.length ? routeSort() + offers.map((o) => fill('empire-send', { city: o.city.id, target: o.to, label: `${o.again ? 'Repeat: ' : ''}${o.city.name} \u2192 ${o.name}`, note: `${yields(o.got)} ${o.post ? 'Trading post · ' : ''}${o.why && `${o.why} · `}${inTurns(game.rules.tuning.routeTurns)}` })).join('') : ''
 return fill('empire-routes', { note: free ? `${free} free` : '', rows: (rows || fill('empire-none', { text: 'No trade routes yet.' })) + (open && fill('empire-open', { rows: open })) })
 }
 

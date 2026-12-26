@@ -4,7 +4,7 @@ import { written } from './sound-write.js'
 export const createField = (kit) => {
 const { shot, duck, bus, note } = kit
 
-const fight = ({ by, result = 'stand', side = 0, city = false, after: wait = 0 } = {}) => {
+const fight = ({ by, fallen, result = 'stand', side = 0, city = false, after: wait = 0 } = {}) => {
 const none = { hit: () => {}, stop: () => {} }
 if (!kit.ctx || !kit.offline && kit.ctx.state !== 'running') return none
 const now = kit.ctx.currentTime
@@ -21,6 +21,7 @@ const wind = crowd < 3 && shot(`wind:${weapon}`, .8 * level, side, .1)
 const blow = shot(`hit:${weapon}`, level, side, .14)
 const wall = city && shot('hit:stone', .45 * level, side, .14)
 const after = crowd < 4 && shot(`end:${result}`, .8 * level, side, .18)
+const fall = crowd < 3 && result !== 'stand' && shot(`end:${{ horse: 'horse', wheels: 'wheels', tank: 'tank', rotor: 'air', prop: 'air', jet: 'air' }[units[fallen]?.[0]] ?? 'foot'}`, .9 * level, side, .18)
 if (wind) wind.start(now + wait)
 duck(now + wait)
 let over = false
@@ -34,6 +35,7 @@ if (!flown && !['gun', 'cannon'].includes(weapon)) hush()
 blow?.start(at)
 if (wall) wall.start(at)
 if (after) after.start(at + .14)
+fall?.start(at + .2)
 const lines = { kill: { trumpets: '@.55 D4:.5 A4:2', horns: 'r:.5 @.6 D4+F#4:2' }, loss: { cellos: '@.7 F3 D3:2.5', basses: '@.5 r D2:2.5' } }[result]
 if (crowd > 1 || !lines) return
 const to = bus(kit.stage, .8)
@@ -134,7 +136,7 @@ if (!unseen) moving.push(move(name, onward.path.map((hex) => tiles[hex] ?? 'gras
 }
 if (!unseen) lands(over)
 const lost = act.dead === 1 && act.foe === 0 || act.dead === 2 && act.by === 0
-if (!unseen) blows.push({ act, sound: fight({ by: act.tower >= 0 ? undefined : rules?.units[act.type]?.name ?? 'Warrior', result: lost ? 'loss' : act.dead ? 'kill' : 'stand', side, city: act.city >= 0, after: Math.max(0, at + contact - (siege || gun ? .22 : .2) * pace) }) })
+if (!unseen) blows.push({ act, sound: fight({ by: act.tower >= 0 ? undefined : rules?.units[act.type]?.name ?? 'Warrior', fallen: rules?.units[act.dead === 1 ? act.foeType : act.type]?.name, result: lost ? 'loss' : act.dead ? 'kill' : 'stand', side, city: act.city >= 0, after: Math.max(0, at + contact - (siege || gun ? .22 : .2) * pace) }) })
 ready.set(act.id, over)
 if (!unseen) kit.marks.blowAt = Math.max(kit.marks.blowAt, kit.ctx.currentTime + at + contact)
 queue = over

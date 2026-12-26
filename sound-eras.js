@@ -1,4 +1,4 @@
-const lift = (line, by) => line.replace(/(?<=[A-G]#?)\d/g, (octave) => +octave + by)
+export const lift = (line, by) => line.replace(/(?<=[A-G]#?)\d/g, (octave) => +octave + by)
 
 const slow = (line) => line.split(' ').map((word) => {
 if (word[0] === '@' || word[0] === '%') return word
@@ -6,7 +6,7 @@ const [notes, long = 1] = word.split(':')
 return `${notes}:${2 * long}`
 }).join(' ')
 
-const pattern = (cell, total, size) => Array(Math.max(1, Math.round(total / size))).fill(cell).join(' ')
+export const pattern = (cell, total, size) => Array(Math.max(1, Math.round(total / size))).fill(cell).join(' ')
 
 export const era = (age, { floor, pad, phrase, lead, second, harp, run, total, bar, pulse, beat }) => [
 { beat: beat * 1.1, lines: {

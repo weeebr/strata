@@ -130,6 +130,16 @@ m.paint(0xffffff, 'owner').loft([[x, y + .05, z, .146, .158], [x, y + .085, z, .
 owned(m, body, 23, .38)
 }
 
+export const commando = (m) => {
+const body = man(m, { feet: [[.14, .22], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x23282c, trim: 0x14171a, trousers: 0x1b1f22, boots: 0x2a2018, sleeves: 1, hem: .7 }), [x, y, z] = body.head
+firearm(m, .66, 0x141619)
+m.paint(0x2c4a34, 'cloth').loft([[x, y + .045, z, .14, .152], [x, y + .085, z, .128, .14], [x, y + .15, z, .09, .1], [x, y + .15, z - .05, .02, .02]], { sides: 18 })
+for (const dx of [-.045, .045]) m.paint(0x6fe08a, 'glow').ball([x + dx, y + .03, z + .125], .026, .026, .03, { sides: 8, rings: 4 })
+m.paint(0x1d2124, 'cloth').loft([[0, .98, -.2, .15, .1], [0, 1.24, -.25, .19, .14], [0, 1.46, -.18, .12, .08]], { sides: 12 })
+for (const at of body.shoulders) m.paint(0xffffff, 'owner').ball([at[0], at[1] + .05, at[2]], .09, .06, .1, { sides: 8, rings: 4 })
+owned(m, body, 23, .2)
+}
+
 export const launcher = (m) => {
 const body = man(m, { feet: [[.14, .24], [-.16, -.2]], hands: [[-.14, 1.4, .34], [-.2, 1.34, .04]], elbows: [[1, -.9, -.2], [-1, -.8, -.4]], grips: [[0, 1, .2], [0, 1, .2]], arms: ['still', 'still'], tunic: 0x66643f, trim: 0x4a482c, trousers: 0x66643f, boots: 0x2a2018, sleeves: 1, hem: .7 }), [x, y, z] = body.head
 m.paint(0x3f4632, 'metal').tube([[-.17, 1.5, -.62, .085], [-.17, 1.5, -.5, .062], [-.17, 1.5, .44, .062], [-.17, 1.5, .52, .078]], { sides: 12 })
