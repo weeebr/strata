@@ -113,7 +113,7 @@ owned(m, body, 21, .5)
 
 export const skirmisher = (m) => {
 const body = man(m, { feet: [[.14, .24], [-.15, -.2]], hands: [[.14, 1.3, .44], [-.18, 1.3, .1]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], tunic: 0x7a6a44, trim: 0x46381f, trousers: 0x5a4a34, boots: 0x6e4a2c, hem: .66, sleeves: .35, face: { beard: .2 } }), [x, y, z] = body.head
-bow(m, [.14, 1.3, .44], { dir: [-.15, 0, 1], size: .96, thick: 2.4, colour: 0x3a2a1a })
+bow(m, [.14, 1.3, .44], { dir: [-.15, 0, 1], size: .62, thick: 2.8, colour: 0xa86f38 })
 quiver(m, [.02, 1.0, -.17], [-.2, 1.48, -.17])
 m.paint(0x5a4a2c, 'leather').loft([[x, y + .06, z - .005, .108, .12], [x, y + .11, z - .015, .09, .1], [x, y + .16, z - .02, .02, .02]], { sides: 18 })
 m.paint(0xffffff, 'owner').tube([[x + .07, y + .1, z - .03, .012], [x + .11, y + .22, z - .1, .02], [x + .13, y + .28, z - .2, .003]], { sides: 6 })

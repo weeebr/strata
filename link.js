@@ -57,6 +57,15 @@ if (restarted || elsewhere) await catchUp()
 setTimeout(beat, link.pending.size || !$('link').hidden || game.following || game.pair ? 1000 : 3000)
 }
 
+let clicking
+addEventListener('pointerdown', () => {
+clicking = new Promise((done) => {
+const over = () => { clicking = undefined; done() }
+addEventListener('click', over, { capture: true, once: true })
+addEventListener('pointercancel', over, { capture: true, once: true })
+addEventListener('pointerup', () => setTimeout(over), { capture: true, once: true })
+})
+}, true)
 const seats = (state) => Array.from({ length: 22 }, (_, i) => {
 const own = state.cityStates?.find((c) => c.seat === state.nations.length + 1 + i), base = Number.parseInt((minorColours[own?.type] ?? '#8d877a').slice(1), 16)
 if (!own) return base
@@ -228,8 +237,11 @@ drawLabels()
 // Keep the previous panel locked until the new selection is drawn.
 game.walking = true
 hideHint()
-const touched = new Promise((done) => { for (const kind of ['click', 'keydown']) addEventListener(kind, done, { capture: true, once: true }) })
-try { await Promise.race([game.motion, touched, new Promise((done) => setTimeout(done, 250))]) } finally { game.walking = false }
+try {
+await Promise.race([game.motion, new Promise((done) => setTimeout(done, 250))])
+await new Promise((done) => setTimeout(done))
+await clicking
+} finally { game.walking = false }
 }
 if (verb === 'go' && words[2] >= 0 && unit?.moves > 0 && state.units.find((u) => u.id === a)?.hex === unit.hex) refuse('There is no way there.')
 const cue = verb === 23 ? 'government' : verb === 24 ? words[2] < 0 ? 'card out' : game.rules.cards[words[2]]?.dark ? 'dark card' : 'card' : verb === verbs.route ? 'trade route' : verb === verbs.patrol ? 'patrol' : verb === verbs.pillage ? 'pillage' : verb === verbs.pave ? state.rails?.includes(words[2]) ? 'rail' : 'work stone' : verb === 'name' ? words[1] === 'p' ? 'pin' : 'rename' : verb === verbs.table || verb === verbs.term ? '' : verb === verbs.deal ? state.table?.reply === 1 ? 'friendship' : 'refused' : verb === verbs.envoy ? 'envoy' : verb === verbs.end ? 'your turn' : verb === verbs.move || verb === 'go' ? 'march' : verb === verbs.goal && game.rules.techs[a]?.victory ? 'space goal' : [verbs.found, verbs.attack, verbs.strike, verbs.war, verbs.peace].includes(verb) ? '' : { [verbs.clear]: 'work Lumber Mill', [verbs.harvest]: 'work Farm', [verbs.plant]: 'work Plantation', [verbs.fortify]: 'fortify', [verbs.sleep]: 'sleep', [verbs.disband]: 'disband', [verbs.upgrade]: 'upgrade', [verbs.buy]: 'coins', [verbs.buytile]: 'coins', [verbs.research]: 'chosen', [verbs.civic]: 'chosen', [verbs.dedicate]: 'chosen', [verbs.airlift]: '', [verbs.paradrop]: '', [verbs.improve]: `work ${game.rules.improvements[words[2]]?.name}` }[verb] ?? 'order'

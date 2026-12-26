@@ -58,7 +58,9 @@ rows(p, v ? -.02 : 0, -.005, w, d * .9, .052, high - .004, .03, 0x3f5c74, 0xffe2
 p.paint(dark); p.box(.03, 0, d / 2, .032, .034, .006)
 p.paint(own, 'owner'); p.box(-.036, .022, d / 2 + .004, .044, .011, .008)
 band(p, v ? -.02 : 0, high, -.005, w, d * .9, trim)
-crowns[group](p, v ? -.02 : 0, high + .008, -.005, w * .7, d * .65, roof)
+const x = v ? -.02 : 0
+if (v && !['europe', 'med'].includes(group)) crowns[group](p, x, high + .008, -.005, w * .5, d * .5, roof)
+else { body(p, x, high + .008, -.005, w * .84, .008, d * .72, 0x6f7378); body(p, x - w * .2, high + .016, -.012, w * .22, .022, d * .3, trim); body(p, x + w * .22, high + .016, .006, w * .18, .014, d * .26, 0x8a9096) }
 if (v) { body(p, .056, .04, 0, .036, .03, d * .7, walls[v]); band(p, .056, .07, 0, .036, d * .7, roof) }
 })
 

@@ -26,9 +26,9 @@ sash(m, hips)
 export const slinger = (m) => {
 const body = man(m, { feet: [[.17, .22], [-.17, -.18]], hands: [[.27, 1.12, .28], [-.36, 1.62, -.02]], elbows: [[1, -.6, -.3], [-1, -.2, -.5]], grips: [[0, 1, .2], [0, .9, -.4]], tunic: 0x676a42, trim: 0x4a3420, boots: 0x6e4a2c, hem: .62, sleeves: .2, face: { beard: .3 } })
 m.wrist('strike', [], () => {
-m.paint(0xf2e4bc, 'cloth').tube(Array.from({ length: 15 }, (_, i) => { const a = -Math.PI / 2 - i / 14 * Math.PI * 1.45; return [-.36 + Math.sin(a) * .42, 2.06 + Math.sin(a) * .05, -.02 + Math.cos(a) * .42, .028 * (1 - i / 17), .028 * (1 - i / 17)] }), { sides: 5, caps: false })
-m.paint(0xf2e4bc, 'cloth').tube([[-.36, 1.64, -.02, .03], [-.78, 2.02, -.02, .022]], { sides: 5 })
-m.paint(0xffffff, 'owner').ball([-.82, 2.0, -.02], .12, .11, .12, { sides: 10, rings: 6 })
+m.paint(0xf2e4bc, 'cloth').tube(Array.from({ length: 15 }, (_, i) => { const a = -Math.PI / 2 - i / 14 * Math.PI * 1.45; return [-.36 + Math.sin(a) * .24, 1.86 + Math.sin(a) * .03, -.02 + Math.cos(a) * .24, .028 * (1 - i / 17), .028 * (1 - i / 17)] }), { sides: 5, caps: false })
+m.paint(0xf2e4bc, 'cloth').tube([[-.36, 1.64, -.02, .03], [-.57, 1.87, -.02, .022]], { sides: 5 })
+m.paint(0xffffff, 'owner').ball([-.6, 1.86, -.02], .1, .09, .1, { sides: 10, rings: 6 })
 })
 m.wrist('left', [], () => m.paint(0x9a948a, 'wood').ball([.27, 1.15, .32], .06, .055, .06, { sides: 10, rings: 6 }))
 m.paint(palette.leather, 'leather').loft([[.19, .8, .04, .075, .06], [.19, .9, .04, .11, .085], [.18, 1.0, .03, .06, .05]], { sides: 14 })
@@ -64,7 +64,7 @@ sash(m, body.hips)
 
 export const archer = (m) => {
 const body = man(m, { feet: [[.13, .24], [-.15, -.2]], hands: [[.14, 1.34, .46], [-.2, 1.34, .08]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], tunic: 0x55672e, trim: 0x2f3a1c, trousers: 0x6e5a40, boots: 0x74502f, hem: .66, sleeves: .5, face: { beard: .2 } })
-bow(m, [.14, 1.34, .46], { dir: [-.15, 0, 1], size: 1.05, thick: 3.6, colour: 0x3c2614 })
+bow(m, [.14, 1.34, .46], { dir: [-.15, 0, 1], size: .66, thick: 3, colour: 0xb5793a })
 quiver(m, [.04, .96, -.19], [-.27, 1.68, -.19])
 const [x, y, z] = body.head
 if (!hatted(m, body.head)) m.paint(0xffffff, 'owner').loft([[x, y + .03, z - .012, .1, .118], [x, y + .1, z - .03, .084, .098], [x, y + .17, z - .07, .03, .036]], { sides: 20, caps: false })
@@ -134,7 +134,7 @@ riderCloak(m, shoulders, 7)
 export const horseArcher = (m) => mounted(m, {
 coat: 0xb08250, mane: 0x3a2814, hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x9a8656, trim: 0x5a4a28, sleeves: .6 },
 seat: (m, [x, y, z]) => {
-bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .7 })
+bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .62 })
 quiver(m, [.12, 1.02, -.18], [-.16, 1.56, -.2])
 if (!hatted(m, [x, y, z])) m.paint(0x8a3f2a, 'cloth').loft([[x, y + .04, z - .01, .11, .125], [x, y + .12, z - .02, .07, .08], [x, y + .24, z - .05, .012, .014]], { sides: 20, caps: false })
 },
@@ -143,7 +143,7 @@ if (!hatted(m, [x, y, z])) m.paint(0x8a3f2a, 'cloth').loft([[x, y + .04, z - .01
 export const sakaArcher = (m) => mounted(m, {
 coat: 0xc9bfae, mane: 0x4a4038, hands: [[.14, 1.36, .48], [-.18, 1.36, .1]], spec: { tunic: 0x7a3328, trim: 0xd0a648, sleeves: 1, boots: 0x5a3a22, trousers: 0x3f5a6e },
 seat: (m, [x, y, z], shoulders) => {
-bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .72 })
+bow(m, [.14, 1.36, .48], { dir: [-.15, 0, 1], size: .62 })
 quiver(m, [.24, .86, -.14], [.26, 1.3, -.36])
 m.paint(0xb98a4a, 'leather').loft([[x, y + .04, z - .01, .114, .128], [x, y + .16, z - .02, .072, .082], [x, y + .34, z - .09, .026, .03], [x, y + .4, z - .16, .006, .008]], { sides: 20 })
 m.paint(0xffffff, 'owner').loft([[x, y + .05, z - .01, .12, .134], [x, y + .09, z - .012, .108, .122]], { sides: 20, caps: false })
@@ -254,7 +254,7 @@ bowlHelmet(m, [0, 1.69, .03], { colour: palette.bronze })
 })
 m.at([-.26, .62, -1.22], {}, () => {
 figure(m, { ...aboard, hands: [[.14, 1.36, .46], [-.2, 1.34, .08]], grips: [[0, 1, 0], [0, 1, 0]], tunic: 0x76804a, trim: 0x3e4424, face: { beard: .2, skin: 0xa86c4a, hair: 0x2a1c10 } })
-bow(m, [.14, 1.36, .46], { dir: [-.15, 0, 1], size: .72 })
+bow(m, [.14, 1.36, .46], { dir: [-.15, 0, 1], size: .62 })
 quiver(m, [.02, 1.02, -.17], [-.2, 1.52, -.17])
 bowlHelmet(m, [0, 1.69, .03], { colour: palette.bronze })
 })

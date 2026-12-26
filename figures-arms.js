@@ -33,7 +33,7 @@ owned(m, body, 23, .18)
 
 export const pitati = (m) => {
 const body = man(m, { feet: [[.13, .24], [-.15, -.2]], hands: [[.14, 1.34, .46], [-.2, 1.34, .08]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], skin: 0x5e3822, tunic: 0xf0e6cc, trim: 0xd0a648, trousers: 0x5e3822, boots: 0x74502f, hem: .66, sleeves: .1, face: { beard: 0, hair: 0x120c08 } }), [x, y, z] = body.head
-bow(m, [.14, 1.34, .46], { dir: [-.12, 0, 1], size: .95 })
+bow(m, [.14, 1.34, .46], { dir: [-.12, 0, 1], size: .66 })
 quiver(m, [.02, 1.02, -.17], [-.2, 1.52, -.17])
 m.paint(0xffffff, 'owner').tube([[x, y + .048, z, .108, .11], [x, y + .082, z, .1, .104]], { sides: 18, caps: false })
 m.paint(0xf4f0e2, 'cloth').tube([[x - .02, y + .08, z - .08, .016, .006], [x - .04, y + .22, z - .13, .03, .008], [x - .06, y + .31, z - .19, .006, .004]], { sides: 6 })

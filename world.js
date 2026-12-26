@@ -1,5 +1,5 @@
 import { tradeWalks } from './world-trade.js'
-import * as shaders from './shaders.js'
+import { link } from './world-programs.js'
 import { models, stride } from './models.js'
 import { offsetOnHex } from './placing.js'
 import { meshes } from './forms.js'
@@ -13,6 +13,7 @@ export const createWorld = async (canvas, { radius, seed, colours, rules, onView
 const live = {}
 live.colours = colours
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' })
+const first = link(gl)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const phone = matchMedia('(pointer: coarse)').matches, maxPixels = phone ? 1.1e6 : 1.6e6, shadowSize = phone ? 1024 : 2048
 const extent = root3 * radius + 2.6
@@ -73,17 +74,6 @@ if (shoal) y = y * (1 - shoal) - shoal * (.02 + .08 * noise(x * 6, z * 6) ** 2)
 return y > 0 ? y + (noise(x * 1.6, z * 1.6 + 30) - .5) * .045 * Math.min(1, y * 10) : y
 }
 
-const program = (sources) => {
-const p = gl.createProgram()
-const parts = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map((kind, i) => { const s = gl.createShader(kind); gl.shaderSource(s, sources[i]); gl.compileShader(s); gl.attachShader(p, s); return s })
-gl.linkProgram(p)
-return Object.assign(() => {
-if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) + parts.map((s, i) => gl.getShaderInfoLog(s) && '\n' + gl.getShaderInfoLog(s) + '\n' + sources[i].split('\n').map((l, n) => `${n + 1} ${l}`).join('\n').slice(0, 4000)).join(''))
-const places = {}
-for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const name = gl.getActiveUniform(p, i).name.replace('[0]', ''); places[name] = gl.getUniformLocation(p, name) }
-return { p, places }
-}, { p })
-}
 const buffer = (data, kind = gl.ARRAY_BUFFER, usage = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(kind, b); gl.bufferData(kind, data, usage); return b }
 const attribute = (index, size, type, normal, step, start, divisor = 0) => { gl.enableVertexAttribArray(index); gl.vertexAttribPointer(index, size, type, normal, step, start); gl.vertexAttribDivisor(index, divisor) }
 const texture = (unit, filter, wrap) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t }
@@ -334,7 +324,7 @@ gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, shadowMa
 gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.77, .81, .85, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 stats.triangles = 0
 use(programs.model); things(false)
-use(programs.terrain); ground()
+for (const cover of programs.terrain ? [programs.terrain] : [programs.terrainLand, programs.terrainWater]) { use(cover); ground() }
 gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
 const s = live.kinds.shade, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); if (s.moving) draw(s, soft, 0, s.moving); act(s, soft) }
 const p = live.kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(programs.plume); gl.bindVertexArray(puff.array); draw(p, puff, 0, p.still) }
@@ -345,19 +335,8 @@ stats.frames++; if (!live.unlaid.size && !live.bare.size && !live.dirty.size) li
 }
 let programs; live.masks = undefined; let shadowMap, shadowFrame; live.groundBuffer = undefined; let groundArray
 live.kinds = {}
-const allocate = async () => {
-const linking = Object.entries(shaders).map(([name, source]) => [name, program(source)])
-const parallel = gl.getExtension('KHR_parallel_shader_compile')
-const sent = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
-gl.flush()
-do await new Promise((r) => setTimeout(r, 30))
-while (!gl.isContextLost() && gl.getSyncParameter(sent, gl.SYNC_STATUS) !== gl.SIGNALED)
-gl.deleteSync(sent)
-do await new Promise((r) => setTimeout(r, 30))
-while (parallel && !gl.isContextLost() && linking.some(([, { p }]) => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)))
-const made = []
-for (const [name, finish] of linking) made.push([name, finish()]), await new Promise((r) => setTimeout(r))
-programs = Object.fromEntries(made)
+const allocate = async (linking = link(gl)) => {
+programs = await linking(live)
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
 texture(0, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, noiseSize, noiseSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, noiseData); gl.generateMipmap(gl.TEXTURE_2D)
 const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
@@ -386,7 +365,7 @@ mistArray = gl.createVertexArray()
 buffer(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])); gl.bindVertexArray(mistArray); attribute(0, 2, gl.FLOAT, false, 8, 0); gl.bindVertexArray(null)
 timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); query = null
 }
-await allocate()
+await allocate(first)
 
 live.levelOf = (reach) => live.camera.away > farAway * reach ? 'far' : live.camera.away > midAway * reach ? 'mid' : 'close'
 const { formOf, waiting, stop: stopBaking } = meshes({ gl, kinds: live.kinds, stride, buffer, attribute, aimSlots, arrived: () => { live.sceneChanged = true; live.wake() } })
@@ -490,6 +469,6 @@ zoom: (factor) => { live.held = null; live.goal.away = clamp(live.goal.away * fa
 spin: (angle) => { live.held = null; live.goal.turn += angle; live.wake() },
 rest: (on) => { live.resting = on },
 memory: () => ({ groundKb: Math.round((hexes * patch * 24 + triangles.byteLength) / 1024), modelsKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.close?.vertices ?? 0) + (k.far && k.far !== k.close ? k.far.vertices : 0), 0) * stride / 1024), instances: Object.values(live.kinds).reduce((n, k) => n + k.still + k.moving, 0), instancesKb: Math.round(Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * slotFloats * 4, 0) / 1024), triangles: triangles.length / 3 + Object.values(live.kinds).reduce((n, k) => n + (k.still + k.moving) * (k.close?.vertices ?? 0) / 3, 0), drawn: stats.triangles, shadowKb: shadowSize * shadowSize * 4 / 1024 }),
-stop: () => { live.stopped = true; stopBaking(); listening.abort(); gl.getExtension('WEBGL_lose_context')?.loseContext() },
+stop: () => { live.stopped = true; stopBaking(); listening.abort(); if (!live.compiling) gl.getExtension('WEBGL_lose_context')?.loseContext() },
 }
 }

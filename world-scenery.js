@@ -231,9 +231,9 @@ const [bx, bz] = along(-.05, .48); put('barn', bx, bz, 1.5, heading); const [tx,
 if (!animals[resource]) for (let i = 0; i < 7; i++) { const [x, z] = spot(i, 53, .45); roam(roll(0, 54) < .5 ? 'sheep' : i % 2 ? 'cowPied' : 'cow', x, z, 1.15, .12) }
 }
 if (work === 'Mine') {
-const [mx, mz] = along(.1, -.1); put('headframe', mx, mz, 1.8, heading); const [ex, ez] = along(-.22, .02); put('adit', ex, ez, 1.9, (heading % 2) - 1)
+const [mx, mz] = along(.1, -.1); const early = !(live.reached[t.owner] >= 3); if (!early) put('headframe', mx, mz, 1.8, heading); const [ex, ez] = along(-.22, .02); put('adit', ex, ez, 1.9, (heading % 2) - 1)
 for (const [dx, dz, size] of [[-.4, -.22, 1.5], [-.22, -.46, 1.1], [.42, -.3, 1]]) { const [x, z] = along(dx, dz); put('spoil', x, z, ores[resource] ? size * .55 : size, heading + dx) }
-const [rx, rz] = along(.16, .14); put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
+const [rx, rz] = along(.16, .14); if (!early) put('rails', rx, rz, 1.1, heading - .6); const [cx, cz] = along(.24, .2); put('cart', cx, cz, 1.2, heading - .6); const [sx, sz] = along(-.36, .3); put('barn', sx, sz, .8, heading); const [lx, lz] = along(.4, .28); put('logs', lx, lz, 1, heading + 1); roam('worker', X[h] + .1, Z[h] + .32, .72, .2)
 }
 if (work === 'Quarry') { const [qx, qz] = along(0, -.08); put('quarryFace', qx, qz, 1.45, heading); put('crane', X[h] + .22, Z[h] + .14, 1.5, heading); const [cx, cz] = along(-.3, .36); put('cart', cx, cz, 1.2, heading); roam('worker', X[h] - .15, Z[h] + .2, .72, .2) }
 if (work === 'Oil Well') for (const [dx, dz, size] of [[-.22, -.12, 1.15], [.28, .2, .9]]) { const [x, z] = along(dx, dz); put('derrick', x, z, size, heading + dx) }
