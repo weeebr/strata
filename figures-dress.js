@@ -2,9 +2,9 @@ import { palette } from './people.js'
 import { noise } from './kit.js'
 
 export const dresses = {
-nile: { skin: 0x8a5636, hair: 0x15100c, tunic: 0x8a6e40, trim: 0xd0a648, hat: 'headcloth', cloth: 0xe8ddc0 },
-sand: { skin: 0xa06a44, hair: 0x1d140e, tunic: 0x8a6436, trim: 0x2f5a68, hat: 'turban', cloth: 0xd9d0ba },
-marble: { skin: 0xb0764f, hair: 0x3a2616, tunic: 0x7a5c40, trim: 0x8a3a30 },
+nile: { skin: 0x8a5636, hair: 0x15100c, tunic: 0xc29a48, trim: 0x2f5a68, hat: 'headcloth', cloth: 0xe8ddc0 },
+sand: { skin: 0xa06a44, hair: 0x1d140e, tunic: 0xb06a2e, trim: 0x2f5a68, hat: 'turban', cloth: 0xd9d0ba },
+marble: { skin: 0xb0764f, hair: 0x3a2616, tunic: 0x9c4432, trim: 0xd8b878 },
 east: { skin: 0xc08a60, hair: 0x14100e, tunic: 0x45606c, trim: 0x23323a, hat: 'cone', cloth: 0xc9ac68 },
 lotus: { skin: 0x84522f, hair: 0x120d0a, tunic: 0xd9943c, trim: 0x8a3b24, hat: 'turban', cloth: 0xe3d9c2 },
 sun: { skin: 0x925a38, hair: 0x120d0a, tunic: 0x86683a, trim: 0x9a3f2c, hat: 'feathers', cloth: 0x2f7d5c },
@@ -14,7 +14,7 @@ steppe: { skin: 0xa8734e, hair: 0x1a120c, tunic: 0x7d4a2e, trim: 0xc08a3c, hat: 
 plains: { skin: 0x95603c, hair: 0x120d0a, tunic: 0xb89260, trim: 0x6a3226, hat: 'feathers', cloth: 0xe2ddd0 },
 north: { skin: 0xc89470, hair: 0xa8803e, tunic: 0x5c6a4a, trim: 0x33291c, hat: 'fur', cloth: 0x8a7458 },
 rus: { skin: 0xc28c68, hair: 0x6a4524, tunic: 0x9a9284, trim: 0x8a2f26, hat: 'fur', cloth: 0x33261c },
-isle: { skin: 0x8c5a38, hair: 0x140e0a, tunic: 0x6e5134, trim: 0x20160f, hat: 'feathers', cloth: 0x2a211a },
+isle: { skin: 0x8c5a38, hair: 0x140e0a, tunic: 0x2f6e66, trim: 0x20160f, hat: 'feathers', cloth: 0x2a211a },
 }
 
 export const hatted = (m, [x, y, z]) => {

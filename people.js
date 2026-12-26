@@ -137,15 +137,15 @@ limb(m, [[root, .088 * stout], [knee, .051 * stout]])
 limb(m, [[knee, .052 * stout], [mix(knee, ankle, .3), .061 * stout], [ankle, .034 * stout]])
 const toe = unit([s * .22, 0, 1]), F = (a, h, w = 0) => [x + toe[0] * a + toe[2] * w, y + h, z + toe[2] * a - toe[0] * w]
 m.tint(rgb(boots ?? skin), boots ? 'leather' : 'skin')
-m.tube([[...F(-.045, .045), .038 * stout, .036 * stout], [...F(.02, .052), .046 * stout, .048 * stout], [...F(.1, .036), .048 * stout, .03 * stout], [...F(.165, .024), .03 * stout, .018 * stout]], { sides: 16 })
+m.tube([[...F(-.045, .046), .04 * stout, .038 * stout], [...F(.025, .052), .048 * stout, .048 * stout], [...F(.1, .038), .05 * stout, .034 * stout], [...F(.138, .034), .048 * stout, .03 * stout], [...F(.158, .032), .026 * stout, .018 * stout]], { sides: 16 })
 if (boots) {
 limb(m, [[mix(knee, ankle, .52), .061 * stout], [ankle, .044 * stout]])
 m.tint(mul(rgb(boots), 1.7), 'leather').tube([[...mix(knee, ankle, .47), .068 * stout], [...mix(knee, ankle, .58), .065 * stout]], { sides: 14, caps: false })
-if (bold && m.level.cut < .01) m.tint(rgb(boots), 'leather').tube([[...F(-.055, .055), .05 * stout, .05 * stout], [...F(.04, .065), .062 * stout, .06 * stout], [...F(.14, .045), .058 * stout, .042 * stout], [...F(.2, .03), .02, .016]], { sides: 9 })
-m.paint(0x1f150e, 'leather').tube([[...F(-.07, .012), .046 * stout, .016], [...F(.05, .012), .06 * stout, .016], [...F(.19, .012), .038 * stout, .016]], { sides: 12 })
+if (bold && m.level.cut < .01) m.tint(rgb(boots), 'leather').tube([[...F(-.055, .055), .048 * stout, .05 * stout], [...F(.04, .062), .058 * stout, .056 * stout], [...F(.11, .047), .062 * stout, .042 * stout], [...F(.15, .04), .048 * stout, .034 * stout]], { sides: 9 })
+m.paint(0x4a3220, 'matte').tube([[...F(-.064, .014), .046 * stout, .016], [...F(.04, .014), .058 * stout, .016], [...F(.125, .014), .062 * stout, .016], [...F(.16, .016), .042 * stout, .014]], { sides: 12 })
 }
 else if (sandals) {
-m.paint(palette.darkLeather, 'leather').tube([[...F(-.06, .012), .04, .012], [...F(.04, .012), .056, .012], [...F(.17, .012), .042, .012]], { sides: 12 })
+m.paint(palette.leather, 'leather').tube([[...F(-.062, .013), .044, .013], [...F(.04, .013), .058, .013], [...F(.14, .013), .058, .013], [...F(.18, .014), .036, .011]], { sides: 12 })
 for (const a of [.02, .09]) m.tube(Array.from({ length: 9 }, (_, k) => { const t = k / 8 * Math.PI; return [...F(a, .016 + Math.sin(t) * (a > .05 ? .052 : .086), Math.cos(t) * .052), .0058] }), { sides: 6 })
 }
 })
@@ -183,18 +183,18 @@ m.tint(cloth, weave).loft(rows, { sides: 96, caps: false, mod: (a, t) => 1 + t *
 if (belt) m.paint(belt, 'leather').loft([[...add(hips, [0, .09, 0]), .136 * width, .106 * depth], [...add(hips, [0, .15, 0]), .133 * width, .101 * depth]], { sides: 40, caps: false, turn: twist })
 hands.forEach((end, i) => {
 const s = i ? -1 : 1, root = add(shoulders[i], [-right[0] * s * .012, -.015, 0])
-const elbow = joint(root, end, .31, .275, elbows[i]), wrist = mix(end, elbow, .13)
+const elbow = joint(root, end, .31, .275, elbows[i]), wrist = mix(end, elbow, .13), arm = .5 + .5 * stout
 m.tint(rgb(skin), 'skin')
-limb(m, [[root, .063], [elbow, .044]]); limb(m, [[elbow, .046], [mix(elbow, wrist, .3), .052], [wrist, .029]])
-m.ball(root, .07, .066, .064)
+limb(m, [[root, .063 * arm], [elbow, .044 * arm]]); limb(m, [[elbow, .046 * arm], [mix(elbow, wrist, .3), .052 * arm], [wrist, .03 * arm]])
+m.ball(root, .07 * arm, .066 * arm, .064 * arm)
 if (sleeves > 0) {
 const stop = mix(root, elbow, Math.min(1, sleeves))
-m.tint(rgb(tunic), weave); limb(m, [[add(root, [0, .008, 0]), .075], [stop, lerp(.069, .055, sleeves)]])
-if (sleeves >= 1) limb(m, [[elbow, .057], [mix(elbow, wrist, .9), .037]])
-if (trim) m.paint(trim, weave).tube([[...mix(root, elbow, sleeves - .08), lerp(.074, .06, sleeves)], [...stop, lerp(.074, .06, sleeves)]], { sides: 20, caps: false })
+m.tint(rgb(tunic), weave); limb(m, [[add(root, [0, .008, 0]), .075 * arm], [stop, lerp(.069, .055, sleeves) * arm]])
+if (sleeves >= 1) limb(m, [[elbow, .057 * arm], [mix(elbow, wrist, .9), .037 * arm]])
+if (trim) m.paint(trim, weave).tube([[...mix(root, elbow, sleeves - .08), lerp(.074, .06, sleeves) * arm], [...stop, lerp(.074, .06, sleeves) * arm]], { sides: 20, caps: false })
 }
 m.paint(palette.darkLeather, 'leather')
-for (const [t, r] of [[.56, .034], [.66, .031], [.76, .028]]) m.tube([[...mix(elbow, wrist, t), r + .0045], [...mix(elbow, wrist, t + .085), r + .0032]], { sides: 18, caps: false })
+for (const [t, r] of [[.56, .034], [.66, .031], [.76, .028]]) m.tube([[...mix(elbow, wrist, t), (r + .0045) * arm], [...mix(elbow, wrist, t + .085), (r + .0032) * arm]], { sides: 18, caps: false })
 if (bold && m.level.cut < .01) {
 m.tint(rgb(sleeves > 0 ? tunic : skin), sleeves > 0 ? weave : 'skin')
 m.tube([[...add(neck, [right[0] * s * .04, -.045, right[2] * s * .04 - .012]), .062], [...add(root, [-right[0] * s * .02, .03, -right[2] * s * .02]), .088], [...mix(root, elbow, .24), .07]], { sides: 9 })

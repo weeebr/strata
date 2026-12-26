@@ -15,9 +15,10 @@ const vec3 veil = vec3(.80, .85, .89);
 vec3 finish(vec3 c, float seen, float away, float most) {
 float grey = dot(c, vec3(.3, .59, .11));
 c = mix(mix(vec3(grey) * vec3(.78, .84, .95), c, .42) * .52, c, seen);
-c = mix(c, vec3(.27, .37, .52), smoothstep(14., 70., away) * .34);
+c = mix(c, vec3(.27, .37, .52), smoothstep(18., 80., away) * .27);
 c = c * (1.02 * c + .05) / (c * (.9 * c + .42) + .11);
 c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+c = mix(c, min(c, c * c * (3. - 2. * c)), .24);
 float top = max(c.r, max(c.g, c.b)), rich = (top - min(c.r, min(c.g, c.b))) / max(top, .001), calm = min(rich, .3) + max(rich - .3, 0.) * (most - .3) / .7;
 return top - (top - c) * (calm / max(rich, .001));
 }`

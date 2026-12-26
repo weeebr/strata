@@ -162,10 +162,11 @@ const blocks = (colour, kind) => {
 const [r, g, b] = colour.map((v) => Math.pow(Math.max(0, v), 1 / 2.2)), light = .3 * r + .59 * g + .11 * b, earthy = r > g && g > b && g > r * .55
 let out = [r, g, b]
 switch (kind) {
-case 1: if (earthy && light > .3 && light < .68) out = [r * .15 + .76, g * .15 + .75, b * .15 + .68]; break
+case 1: if (earthy && light > .3 && light < .68) out = [r * 1.12, g * 1.12, b * 1.08]; break
 case 2: if (r - b < .2) out = [light * 1.05, light * 1.09, light * 1.16]; break
-case 3: case 11: if (earthy && light < .62) out = [r * .55, g * .52, b * .52]; break
-case 4: if (earthy) out = [(r * .7 + light * .3) * .84, (g * .7 + light * .3) * .84, (b * .7 + light * .3) * .84]; break
+case 3: if (earthy && light < .62) out = [r * .94, g * .92, b * .9]; break
+case 11: if (earthy && light < .62) out = [r * .55, g * .52, b * .52]; break
+case 4: if (earthy) out = [r * 1.08, g * 1.04, b * .96]; break
 case 5: out = [r * 1.12, g * 1.19, b * 1.3]; break
 }
 return out.map((v) => Math.pow(v, 2.2))

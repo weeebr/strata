@@ -77,7 +77,7 @@ sash(m, body.hips)
 }
 
 export const archer = (m) => {
-const body = man(m, { feet: [[.13, .24], [-.15, -.2]], hands: [[.14, 1.34, .46], [-.2, 1.34, .08]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], tunic: 0x55672e, trim: 0x2f3a1c, trousers: 0x6e5a40, boots: 0x74502f, hem: .66, sleeves: .5, face: { beard: .2 } })
+const body = man(m, { feet: [[.13, .24], [-.15, -.2]], hands: [[.14, 1.34, .46], [-.2, 1.34, .08]], elbows: [[1, -.4, -.1], [-1, .1, -.7]], grips: [[0, 1, 0], [0, 1, 0]], arms: ['still', 'strike'], tunic: 0x55672e, trim: 0x2f3a1c, trousers: 0x8a7458, boots: 0x5c3820, hem: .66, sleeves: .5, face: { beard: .2 } })
 bow(m, [.14, 1.34, .46], { dir: [-.15, 0, 1], size: .78, thick: 2, recurve: .16, draw: [-.17, 1.38, .1], colour: 0x8a552a })
 quiver(m, [.04, .96, -.19], [-.27, 1.68, -.19])
 const [x, y, z] = body.head
