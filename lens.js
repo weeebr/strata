@@ -18,6 +18,7 @@ return game.painted
 }
 
 export const drawLens = (view) => {
+game.world.lens?.(view?.colour, view?.outline)
 $('lens').setAttribute('aria-pressed', localStorage.yields === 'on' || !!localStorage.lens)
 $('lens-resources').setAttribute('aria-pressed', pinned())
 for (const button of $('lenses').querySelectorAll('[data-act="lens"]')) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.lens ?? ''))

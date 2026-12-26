@@ -95,11 +95,12 @@ const many = /^(hit|wind|step|end):/.test(name) ? 5 : 3, variant = last[name] = 
 const buffer = buffers.get(`${name}:${variant}`)
 sounding = sounding.filter((end) => end > ctx.currentTime)
 if (!buffer || sounding.length > 28) return null
-const source = ctx.createBufferSource(), volume = ctx.createGain(), tone = Object.assign(ctx.createBiquadFilter(), { type: 'highshelf' })
+const source = ctx.createBufferSource(), volume = ctx.createGain(), soft = !name.startsWith('ui:'), tone = Object.assign(ctx.createBiquadFilter(), { type: soft ? 'lowpass' : 'highshelf' })
 source.buffer = buffer
 source.playbackRate.value = .96 + Math.random() * .08
-volume.gain.value = gain * (.85 + Math.random() * .3)
-;[tone.frequency.value, tone.gain.value] = [2200 + Math.random() * 1800, (Math.random() - .6) * 7]
+volume.gain.value = gain * (.85 + Math.random() * .3) * (/^(hit|end|fly):/.test(name) ? .6 : 1)
+if (soft) [tone.frequency.value, tone.Q.value] = [1600 + Math.random() * 800, 0]
+else [tone.frequency.value, tone.gain.value] = [2200 + Math.random() * 1800, (Math.random() - .6) * 7]
 let end = source.connect(tone).connect(volume)
 if (side) {
 const place = ctx.createStereoPanner()
@@ -115,6 +116,12 @@ end.connect(send).connect(mix.moments.wet)
 return { source, volume, start: (at = ctx.currentTime) => {
 if (!name.startsWith('step:') && recent[`shot ${name}`]?.some((was) => Math.abs(was - at) < .15)) volume.gain.value = 0
 else recent[`shot ${name}`] = [...recent[`shot ${name}`]?.filter((was) => was > at - 2) ?? [], at]
+if (soft && volume.gain.value) {
+const full = volume.gain.value
+volume.gain.value = 0
+volume.gain.setValueAtTime(0, at)
+volume.gain.linearRampToValueAtTime(full, at + .025)
+}
 sounding.push(at + buffer.duration)
 source.start(at)
 } }
@@ -135,13 +142,19 @@ const begin = (kind, at) => {
 if (piece) {
 const old = piece
 for (const event of queue) if (event[0] < at) note(event, old)
-fade(old, 0, kind === 'relief' ? at - 3 : at, kind === 'relief' ? 1.6 : .9)
-setTimeout(() => [old.dry, old.wet].forEach((g) => g.disconnect()), (at - ctx.currentTime + 6) * 1000)
+fade(old, 0, kind === 'relief' ? at - 3 : at, 1.6)
+setTimeout(() => [old.dry, old.wet].forEach((g) => g.disconnect()), (at - ctx.currentTime + 10) * 1000)
 }
 if (kind === 'relief') warred = false
 if (kind !== 'race') racing = 0
 const { beat, lines } = compose(kind, { n: nations[nation], count: kind === 'opening' || kind === 'growth' ? form++ : turn++, weights, era, theirs: rival(), racing: kind === 'race' ? racing++ : 0 })
-piece = bus(music, .63 * ({ opening: 1.6, war: .7 }[kind] ?? 1))
+const loudness = .63 * ({ opening: 1.6, war: .7 }[kind] ?? 1), changed = !!piece
+piece = bus(music, loudness)
+if (changed) for (const g of [piece.dry.gain, piece.wet.gain]) {
+g.value = 0
+g.setValueAtTime(0, at)
+g.linearRampToValueAtTime(loudness, at + 4)
+}
 piece.kind = kind
 queue = written(lines, at, beat)
 const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)

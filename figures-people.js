@@ -124,6 +124,19 @@ riderCloak(m, shoulders, 4)
 },
 })
 
+export const general = (m) => mounted(m, {
+coat: 0xe8e2d4, mane: 0xb9ae98, hands: [[.16, 1.12, .34], [-.34, 1.55, .16]], spec: { tunic: 0x6d2f2a, trim: 0xf2c14e, sleeves: 1, boots: 0x17130f, grips: [[0, 1, 0], [0, 1, .15]] },
+seat: (m, head, shoulders) => {
+beam(m, [-.34, .9, .12], [-.34, 2.9, .2], .032, 0x4a331f)
+m.paint(0xf2c14e, 'metal').ball([-.34, 2.96, .2], .09, .1, .09)
+m.paint(0xffffff, 'owner').sheet((u, v) => [-.34 - u * .82, 2.84 - v * .56 - u * .08 * v, .2 - .1 * Math.sin(u * 3)], 6, 4, { two: .015 })
+const [x, y, z] = head
+m.paint(0x17130f, 'leather').loft([[x, y + .05, z, .15, .16], [x, y + .17, z, .1, .12], [x, y + .2, z, .02, .02]], { sides: 14 })
+m.paint(0xffffff, 'owner').tube([[x, y + .16, z + .12, .05], [x, y + .34, z, .09], [x, y + .3, z - .22, .03]], { sides: 7 })
+riderCloak(m, shoulders, 9)
+},
+})
+
 export const knight = (m) => mounted(m, {
 coat: 0x57504a, mane: 0x1a1512, hands: [[.16, 1.12, .34], [-.33, 1.18, .22]], spec: { tunic: 0x9aa0a8, trim: 0x565c64, sleeves: 1, boots: 0x6a7078, trousers: 0x7c8288, grips: [[0, 1, 0], [0, .78, .62]] },
 seat: (m, head, shoulders) => {
@@ -204,11 +217,11 @@ export const cavalry = (m) => mounted(m, {
 coat: 0x4a2f20, mane: 0x14100c, hands: [[.14, 1.12, .34], [-.3, 1.42, .3]], spec: { tunic: 0x35476e, trim: 0xd0a648, sleeves: 1, boots: 0x241a12, trousers: 0xc9bda4, grips: [[0, 1, 0], [-.1, .9, .4]] },
 seat: (m, [x, y, z], shoulders) => {
 m.paint(0xf4f6fa, 'metal').tube([[-.3, 1.46, .32, .03], [-.34, 2.05, .42, .085, .022], [-.4, 2.5, .3, .08, .02], [-.44, 2.72, .1, .004]], { sides: 8 })
-m.paint(0xf1ece0, 'cloth').sheet((u, v) => { const a = lerp(-2.1, 2.1, u), r = .33; return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08, lerp(-.6, -.16, v)] }, 22, 6)
+m.paint(0x2b3658, 'cloth').sheet((u, v) => { const a = lerp(-1.9, 1.9, u), r = .31; return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08, lerp(-.56, -.2, v)] }, 22, 6)
 m.paint(palette.gold, 'metal').tube([[-.36, 1.45, .32, .018], [-.24, 1.45, .32, .018]], { sides: 8 })
 m.paint(0x1c1a18, 'leather').loft([[x, y + .05, z, .11, .125], [x, y + .25, z, .095, .11]], { sides: 22 })
 m.paint(0xffffff, 'owner').tube([[x, y + .24, z + .06, .025], [x, y + .36, z + .05, .04], [x, y + .42, z + .02, .008]], { sides: 8 })
-riderCloak(m, shoulders, 12)
+cloak(m, { left: add(shoulders[1], [-.01, -.02, -.09]), right: add(shoulders[0], [.01, -.02, -.09]), fall: .34, wide: .16, back: .2, wind: -.1, seed: 12 })
 },
 })
 

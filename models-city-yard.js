@@ -36,7 +36,7 @@ p.at(0, 0, -.048, 0, 1, () => { block(p, { w: .2, d: .07, h: .092, rise: .046, w
 for (const x of [-.113, .113]) { p.paint(stone, 'stone'); p.box(x, 0, -.048, .044, .14, .078); teeth(p, x, .14, -.048, .044, .078, stone); banner(p, x, -.048, .09, .14) }
 if (p.step) for (let k = 0; k < 2; k++) for (let i = 0; i < 5; i++) { const x = -.06 + i * .03, z = .032 + k * .034; p.paint(0x55607a); p.box(x, .012, z, .011, .02, .007); p.paint(0xe2bd96); p.ball(x, .038, z, .0062, .0065, .0062, 5, 3); p.paint(0xc9ced2); p.box(x + .008, .016, z, .0022, .042, .0022) }
 p.paint(rock, 'stone'); for (const x of [-.085, .085]) p.box(x, 0, .098, .09, .022, .009)
-banner(p, 0, .096, .13)
+banner(p, 0, .096, .13); if (p.step) for (const x of [-.122, .122]) { bush(p, x, .03, .022); bush(p, x, .07, .018) }
 }
 
 const customsHouse = (p) => {

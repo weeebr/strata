@@ -79,19 +79,3 @@ metal: `@.36 ${pattern('x:2.5 r:5.5', total * 2, 8)}`,
 'harp.2': `r:${total} %.5 @.54 D4 A4 D5 F#5 A5:2`,
 } },
 ][age]
-
-export const band = (age, lines, total) => {
-const drums = (cell) => pattern(cell, total, 4)
-const [keep, add] = [
-[['basses', 'taiko', 'drum'], { reed: '@.6 r:8 D4:.5 E4:.5 F4 D4:2 r:4 A4:.5 G4:.5 F4 D4:2 r:12', wood: drums('@.6 x:.5 x:.5 x r:2'), leather: drums('r:2 @.55 x x') }],
-[['basses', 'taiko', 'horns'], { trumpets: 'r:8 @.6 D4:.5 D4:.5 A4:3 r:12 D4:.5 D4:.5 A4:3 r:4', metal: drums('r @.35 x r x') }],
-[['basses', 'drum', 'choir', 'horns'], { cellos: `@.45 ${pattern('D3:2 D#3:2 D3:2 C3:2', total, 8)}`, leather: drums('@.5 x:1.5 x:.5 x x') }],
-[['basses', 'spicc', 'timpani'], { violins: 'r:8 @.55 D5:4^ D#5:4 D5:4^ C#5:4 D5:4', snare: drums('@.3 x:2 x x') }],
-[['basses', 'spicc', 'taiko', 'brass', 'horns', 'timpani'], { snare: drums('@.4 x x:.5 x:.5 @.25 x x') }],
-[['basses', 'spicc', 'brass', 'horns', 'trumpets', 'drum'], { snare: drums('@.35 x:.5 x:.25 x:.25 x:.5 x:.5'), cymbal: `@.3 x r:${total - 1}` }],
-[['basses', 'taiko', 'muted'], { 'spicc.2': `@.4 %.25 ${lines.spicc.replace(/^@[\d.]+ %[\d.]+ /, '')}`, muted: `@.6 ${pattern('D3+A3:1 r D#3+A#3:1 r:5', total, 8)}`, metal: drums('r:3 @.35 x') }],
-[['basses', 'spicc', 'drum', 'choir'], { harp: `@.45 ${pattern('D4:.25 F4:.25 A4:.25 D5:.25', total, 1)}`, wood: drums('@.4 x:.5 x:.5 r x:.5 x:.5 r') }],
-[['taiko', 'choir'], { 'violins.3': `@.4 ${pattern('D5:4 D#5:4 D5:4 C#5:4', total, 16)}`, basses: `@.35 D2:${total}`, metal: drums('@.3 x:2.5 r:1.5'), tamtam: `@.35 x r:${total - 1}` }],
-][age]
-return { ...Object.fromEntries(Object.entries(lines).filter(([name]) => keep.includes(name.split('.')[0]))), ...add }
-}

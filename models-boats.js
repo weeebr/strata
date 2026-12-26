@@ -35,12 +35,4 @@ p.tube([[.18, .09, 0, .006], [.27, .14, 0, .003]], 4)
 sail(p, .075, .27, .14, .068, false); sail(p, -.04, .25, .11, .085, true); sail(p, -.04, .35, .265, .058, false); sail(p, -.14, .25, .17, .048, false)
 p.paint(0xffffff, 'owner'); p.box(-.017, .36, 0, .044, .022, .003)
 }),
-steamer: shape((p) => {
-hull(p, .21, .062, .06, 0x3b3f45, 0x7a2f26, 0x8c8478)
-p.paint(0xd8d3c4); p.box(-.03, .05, 0, .15, .05, .07); p.box(-.02, .1, 0, .08, .032, .05)
-p.paint(0x33363b); for (const x of [-.055, .012]) p.cone(x, .12, 0, .02, .018, .09, 8)
-p.paint(0xffffff, 'owner'); for (const x of [-.055, .012]) p.cone(x, .17, 0, .022, .021, .022, 8)
-p.paint(timber); p.box(.13, .06, 0, .008, .17, .008); p.box(-.165, .06, 0, .008, .13, .008)
-p.paint(0xffffff, 'owner'); p.box(-.188, .165, 0, .04, .025, .003)
-}),
 }

@@ -472,9 +472,10 @@ say([verbs.onward, 0, 0])
 again: ({ b }) => {
 $('end').close()
 const s = game.state
-if (b === 'new') return openNew(game.suggest ?? s.nations[0].type)
+if (b === 'new') return openNew(game.suggest)
 load('/new', { seed: s.seed, nation: s.nations[0].type, world: s.world, rivals: s.nations.length - 1 })
 },
+openpedia: ({ b }) => openPedia(b),
 pedia: () => {
 $('menu').hidePopover()
 openPedia()

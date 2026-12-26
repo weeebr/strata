@@ -3,6 +3,7 @@ import { drawPedia, warmPedia } from './pedia.js'
 import { actions } from './actions.js'
 import { advance, drawSide } from './hud.js'
 import { adopt, catchUp, request } from './link.js'
+import { keepNewForm, keepSetup } from './new-setup.js'
 import { $, beside, fill, game, paint, selectedCity, selectedUnit, sound, tips } from './page.js'
 import { leave, note, order, press } from './play.js'
 import { confirmThen, drawPair, load, openHome, pairAsk, partner, standings, wayDetail } from './screens.js'
@@ -80,7 +81,7 @@ if (game.draft && culture()?.slots.some((slot, i) => slot[1] !== game.draft[i]))
 confirmThen("Your cards are not confirmed yet. Without that they are lost.", "Confirm cards", actions.seat, undefined, "", "Discard");
 });
 for (const id of ["research", "government", "war", "confirm", "deal"])
-$(id).addEventListener("close", () => (game.due = performance.now() + 250));
+$(id).addEventListener("close", () => (game.due = game.ordered ? performance.now() + 250 : 0));
 $("side").addEventListener(
 "click",
 (e) => performance.now() - game.glided < 300 && e.stopPropagation(),
@@ -159,9 +160,7 @@ $("new-form").addEventListener("submit", (e) => {
 e.preventDefault();
 if (game.busy) return;
 const form = new FormData(e.target), go = e.target.querySelector("button.act");
-localStorage.level = form.get("level");
-localStorage.rivals = form.get("rivals");
-localStorage.speed = form.get("speed");
+keepNewForm();
 const start = async () => {
 go.disabled = true;
 const nation = +form.get("nation") < 0 ? Math.floor(Math.random() * game.rules.nations.length) : +form.get("nation");
@@ -201,7 +200,8 @@ e.target.name === "nation" && sound.play("nation theme " + e.target.value),
 
 $("new-form").addEventListener("pointerdown", (e) => {
 const more = $("new-form").querySelector("details.more");
-if (!more.contains(e.target)) more.open = false;
+if (!more.contains(e.target) && !e.target.closest("button.act"))
+more.open = false;
 });
 
 export const joinByLink = async () => {
@@ -239,11 +239,10 @@ pairAsk({ do: "code", code: form.get("code").trim() });
 });
 
 $("pair").addEventListener("change", (e) => {
-const key = { nation: "pairNation", world: "pairWorld", level: "level" }[
-e.target.name
-];
-if (!key) return;
-localStorage[key] = e.target.value;
+const key = { nation: "pairNation", world: "pairWorld" }[e.target.name];
+if (e.target.name === "level") keepSetup({ level: e.target.value });
+else if (key) localStorage[key] = e.target.value;
+else return;
 pairAsk({ do: "peek" }).then(drawPair);
 });
 

@@ -29,16 +29,36 @@ run: () => say([verbs.found, settler.id, 0]),
 }
 if (s.research < 0 && s.studies.length) return { label: 'Choose research', sel: { kind: 'research' }, run: () => choose({ kind: 'research' }, -1) }
 const civic = civicStep()
-if (civic?.label === 'Choose civic') return civic
-const near = (hex) => game.at >= 0 && game.world ? gap(hex, game.at) : 0
-const city = ownCities().filter((c) => c.item < 0 && c.options.length).sort((a, b) => near(a.hex) - near(b.hex))[0]
-if (city) return { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex) }
+if (civic) return civic
 if (dedicationDue()) return { label: 'Choose dedication', run: () => showMoment(s, s, true) }
 const due = faithDue()
 if (due && !game.passed.has(`faith:${due}`)) return { label: { pantheon: 'Choose pantheon', creed: 'Found religion' }[due], run: () => {
 game.passed.add(`faith:${due}`)
 askFaith(due)
 } }
+const titles = s.council && `governor:${s.council.titles + s.council.taken.toString(2).split('1').length - 1}`
+if (governorWaits() && !game.passed.has(titles)) return { label: 'Appoint governor', run: () => {
+game.passed.add(titles)
+game.empire = 'governors'
+openEmpire()
+drawMain()
+} }
+const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine && !c.war && (c.mine < 6 || c.led !== 0)).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
+if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, hex: court.hex, run: () => {
+game.passed.add(`envoy:${s.turn}`)
+choose({ kind: 'tile', hex: court.hex }, court.found ? court.hex : -1)
+} }
+const ripe = s.persons?.find((p) => !p.recruit && !game.passed.has(`great:${p.person}`))
+if (ripe) return { label: 'Recruit great person', run: () => {
+game.passed.add(`great:${ripe.person}`)
+drawGreat()
+$('great').showModal()
+} }
+const ask = pending()[0]
+if (ask) return { label: ask.label, sel: ask.sel, hex: ask.hex, run: () => ask.open ? ask.open() : choose(ask.sel, ask.hex) }
+const near = (hex) => game.at >= 0 && game.world ? gap(hex, game.at) : 0
+const city = ownCities().filter((c) => c.item < 0 && c.options.length).sort((a, b) => near(a.hex) - near(b.hex))[0]
+if (city) return { label: 'Choose production', sel: { kind: 'city', id: city.id }, hex: city.hex, run: () => choose({ kind: 'city', id: city.id }, city.hex) }
 const trader = routeStep()
 if (trader) return { label: 'Send trade route', sel: { kind: 'city', id: trader.id }, hex: trader.hex, run: () => {
 game.routesAsked = s.freeRoutes
@@ -46,8 +66,6 @@ choose({ kind: 'city', id: trader.id }, trader.hex)
 game.sending = `${trader.id}:${s.turn}`
 drawPick()
 } }
-const ask = pending()[0]
-if (ask) return { label: ask.label, sel: ask.sel, hex: ask.hex, run: () => ask.open ? ask.open() : choose(ask.sel, ask.hex) }
 const rank = (u) => u.health < 60 ? 0 : game.rules.units[u.type].class === 'scout' ? 1 : 2
 const waiting = ownUnits().filter(asks).sort((a, b) => rank(a) - rank(b) || near(a.hex) - near(b.hex))
 const unit = waiting.find((u) => u.id === selectedUnit()?.id) ?? waiting[0]
@@ -90,25 +108,6 @@ aimAt(gun.strikes[0])
 drawMain()
 } }
 }
-const court = s.envoys && !game.passed.has(`envoy:${s.turn}`) && s.cityStates?.filter((c) => c.mine && !c.war && (c.mine < 6 || c.led !== 0)).sort((a, b) => (b.mine < 6 ? b.mine : 0) - (a.mine < 6 ? a.mine : 0))[0]
-if (court) return { label: 'Send envoy', sel: { kind: 'tile', hex: court.hex }, hex: court.hex, run: () => {
-game.passed.add(`envoy:${s.turn}`)
-choose({ kind: 'tile', hex: court.hex }, court.found ? court.hex : -1)
-} }
-const ripe = s.persons?.find((p) => !p.recruit && !game.passed.has(`great:${p.person}`))
-if (ripe) return { label: 'Recruit great person', run: () => {
-game.passed.add(`great:${ripe.person}`)
-drawGreat()
-$('great').showModal()
-} }
-const titles = s.council && `governor:${s.council.titles + s.council.taken.toString(2).split('1').length - 1}`
-if (governorWaits() && !game.passed.has(titles)) return { label: 'Appoint governor', run: () => {
-game.passed.add(titles)
-game.empire = 'governors'
-openEmpire()
-drawMain()
-} }
-if (civic) return civic
 return { label: 'End turn', run: () => say([verbs.end, 0, 0]) }
 }
 

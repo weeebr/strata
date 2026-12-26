@@ -77,7 +77,6 @@ export const sayings = {
 'Predictive Systems': 'Tomorrow sends a short note ahead.',
 'Offworld Mission': 'One world was a fine place to start.',
 'Future Technology': 'Every answer we found was a door.',
-'Spaceflight': 'We left the cradle and kept the light on.',
 'Code of Laws': 'Written down, the rule binds the ruler too.',
 'Craftsmanship': 'Do it well, though nobody is watching.',
 'Foreign Trade': 'A stranger with goods is soon a friend with a name.',

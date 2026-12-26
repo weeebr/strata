@@ -99,12 +99,12 @@ p.move('sway', 0)
 const clumps = 5, blades = [3, 5, 6, 8][p.step]
 for (let c = 0; c < clumps; c++) {
 const a = c * 2.39996, r = .045 * Math.sqrt(c * .8), x = Math.cos(a) * r, z = Math.sin(a) * r
-p.paint([0xb4bd6c, 0xc6c476, 0x9fae5c][c % 3])
+p.paint([0x86a044, 0xd9cf6e, 0x6f9238][c % 3])
 for (let i = 0; i < blades; i++) {
-const way = i * 2.39996 + c, high = .018 + roll(c * 9 + i) * .016
-blade(p, [x + Math.cos(way) * .006, z + Math.sin(way) * .006], way, .008 + roll(c * 9 + i + 5) * .016, high, .0034, .002, .72, 1.22)
+const way = i * 2.39996 + c, high = .032 + roll(c * 9 + i) * .024
+blade(p, [x + Math.cos(way) * .007, z + Math.sin(way) * .007], way, .01 + roll(c * 9 + i + 5) * .02, high, .0052, .0032, .55, 1.34)
 }
-if (p.step && c % 2 === 0) { p.paint([0xe9cf6a, 0xe6e0cc, 0xc98088][c / 2]); bloom(p, [x + .013, .02, z - .006], .0075, 4, c) }
+if (p.step && c % 2 === 0) { p.paint([0xf4d45c, 0xf3eee0, 0xd8737f][c / 2]); bloom(p, [x + .013, .046, z - .006], .0115, 4, c) }
 }
 })
 

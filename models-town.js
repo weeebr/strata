@@ -1,4 +1,4 @@
-import { barrow, batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, commando, launcher, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, mustang, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank, timberCart, marksman } from './figures.js'
+import { barrow, batteringRam, siegeTower, eagleWarrior, immortal, samurai, warCart, cossack, impi, redcoat, hwacha, supplyTruck, ambulance, aaGun, samTruck, balloon, drone, howitzer, atGun, machineGun, helicopter, carrier, rocketTruck, bomber, robot, manAtArms, skirmisher, infantry, commando, launcher, general, courser, cuirassier, trebuchet, bombard, warrior, archer, spearman, mason, pilgrim, horseman, knight, horseArcher, cavalry, wagon, chariot, catapult, crew, ranger, hound, swordsman, pikeman, crossbowman, legionary, axeman, hoplite, slinger, fighter, mustang, propBomber, biplane, jetFighter, jetBomber, warakaq, sakaArcher, mamluk, warElephant, musketman, janissary, gardeImperiale, pitati, llanero, rifleman, cannon, tank, mainTank, timberCart, marksman } from './figures.js'
 import { hypaspist, ngao, mandekalu, okihtcitaw, roughRider, mountie, highlander, conquistador, wingedHussar, huszar, malonRaider, carolean, digger, khevsureti, toa, domrey, hetairoi, blackArmy } from './figures-nations.js'
 import { shape } from './models-base.js'
 import { timber, plaster, stone, dark, iron, slate, umber, bronze, crown, sculpted, person, bow, cape, pole, windows, house } from './models-shapes.js'
@@ -90,7 +90,7 @@ p.paint(0x6e4628); p.tube([[-.17, .045, 0, .012], [-.12, .038, 0, .05], [.02, .0
 p.paint(0xb58c58); p.box(-.01, .07, 0, .22, .012, .085); p.paint(0x8a5a32); p.box(-.12, .075, 0, .08, .05, .085); p.box(.11, .075, 0, .05, .026, .06); p.paint(0xffffff, 'owner'); p.box(-.12, .108, .044, .075, .01, .002); p.box(-.12, .108, -.044, .075, .01, .002)
 p.paint(timber); for (const [x, h] of [[.075, .25], [-.015, .32], [-.11, .23]]) p.box(x, .07, 0, .009, h, .009); p.tube([[.14, .085, 0, .005], [.24, .14, 0, .003]], 4)
 for (const [x, y, h, w] of [[.075, .15, .075, .13], [.075, .235, .05, .09], [-.015, .14, .1, .17], [-.015, .255, .065, .12]]) { p.paint(0xf2e9d2); p.box(x + .012, y, 0, .006, h, w, .86); p.paint(timber); p.box(x + .01, y + h, 0, .008, .007, w * .95) }
-p.paint(0xc8493a); p.box(.092, .175, 0, .003, .034, .03); p.paint(0xf2e9d2); p.face3([-.11, .3, 0], [-.11, .15, 0], [-.2, .15, .02], [0, 0, 1]); p.face3([-.11, .3, 0], [-.2, .15, .02], [-.11, .15, 0], [0, 0, -1])
+p.paint(0xffffff, 'owner'); p.box(-.002, .14, 0, .009, .1, .046); p.box(.088, .15, 0, .009, .075, .036); p.paint(0xc8493a); p.box(.092, .175, 0, .003, .034, .03); p.paint(0xf2e9d2); p.face3([-.11, .3, 0], [-.11, .15, 0], [-.2, .15, .02], [0, 0, 1]); p.face3([-.11, .3, 0], [-.2, .15, .02], [-.11, .15, 0], [0, 0, -1])
 p.paint(0xffffff, 'owner'); p.box(.008, .36, 0, .05, .026, .003)
 }),
 steamer: shape((p) => {
@@ -155,6 +155,13 @@ p.paint(0x6b7d80); for (let k = 0; k < 4; k++) { const a = k * .36, c = a + .36;
 p.paint(pale, 'stone'); p.cone(.07, .2, -.1, .009, .008, .022, 6); p.paint(0xe1b64c); p.cone(.07, .222, -.1, .009, 0, .022, 6)
 p.paint(0xffffff, 'owner'); p.box(0, .132, .112, .004, .042, .004); p.box(.014, .156, .112, .026, .016, .003)
 }),
+coral: shape((p) => {
+const at = (i, n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233)) * 43758.5453 % 1, spots = p.step ? 13 : 7
+for (let i = 0; i < spots; i++) {
+const a = i * 2.39996, far = .22 + .42 * Math.sqrt((i + .5) / spots), x = Math.cos(a) * far, z = Math.sin(a) * far, tone = [0xb9845c, 0x8f7a4e, 0xc27a68, 0xa89a5c, 0x6f8a5a][i % 5]
+for (let k = 0; k < (p.step ? 5 : 2); k++) { const b = k * 2.4 + i, out = k ? .03 + .035 * at(i + k, 1) : 0, r = (k ? .042 : .062) * (.7 + .6 * at(i + k, 2)); p.paint(k % 3 === 2 ? [0x9a7a4a, 0xc98a5e, 0x8c6a8e][i % 3] : tone); p.ball(x + Math.cos(b) * out, .016, z + Math.sin(b) * out * .7, r, .012 + .01 * at(i + k, 3), r * .72, 6, 3) }
+}
+}),
 reef: shape((p) => {
 p.paint(0xf2e2b0); p.ball(.31, -.012, -.22, .2, .044, .14, 14, 5); p.ball(.45, -.012, -.13, .1, .034, .08, 10, 4)
 p.paint(0x5d8f45, 'leaf'); p.ball(.32, .022, -.22, .1, .03, .07, 10, 4)
@@ -210,6 +217,7 @@ axeman: sculpted(axeman),
 pikeman: sculpted(pikeman),
 crossbowman: sculpted(crossbowman),
 musketman: sculpted(musketman),
+general: sculpted(general),
 rifleman: sculpted(rifleman),
 worker: person((p) => { pole(p, [.046, .1, .022], [-.03, .192, .03], .0036); p.paint(iron); p.tube([[-.008, .208, .03, .0008], [-.03, .193, .03, .0052, .004], [-.046, .168, .03, .0008]], 4); p.paint(0xc4ab72); p.tube([[.003, .171, 0, .03, .028], [.003, .176, 0, .0125, .012], [.003, .188, 0, .0004]], 6); p.paint(0xffffff, 'owner'); p.tube([[.003, .171, 0, .0196, .0186], [.003, .176, 0, .0152, .0146]], 6); cape(p, .142, .11) }, { tunic: 0x96805a, legs: 0x5a4836, grip: [.032, .114, .022] }),
 walker: person((p) => { p.paint(0x7d6142); p.tube([[-.022, .096, 0, .008, .012], [-.027, .124, 0, .015, .018], [-.021, .15, 0, .007, .013]], 4, true, true); pole(p, [.019, 0, .03], [.027, .19, .031], .0024); p.paint(0xffffff, 'owner'); p.tube([[-.024, .157, -.021, .009], [-.024, .157, .021, .009]], 5, true, true) }, { tunic: 0xb29c74, legs: 0x665440 }),
@@ -230,7 +238,7 @@ supplyTruck: sculpted(supplyTruck), ambulance: sculpted(ambulance), aaGun: sculp
 fighter: sculpted(fighter, 'mid'), propBomber: sculpted(propBomber, 'mid'), biplane: sculpted(biplane, 'mid'), jetFighter: sculpted(jetFighter, 'mid'), jetBomber: sculpted(jetBomber, 'mid'),
 warakaq: sculpted(warakaq), sakaArcher: sculpted(sakaArcher), mamluk: sculpted(mamluk), warElephant: sculpted(warElephant, 'mid'),
 slinger: sculpted(slinger),
-machineGun: sculpted(machineGun), howitzer: sculpted(howitzer), helicopter: sculpted(helicopter), carrier: sculpted(carrier), rocketTruck: sculpted(rocketTruck), bomber: sculpted(bomber), robot: sculpted(robot),
+machineGun: sculpted(machineGun), howitzer: sculpted(howitzer), atGun: sculpted(atGun), helicopter: sculpted(helicopter), carrier: sculpted(carrier), rocketTruck: sculpted(rocketTruck), bomber: sculpted(bomber), robot: sculpted(robot),
 janissary: sculpted(janissary), gardeImperiale: sculpted(gardeImperiale), pitati: sculpted(pitati), llanero: sculpted(llanero), manAtArms: sculpted(manAtArms), skirmisher: sculpted(skirmisher), infantry: sculpted(infantry), commando: sculpted(commando), launcher: sculpted(launcher), courser: sculpted(courser), cuirassier: sculpted(cuirassier), trebuchet: sculpted(trebuchet), bombard: sculpted(bombard),
 arrow: shape((p) => { p.paint(0x3b2c1d); p.box(0, -.0045, 0, .11, .009, .009); p.paint(0xdfe3e8); p.box(.062, -.008, 0, .024, .016, .016); p.paint(0xf4efdf); p.box(-.048, -.017, 0, .03, .034, .003); p.box(-.048, -.0015, 0, .03, .003, .034) }),
 shot: shape((p) => { p.paint(0x5f574e); p.ball(0, 0, 0, .019, .018, .019, 7, 5); p.paint(0xd9d2c4); p.tube([[-.015, 0, 0, .006], [-.04, 0, 0, .003], [-.075, 0, 0, .0005]], 4) }),
@@ -246,4 +254,5 @@ fireball: shape((p) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i 
 ruin: shape((p) => { p.paint(0x5d554d, 'stone'); p.box(0, -.06, .045, .12, .13, .018); p.box(-.052, -.06, 0, .018, .17, .09); p.paint(0x2b2624); p.box(-.052, .11, .02, .018, .04, .03); p.box(.04, .07, .045, .03, .035, .018); p.paint(0x241c18); p.at(0, 0, 0, .7, 1, () => p.box(.015, .025, -.012, .15, .014, .014)); p.paint(0x6e645a, 'stone'); for (let i = 0; i < 6; i++) p.ball(.02 + Math.cos(i * 2.1) * .045, .005, -.02 + Math.sin(i * 2.1) * .04, .024, .016, .022, 4, 2) }),
 scaffold: shape((p) => { p.paint(0xb08a55, 'wood'); for (const x of [-.085, .085]) for (const z of [-.07, .07]) p.box(x, -.02, z, .011, .2, .011); for (const y of [.07, .15]) { for (const z of [-.07, .07]) p.box(0, y, z, .19, .01, .012); for (const x of [-.085, .085]) p.box(x, y, 0, .012, .01, .15) } p.paint(0xd0b078, 'wood'); p.box(-.02, .16, .07, .12, .008, .04); p.box(.04, .08, -.07, .1, .008, .04); p.paint(0x8a6a40, 'wood'); p.box(.1, .0, .03, .012, .17, .012) }),
 shade: shape((p) => { p.paint(0x000000); p.cone(0, .012, 0, .085, 0, .0004, 12) }),
+ownRing: shape((p) => { p.paint(0xffffff, 'owner'); const at = (i, r) => [Math.cos(i * Math.PI / 8) * r, .045, Math.sin(i * Math.PI / 8) * r]; for (let i = 0; i < 16; i++) { p.face3(at(i, .2), at(i + 1, .2), at(i + 1, .165), [0, 1, 0]); p.face3(at(i, .2), at(i + 1, .165), at(i, .165), [0, 1, 0]) } }),
 }

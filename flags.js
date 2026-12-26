@@ -18,7 +18,7 @@ const flags = {
 'link-up': up('link'),
 'moment-up': up('moment'),
 'moment-card': up('moment') && !moment.classList.contains('stage'),
-'moment-stage': up('moment') && moment.classList.contains('stage'),
+'moment-stage': up('moment') && moment.classList.contains('stage') && !moment.classList.contains('framed'),
 }
 for (const name in flags) document.body.classList.toggle(name, flags[name])
 }

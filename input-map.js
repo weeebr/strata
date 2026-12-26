@@ -5,7 +5,7 @@ import { actions, unitKey } from './actions.js'
 import { draw, drawLabels, drawMarks, drawSide, inSight } from './hud.js'
 import { spot } from './minimap.js'
 import { catchUp } from './link.js'
-import { passBy, wake } from './moments.js'
+import { wake } from './moments.js'
 import { lensKeys, nextLens } from './lens.js'
 import { $, game, labels, markTouched, narrow, nationName, ownCities, picking, selectedCity, selectedUnit, tips } from './page.js'
 import { drawHint, drawHover, drawNews } from './panels.js'
@@ -117,7 +117,7 @@ shut
 )
 return;
 if (drag.button !== 0 && !(mouse && drag.button === 2)) return;
-if (game.moment || game.allNews) {
+if (game.allNews) {
 leave();
 if (!mouse) return;
 }
@@ -200,7 +200,6 @@ shut =
 !!document.querySelector('[popover=""]:popover-open') &&
 !e.target.closest('[popover=""], [popovertarget]');
 if (game.allNews && !e.target.closest("#news, #map")) leave();
-passBy(e.target);
 },
 true,
 );
@@ -250,7 +249,7 @@ const top = [
 ].at(-1);
 if (top) return top.popover === "auto" ? top.hidePopover() : top.close();
 if (game.moment || game.allNews || game.armed >= 0 || game.full || game.sel)
-return leave();
+return leave(true);
 if (!$("home").open) refuse("Go back once more to leave the game.");
 leaving = true;
 if (history.state?.guard) history.go(-history.state.guard);
@@ -354,7 +353,7 @@ if (key === "Escape") return aimAt(-1);
 if (key === "Escape") {
 if (game.watcher) return;
 if (game.moment || game.allNews || game.armed >= 0 || game.full || game.sel)
-return leave();
+return leave(true);
 e.preventDefault();
 if (localStorage.flat === "on") return actions.flat();
 return $("menu").showPopover();
@@ -445,8 +444,13 @@ narrow.addEventListener("change", () => game.state && draw());
 for (const gesture of ["pointerdown", "keydown", "wheel"])
 addEventListener(
 gesture,
-() => {
+(e) => {
 game.hand = performance.now();
+const answers = e.target.closest?.("#moment, #studied, #main") || (game.moment && ["Enter", "Escape", " "].includes("key" in e && e.key));
+if (gesture === "wheel" || answers) return;
+game.touches++;
+game.due = 0;
+if (!e.target.closest?.("dialog[open]")) game.ordered = false;
 },
 { capture: true, passive: true },
 );

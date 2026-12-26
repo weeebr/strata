@@ -101,12 +101,12 @@ paint($('nations-button'), fill('nations-button', { wars: wars ? fill('wars', { 
 paint($('ribbon'), s.nations.map((n, i) => i && n.type >= 0 && n.score >= 0 && n.alive ? fill('ribbon-face', { nation: i, type: n.type, war: n.war ? ' war' : '', title: n.war ? `${nationName(i)}, at war` : nationName(i) }) : '').join(''))
 drawBar()
 document.body.style.setProperty('--nations', $('nations-button').offsetWidth + 'px')
-paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(s.research, study[1], study[2])) : '', turns: s.science ? turnsToLearn(s.research, study[1], study[2]) : '', art: artOf('t', game.rules.techs[s.research].name), done: Math.min(1, study[2] / study[1]).toFixed(2), boost: boost(game.state.eurekas?.[s.research]) }) : fill('study-none', { icon: icon('science') }) }))
+paint($('open-research'), fill('research-button', { icon: icon('science'), science: s.science, study: study ? fill('study', { name: game.rules.techs[s.research].name, time: s.science ? inTurns(turnsToLearn(study[1], study[2])) : '', turns: s.science ? turnsToLearn(study[1], study[2]) : '', art: artOf('t', game.rules.techs[s.research].name), done: Math.min(1, study[2] / study[1]).toFixed(2), boost: boost(game.state.eurekas?.[s.research]) }) : fill('study-none', { icon: icon('science') }) }))
 $('crest').style.visibility = $('crest').getBoundingClientRect().right + 8 > $('nations-button').closest('nav').getBoundingClientRect().left ? 'hidden' : ''
 }
 
 export const advance = () => {
-if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.world.fighting?.() || game.moment || game.waiting.length || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
+if (!game.due || performance.now() < game.due || !game.state || game.busy || game.walking || game.world.fighting?.() || !game.ordered && (game.moment || game.waiting.length) || game.allNews || pointers.size || !$('choice').hidden || document.querySelector('dialog[open], [popover=""]:popover-open, input:focus, select:focus')) return
 game.due = 0
 const s = game.state
 if (game.sim || s.ending || localStorage.follow === 'off' || hasEnded(0)) return
@@ -186,7 +186,7 @@ if (html) {
 game.watcher = new CloseWatcher()
 game.watcher.onclose = () => {
 game.watcher = null
-leave()
+leave(true)
 drawSide()
 }
 } else {

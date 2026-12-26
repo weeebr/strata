@@ -147,7 +147,27 @@ onion(0, .085, .045, .024, 0xb5483a, 0xefe8d8); onion(0, -.1, .06, .024, 0x3f6fb
 p.paint(brick, 'stone'); p.cone(0, .1, -.005, .06, .05, .16, 8); p.paint(white, 'stone'); p.cone(0, .26, -.005, .062, .062, .014, 8); p.paint(0x5a8a6a, 'roof'); p.cone(0, .274, -.005, .054, .014, .14, 8); p.paint(0xe0b84a, 'glow'); p.ball(0, .432, -.005, .02, .024, .02, 8, 5); p.box(0, .45, -.005, .005, .045, .005); p.box(0, .475, -.005, .02, .005, .005)
 p.paint(0xffffff, 'owner'); p.box(.17, .02, .14, .005, .09, .005); p.box(.192, .082, .14, .038, .028, .004)
 }),
-zimbabwe: shape((p) => { p.paint(0x9d9180, 'stone'); for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; if (i === 4 || i === 5) continue; p.at(Math.cos(a) * .16, 0, Math.sin(a) * .13, -a, 1, () => p.box(0, -.06, 0, .03, .16 + (i % 3) * .008, .055)) } p.cone(-.04, -.05, -.03, .05, .032, .22, 10); p.cone(.06, -.05, .03, .032, .022, .12, 10); p.paint(0x8a6a4a, 'roof'); for (const [x, z] of [[.03, -.05], [-.07, .05]]) p.cone(x, .01, z, .034, .002, .045, 8) }),
+zimbabwe: shape((p) => {
+p.lean()
+const rock = [0x9d9484, 0x8e8576, 0xaaa090], cap = 0x7d7466
+p.paint(0x9a9a5c, 'leaf'); p.cone(0, -.03, 0, .215, .205, .034, p.step ? 18 : 9); p.paint(0xb89a72, 'stone'); p.cone(0, .004, 0, .15, .15, .003, p.step ? 14 : 8)
+const wall = (rx, rz, from, to, count, high, deep, seed) => {
+for (let i = 0; i < count; i++) {
+const a = from + (to - from) * (i + .5) / count, long = Math.hypot(Math.sin(a) * rx, Math.cos(a) * rz) * (to - from) / count * 1.12, h = high * (.93 + .14 * ((i * 7 + seed) % 5) / 5)
+p.at(Math.cos(a) * rx, 0, Math.sin(a) * rz, -a, 1, () => {
+p.paint(rock[(i + seed) % 3], 'stone'); p.box(0, -.04, 0, deep, h + .04, long, .84); p.paint(cap, 'stone'); p.box(0, h, 0, deep * .9, .008, long)
+if (p.step) { p.paint(rock[(i + seed + 1) % 3], 'stone'); p.box(0, h * .5, 0, deep * .99, .006, long * .98); if (i % 2) { p.paint(0xbdb29e, 'stone'); p.box(0, h + .008, 0, deep * .5, .012, long * .36) } }
+})
+}
+}
+wall(.17, .14, 1.86, 7.5, p.step ? 24 : 12, .115, .032, 0)
+wall(.125, .1, 2.6, 4.5, p.step ? 8 : 4, .07, .018, 2)
+wall(.085, .075, 5.5, 6.9, p.step ? 6 : 3, .055, .016, 1)
+p.paint(rock[0], 'stone'); p.cone(.075, 0, -.05, .044, .032, .19, 10); p.paint(cap, 'stone'); p.cone(.075, .19, -.05, .032, .026, .012, 10); p.paint(rock[2], 'stone'); if (p.step) for (const y of [.05, .1, .148]) p.cone(.075, y, -.05, .042 - y * .062, .0415 - y * .062, .006, 10); p.cone(.115, 0, .0, .022, .016, .075, 8)
+for (const [x, z, r] of [[-.05, -.04, .034], [-.02, .05, .028], [.05, .045, .03], [-.09, .02, .024]]) { p.paint(0xa9744c, 'stone'); p.cone(x, 0, z, r, r, .03, 9); p.paint(0xb59a5c, 'roof'); p.cone(x, .03, z, r * 1.32, .002, r * 1.4, 9); p.paint(dark); p.pane(x, .004, z + r + .001, r * .5, .022, 0, 1) }
+for (const [x, z, h, seed] of [[-.19, -.08, .06, 4], [.2, -.06, .045, 9], [-.16, .13, .025, 2]]) crag(p, x, z, h * .8, h, seed, [0x8b8475, 0x9c9586, 0x756f62])
+if (p.step) for (const [x, z] of [[.19, .09], [-.21, .04], [.02, -.18]]) { p.paint(timber); p.box(x, 0, z, .007, .05, .007); p.paint(0x6e8a3c, 'leaf'); p.ball(x, .066, z, .036, .018, .034, 7, 4) }
+}),
 machu: shape((p) => {
 const rock = [0x8d8b80, 0x7d7c72, 0x9c998c]
 crag(p, .06, -.17, .1, .34, 5, [0x5d7a46, 0x6f8c50, 0x7d7c72]); crag(p, -.14, -.15, .1, .2, 9, [0x5d7a46, 0x6f8c50, 0x7d7c72])

@@ -1,6 +1,6 @@
 import { place } from './hud.js'
 import { lensView } from './lens.js'
-import { badgeOf, drawBadge, siteSigns } from './pins.js'
+import { badges, drawBadge, pinBadge, siteSigns } from './pins.js'
 import { $, css, game, selectedUnit } from './page.js'
 
 const lands = { Ocean: '#7995a3', Coast: '#97b3b8', Lake: '#97b3b8', Grassland: '#a6ae79', Plains: '#c8b77e', Desert: '#dcc894', Tundra: '#b2ad96', Snow: '#e8e4d8', Mountains: '#ab9a83' }
@@ -10,6 +10,7 @@ const stamps = new Map()
 export const drawFlat = () => {
 const sheet = $('flat'), on = localStorage.flat === 'on' && !!game.world
 sheet.hidden = !on
+badges.flat.length = 0
 if (!on) return
 const ratio = devicePixelRatio, lens = lensView(), { near, X, Z } = game.world
 const width = Math.floor(innerWidth * ratio), height = Math.floor(innerHeight * ratio)
@@ -60,6 +61,12 @@ trace(corners)
 pen.lineWidth = 1
 pen.strokeStyle = 'rgb(77 59 37 / .28)'
 pen.stroke()
+if (lens?.outline && lens.colour[tile.hex]) {
+trace(inset(corners, size * .08))
+pen.lineWidth = 2
+pen.strokeStyle = lens.colour[tile.hex]
+pen.stroke()
+}
 }
 drawRivers(pen, seen, near)
 drawRoads(pen, seen, near)
@@ -75,7 +82,7 @@ stamp(pen, `town ${colour}`, x, y, size, (brush, px, py, wide) => drawTown(brush
 const name = game.rules.improvements[tile.improvement].name
 stamp(pen, `works ${name}`, x + size * .36, y - size * .12, size, (brush, px, py, wide) => drawImprovement(brush, px, py, wide, name))
 }
-if (tile.resource >= 0 && !towns.has(tile.hex)) drawBadge(pen, x, y + size * .52, size * .27, badgeOf(game.rules.resources[tile.resource].name))
+if (tile.resource >= 0 && !towns.has(tile.hex)) pinBadge(pen, x, y + size * .52, size * .27, tile, 'flat')
 if (tile.site) drawBadge(pen, x, y + size * .52, size * .29, siteSigns[tile.site])
 }
 for (const { tile, at: [x, y], corners, size } of seen) {

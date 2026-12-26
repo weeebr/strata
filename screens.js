@@ -9,6 +9,7 @@ import { agree, $, css, fill, fixedColours, game, inTurns, keep, levelNames, log
 import { whyNoWar } from './leader.js'
 import { drawNews, drawWaits, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
+import { fillNewForm, keptSetup } from './new-setup.js'
 
 export const otherName = () => game.rules.nations[game.pair.nations[1 - game.pair.me]]?.name ?? 'the other player'
 
@@ -67,7 +68,7 @@ paint($('pair-view'), views[error ? 'failed' : ask ? 'asking' : asked ? 'asked' 
 export const pairWish = () => {
 const nation = +(localStorage.pairNation ||= Math.floor(Math.random() * game.rules.nations.length))
 const world = +(localStorage.pairWorld ?? 0)
-return { nation: game.rules.nations[nation] ? nation : 0, world: game.rules.worlds[world] ? world : 0, level: +(localStorage.level ?? 1), of: game.rules.nations.length }
+return { nation: game.rules.nations[nation] ? nation : 0, world: game.rules.worlds[world] ? world : 0, level: keptSetup().level === '0' ? 0 : 1, of: game.rules.nations.length }
 }
 
 export const pairAsk = async (body) => {
@@ -133,25 +134,24 @@ climb(wonder.tech)
 const togo = [...path].filter((t) => !s.techs.includes(t)).length
 const site = ownCities().find((c) => c.item >= game.rules.firstBuilding && r.buildings[c.item - game.rules.firstBuilding].space === 2)
 const landing = site ? Math.max(1, turnsFor(site.cost - site.stock, site.rate ?? site.yield[1])) : 0
-const space = r.techs.findIndex((t) => t.victory), total = r.techs.length - 1
-const flying = met.filter((i) => s.nations[i].study >= 0).sort((a, b) => s.nations[a].study - s.nations[b].study)[0]
-const tooLate = s.nations[0].study > s.turns - s.turn
-const studied = (i) => s.beyond ? ['Decided', -1] : (i ? s.nations[i].techs : s.techs.length) > total ? [`Learned ${r.techs[space].name}`, 1] : !i && tooLate ? [`Too late: turn ${s.turns} ends the game`, 1] : s.nations[i].study >= 0 ? [`Arrives in ${inTurns(s.nations[i].study)}`, 1] : [`${total - (i ? s.nations[i].techs : s.techs.length)} ${total - (i ? s.nations[i].techs : s.techs.length) === 1 ? 'technology' : 'technologies'} to go`, (i ? s.nations[i].techs : s.techs.length) / total]
+const flying = met.filter((i) => s.nations[i].arrival >= 0).sort((a, b) => s.nations[a].arrival - s.nations[b].arrival)[0]
+const tooLate = s.nations[0].arrival > s.turns - s.turn
+const flown = (i) => s.beyond ? ['Decided', -1] : s.nations[i].arrival >= 0 ? [!i && tooLate ? `Too late: turn ${s.turns} ends the game` : `Arrives in ${inTurns(s.nations[i].arrival)}`, 1] : [`${s.nations[i].space} of 4 space projects`, s.nations[i].space / 4]
 const lead = (value) => met.toSorted((a, b) => value(b) - value(a) || s.nations[b].score - s.nations[a].score)[0]
-const sage = flying ?? lead((i) => s.nations[i].techs)
+const sage = flying ?? lead((i) => s.nations[i].space * 1000 + s.nations[i].techs)
 const landed = s.nations.findIndex((n) => n.space >= 2)
 const moonLine = r.tuning.moonPoints && `Moon Landing: ${r.tuning.moonPoints} points. ${landed >= 0 ? landed ? `${nationName(landed)} landed` : 'You landed' : site ? `Lands in ${inTurns(landing)}` : `${togo} technologies to go`}.`
 const capitalLead = lead(held), scoreLead = lead((i) => s.nations[i].score)
 const gap = met.length ? s.nations[0].score - s.nations[scoreLead].score : 0
 const capitalText = (i) => [`${held(i)} of ${count} capitals`, held(i) / count]
 const ways = [
-...space < 0 || !(s.ways & 1) ? [] : [{ key: 'science', name: 'Science', short: s.beyond ? 'The game is decided, you play on' : `First to learn ${r.techs[space].name}`, you: studied(0), rival: !s.beyond && met.length && [sage, ...studied(sage)], alert: !s.beyond && !!flying, take: `Be the first to learn ${r.techs[space].name}.`, stop: 'Take their capital while they study it, or finish first.' }],
+...!(s.ways & 1) ? [] : [{ key: 'science', name: 'Science', short: s.beyond ? 'The game is decided, you play on' : 'First ship to another star', you: flown(0), rival: !s.beyond && met.length && [sage, ...flown(sage)], alert: !s.beyond && !!flying, take: 'Build a Spaceport, then the Satellite, the Moon Landing, the Mars Colony and the ship.', stop: 'Take or pillage their Spaceport before the launch, or finish first.' }],
 ...!(s.ways & 2) ? [] : [{ key: 'conquest', name: 'Domination', short: 'Hold every capital', you: capitalText(0), rival: met.length && [capitalLead, ...capitalText(capitalLead)], alert: !s.beyond && met.some((i) => held(i) > 1 && held(i) === count - 1), take: 'Hold the capital of every nation at the same time.', stop: 'Keep your capital: walls and a soldier inside.' }],
 ...!(s.ways & 4) ? [] : [{ key: 'score', name: 'Points', short: s.beyond ? 'The game is decided, you play on' : `Most when turn ${s.turns} ends, ${Math.max(0, s.turns - s.turn)} turns left`, you: [met.length ? `${s.nations[0].score}, ${gap < 0 ? -gap + ' behind' : gap ? 'ahead by ' + gap : 'level'}` : `${s.nations[0].score}`, -1], rival: met.length && [scoreLead, `${s.nations[scoreLead].score}`, -1], take: `Have the most points when turn ${s.turns} ends.`, stop: 'Grow, research, raise culture and do great deeds.', moonLine }],
 ]
 const conquest = !!(s.ways & 2)
-const soon = s.beyond ? '' : flying && s.ways & 1 ? `${nationName(flying)} ${agree(nationName(flying), 'wins', 'win')} in ${inTurns(s.nations[flying].study)}` : conquest && met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} ${agree(nationName(capitalLead), 'needs', 'need')} 1 more capital` : ''
-const mine = s.beyond ? '' : s.ways & 1 && s.nations[0].study >= 0 && !tooLate ? `You win in ${inTurns(s.nations[0].study)}` : conquest && held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
+const soon = s.beyond ? '' : flying && s.ways & 1 ? `${nationName(flying)} ${agree(nationName(flying), 'wins', 'win')} in ${inTurns(s.nations[flying].arrival)}` : conquest && met.some((i) => held(i) > 1 && held(i) === count - 1) ? `${nationName(capitalLead)} ${agree(nationName(capitalLead), 'needs', 'need')} 1 more capital` : ''
+const mine = s.beyond ? '' : s.ways & 1 && s.nations[0].arrival >= 0 && !tooLate ? `You win in ${inTurns(s.nations[0].arrival)}` : conquest && held(0) > 1 && held(0) === count - 1 ? 'You need 1 more capital' : ''
 return { ways, met: met.length, near: soon || mine, mine: !soon && !!mine }
 }
 
@@ -167,7 +167,7 @@ const known = s.nations.map((n, i) => i).filter((i) => s.nations[i].score >= 0)
 const who = (i) => `${s.nations[i].type < 0 ? dotOf(i) : fill('end-face', { nation: nationStyle(i), type: s.nations[i].type })}${i || game.sim ? nationName(i) : 'You'}`
 const sheet = (heads, cells) => fill('sheet', { heads: heads.map((text) => fill('th', { text })).join(''), rows: known.map((i) => fill('tr', { first: who(i), cells: cells(i).map((text) => fill('td', { text })).join('') })).join('') })
 const middle = {
-science: () => sheet(['Technologies', 'To the end'], (i) => [`${i ? s.nations[i].techs : s.techs.length} of ${game.rules.techs.length - 1}`, s.nations[i].study >= 0 ? inTurns(s.nations[i].study) : '\u2013']),
+science: () => sheet(['Technologies', 'Space'], (i) => [`${i ? s.nations[i].techs : s.techs.length} of ${game.rules.techs.length}`, s.nations[i].arrival >= 0 ? inTurns(s.nations[i].arrival) : `${s.nations[i].space} of 4`]),
 conquest: () => sheet(['Capitals'], (i) => [`${capitalsHeld(i)} of ${s.nations.length}`]),
 score: () => sheet(['Points'], (i) => [s.nations[i].score]) + (s.ambitions ? s.ambitions.map((a) => fill('deed', { name: a.holder < 0 ? `${a.name}: ${a.own} of ${a.target}` : a.name, text: a.text, state: a.holder < 0 ? `${a.rival < 0 ? 'Nobody has done it yet.' : `${nationName(a.rival)}: ${a.best} of ${a.target}.`} Worth ${a.points} points.` : a.holder === 0 ? `You were first: +${a.points} points.` : `${a.holderName} was first.` })).join('') : '') + (w.moonLine ? fill('small', { text: w.moonLine }) : ''),
 }[w.key]()
@@ -180,16 +180,13 @@ $('nations').showModal()
 drawWaits()
 }
 
-export const openNew = (mine = (game.state ?? game.arriving).nations[0].type) => {
+export const openNew = (suggested) => {
+const mine = (game.state ?? game.arriving).nations[0].type
 $('pick-nation').innerHTML = fill('pick-nation', { i: -1, name: 'Random', ruler: 'Any nation', text: 'You are dealt one of the nations when the game starts.' }) + game.rules.nations.map((n, i) => fill(i === mine ? 'pick-nation-on' : 'pick-nation', { i, name: n.name, ruler: n.leader.name, text: fill('nation-gift', { title: `${n.leader.name}, ${n.leader.years}`, line: n.leader.who }) + (words[n.name]?.map(([title, line]) => fill('nation-gift', { title, line })).join('') ?? n.text) })).join('')
 $('pick-world').innerHTML = game.rules.worlds.map((w, i) => fill(i === (game.state ?? game.arriving).world ? 'pick-world-on' : 'pick-world', { i, name: w.name })).join('')
 for (const land of $('pick-world').querySelectorAll('.land[data-world="9"]')) land.style.background = 'url(w-8.webp) center / cover'
-$('pick-seed').value = ''
-const last = game.rules.techs.find((t) => t.victory)?.name
-$('new-ways').textContent = last ? `Three ways to win: learn ${last} first, hold every nation's capital, or have the most points when the last turn ends.` : ''
-$('new-form').elements.level.value = localStorage.level ?? '1'
-$('new-form').elements.rivals.value = localStorage.rivals ?? '2'
-$('new-form').elements.speed.value = localStorage.speed ?? '2'
+$('new-ways').textContent = "Three ways to win: reach another star first, hold every nation's capital, or have the most points when the last turn ends."
+fillNewForm(suggested)
 $('kept-here').hidden = window.browserOnly !== true
 $('new-error').hidden = true
 $('new').classList.add('filling')
@@ -202,7 +199,7 @@ export const openEnd = () => {
 const s = game.state
 const winner = s.winner < 0 ? '' : s.winner === 0 && !game.sim ? 'You' : nationName(s.winner)
 const gone = !s.nations[0].alive
-const space = s.ending === 2 && s.winner >= 0 && game.rules.techs.find((t) => t.victory)?.name
+const space = s.ending === 2 && s.winner >= 0
 const who = winner === 'You' ? 'you' : winner
 const how = space || !winner || gone ? '' : s.ending === 1 ? `${who} ${s.winner ? 'holds' : 'hold'} every capital` : `${who} ${s.winner ? 'leads' : 'lead'} the world`
 const ranked = s.nations.map((n, i) => [n, i]).sort(([a, i], [b, k]) => !gone && (k === s.winner) - (i === s.winner) || b.alive - a.alive || b.score - a.score)
@@ -239,7 +236,7 @@ $('end-next').hidden = !text
 game.suggest = null
 if (game.sim) return tell('')
 if (!s.nations[0].alive) return tell('Next time keep a soldier in every city and raise Walls when strangers come near.')
-if (s.winner > 0 && s.ending === 2) return tell(`Next time take ${game.rules.nations[s.nations[s.winner].type].cities[0]} while ${nationName(s.winner)} ${agree(nationName(s.winner), 'studies', 'study')} ${game.rules.techs.find((t) => t.victory).name}.`)
+if (s.winner > 0 && s.ending === 2) return tell(`Next time take or pillage the Spaceport of ${nationName(s.winner)} before their ship leaves, or launch first.`)
 if (s.winner > 0 && s.ending === 1) return tell(`${nationName(s.winner)} took the capitals. Next time raise Walls when you first see their soldiers.`)
 const suggest = (name) => game.suggest = game.rules.nations.findIndex((n) => n.name === name)
 if (s.winner > 0) {

@@ -4,7 +4,7 @@ import { townStyles } from './works.js'
 import { slotFloats, many, lake, snow, clamp, pack, white } from './world-tables.js'
 
 export const actWorld = (live) => {
-const { q, r, rules, heightOf, tiles, mounts, chance, busy, dirty, urgent, bare, gather, X, Z, near, flying, grade, canvas, phone, gl, still, hexes, scenery, hexData, hexSlot } = live
+const { q, r, rules, heightOf, tiles, mounts, chance, busy, dirty, urgent, bare, gather, X, Z, near, flying, grade, canvas, phone, gl, still, hexes, scenery, hexData, hexSlot, tints } = live
 live.before = new Map()
 live.heading = (ax, az, bx, bz) => Math.atan2(-(bz - az), bx - ax)
 live.apart = (a, b) => Math.max(Math.abs(q[a] - q[b]), Math.abs(r[a] - r[b]), Math.abs(q[a] + r[a] - q[b] - r[b]))
@@ -12,13 +12,14 @@ const armed = (type) => rules.units[type].class !== 'civil'
 const lift = (x, z) => Math.max(.01, heightOf(x, z))
 const side = new Set(['wagon', 'catapult', 'barrow', 'howitzer', 'tank', 'cannon'])
 const figures = (u, health = u.health) => {
-const squad = tiles[u.hex]?.terrain <= lake ? [[['galley', 'galley', 'sailship', 'sailship', 'steamer'][Math.min(4, live.reached[u.owner] ?? 0)], 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
+const squad = tiles[u.hex]?.terrain <= lake ? [[['galley', 'galley', 'caravel', 'sailship', 'steamer'][Math.min(4, live.reached[u.owner] ?? 0)], 0, 0, 1.25]] : squads[rules.units[u.type].name] ?? squads.Warrior, alive = squad.length > 2 ? Math.max(1, Math.ceil(squad.length * health / 100)) : squad.length
 const out = [], town = live.cityAt.has(u.hex) || tiles[u.hex]?.district ? .45 : 1, look = townStyles[live.kin?.[u.owner]]
 const rank = (kind, dx, dz, size, at) => {
-const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose ? (chance(u.id, key, 3) - .5) * (mounts.has(kind) ? .45 : 1) : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .06 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .06 : 0
-out.push({ kind: models[`${kind}~${look}`] ? `${kind}~${look}` : kind, at, dx: (dx + jx) * 1.35 * town * 1.3, dz: (dz + jz) * 1.35 * town * 1.3, skew: own * 1.3, size: size * (kind === 'banner' ? 1.15 : 1.5) * scale * town * (1 + (loose && !mounts.has(kind) ? chance(u.id, key, 4) - .5 : 0) * .17), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' })
+const scale = kind === 'banner' ? 1 : .8, loose = kind !== 'banner' && kind !== 'ownRing' && squad.length > 1, key = Math.round(dx * 970 + dz * 4100), own = loose ? (chance(u.id, key, 3) - .5) * (mounts.has(kind) ? .45 : 1) : 0, jx = loose ? (chance(u.id, key, 1) - .5) * .06 : 0, jz = loose ? (chance(u.id, key, 2) - .5) * .06 : 0
+out.push({ kind: models[`${kind}~${look}`] ? `${kind}~${look}` : kind, at, dx: (dx + jx) * 1.35 * town * 1.3, dz: (dz + jz) * 1.35 * town * 1.3, skew: own * 1.3, size: size * (kind === 'banner' ? 1.15 : 1.5) * scale * town * (1 + (loose && !mounts.has(kind) ? chance(u.id, key, 4) - .5 : 0) * .17), phase: chance(u.id, Math.round(dx * 90), Math.round(dz * 90)), mounted: mounts.has(kind) || kind === 'banner' ? 1 : 0, tint: pack(live.colours[u.owner]), figure: kind !== 'banner' && kind !== 'shade' && kind !== 'ownRing' })
 }
 squad.forEach(([kind, dx, dz, size], i) => { rank(kind, dx, dz, size * 1.35, i); rank('shade', dx, dz, size * 1.3 * (mounts.has(kind) ? 1.5 : .65), i) })
+rank('ownRing', 0, 0, squad.some(([kind]) => mounts.has(kind)) ? 1.6 : 1.35, 0)
 if (armed(u.type) && !(tiles[u.hex]?.terrain <= lake)) rank('banner', -.17, .16, 1.2, 0)
 return { list: out, alive }
 }
@@ -322,7 +323,7 @@ if (!falls(f)) continue
 const lost = segment.items.at(-1), [fx, fy, fz] = aims ? [hx, hy, hz] : stand(f, sx, sz, face), group = segment
 lost[8] = (lost[8] & 0xffffff | Math.round((contact + hold) * 100) << 24) >>> 0
 segment = null
-if (f.kind !== 'shade') put(f.kind, fx, fy, fz, face + f.skew, f.size, f.phase, 14, f.mounted + 2, f.tint, fx, fy, fz, strike + hold)
+if (f.kind !== 'shade' && f.kind !== 'ownRing') put(f.kind, fx, fy, fz, face + f.skew, f.size, f.phase, 14, f.mounted + 2, f.tint, fx, fy, fz, strike + hold)
 segment = group
 }
 attacker.turn = face
@@ -375,7 +376,7 @@ for (const f of list) {
 if (f.at >= alive) continue
 const [hx, hy, hz] = stand(f, vx, vz, back), turned = spin(victim.turn, back)
 if (left && (f.at < left || !f.figure)) { const [bx, by, bz] = stand(f, px, pz, back); put(f.kind, hx, hy, hz, back + f.skew, f.size, f.phase, 13, f.mounted + 4 * waits + 8 * turned, f.tint, bx, by, bz, strike) }
-else if (f.kind !== 'shade') put(f.kind, hx, hy, hz, back + f.skew, f.size, f.phase, 14, f.mounted + 2 * waits + 8 * turned, f.tint, hx, hy, hz, strike)
+else if (f.kind !== 'shade' && f.kind !== 'ownRing') put(f.kind, hx, hy, hz, back + f.skew, f.size, f.phase, 14, f.mounted + 2 * waits + 8 * turned, f.tint, hx, hy, hz, strike)
 }
 victim.turn = back
 const now = live.spots.get(act.target)
@@ -448,6 +449,19 @@ for (let h = 0; h < hexes; h++) if (scenery[h] && (tiles[h]?.owner >= 0 || live.
 live.seenFrom = null
 live.wake()
 }
+let tinted
+const lens = (colours, rim) => {
+if (colours === tinted) return
+tinted = colours
+tints.fill(0)
+colours?.forEach((colour, h) => {
+if (!colour) return
+const value = parseInt(colour.slice(1), 16)
+tints.set([value >> 16, value >> 8 & 255, value & 255, rim ? 255 : 128], hexSlot(h))
+})
+live.hexDirty = true
+live.wake()
+}
 const mark = (flags) => {
 let key = '', at = -1
 for (const [h, f] of flags) if (f & 4 && !(f & 8)) { key += h + ' '; at = h }
@@ -464,5 +478,5 @@ live.hexDirty = true
 live.priorFlags = flags
 live.wake()
 }
-Object.assign(live, { recolour, mark, show })
+Object.assign(live, { recolour, mark, lens, show })
 }

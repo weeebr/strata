@@ -1,7 +1,7 @@
 import { askAt, closeChoice, eaten, inTown } from './choice.js'
 import { draw, drawMarks, drawPick, drawSide, float } from './hud.js'
 import { queue, say } from './link.js'
-import { endMoment, goldLeft } from './moments.js'
+import { endMoment, goldLeft, pump } from './moments.js'
 import { agree, $, atWar, fill, fine, game, idle, inTurns, itemName, minorOf, narrow, nationName, ownCities, ownUnits, paint, selectedCity, selectedUnit, sound, turnsFor, verbs, water, choosable, picking } from './page.js'
 import { afloat, canSea, openTile } from './sea.js'
 import { swapMate, swapSign, trace } from './way.js'
@@ -18,8 +18,12 @@ if (game.sim || game.busy) return
 const quick = performance.now() - game.since <= 300
 if (force === true && !game.state.ending) return quick ? undefined : say([verbs.end, 0, 0])
 if (game.moment?.picks && $('moment').checkVisibility()) return keyed && $('moment').querySelector('.picks button')?.focus()
-if (game.moment) endMoment()
+pump()
+const up = game.moment
+if (up && performance.now() - up.since < 250) return
+if (up) endMoment()
 const step = pairWait() ?? nextStep()
+if (up && (keyed || step.label === 'End turn')) return
 if (!step.sel && game.sel && game.sel.kind !== 'unit') choose(null)
 if (quick && ['End turn', 'Sleep until moved', 'Fire'].includes(step.label)) return
 if (keyed && step.label === 'Sleep until moved') {
@@ -131,7 +135,7 @@ const s = game.state, cities = ownCities()
 const study = s.studies.find(([t]) => t === s.research)
 const rows = [
 ...cities.filter((c) => c.item >= 0 && !game.rules.buildings[c.item - game.rules.firstBuilding]?.convert).map((c) => [itemName(c.item), turnsFor(c.cost - c.stock, c.rate ?? c.yield[1]), cities.length > 1 ? `${c.name}: ${itemName(c.item)}` : itemName(c.item)]),
-...study ? [[game.rules.techs[s.research].name, turnsToLearn(s.research, study[1], study[2]), game.rules.techs[s.research].name]] : [],
+...study ? [[game.rules.techs[s.research].name, turnsToLearn(study[1], study[2]), game.rules.techs[s.research].name]] : [],
 ...cities.filter((c) => c.nextTile > 0).map((c) => [`${c.name} takes new land`, c.nextTile, `${c.name} takes new land`]),
 ...cities.filter((c) => c.surplus > 0).map((c) => [`${c.name} grows`, turnsFor(c.need - c.food, c.surplus), `${c.name} grows`]),
 ].filter(([, turns]) => turns).sort((a, b) => a[1] - b[1])
@@ -222,10 +226,10 @@ const path = [to]
 while (path.at(-1) !== from) path.push(back.get(path.at(-1)) ?? from)
 return path.reverse()
 }
-export const leave = () => {
+export const leave = (escaped) => {
 if (closeChoice()) return
 if (game.drop) return (game.drop = null), draw()
-if (game.moment && $('moment').checkVisibility()) return game.moment.id === 8 && game.moment.picks ? undefined : endMoment()
+if (escaped && game.moment) return game.moment.id === 8 && game.moment.picks ? undefined : endMoment()
 if (game.allNews) {
 game.allNews = false
 return drawNews()

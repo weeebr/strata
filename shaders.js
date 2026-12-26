@@ -115,11 +115,12 @@ else if (part == 9 && fract(ph * 13.7) > .34) p = a_pos.xyz * 0.;
 else if (part == 8 || part == 9) { float c = fract(u_time * .13 + lever + ph); p += n * .022 * (mix(.2, 2.4, c) * (1. - smoothstep(.55, 1., c)) - 1.); p.y += c * .3; p.x += c * c * .2; p.z += sin(c * 7. + ph * 9.) * .02 * c; }
 float cs = cos(turn), sn = sin(turn);
 n = vec3(n.x * cs + n.z * sn, n.y, n.z * cs - n.x * sn);
-return place + i_act.x * smoothstep(.55, .95, known(i_place.xz).r) * vec3(p.x * cs + p.z * sn, p.y, p.z * cs - p.x * sn);
+float stands = mode == 2 || mode >= 11 && mode <= 15 ? 1. + .15 * smoothstep(7., 11., distance(u_eye, i_place.xyz)) : 1.;
+return place + i_act.x * stands * smoothstep(.55, .95, known(i_place.xz).r) * vec3(p.x * cs + p.z * sn, p.y, p.z * cs - p.x * sn);
 }`
 
 export const model = [head + motion + `
-out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out int v_kind; out vec3 v_uv;
+out vec3 v_pos; out vec3 v_norm; out vec3 v_colour; out float v_seen; flat out int v_kind; out vec3 v_uv; flat out float v_unit;
 void main() {
 v_pos = animate(v_norm);
 int code = int(a_colour.a * 255. + .5);
@@ -127,12 +128,15 @@ v_uv = leafUv(code);
 v_kind = code < 16 ? 1 : code < 64 ? 2 : code < 104 ? 3 : code < 112 ? 15 : code < 144 ? 4 : code < 184 ? 5 : code < 232 ? 6 : code < 254 ? 7 + (code - 232) / 3 : 0;
 vec3 c = v_kind == 1 || v_kind == 2 ? i_tint.rgb * a_colour.rgb : v_kind == 4 ? a_colour.rgb * mix(vec3(.80, .86, .85), vec3(1.22, 1.08, .92), fract(i_act.y * 7.31)) * i_tint.rgb * 1.25 : v_kind == 5 || v_kind == 3 ? a_colour.rgb * (v_kind == 5 ? vec3(1.16, 1.05, .9) : vec3(1.)) * (.88 + .24 * fract(i_act.y * 5.17)) : a_colour.rgb;
 c = mix(mix(c, vec3(dot(c, vec3(.3, .59, .11))), .7 * dull) * (1. - .22 * dull), vec3(1., .95, .85), flash);
-bool mote = int(i_act.z + .001) == 17;
+int mode = int(i_act.z + .001); bool mote = mode == 17;
+float off = smoothstep(7., 11., distance(u_eye, i_place.xyz)); v_unit = mode == 2 || (mode >= 11 && mode <= 15) ? off : 0.;
+if (mode == 0 && v_kind != 4) c *= vec3(1.1, 1.04, .95) * mix(vec3(1.), i_act.w > 1.5 ? vec3(.86) : i_act.w > .5 ? vec3(1.42, 1.3, 1.12) : vec3(1.), off);
+if (mode == 2 || (mode >= 11 && mode <= 15)) c *= 1.18;
 if (mote && v_kind == 0) { c = mix(c, vec3(.93, .87, .72), .3); v_kind = 16; }
 if (mote && v_kind == 6) v_kind = 17;
-v_colour = pow(c, vec3(2.2)) * (mote ? 1. : mix(.46, 1., smoothstep(-.01, .09, a_pos.y))); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
+v_colour = pow(c, vec3(2.2)) * (mote || v_kind == 1 && a_pos.y < .05 && (mode == 2 || mode >= 11 && mode <= 15) ? 1. : mix(.46, 1., smoothstep(-.01, .09, a_pos.y))); v_seen = known(v_pos.xz).g; gl_Position = u_view * vec4(v_pos, 1.);
 }`, head + light + `
-in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; in vec3 v_uv; uniform sampler2D u_leaves; out vec4 o;
+in vec3 v_pos; in vec3 v_norm; in vec3 v_colour; in float v_seen; flat in int v_kind; in vec3 v_uv; flat in float v_unit; uniform sampler2D u_leaves; out vec4 o;
 void main() {
 vec2 card = texture(u_leaves, v_uv.xy).ra;
 float cover = v_uv.z > .5 ? clamp((card.y - .4) / max(fwidth(card.y), .02) + .5, 0., 1.) * smoothstep(.08, .34, abs(dot(normalize(cross(dFdx(v_pos), dFdy(v_pos))), normalize(u_eye - v_pos)))) : 1.;
@@ -165,14 +169,15 @@ else c += (v_kind == 11 ? vec3(.75, .80, .88) : v_kind == 12 ? vec3(.85, .55, .2
 if (v_kind == 4) c += colour * vec3(.5, .55, .1) * pow(max(dot(normalize(v_pos - u_eye), u_light) * .5 + .5, 0.), 3.) * sun;
 float rim = pow(1. - abs(dot(n, normalize(u_eye - v_pos))), 3.);
 c += vec3(.10, .13, .18) * rim * (.3 + colour.g);
+c += vec3(.22, .24, .27) * pow(1. - abs(dot(n, normalize(u_eye - v_pos))), 2.) * v_unit * .4;
 if (v_kind == 6) c = v_colour * (1.55 + .3 * sin(u_time * 2.3 + v_pos.x * 31. + v_pos.z * 17.));
 if (v_kind == 17) c = v_colour * mix(vec3(1.15, .6, .3), vec3(1.9, 1.75, 1.4), smoothstep(.38, .66, fray));
 o = vec4(finish(c, v_seen, away, v_kind == 1 || v_kind == 2 || v_kind == 6 || v_kind == 17 ? .72 : .5), cover);
 if (cover < .02) discard;
 }`]
 
-export const shade = [head + motion + `out float v_far; void main() { vec3 n, p = animate(n); v_far = length(a_pos.xz) / .09; gl_Position = u_view * vec4(p, 1.); }`,
-head + `in float v_far; out vec4 o; void main() { o = vec4(0., .01, .03, .36 * max(1. - v_far * v_far, 0.)); }`]
+export const shade = [head + motion + `out float v_far; out float v_dark; void main() { vec3 n, p = animate(n); v_dark = int(i_act.z + .001) == 0 ? .34 : .58; v_far = length(a_pos.xz) / .09; gl_Position = u_view * vec4(p, 1.); }`,
+head + `in float v_far; in float v_dark; out vec4 o; void main() { o = vec4(0., .01, .03, v_dark * max(1. - v_far * v_far, 0.)); }`]
 
 export const plume = [head + `
 layout(location=0) in vec4 a_pos; layout(location=3) in vec4 i_place; layout(location=4) in vec4 i_act;

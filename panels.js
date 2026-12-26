@@ -1,5 +1,5 @@
 import { wonderWords } from './wonder-words.js'
-import { aboutResource } from './pins.js'
+import { resourceLine } from './pins.js'
 import { drawKept, newsAct, newsOpens } from './kept.js'
 import { agree, $, actor, bad, fill, fine, game, goodTarget, icon, idle, inTurns, itemName, leaderOf, narrow, nationName, nationStyle, ownCities, ownUnits, paint, selectedCity, selectedUnit, stat, turnsFor, unitState, unitWord, verbs, water, yieldNames, yields, unitName, townName, unitIcon, choosable } from './page.js'
 import { routePanel } from './routes.js'
@@ -323,7 +323,7 @@ const r = game.rules, wonder = naturalAt(t.hex)
 const gives = (list) => list.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
 const marvel = wonder ? `. Natural wonder${wonder.own ? `: ${gives(wonder.own)} on it` : ''}${wonder.beside ? `${wonder.own ? ',' : ':'} ${gives(wonder.beside)} beside it` : ''}` : ''
 const site = (t.site ? t.site === 1 ? ', Tribal village' : ', Raider camp' : '') + marvel
-return (t.resource >= 0 ? fill('small', { text: aboutResource(t) }) : '') + fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
+return (t.resource >= 0 ? resourceLine(t, 'card-resource') : '') + fill('tile', { name: wonder && !headed ? `${wonder.name}, ${tileName(t)}` : tileName(t), site, yields: fill('yields', { list: yields(t.yields) }), owner: t.owner < 0 ? 'Unclaimed' : 'Owned by ' + (t.owner === 0 ? 'you' : nationName(t.owner)), sight: `${t.visible ? '' : ', out of sight'}${game.state.burnt?.includes(t.hex) ? `. Burnt ${game.rules.improvements[t.improvement]?.name.toLowerCase() ?? 'work'}: a Builder can repair it` : ''}${poison(game.state, t.hex) ? `. ${poison(game.state, t.hex)}` : ''}` })
 }
 
 export const drawHover = () => {
@@ -376,7 +376,7 @@ move: ['Tap a tile to move. Hold it to look.', () => narrow.matches && mine && u
 }
 let hint = game.hint, at = null
 if (hint) {
-hint.left -= el.matches('[data-over]') ? 0 : Math.min(500, now - hint.last)
+hint.left -= el.matches('[data-over]') || document.hidden ? 0 : Math.min(500, now - hint.last)
 at = rows[hint.id][1]()
 if (hint.left <= 0 || !spotOf(at) || game.stop && hint.id !== 'stop') {
 if (hint.id === 'stop') game.stop = null
@@ -388,7 +388,7 @@ const seen = JSON.parse(localStorage.hints ?? '[]')
 const turn = `${game.state.run}:${game.state.turn}`
 const id = game.stop ? spotOf(at = rows.stop[1]()) && 'stop' : game.hinted !== turn && hintIds.find((key) => !seen.includes(key) && spotOf(at = rows[key][1]()))
 if (id) {
-hint = game.hint = { id, left: Math.max(6000, 3000 + 300 * rows[id][0].split(' ').length) }
+hint = game.hint = { id, left: Math.max(6000, 4000 + 50 * rows[id][0].length) }
 if (id !== 'stop') {
 learn(id)
 game.hinted = turn
@@ -458,7 +458,7 @@ export const newsFolded = () => tight.matches && !game.allNews && !game.error &&
 export const drawNews = () => {
 const offers = game.state.ending ? [] : game.state.nations.flatMap((n, i) => (game.sued[i] = n.offered && n.alive ? game.sued[i] ?? game.state.turn : undefined) === game.state.turn ? [[19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'offers', 'offer')} peace.`]] : [])
 if (!game.state.ending) game.state.nations.forEach((n, i) => {
-if (i && n.study >= 0 && game.state.ways & 1 && !game.state.beyond) offers.unshift([19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'wins', 'win')} by ${game.rules.techs.find((t) => t.victory).name} in ${inTurns(n.study)}: take ${game.state.cities.find((c) => c.hex === n.studyAt)?.name ?? game.rules.nations[n.type].cities[0]} to stop it.`])
+if (i && n.arrival >= 0 && game.state.ways & 1 && !game.state.beyond) offers.unshift([19, -4, 0, `${nationName(i)} ${agree(nationName(i), 'wins', 'win')} with their ship in ${inTurns(n.arrival)}.`])
 })
 const sorted = [...game.error ? [[16, -1, 0, game.error]] : [], ...offers, ...game.news.toSorted((a, b) => (b[4] === 'nuke') - (a[4] === 'nuke') || bad(b) - bad(a) || [0, 1, 3, 21, 24, 28, 30].includes(a[0]) - [0, 1, 3, 21, 24, 28, 30].includes(b[0]))].filter((entry) => !game.dropped.has(entry[3]))
 const list = sorted.map((entry) => fill(newsOpens(entry) ? 'news-line' : 'news-line-off', { mark: bad(entry) ? 'class="bad"' : [2, 6].includes(entry[0]) && actor(entry[3]) >= 0 ? `class="by" ${nationStyle(actor(entry[3]))}` : '', act: newsAct(entry), hex: entry[1], face: newsMark(entry[0], entry[3]), text: entry[3] }))

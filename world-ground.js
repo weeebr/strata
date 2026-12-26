@@ -50,10 +50,10 @@ gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0)
 live.revealAt = live.clock
 }
 
-const hexSize = radius * 2 + 3, hexData = new Uint8Array(hexSize * hexSize * 4)
+const hexSize = radius * 2 + 3, hexData = new Uint8Array(hexSize * hexSize * 4), tints = new Uint8Array(hexSize * hexSize * 4)
 live.hexDirty = false, live.priorFlags = new Map()
 const hexSlot = (h) => ((r[h] + radius + 1) * hexSize + q[h] + radius + 1) * 4
-const sendHexes = () => { gl.activeTexture(gl.TEXTURE3); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, hexSize, hexSize, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, hexData) }
+const sendHexes = () => { gl.activeTexture(gl.TEXTURE3); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, hexSize, hexSize, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, hexData); gl.activeTexture(gl.TEXTURE7); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, hexSize, hexSize, gl.RGBA, gl.UNSIGNED_BYTE, tints) }
 
 const lattice = [], slotOf = new Map()
 for (let a = -detail; a <= detail; a++) for (let b = Math.max(-detail, -a - detail); b <= Math.min(detail, -a + detail); b++) { slotOf.set(a * 100 + b, lattice.length); lattice.push([a * root3 / 2 / detail, (a / 2 + b) / detail]) }
@@ -171,5 +171,5 @@ left += cx < -cw; right += cx > cw; under += cy < -cw; over += cy > cw; behind +
 inView[b] = left === 8 || right === 8 || under === 8 || over === 8 || behind === 8 ? 0 : 1
 }
 }
-Object.assign(live, { stream, courses, wooded, glade, blockOf, layGround, climates, hexSlot, hexData, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData })
+Object.assign(live, { stream, courses, wooded, glade, blockOf, layGround, climates, hexSlot, hexData, tints, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData })
 }

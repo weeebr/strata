@@ -1,6 +1,7 @@
 import { agree, $, actor, css, cues, eras, fill, game, narrow, article, nationName, noUnlocks, ownCities, sound, touched, leaderOf, unitName, inTurns } from './page.js'
-import { drawHint, drawNews, effect, hideHint, newsFolded } from './panels.js'
+import { drawHint, drawNews, effect, newsFolded } from './panels.js'
 import { pointers } from './input.js'
+import { closeStudied, markStudied, showStudied, studied } from './done-card.js'
 import { openLeader } from './leader.js'
 import { capitalsHeld, openEnd, openNations } from './screens.js'
 import { openResearch, unlocks } from './tree.js'
@@ -15,8 +16,7 @@ export const goldLeft = (s) => s.income < 0 ? Math.max(0, Math.floor(s.gold / -s
 
 export const showMoment = (state, before, asked) => {
 if (!game.sim) askAhead(state)
-if (game.sim || before?.run !== state.run || state.ending) return state.ending && game.moment?.id === 20 || clearMoments()
-if (state.turn > before.turn) newsForWaiting()
+if (game.sim || before?.run !== state.run || state.turn < before.turn || state.ending) return state.ending && game.moment?.id === 20 || clearMoments()
 const gold = goldLeft(state)
 if (gold <= 5 && goldLeft(before) > 5 || gold === 0 && goldLeft(before) > 0) {
 game.news.push([0, -1, 0, gold ? `Your treasury lasts ${inTurns(gold)} at ${state.income} gold a turn. After that, soldiers outside your cities leave.` : 'Your treasury runs dry. Each turn you cannot pay, a soldier outside your cities leaves.', 'gold'])
@@ -48,22 +48,22 @@ found.push({ id: 16, age: ['dark', 'normal', 'golden', 'heroic'][age + 1], scene
 if (era(state) > era(before)) {
 const tech = game.rules.techs[state.techs.find((t) => game.rules.techs[t].era === era(state))]
 const opens = unlocks(tech.name)
-found.push({ id: 4, scene: `bg-era-${Math.min(era(state), 5)}`, owner: 0, symbol: 'science', headline: `The ${(game.rules.eras ?? eras)[era(state)]} age`, sentence: `${tech.name} opens a new time.`, numbers: [opens !== noUnlocks && `Now possible: ${opens}`, `+${game.rules.tuning.scorePerTech} points`].filter(Boolean).join(' \u00b7 '), time: 6000, open: openResearch, cue: 'era' })
+found.push({ id: 4, tech: game.rules.techs.indexOf(tech), scene: `bg-era-${Math.min(era(state), 5)}`, owner: 0, symbol: 'science', headline: `The ${(game.rules.eras ?? eras)[era(state)]} age`, sentence: `${tech.name} opens a new time.`, numbers: [opens !== noUnlocks && `Now possible: ${opens}`, `+${game.rules.tuning.scorePerTech} points`].filter(Boolean).join(' \u00b7 '), time: 6000, open: openResearch, cue: 'era' })
 }
 if (met.length && !state.picks?.some((p) => p.kind === 'nation' && met.includes(p.nation))) {
 const [first] = met, alone = met.length === 1, ruler = alone && leaderOf(first)
-found.push({ id: 3, face: `url(portrait-${state.nations[first].type}.webp)`, scene: standIns[`scene-place-${state.nations[first].type}`], owner: first, symbol: 'capital', headline: ruler ? ruler.name : alone ? nationName(first) : `You met ${met.map((i) => nationName(i)).join(' and ')}`, sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? `${nationName(first)}${state.nations[first].post === 0 && !state.nations[first].postNo ? '. A delegation: they think better of you, and you hear more of what they do.' : ''}` : '', time: alone ? 12000 : 6000, open: alone ? () => openLeader(first) : openNations, post: alone && state.nations[first].post === 0 && !state.nations[first].postNo ? { nation: first, label: `${state.nations[first].postKind > 1 ? 'Open an embassy' : 'Send a delegation'} (${state.nations[first].postPrice} gold)` } : null })
+found.push({ id: 3, told: /^You met /, face: `url(portrait-${state.nations[first].type}.webp)`, scene: standIns[`scene-place-${state.nations[first].type}`], owner: first, symbol: 'capital', headline: ruler ? ruler.name : alone ? nationName(first) : `You met ${met.map((i) => nationName(i)).join(' and ')}`, sentence: ruler ? `\u201c${ruler.lines.met}\u201d` : '', numbers: ruler ? `${nationName(first)}${state.nations[first].post === 0 && !state.nations[first].postNo ? '. A delegation: they think better of you, and you hear more of what they do.' : ''}` : '', time: alone ? 12000 : 6000, open: alone ? () => openLeader(first) : openNations, post: alone && state.nations[first].post === 0 && !state.nations[first].postNo ? { nation: first, label: `${state.nations[first].postKind > 1 ? 'Open an embassy' : 'Send a delegation'} (${state.nations[first].postPrice} gold)` } : null })
 }
 for (const [kind, , , text] of state.news) {
 const minor = kind === 8 && !before.news?.some((n) => n[3] === text) && state.cityStates?.find((c) => text.startsWith(`You met ${c.name}, `))
-if (minor) found.push({ id: 21, scene: `cs-${minor.type.toLowerCase()}`, owner: minor.seat, symbol: 'envoy', headline: minor.name, sentence: `${/^[aeiou]/i.test(minor.type) ? 'An' : 'A'} ${minor.type.toLowerCase()} city-state.${text.includes('Your first envoy') ? ' Your first envoy is there, free.' : ''}`, numbers: `1 envoy: ${minor.gives[0]}`, time: 6000, hex: minor.hex })
+if (minor) found.push({ id: 21, told: /^You met /, scene: `cs-${minor.type.toLowerCase()}`, owner: minor.seat, symbol: 'envoy', headline: minor.name, sentence: `${/^[aeiou]/i.test(minor.type) ? 'An' : 'A'} ${minor.type.toLowerCase()} city-state.${text.includes('Your first envoy') ? ' Your first envoy is there, free.' : ''}`, numbers: `1 envoy: ${minor.gives[0]}`, time: 6000, hex: minor.hex })
 }
 const marvel = state.news.find(([, , , text]) => text.startsWith('Your people found a natural wonder: '))
 if (marvel) {
 const [, hex, value] = marvel, { name, own, beside } = game.rules.naturalWonders[value]
 const gives = (yields) => yields?.map((n, i) => n && `+${n} ${['food', 'production', 'gold', 'science', 'culture'][i]}`).filter(Boolean).join(', ')
 const painting = standIns[`scene-nw-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
-found.push({ id: 17, stage: !!painting, scene: painting, symbol: 'scout', owner: 0, hex, headline: name, sentence: sights[name] ?? 'Your people found a natural wonder.', numbers: [gives(own) && `${gives(own)} on it`, gives(beside) && `${gives(beside)} beside it`].filter(Boolean).join(' \u00b7 '), time: 9000 })
+found.push({ id: 17, told: /^Your people found a natural wonder: /, stage: !!painting, scene: painting, symbol: 'scout', owner: 0, hex, headline: name, sentence: sights[name] ?? 'Your people found a natural wonder.', numbers: [gives(own) && `${gives(own)} on it`, gives(beside) && `${gives(beside)} beside it`].filter(Boolean).join(' \u00b7 '), time: 9000 })
 }
 if (gift && localStorage.village !== String(state.run)) {
 localStorage.village = state.run
@@ -74,51 +74,66 @@ const [symbol, sentence] = [
 ['culture', 'Its people teach you their songs.'], ['culture', 'Its people teach you their songs.'],
 ['science', 'Its wise ones teach you a whole craft.'], ['scout', 'One of its hunters follows you.'], ['civil', 'Some of its workers follow you.'],
 ['food', 'Its families move to your city.'], ['envoy', 'Its elders speak well of you.'], ['melee', 'Its warriors teach yours.'], ['food', 'Its healers tend your wounded.']][prize]
-found.push({ id: 2, scene: 'm-village', owner: 0, symbol, headline: 'The village welcomes you', sentence, numbers: [text.replace('A village gave you ', '').replace(/^./, (first) => first.toUpperCase()), state.news.flatMap(([, , , line]) => line.match(/^Eureka: .*\. (.+?) is \d+% done|^Inspired: .*% of (.+?) done/)?.slice(1).filter(Boolean) ?? []).join(', ')].filter(Boolean).join(': '), time: 4000, hex })
+found.push({ id: 2, told: /^(A village gave you|Eureka:|Inspired:) /, scene: 'm-village', owner: 0, symbol, headline: 'The village welcomes you', sentence, numbers: [text.replace('A village gave you ', '').replace(/^./, (first) => first.toUpperCase()), state.news.flatMap(([, , , line]) => line.match(/^Eureka: .*\. (.+?) is \d+% done|^Inspired: .*% of (.+?) done/)?.slice(1).filter(Boolean) ?? []).join(', ')].filter(Boolean).join(': '), time: 4000, hex })
 }
 if (city) {
-found.push({ id: 1, scene: 'm-first-city', owner: 0, symbol: 'city', headline: city.name, sentence: 'Your wanderers have a home.', numbers: [`Capital of ${nationName(0)}`, points].filter(Boolean).join(' \u00b7 '), time: 6000, hex: city.hex })
+found.push({ id: 1, told: /^You founded /, scene: 'm-first-city', owner: 0, symbol: 'city', headline: city.name, sentence: 'Your wanderers have a home.', numbers: [`Capital of ${nationName(0)}`, points].filter(Boolean).join(' \u00b7 '), time: 6000, hex: city.hex })
 }
-if (localStorage.moments === 'off' && !asked) return
-const shown = [...found.map((m) => ({ 1: /^You founded /, 2: /^(A village gave you|Eureka:|Inspired:) / })[m.id]), /^You met /].filter(Boolean)
-for (const [, , , text] of game.news) if (shown.some((told) => told.test(text))) game.dropped.add(text)
+let done = asked ? [] : studied(state, before)
+if (localStorage.moments === 'off' && !asked) return queue(state.turn, done.length ? [{ id: 22, done }] : [])
+const opened = found.find((m) => m.id === 4)?.tech
+done = done.filter((d) => d.attr !== 'tech' || d.id !== opened)
+if (done.length) found.push({ id: 22, done })
+for (const [, , , text] of game.news) if (found.some((m) => m.told?.test(text))) game.dropped.add(text)
 drawNews()
 if (asked) {
 endMoment()
 return present(found.find((m) => m.id === 16))
 }
-const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 1: 2, 3: 2, 4: 2, 6: 2, 10: 2, 12: 2, 15: 2, 17: 2, 18: 1, 19: 1, 21: 2, 2: 3, 7: 3 }
-game.waiting = [...game.waiting, ...found.map((m) => ({ ...m, rank: rank[m.id], turn: state.turn }))].sort((a, b) => a.rank - b.rank)
-if (game.moment && game.waiting[0]?.picks && !game.moment.picks) endMoment()
+queue(state.turn, found)
 }
 
-const newsForWaiting = () => {
-const late = game.waiting.filter((m) => m.rank > 1)
-game.waiting = game.waiting.filter((m) => m.rank <= 1)
-if (!late.length) return
-game.news.push(...late.filter((m) => m.id !== 15 || !game.news.some((line) => line[3].startsWith(m.headline))).map((m) => [0, m.hex ?? -1, 0, [m.headline, m.sentence].filter(Boolean).join('. ')]))
-drawNews()
+const queue = (turn, found) => {
+const rank = { 16: 0, 5: 1, 8: 1, 11: 1, 13: 1, 14: 1, 18: 1, 19: 1, 22: 2, 2: 4, 7: 4 }
+for (const m of found) {
+const key = [m.id, m.done?.map((d) => d.attr + d.id).join() ?? m.hex ?? m.owner, m.headline, turn].join(':')
+if (game.shown.has(key)) continue
+game.shown.add(key)
+game.waiting.push({ ...m, rank: rank[m.id] ?? 3, turn })
+}
+game.waiting.sort((a, b) => a.turn - b.turn || a.rank - b.rank)
+if (game.moment && game.waiting[0]?.picks && !game.moment.picks) endMoment()
+pump()
 }
 
 const present = (moment) => {
 if (!moment) return
+const lasting = (text) => !moment.picks && !moment.post && moment.id !== 20 && (localStorage.quick === '1' || [2, 7].includes(moment.id)) ? Math.max(moment.time ?? 0, 4000 + 50 * text.length) : Infinity
+const since = performance.now()
+if (moment.done) {
+const card = showStudied(moment.done, endMoment)
+game.moment = { ...moment, since, left: lasting(card.innerText) }
+drawHint()
+return drawNews()
+}
 const mode = localStorage.moments ?? 'full'
 const seen = JSON.parse(localStorage.momentsSeen ?? '{}')
 const short = !moment.picks && ![16, 17, 20].includes(moment.id) && (mode === 'short' || !moment.stage && moment.id !== 3 && seen[moment.id] >= 3)
-const stage = !!(moment.picks || moment.id === 16 || moment.stage && !short && (moment.stays || game.staged !== game.state.turn))
+const wonder = !narrow.matches && moment.id === 17, painted = !!moment.scene && !short && !wonder
+const stage = !wonder && !!(moment.picks || moment.id === 16 || moment.stage && !short && (moment.stays || game.staged !== game.state.turn))
 if (stage) game.staged = game.state.turn
 localStorage.momentsSeen = JSON.stringify({ ...seen, [moment.id]: (seen[moment.id] ?? 0) + 1 })
-const words = `${moment.headline} ${moment.sentence} ${moment.numbers}`.split(/\s+/).length
-game.moment = { ...moment, left: short ? 6000 : moment.picks ? moment.time : Math.min(10000, Math.max(6000, moment.time, 2000 + 300 * words)) }
+game.moment = { ...moment, since, left: lasting(`${moment.headline} ${moment.sentence} ${moment.numbers}`) }
 const el = $('moment')
 el.innerHTML = fill('moment')
 Object.assign(el.dataset, { id: moment.id, owner: moment.owner, age: moment.age ?? '' })
 el.classList.toggle('short', short)
 el.classList.toggle('stage', stage)
+el.classList.toggle('framed', stage && !narrow.matches && ![5, 16, 20].includes(moment.id))
 el.classList.toggle('large', !!moment.large)
-el.classList.toggle('big', !short && !stage && moment.time >= 8000 && !!moment.scene)
-el.classList.toggle('painted', !!moment.scene && !short)
-if (moment.scene && !short) Object.assign(el.querySelector('.scene'), { src: `${moment.scene}.webp` }).style.background = `var(--t-${moment.scene}, none) center / cover`
+el.classList.toggle('big', painted && !stage && moment.time >= 8000)
+el.classList.toggle('painted', painted)
+if (painted) Object.assign(el.querySelector('.scene'), { src: `${moment.scene}.webp` }).style.background = `var(--t-${moment.scene}, none) center / cover`
 el.style.setProperty('--nation', css(game.colours[moment.owner]))
 el.style.setProperty('--face', moment.face ?? 'none')
 el.style.setProperty('--face-t', moment.face ? `var(--t-${moment.face.slice(4, -6)}, none)` : 'none')
@@ -153,34 +168,22 @@ drawHint()
 drawNews()
 }
 
-const held = () => !game.state || game.sim || game.busy || game.walking || game.allNews || game.error || game.armed >= 0 || pointers.size || performance.now() < game.breath || !$('choice').hidden || document.querySelector('dialog[open], #menu:popover-open') || narrow.matches && $('side').classList.contains('full')
+const held = () => !game.state || game.sim || game.busy || game.walking || game.allNews || game.error || game.armed >= 0 || pointers.size || game.world.fighting?.() || !$('choice').hidden || document.querySelector('dialog[open], #menu:popover-open') || narrow.matches && $('side').classList.contains('full')
+
+export const pump = () => {
+if (game.moment || !game.waiting.length) return
+if (!dedicationDue()) game.waiting = game.waiting.filter((m) => m.id !== 16)
+if (!held()) present(game.waiting.shift())
+}
 
 setInterval(() => {
 if (game.state && $('news').classList.contains('folded') !== newsFolded()) drawNews()
-if (!game.moment && game.waiting.length && !dedicationDue()) game.waiting = game.waiting.filter((m) => m.id !== 16)
-if (!game.moment) {
-const next = game.waiting[0]
-if (!next || held()) return
-if (next.id === 8 && !next.watched) {
-next.watched = true
-game.breath = performance.now() + 1800
-return
-}
-return present(game.waiting.shift())
-}
+if (!game.moment) return pump()
+if (game.moment.done) markStudied(game.moment.done)
 if ($('moment').querySelector('.picks [data-act=vow]') && !dedicationDue()) return endMoment()
-const waits = $('moment').matches(':hover') || document.querySelector('dialog[open]') || narrow.matches && $('side').classList.contains('full')
-if (!waits && !game.moment.picks && !game.moment.post && !(game.moment.stays && $('moment').classList.contains('stage')) && (game.moment.left -= 250) <= 0) endMoment()
-}, 250)
-
-for (const type of ['pointerdown', 'keydown'])
-addEventListener(type, (e) => {
-if (game.moment || !game.waiting[0]?.watched || performance.now() >= game.breath) return
-game.breath = 0
-if (e.key !== 'Enter' && e.key !== ' ') return
-e.preventDefault()
-e.stopImmediatePropagation()
-}, true)
+const waits = document.hidden || document.querySelector('#moment:hover, #studied:hover, dialog[open]') || narrow.matches && $('side').classList.contains('full')
+if (!waits && (game.moment.left -= 100) <= 0) endMoment()
+}, 100)
 
 export const dedicationDue = () => {
 const s = game.state, span = game.rules.tuning.ageTurns, own = s.nations[0]
@@ -217,25 +220,23 @@ if (rival > 0) found.push({ id: 13, stage: true, stays: true, go: front >= 0 ? '
 }
 const peace = news(8, 'Peace with '), friend = peace ? state.nations.findIndex((n, i) => i && n.type >= 0 && peace[3] === `Peace with ${nationName(i)}`) : 0
 if (friend > 0) found.push({ id: 15, scene: 'm-peace', owner: friend, symbol: 'capital', headline: `Peace with ${nationName(friend)}`, sentence: leaderOf(friend) ? `${leaderOf(friend).name}: “${leaderOf(friend).lines.peace}”` : 'The fighting is over.', numbers: '', time: 6000, open: openNations })
-const final = game.rules.techs.find((t) => t.victory)?.name
-const space = final && state.ways & 1 && (news(2, final) ?? news(16, ` finishes ${final} in `) ?? news(16, ' left to stop ') ?? news(16, ` to ${final}. Hold `))
+const space = state.ways & 1 && (news(2, 'leaves for another star') ?? news(2, ' launches a ship '))
 const wonder = news(2, ' completed the wonder ') ?? news(2, ' finished ') ?? news(2, ' landed on the Moon')
 if (space) {
 const [, , , text] = space, owner = Math.max(0, actor(text)), [, headline, sentence] = text.match(/^(.*?)(?:\. |: )(.*)$/)
-const hex = state.nations[owner].studyAt
-found.push({ id: 14, scene: 'm-space', owner, symbol: 'science', headline, sentence, numbers: '', time: 10000, open: openNations, hex: hex >= 0 ? hex : undefined })
+found.push({ id: 14, scene: 'm-space', owner, symbol: 'science', headline, sentence, numbers: '', time: 10000, open: openNations })
 } else if (wonder) {
 const [, hex, value, text] = wonder
-const { name, victory } = game.rules.buildings[value], owner = actor(text), who = text.split(/ (?:completed|finished|landed) /)[0]
+const { name, space: step } = game.rules.buildings[value], owner = actor(text), who = text.split(/ (?:completed|finished|landed) /)[0]
 const points = game.rules.tuning.moonPoints + game.rules.tuning.scorePerWonder, left = `${state.turns - state.turn} turns remain`
 const home = state.cities.find((c) => c.owner === 0 && c.built.includes(value))
 const art = `b-${name.toLowerCase().replace(/'/g, '').replace(/ /g, '-')}`
 const painting = standIns[`scene-w-${name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9.]+/g, '-')}`]
 const town = before.cities.find((c) => c.owner === 0 && c.item === game.rules.firstBuilding + value)
 const kept = town && state.cities.find((c) => c.hex === town.hex)?.stock
-if (victory) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
+if (step === 2) found.push(owner === 0 ? { id: 11, scene: 'm-space', owner, symbol: 'science', hex: home?.hex, headline: 'Footsteps on the Moon', sentence: `${home?.name ?? who} sent them. The whole world looked up.`, numbers: `+${points} points \u00b7 ${left}`, time: 10000 }
 : { id: 12, scene: 'm-space', owner: Math.max(0, owner), symbol: 'science', headline: `${who} ${agree(who, 'stands', 'stand')} on the Moon`, sentence: 'The whole world looked up, to them.', numbers: `+${points} points for ${owner > 0 ? who : 'them'} \u00b7 ${left}`, time: 6000 })
-else if (owner === 0) found.push({ id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(game.rules.firstBuilding + value)].filter(Boolean).join(' \u00b7 '), time: 8000 })
+else if (owner === 0 && step !== 5) found.push({ id: 5, stage: true, face: `url(${art}.webp)`, scene: painting ?? art, large: !!painting, owner, symbol: 'culture', hex, headline: name, sentence: `“${sayings[name]}”`, numbers: [`Raised in ${who}`, gain > 0 && `+${gain} points`, effect(game.rules.firstBuilding + value)].filter(Boolean).join(' \u00b7 '), time: 8000 })
 else if (town && game.rules.buildings[value].wonder) found.push({ id: 6, scene: painting ?? art, owner: Math.max(0, owner), symbol: 'culture', hex, headline: `${name} is gone`, sentence: `${who} finished it first.`, numbers: `${town.name} keeps ${kept} of the production for other work.`, time: 6000 })
 }
 const lost = state.news.find(([k]) => k === 5)
@@ -247,9 +248,10 @@ return found
 export const endMoment = () => {
 if (!game.moment) return
 game.moment = null
-game.breath = performance.now() + 600
 $('moment').hidden = true
+closeStudied()
 drawHint()
+setTimeout(pump)
 }
 
 export const showEnding = () => {
@@ -257,9 +259,8 @@ const s = game.state, mine = s.winner === 0, gone = !s.nations[0].alive
 if (game.sim || s.ending === 4 || localStorage.moments === 'off') return openEnd()
 const name = s.winner < 0 ? 'Raiders' : `${article(s.winner) && 'The '}${nationName(s.winner)}`
 const does = (one, many) => `${name} ${agree(nationName(s.winner), one, many)}`
-const last = game.rules.techs.find((t) => t.victory)?.name
 const [scene, headline, sentence] = gone ? ['m-capital-lost', 'Your last city has fallen', s.winner < 0 ? 'Raiders have overrun your people.' : `${does('has', 'have')} ended your story.`]
-: s.ending === 2 ? mine ? ['m-space', `${last} is yours`, 'Your people reached the stars first. History will remember them.'] : ['m-space', `${does('reaches', 'reach')} ${last.toLowerCase()} first`, 'They reached the stars before you.']
+: s.ending === 2 ? mine ? ['m-space', 'Your ship has arrived', 'Your people reached the stars first. History will remember them.'] : ['m-space', `${does('reaches', 'reach')} the stars first`, 'They reached the stars before you.']
 : s.ending === 1 ? mine ? ['m-city-taken', 'The world is yours', 'You hold the capital of every nation.'] : ['m-capital-lost', `${does('rules', 'rule')} the world`, 'They hold the capital of every nation, yours too.']
 : mine ? ['bg-end-won', 'You lead the world', `The last turn has come and nobody has more points than you.`] : ['bg-end-lost', `${does('leads', 'lead')} the world`, 'The last turn has come and they have the most points.']
 clearMoments()
@@ -276,16 +277,9 @@ vow.textContent = `Take ${chosen.dataset.name}`
 
 export const clearMoments = () => {
 game.waiting = []
+game.shown = new Set()
 game.staged = 0
 endMoment()
-}
-
-export const passBy = (target) => {
-if (game.moment && !game.moment.picks && $('moment').checkVisibility() && !target.closest('#moment, #map')) endMoment()
-if (!game.hint || target.closest('#hint')) return
-game.hint = null
-game.quiet = performance.now() + 4000
-hideHint()
 }
 
 export const soundOn = () => localStorage.audio !== 'off'
@@ -299,7 +293,7 @@ if (s && soundOn() && !navigator.webdriver) sound.start({ seed: s.seed, nation: 
 export const hear = (state, before) => {
 if (touched) wake()
 for (const [kind, at, value, text, cue] of state.news) {
-const deed = kind !== 2 ? null : text.startsWith('You begin ') ? 'space begun' : text.includes(' to stop them') ? 'space rival' : text.startsWith('You were first with') ? 'wonder short' : text.includes(' was first with') ? 'lost' : text.includes('Your work on') ? '' : text.includes(' is stopped: ') ? 'victory near' : null
+const deed = kind !== 2 ? null : text.startsWith('Your ship leaves') ? 'space begun' : text.includes(' launches a ship') ? 'space rival' : text.startsWith('You were first with') ? 'wonder short' : text.includes(' was first with') ? 'lost' : text.includes('Your work on') ? '' : text.includes(' is stopped: ') ? 'victory near' : null
 const system = kind === 53 ? text.includes(' has joined you') && 'great person' : kind === 54 ? text.includes('founded a religion') && 'religion' : kind === 55 ? /was caught|You caught a spy/.test(text) && 'spy caught' : null
 const name = deed ?? system ?? (cue || kind === 16 ? cue : kind === 0 ? text.startsWith('You') && 'found city' : kind === 2 ? actor(text) === 0 ? game.rules.buildings[value]?.space === 2 ? 'moon landing' : 'wonder' : /Moon/.test(text) ? 'moon' : 'lost' : kind === 6 ? actor(text) === 0 ? 'city taken' : text.includes('your city') && (before?.cities.some((c) => c.hex === at && c.capital && c.owner === 0) ? 'capital lost' : 'city lost') : kind === 7 ? /you/i.test(text) && 'war' : kind === 8 ? text.startsWith('Peace') ? 'peace' : text.startsWith('You met') ? 'city-state met' : text.endsWith(' now follows you.') && 'friendship' : cues[kind])
 if (name) sound.play(/ intercepted /.test(text) ? 'intercept' : kind === 1 ? value < game.rules.firstBuilding ? 'drilled' : game.rules.buildings[value - game.rules.firstBuilding]?.site === 'coast' ? 'build coast' : 'build' : name)
@@ -340,7 +334,7 @@ const war = game.state.nations.some((n) => n.war)
 const rivals = game.state.nations.slice(1).filter((n) => n.type >= 0 && n.score >= 0 && n.alive).sort((a, b) => b.score - a.score)
 sound.scene({
 rival: rivals.some((n) => n.war || n.score > game.state.nations[0].score) ? 1 : 0,
-race: game.state.turn >= game.state.turns - 20 || game.state.nations.some((n) => n.study >= 0) || game.state.nations.some((n) => n.launch >= 0) ? 1 : 0,
+race: game.state.turn >= game.state.turns - 20 || game.state.nations.some((n) => n.arrival >= 0) || game.state.nations.some((n) => n.launch >= 0) ? 1 : 0,
 settled: ownCities().length > 1 ? 1 : 0,
 leader: rivals[0]?.type,
 river: share(ground.river, 4), sea: share(ground.sea, 2), forest: share(ground.forest, 3), desert: share(ground.desert, 3), cold: share(ground.cold, 3),

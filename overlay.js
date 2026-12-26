@@ -1,18 +1,18 @@
 import { $, game, yieldNames } from './page.js'
 import { drawLens, lensView } from './lens.js'
-import { drawBadge, drawPin, pinned, siteSigns } from './pins.js'
+import { badges, drawBadge, drawPin, pinned, siteSigns } from './pins.js'
 import { place } from './hud.js'
 
 export const drawOverlay = () => {
 const canvas = $('overlay'), ratio = devicePixelRatio, width = Math.round(innerWidth * ratio), height = Math.round(innerHeight * ratio)
-const view = lensView()
 const counting = localStorage.yields === 'on'
 if (canvas.counting !== counting) {
 canvas.counting = counting
 $('lens-yields').setAttribute('aria-pressed', counting)
 }
-drawLens(view)
-const marked = !!game.state && pinned() && localStorage.flat !== 'on', wanted = !!view || counting || marked || localStorage.flat !== 'on' && !!game.tiles?.some((t) => t?.site)
+drawLens(lensView())
+badges.overlay.length = 0
+const marked = !!game.state && pinned() && localStorage.flat !== 'on', wanted = counting || marked || localStorage.flat !== 'on' && !!game.tiles?.some((t) => t?.site)
 if (!wanted && !canvas.painted) return
 canvas.painted = wanted
 if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
@@ -27,28 +27,11 @@ const towns = new Set(game.state?.cities.map((c) => c.hex)), shown = Math.min(1,
 for (const tile of game.tiles) {
 if (!tile) continue
 const pin = marked && shown > 0 && tile.resource >= 0 && !towns.has(tile.hex)
-if (!pin && !view && !counting && !tile.site) continue
+if (!pin && !counting && !tile.site) continue
 const [x, y, depth] = project(tile.hex)
 if (depth <= 0 || x < -80 || x > innerWidth + 80 || y < -80 || y > innerHeight + 80) continue
 const sides = game.world.near[tile.hex].map(h => h >= 0 ? project(h) : null)
 for (let k = 0; k < 6; k++) sides[k] ??= sides[(k + 3) % 6] ? [2 * x - sides[(k + 3) % 6][0], 2 * y - sides[(k + 3) % 6][1]] : [x, y]
-const tint = view?.colour[tile.hex]
-if (tint) {
-const inset = view.outline ? .92 : 1
-pen.beginPath()
-for (let k = 0; k < 6; k++) {
-const [ax, ay] = sides[k], [bx, by] = sides[(k + 1) % 6]
-pen.lineTo(x + ((x + ax + bx) / 3 - x) * inset, y + ((y + ay + by) / 3 - y) * inset)
-}
-pen.closePath()
-pen.fillStyle = tint + (view.outline ? '59' : '66')
-pen.fill()
-if (view.outline) {
-pen.strokeStyle = tint
-pen.lineWidth = 2
-pen.stroke()
-}
-}
 const size = Math.min(24, Math.max(11, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .2))
 const low = Math.max(...sides.map(([, cy], k) => (cy + sides[(k + 1) % 6][1] + y) / 3))
 const coin = Math.round(Math.min(27, Math.max(15, Math.hypot(sides[0][0] - x, sides[0][1] - y) * .165)))

@@ -1,7 +1,7 @@
 import { lerp } from './kit.js'
 import { figure, palette, spear, bowlHelmet } from './people.js'
 import { board, mantle } from './gear.js'
-import { man } from './figures-base.js'
+import { man, sash } from './figures-base.js'
 import { mounted, riderCloak, draught, wheel, beam, aboard, owned } from './figures-people.js'
 import { firearm } from './figures-ranks.js'
 import { solidWheel } from './figures-arms.js'
@@ -117,11 +117,13 @@ m.paint(0x17130f, 'leather').loft([[0, 1.72, .03, .2, .2], [0, 1.74, .03, .095, 
 }
 
 export const rifleman = (m) => {
-const body = man(m, { feet: [[.14, .22], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x6a6c48, trim: 0x3e4028, trousers: 0x55503a, boots: 0x2a2018, sleeves: 1, hem: .6, sandals: false, face: { beard: 0 } }), [x, y, z] = body.head
+const body = man(m, { feet: [[.14, .22], [-.16, -.2]], hands: [[.02, 1.25, .43], [-.18, 1.08, .06]], elbows: [[1, -.8, 0], [-1, -.4, -.6]], grips: [[0, 1, .3], [0, .5, 1]], arms: ['still', 'still'], tunic: 0x7c3b32, trim: 0xe6ddc4, trousers: 0xcfc6ae, boots: 0x17130f, sleeves: 1, hem: .34, sandals: false, face: { beard: 0 } }), [x, y, z] = body.head
 firearm(m, .9, 0x3a3e42)
-m.paint(0x50573f, 'metal').loft([[x, y + .05, z, .135, .145], [x, y + .11, z, .122, .132], [x, y + .165, z, .075, .085], [x, y + .185, z, .012, .012]], { sides: 18 })
-m.paint(palette.leather, 'leather').loft([[0, 1.0, -.19, .13, .085], [0, 1.2, -.22, .15, .1], [0, 1.38, -.18, .11, .075]], { sides: 12 })
-owned(m, body, 17, .36)
+m.paint(0x17130f, 'leather').loft([[x, y + .05, z + .02, .17, .175], [x, y + .075, z, .13, .14], [x, y + .34, z - .01, .155, .16], [x, y + .36, z - .01, .02, .02]], { sides: 16 })
+m.paint(0xffffff, 'owner').loft([[x, y + .08, z, .137, .147], [x, y + .14, z, .142, .152]], { sides: 16, caps: false }).box([x, y + .42, z + .08], .05, .13, .05, .012)
+for (const s of [1, -1]) { m.paint(0xece6d4, 'leather').tube([[s * .13, 1.42, .1, .028], [-s * .12, 1.04, .16, .028]], { sides: 5 }); m.paint(0xffffff, 'owner').box([s * .2, 1.45, 0], .14, .05, .12, .012) }
+m.paint(0xffffff, 'owner').tube([[-.17, 1.36, -.24, .065], [.17, 1.36, -.24, .065]], { sides: 9 })
+sash(m, body.hips)
 }
 
 export const cannon = (m) => {

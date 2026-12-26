@@ -39,11 +39,16 @@ c = mix(c, vec3(.83, .82, .75) * (.55 + .5 * shadow), brine * smoothstep(.13, .0
 c += vec3(.010, .022, .026) * sin(dot(p.xz, vec2(1.7, 1.05)) * 2.4 + u_time * 1.1 + soft.r * 7.) * (.4 + shadow);
 `
 
-const dry = `    vec3 n = normalize(v_norm + (vec3(mid.r, .5, mid.g) - .5) * (.35 + 1.1 * max(v_other.y, 0.)) * (1. - .75 * max(v_other.x, 0.)) + (vec3(fine.g, .5, fine.b) - .5) * .5 * close);
-float steep = smoothstep(.86, .62, v_norm.y), grain = .74 + .52 * mix(.5, fine.g, .35 + .65 * close);
-vec4 a = pow(max(v_ground, 0.) * (.35 + vec4(mid.r, soft.g, mid.b, soft.r) * 1.3), vec4(2.4)), b = pow(max(v_other, 0.) * (vec4(.75, .35, .35, .35) + vec4(soft.b * .35, mid.g, mid.r, soft.g) * vec4(1., 1.3, 1.3, 1.3)), vec4(2.4));
-b.y += steep * .8 * (v_other.y + .25); a *= 1. - steep * .5;
-vec3 grass = mix(vec3(.085, .145, .048), vec3(.215, .265, .095), soft.r * .7 + mid.g * .4) * grain;
+const dry = `    float wall = smoothstep(.9, .66, v_norm.y);
+vec3 n = normalize(v_norm + (vec3(mid.r, .5, mid.g) - .5) * (.12 + .23 * close + 1.1 * max(v_other.y, 0.)) * (1. - .75 * max(v_other.x, 0.)) * (1. - .85 * wall) + (vec3(fine.g, .5, fine.b) - .5) * .5 * close);
+float steep = smoothstep(.81, .73, v_norm.y + (fine.r - .5) * .07), grain = .74 + .52 * mix(.5, fine.g, close);
+vec4 a = pow(max(v_ground, 0.) * (.35 + mix(soft.gbrg, vec4(mid.r, soft.g, mid.b, soft.r), .3 + .7 * close) * 1.3), vec4(2.4)), b = pow(max(v_other, 0.) * (vec4(.75, .35, .35, .35) + vec4(soft.b * .35, mid.g, mid.r, soft.g) * vec4(1., 1.3, 1.3, 1.3)), vec4(2.4));
+b.y += steep * 3. * (v_other.y + .25); a *= 1. - steep * .85;
+vec2 side = vec2(p.x + p.z * .6, p.y);
+float bed = side.y * 15. + texture(u_noise, side * vec2(.55, .9)).g * 4., layer = fract(sin(floor(bed) * 12.9898) * 437.5);
+float split = 1. - smoothstep(.012, .06, abs(texture(u_noise, side * vec2(2.1, .9) + layer).g - .5));
+float strata = (.76 + .42 * layer) * (1. - .34 * (1. - smoothstep(.04, .2, fract(bed)))) * (1. - .28 * split) * (.84 + .32 * texture(u_noise, side * vec2(4.3, 8.7)).b);
+vec3 grass = mix(vec3(.155, .215, .075), vec3(.265, .315, .115), mix(soft.r, soft.r * .7 + mid.g * .4, close)) * grain;
 vec3 plains = mix(vec3(.37, .29, .085), vec3(.58, .47, .17), soft.g * .6 + mid.r * .5) * grain;
 plains = mix(plains, grass * 1.05, smoothstep(.56, .74, soft.b) * .55);
 float ripple = sin(p.x * 13. + p.z * 7. + soft.g * 24. + mid.r * 6.);
@@ -57,7 +62,8 @@ vec3 snow = mix(vec3(.66, .73, .84), vec3(.80, .83, .87), smoothstep(.18, .8, h0
 vec3 rock = mix(vec3(.19, .165, .145), vec3(.47, .41, .35), mid.r * .6 + fine.r * .5) * (.9 + .12 * sin(p.y * 34. + soft.r * 22. + mid.g * 9.)) * (.72 + .5 * mix(.5, fine.b, .4 + .6 * close));
 float warm = smoothstep(.02, .1, a.z / total), cold = smoothstep(.02, .1, (a.w + b.x) / total), stony = smoothstep(.1, .4, b.y / total), high = stony * smoothstep(.3, .6, p.y);
 float crack = 1. - smoothstep(.008, .05, abs(texture(u_noise, (p.xz + p.y * vec2(1.6, 1.3)) * 1.9).g - .5));
-rock *= 1. - .2 * crack * (.4 + .6 * close);
+rock *= 1. - .2 * crack * (.4 + .6 * close) * (1. - wall);
+rock = mix(rock, vec3(.36, .31, .26) * strata, wall);
 rock *= mix(vec3(1.), vec3(1.55, 1.04, .66), warm) * mix(vec3(1.), vec3(.86, 1., 1.2), cold);
 float tanned = around(u_tanstone, p.xz), pale = around(u_palestone, p.xz), seam = texture(u_noise, vec2((p.x + p.z * .6) * 2.3, p.y * .35)).g;
 rock *= mix(vec3(1.), vec3(1.5, 1.22, .98), tanned) * mix(vec3(1.), vec3(1.9, 1.9, 1.92), pale) * (1. - max(tanned, pale) * steep * .5 * (1. - smoothstep(.34, .6, seam)));
@@ -68,10 +74,11 @@ vec3 moss = mix(vec3(.085, .15, .045), vec3(.19, .24, .07), mid.g * .7 + fine.r 
 float wet = texture(u_noise, p.xz * .55 + .3).g * .72 + mid.b * .34;
 vec3 marsh = mix(mix(moss, vec3(.07, .075, .045), smoothstep(.49, .555, wet)), vec3(.022, .065, .07) + vec3(.07, .12, .17) * smoothstep(.52, .68, texture(u_noise, p.xz * 1.7 + u_time * .008).r), smoothstep(.555, .6, wet));
 vec3 litter = mix(vec3(.05, .088, .03), vec3(.125, .135, .048), mid.g) * grain;
-vec4 patchy = texture(u_noise, p.xz * .47 + soft.gb * .12);
+vec4 patchy = texture(u_noise, p.xz * .23 + soft.gb * .12);
 float sharp = 1. - smoothstep(14., 34., away);
-grass = mix(grass, vec3(.055, .135, .028), smoothstep(.52, .7, patchy.r) * .6);
-grass = mix(grass, vec3(.36, .40, .085), smoothstep(.53, .72, patchy.g) * .5);
+grass = mix(grass, vec3(.075, .15, .036), smoothstep(.46, .76, patchy.r) * .42);
+grass = mix(grass, vec3(.27, .32, .09), smoothstep(.48, .78, patchy.g) * .34);
+grass *= mix(vec3(.91, .92, .92), vec3(1.2, 1.15, 1.08), smoothstep(12., 6.5, away));
 plains = mix(plains, vec3(.66, .50, .17), smoothstep(.52, .72, patchy.r) * .45);
 plains = mix(plains, vec3(.30, .21, .075), smoothstep(.54, .72, patchy.g) * .4);
 tundra = mix(tundra, vec3(.21, .16, .11), smoothstep(.53, .68, patchy.r) * .45);
@@ -82,9 +89,9 @@ a *= 1. - high; b.xzw *= 1. - high; total = dot(a, vec4(1.)) + dot(b, vec4(1.)) 
 c = (grass * a.x + plains * a.y + desert * a.z + tundra * a.w + snow * b.x + rock * b.y + marsh * b.z + litter * b.w) / total;
 float rise = (1. - stony) * smoothstep(.15, .26, p.y);
 c *= 1. + rise * (.42 * smoothstep(.3, .52, p.y) - .36 * (1. - smoothstep(.24, .36, p.y)));
-c = mix(c, rock * .9, rise * smoothstep(.86, .66, v_norm.y) * .5);
+c = mix(c, rock * .9, rise * steep * .7);
 float chalk = around(u_chalk, p.xz) * smoothstep(.9, .7, v_norm.y) * smoothstep(0., .03, p.y);
-c = mix(c, vec3(.80, .79, .72) * (.72 + .34 * smoothstep(.3, .65, texture(u_noise, vec2((p.x + p.z * .6) * 3.1, p.y * .4)).g)) * (.93 + .09 * sin(p.y * 46. + mid.r * 4.)), chalk);
+c = mix(c, vec3(.80, .79, .72) * (.3 + .72 * strata), chalk);
 float scarp = 0.;
 if (v_norm.y < .94 && p.y > .015) {
 float all = 0., cut = 0.;
@@ -95,25 +102,26 @@ all += near_; if ((hexData(hex).a & 8u) > 0u) cut += near_;
 }
 scarp = smoothstep(.2, .8, cut / all + (mid.r - .5) * .3) * smoothstep(.94, .78, v_norm.y) * smoothstep(.015, .07, p.y);
 }
-c = mix(c, vec3(.30, .235, .165) * (.66 + .66 * smoothstep(.3, .65, texture(u_noise, vec2((p.x + p.z * .6) * 2.6, p.y * .8)).g)) * (.9 + .14 * sin(p.y * 62. + mid.r * 6.)), scarp);
+c = mix(c, vec3(.33, .265, .19) * strata, scarp);
 float worked = step(.5, float(here.b)) * smoothstep(0., .28, -hexGap(l));
 float open = (a.x + a.y + a.w) / total * (1. - worked), dry = (a.y + a.z + a.w) / total;
 vec4 speck = texture(u_noise, p.xz * 2.9 + .37);
-c = mix(c, mix(vec3(.80, .60, .09), vec3(.74, .70, .55), step(.5, mid.r)), smoothstep(.66, .74, speck.r) * smoothstep(.55, .65, patchy.b) * (a.x / total) * (1. - worked) * sharp * (.45 - .25 * close));
-c = mix(c, vec3(.33, .245, .15), .6 * smoothstep(.69, .76, speck.g) * smoothstep(.5, .66, patchy.a) * (open * .8 + .7 * dry * (1. - worked)) * sharp);
-float track = 1. - smoothstep(.006, .022, abs(texture(u_noise, p.xz * .105 + .61).g - .5));
-c = mix(c, mix(vec3(.46, .31, .14), vec3(.62, .44, .22), dry), track * smoothstep(.42, .56, soft.b) * open * .7);
+c = mix(c, mix(vec3(.80, .60, .09), vec3(.74, .70, .55), step(.5, mid.r)), smoothstep(.55, .7, speck.r) * smoothstep(.72, .86, texture(u_noise, p.xz * 11.).r) * smoothstep(.55, .65, patchy.b) * (a.x / total) * (1. - worked) * close * .45);
+c = mix(c, vec3(.33, .245, .15), .28 * smoothstep(.62, .86, speck.g) * smoothstep(.5, .66, patchy.a) * (open * .8 + .7 * dry * (1. - worked)) * close);
+float blade = texture(u_noise, p.xz * vec2(14., 7.) + mid.rg * .3).r + texture(u_noise, p.xz * vec2(6., 13.) + .5).g - 1.;
+c *= 1. + .42 * blade * smoothstep(10., 5., away) * (a.x + a.y) / total * (1. - worked);
 vec2 swell = vec2(texture(u_noise, p.xz * .47 + vec2(.035, 0.)).a - patchy.a, texture(u_noise, p.xz * .47 + vec2(0., .035)).a - patchy.a);
 n = normalize(n + vec3(-swell.x, 0., -swell.y) * .4 * (1. - frost) * (1. - worked));
 n = normalize(n + vec3(-lean.x, 0., -lean.y) * 3.2 * frost);
 float meadow = (a.x + a.y) / total;
-c *= 1. + .11 * meadow * sin(dot(p.xz, vec2(.82, .46)) * 3.4 - u_time * 2.1 + soft.r * 11.) * smoothstep(.35, .65, mid.b);
+c *= 1. + (.03 + .08 * close) * meadow * sin(dot(p.xz, vec2(.82, .46)) * 3.4 - u_time * 2.1 + soft.r * 11.) * smoothstep(.35, .65, mid.b);
 c = mix(mix(vec3(.74, .60, .36), vec3(.5, .41, .27), smoothstep(.012, .0, p.y)), c, smoothstep(.018, .052, p.y + (mid.r - .5) * .03));
 `
 
 const town = `    float city = float(here.b);
 if (city > 109.) {
 float kind = floor(city * .1) - 11., inside = smoothstep(.80, .68, length(l) + (mid.r - .5) * .18), ring = length(l);
+c *= 1. - .24 * smoothstep(.5, .66, ring) * smoothstep(.88, .7, ring + (mid.r - .5) * .14);
 if (kind < .5) {
 vec3 field = mix(vec3(.17, .34, .055), vec3(.30, .43, .085), smoothstep(.4, .6, mid.g)) * (.9 + .2 * fine.g);
 field = mix(field, vec3(.33, .23, .10), smoothstep(.55, .68, texture(u_noise, p.xz * 1.3).r));
@@ -134,6 +142,7 @@ vec3 trodden = vec3(.36, .25, .13) * (.82 + .36 * fine.g);
 c = mix(c, trodden, smoothstep(.62, .42, ring + (mid.r - .5) * .3));
 }
 } else if (city > 99. || (here.a & 32u) > 0u) {
+c *= 1. - .2 * step(99.5, city) * smoothstep(.5, .66, length(l)) * smoothstep(.86, .7, length(l) + (mid.r - .5) * .12);
 vec2 w = mat2(.93, .37, -.37, .93) * (p.xz + (soft.rg - .5) * .1);
 float row = floor(w.y * 1.05); w.x += fract(row * .618) * 5.;
 vec2 g = vec2(w.x * .72, w.y * 1.05), plot = floor(g);
@@ -154,10 +163,11 @@ c = mix(c, field, inside * .93);
 float code = city - 1., era = mod(code, 4.), size = floor(code / 4.), reach = .42 + size * .12;
 float r = length(l), turn = atan(l.y, l.x), arm = r * abs(sin(mod(turn + .5236, 1.0472) - .5236));
 float ground = smoothstep(reach + .12, reach - .06, r + (mid.r - .5) * .2);
-vec3 earth = era < 1. ? vec3(.33, .23, .12) : era < 2. ? vec3(.50, .41, .27) : era < 3. ? vec3(.34, .29, .21) : vec3(.27, .26, .25);
-c = mix(c, earth * (.82 + .36 * fine.g), ground * (era < 1. ? .6 : .88));
-float garden = smoothstep(.58, .63, texture(u_noise, p.xz * 1.15).b) * step(.3, r);
-c = mix(c, grass * 1.1, garden * ground * (size < 3. ? .85 : .45));
+vec3 earth = era < 1. ? vec3(.40, .25, .12) : era < 2. ? vec3(.38, .30, .19) : era < 3. ? vec3(.27, .23, .17) : vec3(.23, .22, .215);
+c *= 1. - .56 * smoothstep(reach - .04, reach + .08, r) * smoothstep(reach + .46, reach + .14, r + (mid.r - .5) * .12);
+c = mix(c, earth * mix(1.05, .82 + .36 * fine.g, close), ground * (era < 1. ? .84 : .9));
+float garden = smoothstep(.65, .72, texture(u_noise, p.xz * 1.15).b) * step(.42, r);
+c = mix(c, grass * 1.1, garden * ground * (size < 3. ? .6 : .35));
 float road = (1. - smoothstep(.026, .062, arm + (fine.r - .5) * .03)) * (l.y > 0. && abs(l.x) < .07 ? 1. : .55);
 road = max(road, (1. - smoothstep(.024, .044, abs(r - .385 + (mid.g - .5) * .09))) * step(.5, size) * smoothstep(.42, .6, fine.r * .5 + soft.r * .5) * .6);
 road = max(road, (1. - smoothstep(.026, .046, abs(r - .60 + (soft.g - .5) * .14))) * step(1.5, size) * smoothstep(.4, .6, mid.r) * .7);
@@ -213,7 +223,7 @@ layout(location=0) in vec3 a_pos; layout(location=1) in vec4 a_norm; layout(loca
 out vec3 v_pos; out vec3 v_norm; out vec4 v_ground, v_other;
 void main() { v_pos = a_pos; v_norm = a_norm.xyz; v_ground = a_ground; v_other = a_other; float y = max(a_pos.y, 0.) * smoothstep(.5, .92, known(a_pos.xz).r); gl_Position = u_view * vec4(a_pos.x, y, a_pos.z, 1.); }`,
 head + light + water + `
-uniform usampler2D u_hexes; uniform sampler2D u_river; uniform vec3 u_colours[40]; uniform float u_radius, u_grid; uniform vec3 u_mark, u_karst; uniform vec4 u_reef, u_brine, u_tanstone, u_palestone, u_chalk, u_horn; uniform vec2 u_ocean; uniform float u_shimmer;
+uniform usampler2D u_hexes; uniform sampler2D u_river, u_lens; uniform vec3 u_colours[40]; uniform float u_radius, u_grid; uniform vec3 u_mark, u_karst; uniform vec4 u_reef, u_brine, u_tanstone, u_palestone, u_chalk, u_horn; uniform vec2 u_ocean; uniform float u_shimmer;
 in vec3 v_pos; in vec3 v_norm; in vec4 v_ground, v_other; out vec4 o;
 float around(vec4 s, vec2 at) { return smoothstep(1.2, .95, min(distance(at, s.xy), distance(at, s.zw))); }
 uvec4 hexData(vec2 h) { return texelFetch(u_hexes, ivec2(h + u_radius + 1.), 0); }
@@ -237,6 +247,13 @@ float inner; vec2 step1;
 if (s.x > s.y && s.x > s.z) { inner = s.x; step1 = vec2(sign(sides.x), 0.); } else if (s.y > s.z) { inner = s.y; step1 = vec2(0., sign(sides.y)); } else { inner = s.z; step1 = vec2(-1., 1.) * sign(sides.z); }
 float gap = .866 - inner, thin = fwidth(gap) + .004;
 c = mix(c, c * .62, (1. - smoothstep(0., thin * 1.6, gap)) * u_grid * (p.y < 0. ? .35 : 1.));
+vec4 tone = texelFetch(u_lens, ivec2(k.xy + u_radius + 1.), 0);
+if (tone.a > 0.) {
+vec3 wash = pow(tone.rgb, vec3(2.2));
+float rim = tone.a > .75 ? 1. - smoothstep(.022, .022 + thin, abs(gap - .075)) : 0.;
+c = mix(mix(c, wash, tone.a > .75 ? .26 : .45), wash * 1.25, rim * .95);
+accent = max(accent, rim);
+}
 if (here.r > 0u && hexData(k.xy + step1).r != here.r) {
 vec3 ink = u_colours[here.r - 1u];
 float line = 1. - smoothstep(.016, .016 + thin, gap), casing = (1. - smoothstep(.03, .03 + thin, gap)) - line;

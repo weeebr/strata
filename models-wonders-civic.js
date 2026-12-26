@@ -1,5 +1,6 @@
 import { shape } from './models-base.js'
 import { crag, timber, dark, iron, pole, slate, stone, windows } from './models-shapes.js'
+import { bands, pool } from './models-wonders-ancient.js'
 
 export const modelsWondersCivic = {
 oxford: shape((p) => {
@@ -10,12 +11,19 @@ p.paint(0xffc45c, 'glow'); for (const x of [-.04, 0, .04]) p.pane(x, .035, .049,
 for (const x of [-.135, .135]) { p.paint(0xd3bb8a, 'stone'); p.box(x, .01, .0, .06, .09, .2); p.paint(0x586069, 'roof'); p.gable(x, .1, 0, .07, .045, .21); for (const z of [-.11, .11]) { p.paint(0xe2cfa2, 'stone'); p.box(x, .01, z, .036, .17, .036); p.paint(0xd3bb8a, 'stone'); p.cone(x, .18, z, .024, 0, .085, 4) } }
 }),
 bigBen: shape((p) => {
-const stone = 0xcbb183, deep = 0xa8916a, roof = 0x45595c
-p.paint(stone, 'stone'); p.box(.11, -.05, -.02, .17, .15, .1); p.paint(roof, 'roof'); p.gable(.11, .1, -.02, .175, .05, .11); windows(p, [[.06, .03, .031, 0, 1], [.11, .03, .031, 0, 1], [.16, .03, .031, 0, 1]], .018, .044)
-p.paint(stone, 'stone'); p.box(-.04, -.05, 0, .095, .39, .095); p.paint(deep, 'stone'); for (const x of [-.072, -.04, -.008]) p.box(x, -.02, .0485, .007, .33, .004)
-p.box(-.04, .34, 0, .118, .1, .118); p.paint(0xfff4cf, 'glow'); p.pane(-.04, .358, .0605, .064, .064, 0, 1); p.pane(.0205, .358, 0, .064, .064, 1, 0); p.paint(0x2c2a2a); p.box(-.04, .388, .063, .005, .028, .002); p.box(-.03, .386, .063, .022, .005, .002)
-p.paint(deep, 'stone'); p.box(-.04, .44, 0, .1, .045, .1); p.paint(dark); for (const x of [-.066, -.04, -.014]) p.pane(x, .447, .051, .014, .03, 0, 1)
-p.paint(roof, 'roof'); p.cone(-.04, .485, 0, .072, .018, .1, 4); p.paint(0xe2b440); p.cone(-.04, .585, 0, .014, 0, .08, 6); for (const x of [-.09, .01]) for (const z of [-.05, .05]) p.box(x, .44, z, .009, .075, .009)
+p.lean()
+const gold_ = 0xcbb183, deep = 0xa8916a, roof = 0x45595c
+p.paint(0x9d9a90, 'stone'); p.box(.04, -.05, .0, .32, .058, .17)
+p.paint(gold_, 'stone'); p.box(.1, .008, -.02, .18, .09, .09); p.paint(roof, 'roof'); p.gable(.1, .098, -.02, .185, .05, .1); windows(p, [[.045, .03, .026, 0, 1], [.085, .03, .026, 0, 1], [.125, .03, .026, 0, 1], [.165, .03, .026, 0, 1]], .016, .042)
+if (p.step) for (let i = 0; i < 6; i++) { const x = .02 + i * .032; p.paint(deep, 'stone'); p.box(x, .008, .027, .008, .105, .006); p.paint(gold_, 'stone'); p.cone(x, .113, .027, .006, 0, .026, 4) }
+p.paint(gold_, 'stone'); p.box(.188, .008, -.02, .04, .15, .06); p.paint(roof, 'roof'); p.cone(.188, .158, -.02, .034, .002, .06, 4)
+p.paint(gold_, 'stone'); p.box(-.045, .008, 0, .09, .33, .09); p.paint(deep, 'stone'); for (const k of [-.03, 0, .03]) { p.box(-.045 + k, .03, .046, .007, .29, .004); p.box(.001, .03, k, .004, .29, .007) } for (const y of [.11, .2, .29]) p.box(-.045, y, 0, .098, .007, .098)
+p.paint(gold_, 'stone'); p.box(-.045, .338, 0, .114, .1, .114); p.paint(0xfff4cf, 'glow'); p.pane(-.045, .356, .0585, .064, .064, 0, 1); p.pane(.0135, .356, 0, .064, .064, 1, 0)
+p.paint(0x2c2a2a); p.box(-.045, .384, .061, .01, .034, .002); p.box(-.033, .382, .061, .03, .01, .002); p.box(.016, .384, 0, .002, .034, .01); p.box(.016, .382, -.012, .002, .01, .03)
+p.paint(0xc9a24a); for (const y of [.346, .422]) p.box(-.045, y, 0, .12, .007, .12)
+p.paint(deep, 'stone'); p.box(-.045, .438, 0, .096, .046, .096); p.paint(dark); for (const x of [-.07, -.045, -.02]) p.pane(x, .445, .0485, .013, .03, 0, 1)
+p.paint(roof, 'roof'); p.cone(-.045, .484, 0, .07, .028, .06, 4); p.paint(gold_, 'stone'); p.box(-.045, .544, 0, .034, .026, .034); p.paint(roof, 'roof'); p.cone(-.045, .57, 0, .028, .002, .085, 4); p.paint(0xe2b440); p.box(-.045, .652, 0, .004, .032, .004)
+for (const x of [-.095, .005]) for (const z of [-.05, .05]) { p.paint(deep, 'stone'); p.box(x, .43, z, .01, .072, .01); p.paint(0xe2b440); p.cone(x, .502, z, .008, 0, .026, 4) }
 }),
 bolshoi: shape((p) => {
 const wall = 0xd9a98a, white = 0xf0ebdc
@@ -93,9 +101,63 @@ p.paint(dark); p.box(0, .345, .03, .004, .1, .004)
 p.paint(0x4f7a34, 'leaf'); for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .1 + (i % 3) * .045; p.cone(Math.cos(a) * r, .02 + (.19 - r) * .8, Math.sin(a) * r, .024, 0, .06, 6) }
 p.paint(0xffffff, 'owner'); p.box(.19, .0, .14, .005, .09, .005); p.box(.212, .062, .14, .038, .028, .004)
 }),
-liberty: shape((p) => p.at(0, 0, 0, 0, 1.3, () => { p.paint(0x6fa8c8, 'glow'); p.cone(0, -.05, 0, .18, .18, .052, 12); p.paint(0xbdb6a4, 'stone'); p.cone(0, -.05, 0, .11, .11, .07, 8); p.box(0, .02, 0, .085, .11, .085); p.paint(0x6fb39c); p.cone(0, .13, 0, .038, .022, .14, 10); p.ball(0, .288, 0, .019, .022, .019, 8, 4); for (let i = 0; i < 5; i++) { const a = -1.1 + i * .55; p.tube([[Math.sin(a) * .018, .3 + Math.cos(a) * .012, 0, .004], [Math.sin(a) * .045, .3 + Math.cos(a) * .04, 0, .001]], 4) } p.tube([[.018, .25, 0, .011], [.055, .3, 0, .008], [.062, .36, 0, .007]], 6); p.box(-.04, .2, .022, .03, .05, .012); p.paint(0xffc23a, 'glow'); p.ball(.063, .385, 0, .016, .026, .016, 7, 4) })),
-belem: shape((p) => { p.paint(0x6fa8c8, 'glow'); p.cone(0, -.05, 0, .2, .2, .052, 12); p.paint(0xe9e0c6, 'stone'); p.box(0, -.04, .06, .22, .09, .12); p.cone(0, -.04, .12, .085, .085, .09, 6); for (let i = 0; i < 6; i++) p.box(-.095 + i * .038, .05, .115, .018, .022, .016); p.box(0, -.04, -.035, .11, .26, .1); p.box(0, .22, -.035, .13, .016, .12); p.box(0, .236, -.035, .08, .05, .07); for (const x of [-.055, .055]) for (const z of [-.085, .015]) { p.cone(x, .2, z, .016, .016, .05, 8); p.ball(x, .255, z, .017, .018, .017, 7, 4) } windows(p, [[0, .09, .0165, 0, 1], [0, .15, .0165, 0, 1]], .03, .034) }),
-maracana: shape((p) => { p.paint(0x4f9a4a); p.box(0, -.05, 0, .2, .062, .13); p.paint(0xf1f1ea); p.box(0, .012, 0, .004, .002, .128); p.paint(0xe8e4da, 'stone'); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; p.at(Math.cos(a) * .17, 0, Math.sin(a) * .13, -a, 1, () => { p.paint(0xe8e4da, 'stone'); p.box(0, -.05, 0, .03, .12, .046); p.paint(0xf7f7f4, 'roof'); p.box(-.012, .09, 0, .075, .01, .05); p.paint(i % 2 ? 0x2f8a4a : 0xe0ac2b); p.box(.016, -.05, 0, .006, .13, .012) }) } }),
+liberty: shape((p) => p.at(0, 0, 0, 0, 1.3, () => {
+p.lean()
+const copper = 0x74b49d, fold = 0x5b9c88, granite = 0xcbc2ac, joint = 0x9f957f
+pool(p, .18, .17, 6, 0xb5a888)
+p.paint(0x7f9152, 'leaf'); p.cone(0, -.02, 0, .128, .118, .042, 12)
+p.paint(0xa89c84, 'stone'); for (const turn of [0, Math.PI / 4]) p.at(0, 0, 0, turn, 1, () => p.box(0, .016, 0, .146, .03, .146))
+p.paint(0xc6bda6, 'stone'); p.box(0, .046, 0, .112, .018, .112)
+p.paint(granite, 'stone'); p.box(0, .064, 0, .082, .09, .082, .84); bands(p, .064, .082, .082, .09, 6, joint, .84)
+p.paint(dark); p.pane(0, .084, .0408, .016, .03, 0, 1)
+p.paint(0xded6c1, 'stone'); p.box(0, .154, 0, .09, .01, .09); p.paint(0x8c826e, 'stone'); p.box(0, .164, 0, .052, .028, .052)
+p.paint(0xded6c1, 'stone'); if (p.step) for (const k of [-.03, -.01, .01, .03]) { p.cone(k, .164, .03, .004, .004, .028, 5); p.cone(.03, .164, k, .004, .004, .028, 5) }
+p.box(0, .192, 0, .08, .01, .08); p.paint(granite, 'stone'); p.box(0, .202, 0, .056, .014, .056)
+p.paint(copper); p.tube([[0, .216, 0, .033, .028], [0, .25, 0, .024, .021], [0, .295, 0, .022, .018], [0, .325, 0, .026, .016], [0, .338, 0, .01, .009]], 9)
+p.paint(fold); if (p.step) for (const [x, z, lean] of [[-.018, .019, .012], [-.003, .023, .008], [.013, .02, .002]]) p.tube([[x, .218, z, .0045], [x + lean, .288, z * .7, .003]], 4)
+p.tube([[-.02, .322, .004, .007], [.016, .262, .023, .006], [.02, .22, .026, .005]], 5)
+p.paint(copper); p.ball(0, .355, 0, .015, .018, .015, 8, 5)
+for (let i = 0; i < 7; i++) { const a = -1.35 + i * .45; p.tube([[Math.sin(a) * .012, .366 + Math.cos(a) * .008, 0, .0032], [Math.sin(a) * .038, .366 + Math.cos(a) * .034, 0, .0008]], 4) }
+p.tube([[.017, .322, 0, .0095], [.042, .352, 0, .0065], [.047, .41, 0, .0052]], 6)
+p.paint(fold); p.cone(.047, .408, 0, .006, .012, .012, 7); p.paint(0xffc23a, 'glow'); p.tube([[.047, .42, 0, .008], [.049, .436, 0, .009], [.047, .456, 0, .001]], 6)
+p.paint(copper); p.tube([[-.02, .32, 0, .009], [-.034, .29, .008, .007], [-.024, .283, .022, .005]], 5); p.paint(fold); p.at(-.03, .285, .022, -.35, 1, () => p.box(0, 0, 0, .024, .036, .007))
+if (p.step) for (const [x, z, r] of [[-.095, .045, .018], [-.078, -.07, .022], [.09, -.055, .019], [.1, .03, .015], [-.045, -.098, .016]]) { p.paint(0x5f7a3c, 'leaf'); p.ball(x, .03, z, r, r * 1.25, r, 6, 4) }
+})),
+belem: shape((p) => {
+p.lean()
+const pale = 0xe9e0c6, shade = 0xcfc3a4, joint = 0xb4a888, cross = 0xa8483a
+pool(p, .2, .2, 8, 0xc9b88e)
+p.paint(shade, 'stone'); p.box(0, -.04, .05, .2, .082, .13); p.cone(0, -.04, .11, .1, .096, .082, 8); p.paint(pale, 'stone'); p.box(0, .042, .05, .212, .012, .142); p.cone(0, .042, .11, .106, .106, .012, 8)
+if (p.step) for (let i = 0; i < 9; i++) { const a = -.2 + i * .43; p.paint(pale, 'stone'); p.box(Math.cos(a) * .096, .054, .11 + Math.sin(a) * .096, .017, .024, .017); p.paint(cross); p.box(Math.cos(a) * .106, .026, .11 + Math.sin(a) * .106, .009, .014, .006) }
+for (const x of [-.1, .1]) for (const z of [.0, .11]) { p.paint(pale, 'stone'); p.cone(x, .03, z, .018, .018, .05, 8); p.paint(shade, 'roof'); p.ball(x, .082, z, .019, .02, .019, 7, 4); p.paint(0xc9a24a); p.box(x, .1, z, .004, .016, .004) }
+p.paint(pale, 'stone'); p.box(0, .042, -.045, .11, .2, .1); bands(p, .042, .11, .1, .2, 4, joint)
+p.paint(shade, 'stone'); p.box(0, .134, .012, .1, .009, .024); p.paint(pale, 'stone'); if (p.step) for (let i = 0; i < 5; i++) p.box(-.04 + i * .02, .143, .022, .007, .022, .006); p.box(0, .165, .022, .096, .007, .008)
+windows(p, [[0, .182, .0065, 0, 1], [0, .082, .0065, 0, 1]], .03, .032); p.paint(dark); for (const x of [-.03, .03]) p.pane(x, .102, .0065, .012, .024, 0, 1)
+p.paint(shade, 'stone'); p.box(0, .242, -.045, .128, .016, .118); p.paint(pale, 'stone'); if (p.step) for (let i = 0; i < 5; i++) for (const z of [-.101, .011]) p.box(-.052 + i * .026, .258, z, .013, .018, .01)
+p.box(0, .258, -.045, .074, .058, .068); p.paint(shade, 'stone'); p.box(0, .316, -.045, .086, .01, .08); p.paint(dark); p.pane(0, .27, -.0105, .018, .03, 0, 1)
+p.paint(0xb8864a, 'roof'); p.cone(0, .326, -.045, .034, .004, .036, 4)
+for (const x of [-.058, .058]) for (const z of [-.095, .005]) { p.paint(pale, 'stone'); p.cone(x, .23, z, .013, .013, .048, 8); p.paint(shade, 'roof'); p.ball(x, .282, z, .015, .016, .015, 7, 4) }
+p.paint(0xffffff, 'owner'); p.box(0, .36, -.045, .004, .045, .004); p.box(.018, .385, -.045, .032, .02, .003)
+}),
+maracana: shape((p) => {
+p.lean()
+const white = 0xe8e4da, count = p.step ? 24 : 12
+p.paint(0xb9b3a4, 'stone'); p.cone(0, -.05, 0, .23, .22, .056, 20)
+p.paint(0x4f9a4a); p.box(0, -.05, 0, .19, .064, .12); p.paint(0x5aa852); if (p.step) for (let i = -3; i < 4; i += 2) p.box(i * .025, .0145, 0, .024, .001, .12)
+p.paint(0xf1f1ea); p.box(0, .015, 0, .003, .001, .118); for (const z of [-.056, .056]) p.box(0, .015, z, .176, .001, .003); for (const x of [-.088, .088]) p.box(x, .015, 0, .003, .001, .112)
+if (p.step) for (const x of [-.089, .089]) { for (const z of [-.016, .016]) p.box(x, .015, z, .003, .022, .003); p.box(x, .036, 0, .003, .003, .035) }
+for (let i = 0; i < count; i++) {
+const a = i / count * Math.PI * 2, wide = .92 / count
+p.at(Math.cos(a) * .17, 0, Math.sin(a) * .132, -a, 1, () => {
+p.paint(white, 'stone'); p.box(.006, -.05, 0, .022, .132, wide)
+p.paint(i % 2 ? 0x3f7f9c : 0xd4a63c); p.box(-.022, -.02, 0, .034, .056, wide * .86); p.paint(i % 2 ? 0xd4a63c : 0x3f7f9c); p.box(-.012, .036, 0, .016, .03, wide * .9)
+p.paint(0xf7f7f4, 'roof'); p.box(-.014, .098, 0, .072, .008, wide * 1.08)
+if (p.step) { p.paint(white, 'stone'); p.box(.026, -.05, 0, .008, .15, .008); p.paint(0x54493c); p.pane(.0175, .006, wide * .24, .012, .034, 1, 0) }
+})
+}
+for (const x of [-.19, .19]) for (const z of [-.14, .14]) { p.paint(0x8f959a); p.tube([[x, .0, z, .006], [x * .93, .2, z * .93, .004]], 5); p.paint(0xfff1c4, 'glow'); p.box(x * .93, .2, z * .93, .032, .02, .012) }
+for (const x of [-.02, .025]) { p.paint(0xffffff, 'owner'); p.box(x, .015, .02 * (x > 0 ? 1 : -1), .006, .018, .006) }
+}),
 goldenGate: shape((p) => {
 const red = 0xcc4a2c, deep = 0xa93a24
 for (const x of [-.19, .19]) { p.paint(0xb9b2a2, 'stone'); p.box(x, -.08, 0, .075, .09, .09); p.paint(red); for (const z of [-.028, .028]) p.box(x, .01, z, .017, .34, .015); for (const y of [.09, .18, .265, .335]) p.box(x, y, 0, .019, .018, .066) }

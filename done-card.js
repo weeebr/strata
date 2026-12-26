@@ -2,67 +2,35 @@ import { game, icon, still } from './page.js'
 import { sayings } from './sayings.js'
 import { civicMarks, techMarks } from './tree-marks.js'
 
-let waiting = [], card = null, ticking = 0, left = 0, run
+let card = null
 
-export const studied = (state, before) => {
-if (run !== state.run || state.turn !== before.turn) close()
-run = state.run
-if (game.sim) return close()
-const done = [
+export const studied = (state, before) => [
 ...state.techs.filter((i) => !before.techs.includes(i)).map((i) => ({ kind: 'Technology', attr: 'tech', thing: game.rules.techs[i], id: i, branch: 'techs' })),
 ...(state.civics?.known ?? []).filter((i) => before.civics && !before.civics.known.includes(i)).map((i) => ({ kind: 'Civic', attr: 'civic', thing: game.rules.civics[i], id: i, branch: 'civics' })),
 ]
-if (!done.length) return
+
+export const markStudied = (done) => {
+for (const { branch, id } of done) document.querySelector(`#research[data-branch="${branch}"] .node[data-b="${id}"]`)?.classList.add('fresh')
+}
+
+export const showStudied = (done, dismiss) => {
 flash(done)
-waiting.push(...done)
-card?.remove()
-card = null
-ticking ||= setInterval(tick, 300)
-setTimeout(tick)
-}
-
-const tick = () => {
-if (game.sim || !waiting.length) return close()
-for (const { branch, id } of waiting) document.querySelector(`#research[data-branch="${branch}"] .node[data-b="${id}"]`)?.classList.add('fresh')
-const busy = document.querySelector('dialog[open], :popover-open, #moment:not([hidden]), #choice:not([hidden]), #still:not([hidden])')
-if (busy) {
-if (card) card.hidden = true
-return
-}
-if (!card) show()
-card.hidden = false
-if ((left -= 300) <= 0) close()
-}
-
-const show = () => {
-left = 5000 + 1000 * waiting.length
 card = document.body.appendChild(document.createElement('aside'))
 card.id = 'studied'
 card.setAttribute('role', 'status')
-const shown = waiting.slice(0, 2)
-card.innerHTML = shown.map(({ kind, thing }, i) => `<section><i class="art"></i><div><small>${icon(kind === 'Civic' ? 'culture' : 'science')}${kind} finished</small><b>${thing.name}</b>${!i && sayings[thing.name] ? `<q>${sayings[thing.name]}</q>` : ''}<p>${kind === 'Civic' ? civicMarks(thing) : techMarks(thing.name)}</p></div></section>`).join('')
-for (const [i, { attr, thing }] of shown.entries()) card.querySelectorAll('.art')[i].style.backgroundImage = artOf(attr, thing.name)
-addEventListener('pointerdown', dismiss, { capture: true })
-addEventListener('keydown', dismiss, { capture: true })
+card.addEventListener('click', dismiss)
+card.innerHTML = done.map(({ kind, thing }, i) => `<section><i class="art"></i><div><small>${icon(kind === 'Civic' ? 'culture' : 'science')}${kind} finished</small><b>${thing.name}</b>${!i && sayings[thing.name] ? `<q>${sayings[thing.name]}</q>` : ''}<p>${kind === 'Civic' ? civicMarks(thing) : techMarks(thing.name)}</p></div></section>`).join('')
+for (const [i, { attr, thing }] of done.entries()) card.querySelectorAll('.art')[i].style.backgroundImage = artOf(attr, thing.name)
+return card
 }
 
-const close = () => {
-clearInterval(ticking)
-ticking = 0
-waiting = []
-removeEventListener('pointerdown', dismiss, { capture: true })
-removeEventListener('keydown', dismiss, { capture: true })
+export const closeStudied = () => {
 const gone = card
 card = null
 if (!gone) return
-if (still.matches || gone.hidden) return gone.remove()
+if (still.matches) return gone.remove()
 gone.style.pointerEvents = 'none'
 gone.animate([{}, { opacity: 0, translate: '0 -8px' }], { duration: 160, fill: 'forwards' }).onfinish = () => gone.remove()
-}
-
-const dismiss = (e) => {
-const asks = (e.target.closest?.('#main') || ['Enter', ' '].includes(e.key)) && /choose/i.test(document.querySelector('#main').textContent)
-if (card && !card.hidden && !asks) close()
 }
 
 export const artOf = (attr, name) => {

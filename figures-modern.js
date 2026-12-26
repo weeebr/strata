@@ -2,12 +2,13 @@ import { lerp } from './kit.js'
 import { track, khaki, shadow } from './figures-beasts.js'
 
 export const machineGun = (m) => {
-for (const [x, z] of [[-.34, .26], [.34, .26], [0, -.5]]) m.paint(0x2c2e30, 'metal').tube([[x, .03, z, .03], [0, .5, 0, .03]], { sides: 7 })
-m.paint(0x3a3c40, 'metal').box([0, .5, -.08], .16, .18, .48, .02)
-m.tube([[0, .62, .14, .07], [0, .62, .8, .065], [0, .62, .82, .03], [0, .62, 1.02, .028]], { sides: 12 })
-m.paint(0x8c6a36, 'metal').box([.14, .48, -.06], .12, .16, .2, .015)
-m.paint(0x55503a, 'cloth'); for (const [x, y, z] of [[-.5, .1, .5], [-.2, .1, .66], [.14, .1, .68], [.46, .1, .54], [-.34, .26, .6], [0, .26, .68], [.32, .26, .62]]) m.ball([x, y, z], .22, .1, .14)
-m.paint(0xffffff, 'owner').box([0, .29, .82], .34, .09, .02, .005)
+for (const [x, z] of [[-.34, .34], [.34, .34], [0, -.4]]) m.paint(0x2c2e30, 'metal').tube([[x, .03, z, .035], [0, .46, .1, .035]], { sides: 6 })
+m.paint(0x3a3c40, 'metal').box([0, .56, .02], .18, .2, .42, .02)
+m.paint(0x565a3e, 'metal').tube([[0, .62, .22, .13], [0, .62, .98, .12]], { sides: 10 })
+m.paint(0x23262a, 'metal').tube([[0, .62, .98, .06], [0, .62, 1.22, .07]], { sides: 8 })
+for (const s of [-1, 1]) m.paint(0x7d8162, 'metal').box([s * .27, .66, .2], .3, .44, .045, .012)
+m.paint(0xffffff, 'owner'); for (const s of [-1, 1]) m.box([s * .27, .72, .23], .2, .14, .012, .003)
+m.paint(0x8a7a54, 'cloth'); for (const [x, z] of [[-.54, .46], [-.24, .66], [.14, .68], [.48, .5]]) m.ball([x, .08, z], .2, .1, .13)
 }
 
 export const helicopter = (m) => {
@@ -39,18 +40,51 @@ m.paint(khaki, 'metal').ball([.12, 1.47, -.1], .13, .09, .13)
 m.paint(0xffffff, 'owner'); for (const x of [-.64, .64]) m.box([x, .58, -.1], .02, .16, .9, .006)
 }
 
-export const howitzer = (m) => {
-for (const x of [-.52, .52]) { m.paint(0x1b1c1e, 'leather').tube([[x * .9, .34, 0, .34], [x * 1.12, .34, 0, .34]], { sides: 16 }); m.paint(khaki, 'metal').tube([[x * 1.13, .34, 0, .16], [x * 1.16, .34, 0, .16]], { sides: 10 }) }
-m.paint(shadow, 'metal').box([0, .34, 0], .9, .12, .16, .02)
-for (const x of [-.14, .14]) m.tube([[x, .34, -.1, .055], [x * 3, .05, -1.35, .05]], { sides: 8 })
-m.paint(khaki, 'metal').box([0, .72, .14], .96, .52, .07, .02)
-m.paint(0x565a3e, 'metal').tube([[0, .66, -.55, .2], [0, .82, .3, .17], [0, 1.22, 1.75, .12], [0, 1.25, 1.88, .12]], { sides: 12 })
-m.paint(0x23262a, 'metal').tube([[0, 1.25, 1.84, .16], [0, 1.3, 2.02, .16]], { sides: 10 })
-m.paint(0xffffff, 'owner'); for (const x of [-.3, .3]) m.box([x, .8, .19], .3, .26, .014, .004)
-m.paint(0x8c6a36, 'metal'); for (const [x, z] of [[.78, -.75], [.92, -.62], [.82, -.46]]) m.tube([[x, .04, z, .07], [x, .34, z, .07], [x, .42, z, .01]], { sides: 7 })
+const gunWheel = (m, s, x, r) => {
+m.paint(0x34352f, 'leather').tube(Array.from({ length: 13 }, (_, i) => [s * x, r + Math.sin(i / 6 * Math.PI) * r, Math.cos(i / 6 * Math.PI) * r, .06, .06]), { sides: 5, caps: false })
+m.paint(0x9aa088, 'metal'); for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI; m.tube([[s * x, r - Math.sin(a) * r, -Math.cos(a) * r, .028], [s * x, r + Math.sin(a) * r, Math.cos(a) * r, .028]], { sides: 4 }) }
+m.tube([[s * (x - .06), r, 0, .08], [s * (x + .09), r, 0, .06]], { sides: 6 })
+}
+const trails = (m, y, spread, back) => {
+for (const s of [-1, 1]) { m.paint(0x565a3e, 'metal').tube([[s * .12, y, -.1, .065], [s * spread, .06, -back, .055]], { sides: 8 }); m.box([s * spread, .09, -back - .05], .2, .16, .07, .015) }
 }
 
-const wheels = (m, spots, r) => { for (const x of [-.5, .5]) for (const z of spots) { m.paint(0x141517, 'leather').tube([[x * .86, r, z, r], [x * 1.16, r, z, r]], { sides: 14 }); m.paint(0x8a8f86, 'metal').tube([[x * 1.16, r, z, r * .4], [x * 1.19, r, z, r * .4]], { sides: 8 }) } }
+export const howitzer = (m) => m.at([0, 0, 0], { ry: 1.05 }, () => {
+for (const s of [-1, 1]) gunWheel(m, s, .55, .42)
+m.paint(shadow, 'metal').box([0, .42, 0], 1.0, .12, .16, .02)
+trails(m, .42, .5, 1.45)
+m.paint(0x7d8162, 'metal').box([0, .74, .14], .94, .44, .06, .02)
+m.paint(0x6c7052, 'metal').tube([[0, .7, -.6, .2], [0, .86, .3, .19], [0, 1.34, 1.7, .14], [0, 1.45, 2.05, .13]], { sides: 12 })
+m.paint(0x23262a, 'metal').tube([[0, 1.43, 1.98, .18], [0, 1.5, 2.18, .18]], { sides: 10 })
+m.paint(0xffffff, 'owner'); for (const x of [-.3, .3]) m.box([x, .82, .19], .28, .24, .014, .004)
+m.paint(0xffffff, 'owner').tube([[0, 1.0, .72, .19], [0, 1.1, 1.0, .175]], { sides: 12, caps: false })
+m.paint(0xb08a44, 'metal'); for (const [x, z] of [[.84, -.75], [.98, -.62], [.88, -.46]]) m.tube([[x, .04, z, .07], [x, .34, z, .07], [x, .42, z, .01]], { sides: 7 })
+})
+
+export const atGun = (m) => m.at([0, 0, 0], { ry: 1.05 }, () => {
+for (const s of [-1, 1]) gunWheel(m, s, .5, .3)
+m.paint(shadow, 'metal').box([0, .3, 0], .9, .1, .12, .02)
+trails(m, .3, .46, 1.3)
+for (const s of [-1, 1]) m.paint(0x7d8162, 'metal').at([s * .26, .62, .16], { ry: s * .32 }, () => m.box([0, 0, 0], .54, .42, .05, .015))
+m.paint(0x7d8162, 'metal').box([0, .7, .2], .2, .34, .05, .015)
+m.paint(0x565a3e, 'metal').tube([[0, .6, -.5, .13], [0, .62, .25, .12], [0, .64, .3, .07], [0, .68, 1.75, .055]], { sides: 10 })
+m.paint(0x23262a, 'metal').tube([[0, .68, 1.7, .095], [0, .69, 1.94, .095]], { sides: 10 })
+m.paint(0xffffff, 'owner'); for (const s of [-1, 1]) m.at([s * .28, .66, .2], { ry: s * .32 }, () => m.box([0, 0, 0], .28, .18, .014, .004))
+m.paint(0xffffff, 'owner').tube([[0, .65, .8, .08], [0, .66, 1.05, .076]], { sides: 10, caps: false })
+})
+
+export const aaGun = (m) => {
+m.paint(0x8a7a54, 'cloth'); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; m.ball([Math.cos(a) * .66, .07, Math.sin(a) * .66], .17, .09, .17) }
+for (const [x, z] of [[-.5, .4], [.5, .4], [-.5, -.4], [.5, -.4]]) m.paint(shadow, 'metal').tube([[x, .05, z, .07], [0, .34, 0, .09]], { sides: 7 })
+m.paint(khaki, 'metal').tube([[0, .3, 0, .28], [0, .64, 0, .22]], { sides: 12 })
+m.at([0, 0, 0], { ry: .9 }, () => {
+for (const x of [-.17, .17]) { m.paint(0x565a3e, 'metal').tube([[x, .7, -.3, .12], [x, 1.0, .15, .1]], { sides: 9 }); m.paint(0x2c2e30, 'metal').tube([[x, 1.0, .15, .06], [x, 2.05, 1.05, .045]], { sides: 8 }).tube([[x, 2.0, 1.0, .085], [x, 2.17, 1.15, .085]], { sides: 8 }) }
+for (const x of [-.36, .36]) m.paint(0x7d8162, 'metal').box([x, .9, .1], .07, .46, .46, .02)
+m.paint(0xffffff, 'owner'); for (const x of [-.4, .4]) m.box([x, .92, .1], .02, .26, .3, .005)
+})
+}
+
+const wheels = (m, spots, r) => { for (const x of [-.5, .5]) for (const z of spots) { m.paint(0x2a2b28, 'leather').tube([[x * .9, r, z, r], [x * 1.12, r, z, r]], { sides: 11 }); m.paint(0xa9ae98, 'metal').tube([[x * 1.12, r, z, r * .62], [x * 1.16, r, z, r * .55]], { sides: 7 }) } }
 const cab = (m, colour) => {
 m.paint(shadow, 'metal').box([0, .36, -.05], .72, .14, 1.95, .02)
 m.paint(colour, 'metal').box([0, .72, .46], .84, .66, .46, .1); m.box([0, .56, .86], .62, .34, .4, .08)
@@ -79,14 +113,6 @@ cab(m, 0xd8d4c4); covered(m, 0xf2efe4)
 for (const x of [-.47, .47]) { m.paint(0xb5322c, 'cloth').box([x, .74, -.3], .02, .12, .38, .004); m.paint(0xb5322c, 'cloth').box([x, .74, -.3], .022, .38, .12, .004) }
 m.paint(0xb5322c, 'cloth').box([0, 1.4, -.42], .5, .02, .15, .004); m.paint(0xb5322c, 'cloth').box([0, 1.402, -.42], .15, .022, .5, .004)
 m.paint(0xffffff, 'owner').box([0, .5, -1.02], .6, .16, .04, .005)
-}
-
-export const aaGun = (m) => {
-for (const [x, z] of [[-.55, .4], [.55, .4], [-.55, -.4], [.55, -.4]]) m.paint(shadow, 'metal').tube([[x, .04, z, .06], [0, .34, 0, .08]], { sides: 7 })
-m.paint(khaki, 'metal').tube([[0, .3, 0, .26], [0, .6, 0, .2]], { sides: 12 })
-m.paint(0x8a7a54, 'cloth'); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; m.ball([Math.cos(a) * .72, .12, Math.sin(a) * .72], .24, .13, .24) }
-for (const x of [-.19, .19]) { m.paint(0x23262a, 'metal').tube([[x, .72, -.25, .13], [x, 1.05, .25, .1], [x, 1.95, 1.4, .075]], { sides: 9 }); m.paint(0x2c2e30, 'metal').box([x, .66, -.14], .16, .2, .36, .02) }
-m.paint(0xffffff, 'owner').box([0, .52, .3], .5, .26, .04, .005)
 }
 
 export const samTruck = (m) => {
@@ -150,15 +176,15 @@ m.paint(0x17130f, 'metal').sheet((u, v) => [x + (u - .5) * .045, y - .06 + (v - 
 }
 }
 export const fighter = aloft((m) => plane(m, { y: 1.7, long: 1.05, span: 1.25, sweep: .18, body: .17, skin: 0x8c959c, engines: [] }))
-export const propBomber = aloft((m) => plane(m, { y: 2.0, long: 1.45, span: 2.0, sweep: .22, body: .25, skin: 0x626a4c, engines: [-.85, .85] }))
+export const propBomber = aloft((m) => plane(m, { y: 2.0, long: 1.45, span: 2.0, sweep: .22, body: .25, skin: 0x868c70, engines: [-.85, .85] }))
 
 export const jetFighter = aloft((m) => plane(m, { y: 1.7, long: 1.3, span: 1.05, sweep: .72, body: .16, skin: 0xaab4bd, engines: [-.2, .2], props: false }))
 export const jetBomber = aloft((m) => plane(m, { y: 2.1, long: 1.75, span: 2.25, sweep: .95, body: .23, skin: 0xc3c9ce, engines: [-1.15, -.62, .62, 1.15], props: false }))
 export const biplane = aloft((m) => {
 plane(m, { y: 1.5, long: .85, span: 1.2, sweep: 0, body: .17, skin: 0xb59a68, engines: [] })
-m.paint(0xc9b07e, 'cloth').sheet((u, v) => [(u - .5) * 2.6, 1.93, lerp(.46, -.04, v)], 12, 4)
-for (const x of [-.8, -.28, .28, .8]) for (const z of [.02, .3]) m.paint(0x4a331f, 'wood').tube([[x, 1.48, z, .022], [x, 1.93, z + .08, .022]], { sides: 5 })
-m.paint(0xffffff, 'owner'); for (const s of [1, -1]) m.box([s * .95, 1.945, .2], .34, .03, .26, .01)
+m.paint(0xc9b07e, 'cloth').sheet((u, v) => [(u - .5) * 2.6, 2.02, lerp(.82, .4, v)], 12, 4)
+for (const x of [-.8, .8]) for (const z of [.04, .3]) m.paint(0x3a2618, 'wood').tube([[x, 1.48, z, .028], [x, 2.02, z + .4, .034]], { sides: 4 })
+m.paint(0xffffff, 'owner'); for (const s of [1, -1]) m.box([s * .95, 2.035, .61], .42, .03, .3, .01)
 m.paint(0x17130f, 'metal').sheet((u, v) => [(u - .5) * .1, 1.5 + (v - .5) * .72, .9], 2, 2)
 for (const x of [-.3, .3]) m.paint(0x1b1c1e, 'leather').tube([[x, 1.14, .34, .11], [x * 1.12, 1.14, .34, .11]], { sides: 12 })
 for (const s of [1, -1]) m.paint(0x4a331f, 'wood').tube([[s * .1, 1.4, .3, .022], [s * .3, 1.16, .34, .022]], { sides: 5 })

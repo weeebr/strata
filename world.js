@@ -62,7 +62,7 @@ const wx = x + (noise(x * 1.2 + 7, z * 1.2) - .5) * .55, wz = z + (noise(x * 1.2
 const n = 1 - Math.abs(2 * noise(u * 2.1, v * 2.1) - 1), m = 1 - Math.abs(2 * noise(u * 4.7 + 9, v * 4.7) - 1)
 y += peak ** 1.6 * (n * n * .94 + m * .32 - .48)
 }
-if (hill) y += hill ** 2 * ((1 - Math.abs(2 * noise(x * 1.5 + 5, z * 1.5) - 1)) ** 2 * .44 - .12) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .07
+if (hill) y += hill ** 1.7 * (noise(x * 1.5 + 5, z * 1.5) * .34 + .15) + hill * (noise(x * 4.3, z * 4.3 + 5) - .5) * .035
 if (drift && y > .02) y += drift * Math.min(1, y * 12) * (.1 * (1 - Math.abs(2 * noise(x * 1.1 + 3, z * 1.9) - 1)) ** 2 - .015)
 if (natural.size) y = land.shape(found, x, z, y)
 for (const [t] of found) if (t.polder) {
@@ -72,7 +72,7 @@ y = y * (1 - w) + w * .065
 for (const [t] of found) if (t.cliff) {
 const sea = Math.min(9, ...near[t.hex].filter((n) => n >= 0 && tiles[n]?.terrain <= lake).map((n) => Math.hypot(x - X[n], z - Z[n])))
 const w = clamp((.93 - Math.hypot(x - X[t.hex], z - Z[t.hex]) + (noise(x * 3.7, z * 3.7) - .5) * .24) / .08, 0, 1) * clamp((1.9 - sea) / .5, 0, 1)
-y = y * (1 - w) + w * Math.max(y, .34 + (noise(x * 5, z * 5 + 3) - .5) * .1)
+y = y * (1 - w) + w * Math.max(y, .34 + (noise(x * 5, z * 5 + 3) - .5) * .04)
 }
 const shoal = y < 0 ? Math.max(0, Math.min(1, (found.reduce((n, [t, w]) => rules.features[t.feature]?.name === 'Reef' ? n + w : n, 0) / sum - .5) * 4)) * Math.max(0, Math.min(1, (noise(x * 2.7, z * 2.7) - .34) * 5)) : 0
 if (shoal) y = y * (1 - shoal) - shoal * (.02 + .08 * noise(x * 6, z * 6) ** 2)
@@ -88,7 +88,7 @@ const { rest } = live
 await rest()
 await groundWorld(live)
 await rest()
-const { climates, hexSlot, hexData, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData } = live
+const { climates, hexSlot, hexData, tints, reflow, digRivers, paintMask, inView, runs, aimSlots, sendHexes, cull, noiseSize, noiseData, maskSize, softMask, hexSize, triangles, riverSize, riverData } = live
 sceneryWorld(live)
 await rest()
 const { sacked, period, age, grade, tops, rims, unlaid, bare, refit, scenery, clutter, dirty, settle } = live
@@ -205,7 +205,7 @@ live.wake()
 }
 
 actWorld(live)
-const { recolour, mark, show } = live
+const { recolour, mark, lens, show } = live
 live.camera = { x: 0, z: 0, away: 11, turn: 0, tilt: .92 }, live.goal = { ...live.camera }
 const multiply = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let w = 0; w < 4; w++) for (let k = 0; k < 4; k++) o[c * 4 + w] += a[k * 4 + w] * b[c * 4 + k]; return o }
 const look = (from, to) => {
@@ -250,10 +250,10 @@ gl.useProgram(p)
 const set = (name, how, a, b, c) => { if (places[name]) gl[how](places[name], a, b, c) }
 set('u_view', 'uniformMatrix4fv', false, live.view); set('u_sun', 'uniformMatrix4fv', false, sunView); set('u_eye', 'uniform3f', viewer[0], viewer[1], viewer[2]); set('u_light', 'uniform3f', sun[0], sun[1], sun[2])
 set('u_time', 'uniform1f', live.clock); set('u_mark', 'uniform3f', X[live.markedHex], Z[live.markedHex], live.markedAt); set('u_reveal', 'uniform1f', still ? 1 : smooth(clamp((live.clock - live.revealAt) / .8, 0, 1))); set('u_extent', 'uniform1f', extent)
-set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5); set('u_leaves', 'uniform1i', 6)
+set('u_noise', 'uniform1i', 0); set('u_maskOld', 'uniform1i', 1); set('u_maskNew', 'uniform1i', 2); set('u_hexes', 'uniform1i', 3); set('u_lens', 'uniform1i', 7); set('u_shadow', 'uniform1i', 4); set('u_river', 'uniform1i', 5); set('u_leaves', 'uniform1i', 6)
 set('u_colours', 'uniform3fv', palette); set('u_radius', 'uniform1f', radius); set('u_target', 'uniform3f', live.camera.x, 0, live.camera.z); set('u_karst', 'uniform3fv', land.karst()); set('u_reef', 'uniform4fv', land.span('Great Barrier Reef')); set('u_tanstone', 'uniform4fv', land.span('Torres del Paine')); set('u_palestone', 'uniform4fv', land.span('Yosemite')); set('u_chalk', 'uniform4fv', land.span('Cliffs of Dover')); set('u_horn', 'uniform4fv', land.span('Matterhorn')); set('u_ocean', 'uniform2fv', land.ocean()); set('u_brine', 'uniform4fv', land.span('Dead Sea')); set('u_shimmer', 'uniform1f', still ? 0 : 1); set('u_grid', 'uniform1f', localStorage.grid === 'on' ? 1 : clamp(1.5 - live.camera.away / 16, .12, .42))
 }
-const tiny = { tuft: 17, meadow: 30, flower: 20, stones: 26, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, trader: 30, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, bush: 28, reeds: 28, hedge: 32 }
+const tiny = { tuft: 10.5, meadow: 10.5, flower: 10.5, stones: 10.5, bush: 10.5, grain: 22, lamp: 20, barrels: 22, bird: 26, walker: 22, trader: 30, worker: 22, splash: 24, deer: 28, doe: 28, horse: 28, reeds: 28, hedge: 32 }
 const ground = (all) => {
 gl.bindVertexArray(groundArray)
 for (let b = 0, from = -1; b <= inView.length; b++) {
@@ -266,17 +266,20 @@ const draw = (k, form, first, count) => { gl.bindBuffer(gl.ARRAY_BUFFER, k.insta
 const things = (shadows) => {
 for (const name in live.kinds) {
 const k = live.kinds[name], detail = live.quality < .8 ? .8 : 1
-if (name === 'shade' || name === 'plume' || !(shadows ? k.still : k.acting || k.still + k.moving && live.camera.away < (tiny[name] ?? 99) * detail)) continue
+if (name === 'shade' || name === 'plume' || shadows && name === 'ownRing' || !(shadows ? k.still : k.acting || k.still + k.moving && live.camera.away < (tiny[name] ?? 99) * detail)) continue
 const form = formOf(name, live.levelOf(detail))
 if (!form) continue
 gl.bindVertexArray(form.array)
 if (shadows) { draw(k, form, 0, k.still); continue }
+seen(k, form)
+act(k, form)
+}
+}
+const seen = (k, form) => {
 for (const starts of k.starts) for (let b = 0, from = -1; b <= inView.length; b++) {
 const open = b < inView.length && inView[b]
 if (open && from < 0) from = starts[b]
 if (!open && from >= 0) { if (starts[b] > from) draw(k, form, from, starts[b] - from); from = -1 }
-}
-act(k, form)
 }
 }
 const act = (k, form) => { if (!k.acting) return; gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); aimSlots(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, k.acting); stats.triangles += form.vertices / 3 * k.acting }
@@ -334,7 +337,7 @@ stats.triangles = 0
 use(programs.model); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); things(false); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
 for (const cover of programs.terrain ? [programs.terrain] : [programs.terrainLand, programs.terrainWater]) { use(cover); ground() }
 gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
-const s = live.kinds.shade, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); if (s.moving) draw(s, soft, 0, s.moving); act(s, soft) }
+const k = live.kinds.shade, s = { moving: k.still + k.moving, acting: k.acting }, soft = (s.moving || s.acting) && formOf('shade'); if (soft) { use(programs.shade); gl.bindVertexArray(soft.array); seen(k, soft); act(k, soft) }
 const p = live.kinds.plume, puff = p.still && formOf('plume'); if (puff) { use(programs.plume); gl.bindVertexArray(puff.array); draw(p, puff, 0, p.still) }
 use(programs.mist); gl.bindVertexArray(mistArray); gl.drawArrays(gl.TRIANGLES, 0, 6)
 gl.depthMask(true); gl.bindVertexArray(null)
@@ -353,6 +356,7 @@ live.masks = [1, 2].map((u) => texture(u, gl.LINEAR, gl.CLAMP_TO_EDGE))
 live.masks.forEach((mask, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, mask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, maskSize, maskSize, 0, gl.RG, gl.UNSIGNED_BYTE, softMask) })
 live.painted = null
 texture(3, gl.NEAREST, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8UI, hexSize, hexSize, 0, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, hexData)
+texture(7, gl.NEAREST, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, hexSize, hexSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, tints)
 shadowMap = texture(4, gl.LINEAR, gl.CLAMP_TO_EDGE)
 gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, shadowSize, shadowSize, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null)
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
@@ -439,7 +443,7 @@ const slide = (dx, dy) => { const scale = live.goal.away * .62 / canvas.clientHe
 live.glide = (h, away, dx = 0, dy = 0) => { live.goal.x = X[h]; live.goal.z = Z[h]; live.goal.away = away; slide(dx, dy) }
 
 return {
-update, recolour, mark, wake: live.wake, stats, hexes, X, Z, near, adjacent, play: show, finish: live.finish, fighting: (h) => h === undefined ? !!live.play?.fights.size : !!live.play?.fights.has(h),
+update, recolour, mark, lens, wake: live.wake, stats, hexes, X, Z, near, adjacent, play: show, finish: live.finish, fighting: (h) => h === undefined ? !!live.play?.fights.size : !!live.play?.fights.has(h),
 pick: (px, py) => hexAt(...groundUnder(px, py)),
 place: (h, up = 0) => {
 const walker = !live.cityAt.has(h) && live.crowd.get(h)?.length === 1 && live.play?.walkers.get(h)

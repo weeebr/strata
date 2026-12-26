@@ -1,6 +1,6 @@
 import { $, fill, game } from './page.js'
 
-const draw = () => {
+export const draw = () => {
 const form = $('new-form'), own = +new FormData(form).get('nation')
 const count = +form.elements.rivals.value
 const chosen = [...form.querySelectorAll('[name=pick]')].map((pick) => +pick.value)

@@ -1,5 +1,4 @@
 import { turnPassed } from './turn.js'
-import { studied } from './done-card.js'
 import { declared } from './alive.js'
 import { createWorld } from './world.js'
 import { lapsed } from './emergency.js'
@@ -118,7 +117,7 @@ const unmet = 'An unknown nation finished ', far = fresh.filter(([, , , text]) =
 if (far.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !far.includes(entry)), [far[0][0], far[0][1], far[0][2], `${unmet}${far.map(([, , , text]) => text.slice(unmet.length).split(/\.| before /)[0]).join(', ')}.`])
 const peace = fresh.filter(([, , , text]) => text.startsWith('Peace with '))
 if (peace.length > 1) fresh.splice(0, fresh.length, ...fresh.filter((entry) => !peace.slice(1).includes(entry)).map((entry) => entry === peace[0] ? entry.with(3, `Peace with ${peace.map(([, , , text]) => text.slice(11, -1)).join(', ')}.`) : entry))
-if (state.turn === 1 && state.ambitions?.length && ![...fresh, ...game.news].some(([kind]) => kind === 17)) fresh.push([17, -2, 0, `Three great deeds in this world, ${state.ambitions[0].points} points each to the first nation: ${state.ambitions.map((a) => `${a.name} (${a.text})`).join(', ')}.`])
+for (const entry of fresh) if (entry[3].startsWith('Three great deeds ')) entry[1] = -2
 fresh.push(...lapsed(state, before))
 const span = game.rules.tuning.ageTurns, mine = state.nations[0]
 if (span && mine.age !== undefined && before?.run === state.run && Math.floor((state.turn - 1) / span) > Math.floor((before.turn - 1) / span)) fresh.push([17, -1, 0, `A new age: yours is ${['a dark one', 'a normal one', 'golden', 'heroic'][mine.age + 1]}.`])
@@ -131,7 +130,7 @@ fresh.push([16, u.hex, 0, `Your ${name} can be upgraded to ${game.rules.units.fi
 const gift = fresh.find(([kind]) => kind === 9), boosts = gift ? fresh.filter(([, , , text]) => /^(Eureka|Inspired): /.test(text)) : []
 if (gift) gift[3] = [gift[3], ...boosts.map(([, , , text]) => text.replace(/^.*: .*?\. /, ''))].join(' ')
 const needless = /^(An unknown nation (was|is close to being) first with |You have \d+ gold\. It can finish )/
-game.news.push(...fresh.filter((entry) => !boosts.includes(entry) && !needless.test(entry[3])).filter(([kind, hex, , text]) => game.sim || text && (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
+game.news.push(...fresh.filter((entry) => !boosts.includes(entry) && !needless.test(entry[3]) && !(before?.rev === state.rev && game.news.some((line) => line[3] === entry[3]))).filter(([kind, hex, , text]) => game.sim || text && (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
 const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
 if (struck && !(game.sim && game.world.steered())) {
 game.world.focus(struck[1])
@@ -154,11 +153,9 @@ const town = before?.run === state.run ? state.picks?.findIndex((p) => ['town', 
 if (town >= 0) game.sel = { kind: 'pick', id: town, hex: state.picks[town].hex, of: state.picks[town].kind }
 rewards(state, before)
 if (before?.run === state.run && state.turn > before.turn) turnPassed()
-if (before?.run === state.run) studied(state, before)
 game.drop = null
 game.armed = game.aim = -1
-if (game.motion) game.motion.then(() => game.state === state && showMoment(state, before))
-else showMoment(state, before)
+showMoment(state, before)
 }
 
 export const catchUp = async () => {
@@ -210,14 +207,14 @@ if ([verbs.move, verbs.attack, verbs.strike, 'go'].includes(verb)) words[2] >= 0
 return
 }
 if (verb === verbs.end) sound.play('end turn')
-const held = game.sel, unit = game.state.units.find((u) => u.id === a)
+const held = game.sel, unit = game.state.units.find((u) => u.id === a), touches = game.touches
 const picked = game.sel?.kind === 'unit' && game.sel.id === a
 game.busy = true
 game.following = false
 game.error = ''
 game.hover = game.aim = -1
 clearTimeout(game.glide)
-if (!carried) endMoment()
+if (!carried && verb === verbs.end) endMoment()
 drawMain()
 try {
 let state = await request('/play', { say: words, run: game.state.run, rev: game.state.rev })
@@ -252,6 +249,7 @@ game.stop = null
 learn(...lessons[verb] ?? [])
 if (verb === verbs.upgrade && game.sel?.id === a) game.sel.type = state.units.find((u) => u.id === a)?.type
 if ([verbs.buy, verbs.shop].includes(verb)) for (const line of state.news) line[3] = line[3].replace(/ completed /, ' bought ')
+game.ordered = verb !== verbs.end
 receive(state)
 if (game.motion) {
 drawLabels()
@@ -279,7 +277,7 @@ if (done) sound.play('done')
 if (verb === verbs.buytile && !moved) game.sel = { kind: 'city', id: a }
 game.at = unit?.hex ?? state.cities.find((c) => c.id === a)?.hex ?? game.at
 game.worked = [verbs.move, verbs.attack, verbs.improve, verbs.upgrade, 'go'].includes(verb) ? a : -1
-if (!moved && !['name', verbs.focus, verbs.queue, verbs.reorder, verbs.buy, verbs.shop, verbs.buytile, verbs.citizen, verbs.swap].includes(verb) && !(verb === verbs.route && words[2] < 0)) game.due = performance.now() + (game.struck || [verbs.nuke, verbs.fusion].includes(verb) ? 3500 : [verbs.attack, verbs.strike].includes(verb) ? 1100 : 250)
+if (!moved && touches === game.touches && !['name', verbs.focus, verbs.queue, verbs.reorder, verbs.buy, verbs.shop, verbs.buytile, verbs.citizen, verbs.swap].includes(verb) && !(verb === verbs.route && words[2] < 0)) game.due = performance.now() + (game.struck || [verbs.nuke, verbs.fusion].includes(verb) ? 3500 : [verbs.attack, verbs.strike].includes(verb) ? 1100 : 250)
 game.struck = false
 } catch (error) {
 game.error = error.message
@@ -326,6 +324,7 @@ for (const f of floats) f.el.remove()
 floats.clear()
 game.world = world
 game.mapRev = (game.mapRev ?? 0) + 1
+game.state = null
 receive(state)
 const first = state.units.find((u) => u.owner === 0)
 game.world.jump(first?.hex ?? state.cities.find((c) => c.owner === 0)?.hex ?? state.start, narrow.matches ? 13 : 11)

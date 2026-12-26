@@ -77,5 +77,4 @@ export default {
 'Predictive Systems': 'With enough data and computing, patterns allow forecasts of weather, traffic and demand. The results are probabilities, not certainties. Who uses them, and how, matters.',
 'Offworld Mission': 'Sending people to live beyond Earth is far harder than visiting. Space stations have taught how bodies fare without weight. A settlement on another world is still to come.',
 'Future Technology': 'Every age has had discoveries it could not foresee. This stands for those still ahead. Each one opens further questions.',
-'Spaceflight': 'Yuri Gagarin circled the Earth in April 1961. Eight years later people stood on the Moon. Probes have since reached beyond the planets.',
 }

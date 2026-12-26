@@ -141,6 +141,7 @@ if (y < -.02) { if (k % 2) put('lily', x, z, .8 + .5 * roll(k, 90), k, { y: .002
 }
 const kind = marvels[g.name]
 if (!kind) return
+if (kind === 'reef') put('coral', X[h], Z[h], 1, roll(0, 74) * 6, level)
 if (kind !== 'reef' || first) put(kind, X[h], Z[h], first ? 1.05 : .8, kind === 'reef' ? 0 : roll(0, 73) * 6, level)
 }
 const karst = () => { const g = [...groups.values()].find((each) => each.name === 'Tsingy de Bemaraha'); return g ? [g.x, g.z, .92] : [0, 0, 0] }

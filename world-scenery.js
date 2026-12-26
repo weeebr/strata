@@ -16,6 +16,7 @@ const scenery = new Array(hexes).fill(null), dirty = new Set()
 live.troops = new Map(), live.cityAt = new Map(), live.crowd = new Map(), live.army = [], live.play = null, live.drifting = null, live.markedAt = -9, live.markedKey = '', live.markedHex = 0, live.held = null, live.shakeAt = 0
 const flying = new Set(), busy = new Set()
 const mounts = new Set(['fighter', 'mustang', 'hetairoi', 'blackArmy', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'mainTank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
+const flat = new Set(['shade', 'plume', 'grain', 'crop', 'ditch', 'dike', 'scorch', 'net', 'fire', 'pile', 'smack', 'boat', 'whale', 'tulipsYellow', 'tulipsRed', 'tulipsPink', 'lily', 'ruin', 'fissure', 'airstrip', 'fence', 'logs'])
 const clutter = new Set(['oak', 'linden', 'elm', 'birch', 'fir', 'spruce', 'scots', 'snowFir', 'snowSpruce', 'jungle', 'kapok', 'palm', 'bush', 'hedge', 'reeds', 'tuft', 'meadow', 'flower', 'stones', 'rock', 'drift', 'cactus', 'grain'])
 const sacked = new Set()
 live.razed = new Set(), live.kin = [], live.walks = new Map(), live.reached = [], live.minors = new Map()
@@ -23,18 +24,22 @@ live.sieged = new Map()
 const furnish = (h) => {
 const t = tiles[h], out = new Map()
 if (!t) return out
-const put = (kind, x, z, scale = 1, turn = 0, { tint = white, mode = 0, range = 0, y = heightOf(x, z), phase = chance(h, Math.round(x * 97), Math.round(z * 89)), from = [0, 0, 0, 0] } = {}) => {
+const cast = (item) => { if (!out.has('shade')) out.set('shade', []); out.get('shade').push(item) }
+const rough = !t.district && !live.cityAt.has(h) && t.improvement < 0 && [h, ...near[h]].some((n) => n >= 0 && (tiles[n]?.hills || tiles[n]?.cliff))
+const put = (kind, x, z, scale = 1, turn = 0, { tint = white, mode = 0, range = t.district ? 2 : live.cityAt.has(h) ? 1 : 0, y = heightOf(x, z), phase = chance(h, Math.round(x * 97), Math.round(z * 89)), from = [0, 0, 0, 0] } = {}) => {
+if (rough && kind !== 'plume' && kind !== 'shade' && Math.hypot(heightOf(x + .07, z) - heightOf(x - .07, z), heightOf(x, z + .07) - heightOf(x, z - .07)) > (mode === 1 ? .06 : .11)) return
 if (!out.has(kind)) out.set(kind, [])
 out.get(kind).push([x, y, z, turn, scale, phase, mode, range, tint, ...from])
 for (const [cx, cy, cz, share] of chimneys[kind] ?? []) if (chance(h, Math.round(z * 131), Math.round(x * 71)) < share) {
 const c = Math.cos(turn) * scale, d = Math.sin(turn) * scale
 put('plume', x + cx * c + cz * d, z + cz * c - cx * d, kind === 'works' ? 1.7 : kind === 'fire' ? .8 : 1, 0, { y: y + cy * scale })
 }
-if (mode === 1) { if (!out.has('shade')) out.set('shade', []); out.get('shade').push([x, y, z, turn, scale * 1.1, phase, mode, range, tint, ...from]) }
+const grounded = mode === 0 && !clutter.has(kind) && !flat.has(kind)
+if (mode === 1 || grounded) cast([x, grounded ? y + .006 : y, z, turn, scale * (grounded ? 1.5 : 1.1), phase, mode, range, tint, ...from])
 }
 if (t.district && district(t, X[h], Z[h], put, t.owner >= 0 ? pack(live.colours[t.owner]) : white, heightOf(X[h], Z[h]) + .02, (test) => { const d = near[h].findIndex((n, d) => n >= 0 && tiles[n] && test(tiles[n], n, live.cityAt.has(n), d)); return d < 0 ? null : [X[near[h][d]] - X[h], Z[near[h][d]] - Z[h]] }, age({ period: live.reached[t.owner] ?? 0 }))) return out
 const roll = (i, k) => chance(h, i, k), spot = (i, k, reach = .8) => { const a = roll(i, k) * Math.PI * 2, d = Math.sqrt(roll(i, k + 1)) * reach; return [X[h] + Math.cos(a) * d, Z[h] + Math.sin(a) * d] }
-const roam = (kind, x, z, scale, range) => { const y = heightOf(x, z), e = .1; put(kind, x, z, scale, 0, { mode: 1, range, from: [(heightOf(x + e, z) - y) / e, (heightOf(x, z + e) - y) / e, 0, 0], tint: kind === 'walker' || kind === 'worker' ? ink(t.owner) : white }) }
+const roam = (kind, x, z, scale, range) => { const y = heightOf(x, z), e = .1; put(kind, x, z, scale, 0, { mode: 1, range: t.hills ? range * .4 : range, from: [(heightOf(x + e, z) - y) / e, (heightOf(x, z + e) - y) / e, 0, 0], tint: kind === 'walker' || kind === 'worker' ? ink(t.owner) : white }) }
 const ink = (owner) => owner >= 0 ? pack(live.colours[owner]) : white
 if (t.visible) for (const [ax, az, bx, bz, k, steps] of live.walks.get(h) ?? []) put('trader', ax, az, 2.2, 0, { y: (heightOf(ax, az) + heightOf(bx, bz)) / 2, mode: 19, range: k, phase: steps, from: [ax, az, bx, bz] })
 const foe = live.sieged.get(h)
@@ -200,6 +205,7 @@ const clear = (x, z) => stream(h, x, z) > .13 && heightOf(x, z) > .03 && !((reso
 for (let g = 0; g < count; g++) {
 const a = g * 2.39996 + roll(0, 40) * 6, d = .86 * Math.sqrt((g + .35) / count), cx = X[h] + Math.cos(a) * d + (roll(g, 41) - .5) * .52, cz = Z[h] + Math.sin(a) * d + (roll(g, 42) - .5) * .52
 if (glade(cx, cz) < .38) { if (clear(cx, cz) && inside(cx, cz, .1)) put('bush', cx, cz, .5 + roll(g, 47) * .35, g); continue }
+if (clear(cx, cz) && inside(cx, cz, .2)) cast([cx - .03, heightOf(cx, cz) + .006, cz + .02, 0, 2.6, 0, 0, 0, white, 0, 0, 0, 0])
 const tall = noise(cx * .8 + 17, cz * .8) + (roll(g, 50) - .5) * .3 > .47, kind = kinds[Math.floor(roll(g, 43) * kinds.length)]
 for (let i = 0; i < 5; i++) {
 const turn = i * 1.571 + roll(g, 46) * 6, far = i ? (.1 + roll(g * 4 + i, 48) * .13) * (tall ? 1 : .8) : 0, x = cx + Math.cos(turn) * far, z = cz + Math.sin(turn) * far
@@ -256,6 +262,7 @@ if (resource === 'Stone') for (let i = 0; i < 3; i++) { const a = i * 2.1 + head
 if (ores[resource]) for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(ores[resource], x, z, 1.35, roll(i, 61) * 6) }
 if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }
 if (work || t.site || (t.feature && t.feature !== 5)) return out
+if (t.hills) for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 78, .6); if (stream(h, x, z) > .15) put(i < 2 ? 'rock' : 'stones', x, z, i < 2 ? 1.2 + roll(i, 79) * .8 : 1.7, roll(i, 80) * 6) }
 if (t.terrain === desert) { for (let i = 0; i < 8; i++) { const [x, z] = spot(i, 62); if (stream(h, x, z) > .15) put(i < 2 ? (roll(i, 63) < .55 ? 'cactus' : 'rock') : i < 5 ? 'stones' : 'tuft', x, z, .9 + roll(i, 64) * .4, roll(i, 65) * 6) } if (roll(0, 66) < .13) for (let i = 0; i < 2; i++) roam('camel', X[h] + i * .2, Z[h], .82, .3) }
 else if (t.terrain === snow) trees(['rock', 'snowFir', 'drift', 'stones', 'drift', 'snowSpruce'], 9, .85, .7)
 else {
@@ -263,7 +270,7 @@ const drift = (kinds, count, salt, reach, scale) => { const [cx, cz] = spot(salt
 drift(t.terrain === tundra ? ['tuft', 'tuft', 'meadow'] : ['meadow', 'tuft', 'meadow'], 10, 1, .24, 1.05)
 drift(t.terrain === tundra ? ['stones', 'tuft'] : t.terrain === plains ? ['tuft', 'meadow', 'tuft'] : ['flower', 'meadow', 'flower'], 8, 2, .2, 1.1)
 drift(roll(0, 74) < .5 ? ['stones', 'tuft', 'stones'] : ['bush', 'tuft', 'bush'], 5, 3, .14, t.terrain === plains ? 1 : .9)
-if (roll(0, 67) < .3) trees(cool ? ['fir', 'spruce'] : t.terrain === plains ? ['birch', 'linden'] : ['oak', 'birch', 'elm'], 4, .75, .68)
+if (roll(0, 67) < .3) drift(cool ? ['fir', 'spruce'] : t.terrain === plains ? ['birch', 'linden'] : ['oak', 'birch', 'elm'], 4, 4, .14, .68)
 if (!resource && roll(0, 68) < .17) { const kind = t.terrain === tundra ? 'deer' : t.terrain === plains ? 'horse' : roll(1, 68) < .5 ? 'deer' : 'sheep'; for (let i = 0; i < 3; i++) { const [x, z] = spot(i, 69, .35); roam(i % 2 && twins[kind] || kind, x, z, .62, .22) } }
 if (roll(0, 70) < .08) for (let i = 0; i < 4; i++) put('bird', X[h] + i * .07, Z[h] - i * .06, .75, 0, { mode: 4, range: .7 + i * .05, y: .75, phase: roll(1, 70) + i * .003 })
 }
@@ -311,7 +318,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER, k.instances); gl.bufferData(gl.ARRAY_BUFFER, data
 }
 urgent.clear()
 }
-const loose = new Set(['shade', 'plume', 'bird', 'walker', 'trader', 'worker', 'banner'])
+const loose = new Set(['shade', 'ownRing', 'plume', 'bird', 'walker', 'trader', 'worker', 'banner'])
 const spotsOf = (list) => list && new Set([...list].flatMap(([kind, items]) => loose.has(kind) ? [] : items.map((i) => `${i[0].toFixed(2)} ${i[2].toFixed(2)}`)))
 const raise = (h, { start, old }) => {
 if (!old) return

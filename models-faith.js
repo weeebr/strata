@@ -10,23 +10,45 @@ const staff = (m, x, z, top) => m.paint(palette.wood, 'wood').tube([[x, .03, z, 
 
 const ring = (m, x, y, z, far, thick) => m.paint(gilt, 'metal').tube(Array.from({ length: 17 }, (_, i) => [x, y + Math.cos(i / 16 * Math.PI * 2) * far, z + Math.sin(i / 16 * Math.PI * 2) * far, thick]), { sides: 8 })
 
+const walk = { feet: [[.17, .26], [-.17, -.22]], arms: ['still', 'still'], sleeves: 1, hem: .44, trousers: 0x8a7b62, boots: 0x4a331f, sandals: false }
+
 const preacher = (m) => {
-const body = man(m, { ...relaxed, hands: [[.24, 1.14, -.02], [-.02, 1.2, .34]], elbows: [[1, -.6, -.5], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: white, trim: saffron, hem: .34, sleeves: 1 })
-robe(m, white)
-cloak(m, { left: add(body.shoulders[1], -.08), right: add(body.shoulders[0], -.08), fall: 1.05, wide: .26, back: .24, seed: 7 })
+const body = man(m, { ...walk, hands: [[.34, 1.9, .2], [-.3, 1.16, .26]], elbows: [[1, -.6, -.2], [-1, -.6, -.3]], tunic: white, trim: saffron })
+cloak(m, { left: add(body.shoulders[1], -.08), right: add(body.shoulders[0], -.08), fall: .72, wide: .2, back: .3, seed: 7 })
 m.paint(saffron, 'cloth').loft([[0, 1.3, 0, .19, .15], [0, 1.45, -.005, .205, .135], [0, 1.53, -.01, .09, .08]], { sides: 30, caps: false })
-m.paint(0x7a2e22, 'leather').tube([[.27, 1.13, -.12, .05, .1], [.27, 1.13, .06, .05, .1]], { sides: 4 })
-staff(m, -.02, .36, 2.16)
-ring(m, -.02, 2.34, .36, .19, .036)
-m.paint(gilt, 'metal').tube([[-.02, 2.34, .3, .05], [-.02, 2.34, .42, .05]], { sides: 10 })
-for (const [y, z] of [[2.6, .36], [2.34, .62], [2.34, .1]]) m.paint(gilt, 'metal').tube([[-.02, 2.34, .36, .022], [-.02, y, z, .012]], { sides: 6 })
+m.paint(0x7a2e22, 'leather').box([.35, 2.04, .2], .22, .28, .08, .015)
+m.paint(white, 'cloth').box([.35, 2.04, .2], .18, .29, .05, .005)
+staff(m, -.32, .28, 2.3)
+ring(m, -.32, 2.46, .28, .16, .036)
+m.paint(gilt, 'metal').tube([[-.32, 2.28, .28, .03], [-.32, 2.68, .28, .016]], { sides: 6 }).tube([[-.52, 2.46, .28, .022], [-.12, 2.46, .28, .022]], { sides: 6 })
+}
+
+const inquisitor = (m) => {
+const body = man(m, { ...walk, hands: [[.42, 1.62, .24], [-.22, 1.3, .36]], elbows: [[1, -.6, -.2], [-1, -.6, -.3]], tunic: 0x2a2428, trim: 0x8c2a24, hem: .62, trousers: 0x1c181a })
+const [x, y, z] = body.head
+cloak(m, { left: add(body.shoulders[1], -.08), right: add(body.shoulders[0], -.08), fall: .98, wide: .26, back: .28, colour: 0x8c2a24, seed: 5 })
+m.paint(0x8c2a24, 'cloth').loft([[x, y + .07, z, .33, .33], [x, y + .11, z, .14, .15], [x, y + .23, z, .11, .12], [x, y + .25, z, .02, .02]], { sides: 18 })
+m.paint(0xffffff, 'owner').loft([[x, y + .12, z, .145, .155], [x, y + .17, z, .13, .14]], { sides: 18, caps: false })
+staff(m, .42, .24, 2.2)
+m.paint(0x23262a, 'metal').tube([[.42, 2.18, .24, .05], [.42, 2.34, .24, .1]], { sides: 8 })
+m.paint(0xf29a2e, 'cloth').tube([[.42, 2.34, .24, .1], [.42, 2.48, .22, .09], [.4, 2.68, .2, .004]], { sides: 7 })
+m.paint(paper, 'cloth').tube([[-.36, 1.34, .42, .055], [-.06, 1.34, .42, .055]], { sides: 8 })
+}
+
+const guru = (m) => {
+const body = man(m, { ...walk, feet: [[.14, .14], [-.14, -.08]], hands: [[.26, 1.38, .34], [-.34, 1.3, .14]], elbows: [[1, -.6, -.4], [-1, -.6, -.3]], tunic: saffron, trim: 0x8c2a24, hem: .5, trousers: 0xe8dcc0, sandals: true, face: { beard: .9, hair: 0xe8e4da } })
+const [x, y, z] = body.head
+m.paint(white, 'cloth').loft([[x + .03, y - .42, z + .14, .012, .02], [x, y - .24, z + .15, .09, .05], [x, y - .08, z + .12, .09, .06]], { sides: 12 })
+staff(m, -.34, .14, 2.62)
+m.paint(0xffffff, 'owner').loft([[-.34, 2.46, .14, .72, .72], [-.34, 2.58, .14, .5, .5], [-.34, 2.72, .14, .04, .04]], { sides: 12 })
+m.paint(gilt, 'metal').loft([[-.34, 2.42, .14, .74, .74], [-.34, 2.47, .14, .73, .73]], { sides: 12, caps: false }).ball([-.34, 2.78, .14], .06, .08, .06)
+m.paint(0x7a4f2a, 'wood').ball([.28, 1.38, .38], .11, .09, .11)
 }
 
 const add = ([x, y, z], back) => [x - .01, y, z + back]
 
 const bannerman = (m) => {
-man(m, { ...relaxed, hands: [[.26, 1.22, .06], [-.28, .9, .14]], elbows: [[1, -.4, -.5], [-1, -.3, -.6]], arms: ['still', 'left'], tunic: saffron, trim: white, hem: .34, sleeves: 1 })
-robe(m, saffron)
+man(m, { ...walk, hands: [[.26, 1.22, .06], [-.28, .9, .14]], elbows: [[1, -.4, -.5], [-1, -.3, -.6]], tunic: saffron, trim: white })
 staff(m, .3, .08, 2.7)
 m.paint(palette.wood, 'wood').tube([[.3, 2.62, -.3, .018], [.3, 2.62, .46, .018]], { sides: 8 })
 m.paint(0xffffff, 'owner').sheet((u, v) => [.3 + .03 * Math.sin(u * 7 + v * 3), 2.6 - v * (.78 + .1 * Math.abs(u - .5)), -.26 + u * .68], 10, 10)
@@ -35,7 +57,7 @@ m.paint(gilt, 'metal').tube([[.3, 2.7, .08, .06], [.3, 2.84, .08, .004]], { side
 }
 
 const prophet = (m) => {
-m.paint(0x8f887c, 'stone').loft([[0, 0, 0, .52, .48], [0, .2, 0, .42, .4]], { sides: 9 })
+m.paint(0x8f887c, 'stone').loft([[0, 0, 0, .5, .46], [.03, .12, -.02, .46, .36], [0, .2, 0, .34, .36]], { sides: 7 })
 const body = man(m, { ...relaxed, feet: [[.14, .1], [-.09, -.03]], hips: [-.045, 1.14, -.01], chest: [-.012, 1.51, 0], hands: [[.04, 2.34, -.42], [.16, 1.4, .36]], elbows: [[.4, -.2, -1], [-1, -.5, -.2]], arms: ['still', 'still'], tunic: white, trim: gilt, hem: .3, sleeves: 1, face: { long: .6 } })
 robe(m, white, 1.18)
 const [x, y, z] = body.head
@@ -112,4 +134,16 @@ const [x, y, z] = body.head
 m.paint(0xffffff, 'owner').loft([[x, y + .06, z, .2, .21], [x, y + .1, z, .12, .13], [x, y + .17, z, .02, .02]], { sides: 18 })
 }
 
-export const modelsFaith = { engineer: sculpted(engineer), preacher: sculpted(preacher), bannerman: sculpted(bannerman), prophet: sculpted(prophet), listener: sculpted(listener), scientist: sculpted(scientist), writer: sculpted(writer), artist: sculpted(artist), musician: sculpted(musician) }
+const merchant = (m) => {
+const body = man(m, { ...relaxed, hands: [[.2, 1.1, .34], [-.46, 1.68, .24]], elbows: [[1, -.6, -.5], [-1, -.5, -.2]], arms: ['still', 'still'], tunic: 0x2f7d6c, trim: gilt, hem: .9, sleeves: 1, stout: 1.5, face: { beard: .7 } })
+robe(m, 0x2f7d6c)
+const [x, y, z] = body.head
+m.paint(white, 'cloth').loft([[x, y + .04, z, .15, .16], [x, y + .12, z, .23, .24], [x, y + .2, z, .17, .18], [x, y + .25, z, .02, .02]], { sides: 16 })
+m.paint(0xffffff, 'owner').loft([[x, y + .08, z, .212, .222], [x, y + .13, z, .238, .248]], { sides: 16, caps: false })
+m.paint(gilt, 'metal').tube([[-.46, 1.68, .24, .022], [-.46, 2.02, .24, .022]], { sides: 6 }).tube([[-.82, 2.0, .24, .026], [-.1, 2.0, .24, .026]], { sides: 6 })
+for (const dx of [-.82, -.1]) { for (const e of [-.14, .14]) m.paint(gilt, 'metal').tube([[dx, 2.0, .24, .009], [dx + e, 1.66, .24, .009]], { sides: 3 }); m.paint(gilt, 'metal').tube([[dx, 1.6, .24, .08], [dx, 1.66, .24, .17]], { sides: 12 }) }
+for (const [bx, by, bz, colour] of [[.56, .22, .1, 0xb23a5e], [.62, .22, -.34, 0xd9a02a], [.54, .6, -.12, 0x3f6fb0]]) { m.paint(colour, 'cloth').box([bx, by, bz], .46, .36, .4, .1); m.paint(palette.leather, 'leather').box([bx, by, bz], .48, .37, .06, .01) }
+m.paint(gilt, 'metal'); for (const [cx, cz] of [[.28, .46], [.4, .52], [.34, .4]]) m.ball([cx, .06, cz], .07, .05, .07)
+}
+
+export const modelsFaith = { inquisitor: sculpted(inquisitor), guru: sculpted(guru), merchant: sculpted(merchant), engineer: sculpted(engineer), preacher: sculpted(preacher), bannerman: sculpted(bannerman), prophet: sculpted(prophet), listener: sculpted(listener), scientist: sculpted(scientist), writer: sculpted(writer), artist: sculpted(artist), musician: sculpted(musician) }

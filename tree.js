@@ -180,11 +180,11 @@ const ancestors = (t) => above[t] ??= new Set(needsOf(t, techs).flatMap((n) => [
 const needs = techs.map((_, t) => needsOf(t, techs).filter((n) => !needsOf(t, techs).some((m) => m !== n && ancestors(m).has(n))))
 const depth = []
 const deep = (t) => depth[t] ??= Math.max(0, ...needs[t].map((n) => deep(n) + 1))
-const order = techs.map((_, t) => t).sort((a, b) => !!techs[a].victory - !!techs[b].victory || techs[a].era - techs[b].era || deep(a) - deep(b))
+const order = techs.map((_, t) => t).sort((a, b) => techs[a].era - techs[b].era || deep(a) - deep(b))
 const rows = [], rowOf = []
 let era = -1, floor = 0
 for (const t of order) {
-if (techs[t].victory || techs[t].era !== era) floor = rows.length
+if (techs[t].era !== era) floor = rows.length
 era = techs[t].era
 let row = Math.max(floor, ...needs[t].map((n) => rowOf[n] + 1))
 while (rows[row]?.length >= cols) row++
@@ -252,7 +252,7 @@ rowOf[t] = r
 column[t] = col
 }
 for (let r = from; r <= to; r++) {
-if (techs[t].victory || rows[kept[0]].length < 2 && r !== kept[0] || !rows[r].length || techs[rows[r].find((o) => o !== t) ?? t].era !== techs[t].era) continue
+if (rows[kept[0]].length < 2 && r !== kept[0] || !rows[r].length || techs[rows[r].find((o) => o !== t) ?? t].era !== techs[t].era) continue
 for (let col = 0; col < cols; col++) {
 if (rows[r].some((o) => o !== t && column[o] === col)) continue
 move(r, col)
@@ -334,15 +334,10 @@ return [[x1, level], [x2, level]]
 const corners = b === a + 1 ? turn(a, start, end) : [...turn(a, start, run), ...turn(b - 1, run, end)]
 return { from, to, off, d: rounded([[start, nodes[from].y + nodes[from].h], ...corners, [end, nodes[to].y]]) }
 })
-const final = order.find((t) => techs[t].victory)
-return { width, height: y, edges, nodes, bands: bands.map((band, i) => ({ ...band, height: (bands[i + 1]?.top ?? y) - band.top })), final }
+return { width, height: y, edges, nodes, bands: bands.map((band, i) => ({ ...band, height: (bands[i + 1]?.top ?? y) - band.top })) }
 }
 
-export const turnsToLearn = (t, cost, progress) => {
-const s = game.state, { turns } = game.rules.techs[t]
-if (!turns) return turnsFor(cost - progress - s.stored, s.science)
-return t === s.research ? s.nations[0].study : turnsFor(cost - progress, Math.min(s.science, Math.floor(cost / turns)))
-}
+export const turnsToLearn = (cost, progress) => turnsFor(cost - progress - game.state.stored, game.state.science)
 
 export const goalPath = (goal) => {
 const path = new Set()
@@ -447,7 +442,7 @@ if (civics) {
 return drawCivics()
 }
 const s = game.state
-const { edges, nodes, final } = layOut()
+const { edges, nodes } = layOut()
 const open = new Map(s.studies.map(([t, cost, progress]) => [t, [cost, progress]]))
 const known = new Set(s.techs)
 const goal = s.goal >= 0 ? s.goal : s.research
@@ -457,10 +452,10 @@ const cards = game.rules.techs.map((tech, t) => {
 const study = open.get(t), node = nodes[t]
 const state = known.has(t) && !study ? 'known' : t === s.research ? 'studied' : study ? 'open' : 'later'
 const cost = study?.[0] ?? tech.cost
-const time = s.science && turnsToLearn(t, cost, study?.[1] ?? 0) ? inTurns(turnsToLearn(t, cost, study?.[1] ?? 0)) : `${cost} science`
+const time = s.science && turnsToLearn(cost, study?.[1] ?? 0) ? inTurns(turnsToLearn(cost, study?.[1] ?? 0)) : `${cost} science`
 return fill('node', {
 tech: t, state, name: tech.name, opens: techMarks(tech.name), turns: state === 'known' ? 'Known' : time, deed: deedOf(t),
-mood: (t === goal && state !== 'known' ? ' goal' : path.has(t) && state !== 'studied' ? ' path' : '') + (t === final ? ' final' : '') + node.small,
+mood: (t === goal && state !== 'known' ? ' goal' : path.has(t) && state !== 'studied' ? ' path' : '') + node.small,
 needs: node.left ? fill('node-needs', { text: node.left }) : '', advised: String(t === s.advice?.tech[0] && (state === 'open' || state === 'later')), queue: state === 'studied' ? '' : places.get(t) ?? '',
 x: Math.round(node.x - node.w / 2), y: node.y, w: node.w, h: node.h, head: node.head,
 ring: state === 'studied' ? fill('node-ring', { done: Math.round(study ? study[1] / study[0] * 100 : 0) }) : '',
@@ -469,7 +464,7 @@ ring: state === 'studied' ? fill('node-ring', { done: Math.round(study ? study[1
 paintTree(lines, cards)
 const ahead = [...path].filter((t) => !known.has(t)), left = ahead.reduce((sum, t) => sum + (open.get(t)?.[0] ?? game.rules.techs[t].cost) - (open.get(t)?.[1] ?? 0), -s.stored)
 $('tree-way').hidden = ahead.length < 2
-const wayTurns = s.science && ahead.reduce((sum, t) => sum + (game.rules.techs[t].turns ? turnsToLearn(t, open.get(t)?.[0] ?? game.rules.techs[t].cost, open.get(t)?.[1] ?? 0) : 0), turnsFor(left - ahead.reduce((sum, t) => sum + (game.rules.techs[t].turns ? game.rules.techs[t].cost : 0), 0), s.science))
+const wayTurns = s.science && turnsFor(left, s.science)
 $('tree-way').textContent = ahead.length < 2 ? '' : `Way to ${game.rules.techs[goal].name}: ${ahead.length} technologies${wayTurns && wayTurns <= Math.min(200, s.turns - s.turn) ? `, about ${inTurns(wayTurns)}` : ''}`
 findTech()
 }

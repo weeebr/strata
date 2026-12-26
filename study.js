@@ -14,7 +14,7 @@ note: `${cost} ${stat('culture', 'culture')}${turns > 0 && turns <= most ? `, ${
 style: `--pic: ${artOf('civic', civic.name).replaceAll('"', "'") || 'none'}`, unlocks: civicMarks(civic) || noUnlocks,
 })
 }) : s.studies.map(([t, cost, progress]) => {
-const name = game.rules.techs[t].name, turns = s.science && turnsToLearn(t, cost, progress)
+const name = game.rules.techs[t].name, turns = s.science && turnsToLearn(cost, progress)
 return fill('study-row', {
 act: 'study', id: t, name, chosen: String(t === s.research), advised: String(t === s.advice?.tech[0]), deed: deedOf(t),
 note: `${cost} ${stat('science', 'science')}${turns && turns <= most ? `, ${inTurns(turns)}` : ''}`, style: '', unlocks: techMarks(name) || noUnlocks,
