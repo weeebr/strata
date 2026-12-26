@@ -43,7 +43,8 @@ const dry = `    float wall = smoothstep(.9, .66, v_norm.y);
 vec3 n = normalize(v_norm + (vec3(mid.r, .5, mid.g) - .5) * (.12 + .23 * close + 1.1 * max(v_other.y, 0.)) * (1. - .75 * max(v_other.x, 0.)) * (1. - .85 * wall) + (vec3(fine.g, .5, fine.b) - .5) * .5 * close);
 float steep = smoothstep(.81, .73, v_norm.y + (fine.r - .5) * .07), grain = .74 + .52 * mix(.5, fine.g, close);
 vec4 a = pow(max(v_ground, 0.) * (.35 + mix(soft.gbrg, vec4(mid.r, soft.g, mid.b, soft.r), .3 + .7 * close) * 1.3), vec4(2.4)), b = pow(max(v_other, 0.) * (vec4(.75, .35, .35, .35) + vec4(soft.b * .35, mid.g, mid.r, soft.g) * vec4(1., 1.3, 1.3, 1.3)), vec4(2.4));
-b.y += steep * 3. * (v_other.y + .25); a *= 1. - steep * .85;
+float bare = steep * max(smoothstep(.01, .06, v_other.y), smoothstep(.46, .6, p.y));
+b.y += bare * 3. * (v_other.y + .25); a *= 1. - bare * .85;
 vec2 side = vec2(p.x + p.z * .6, p.y);
 float bed = side.y * 15. + texture(u_noise, side * vec2(.55, .9)).g * 4., layer = fract(sin(floor(bed) * 12.9898) * 437.5);
 float split = 1. - smoothstep(.012, .06, abs(texture(u_noise, side * vec2(2.1, .9) + layer).g - .5));
@@ -89,7 +90,9 @@ a *= 1. - high; b.xzw *= 1. - high; total = dot(a, vec4(1.)) + dot(b, vec4(1.)) 
 c = (grass * a.x + plains * a.y + desert * a.z + tundra * a.w + snow * b.x + rock * b.y + marsh * b.z + litter * b.w) / total;
 float rise = (1. - stony) * smoothstep(.15, .26, p.y);
 c *= 1. + rise * (.42 * smoothstep(.3, .52, p.y) - .36 * (1. - smoothstep(.24, .36, p.y)));
-c = mix(c, rock * .9, rise * steep * .7);
+c = mix(c, rock * .9, rise * bare * .7);
+c = mix(c, vec3(.36, .29, .13) * grain, rise * smoothstep(.27, .5, p.y) * .55);
+c *= 1. + rise * clamp(dot(v_norm.xz, normalize(u_light.xz)), -.45, .45) * 1.15;
 float chalk = around(u_chalk, p.xz) * smoothstep(.9, .7, v_norm.y) * smoothstep(0., .03, p.y);
 c = mix(c, vec3(.80, .79, .72) * (.3 + .72 * strata), chalk);
 float scarp = 0.;
@@ -102,7 +105,7 @@ all += near_; if ((hexData(hex).a & 8u) > 0u) cut += near_;
 }
 scarp = smoothstep(.2, .8, cut / all + (mid.r - .5) * .3) * smoothstep(.94, .78, v_norm.y) * smoothstep(.015, .07, p.y);
 }
-c = mix(c, vec3(.33, .265, .19) * strata, scarp);
+c = mix(c, vec3(.44, .36, .26) * strata, scarp);
 float worked = step(.5, float(here.b)) * smoothstep(0., .28, -hexGap(l));
 float open = (a.x + a.y + a.w) / total * (1. - worked), dry = (a.y + a.z + a.w) / total;
 vec4 speck = texture(u_noise, p.xz * 2.9 + .37);
@@ -114,7 +117,7 @@ vec2 swell = vec2(texture(u_noise, p.xz * .47 + vec2(.035, 0.)).a - patchy.a, te
 n = normalize(n + vec3(-swell.x, 0., -swell.y) * .4 * (1. - frost) * (1. - worked));
 n = normalize(n + vec3(-lean.x, 0., -lean.y) * 3.2 * frost);
 float meadow = (a.x + a.y) / total;
-c *= 1. + (.03 + .08 * close) * meadow * sin(dot(p.xz, vec2(.82, .46)) * 3.4 - u_time * 2.1 + soft.r * 11.) * smoothstep(.35, .65, mid.b);
+c *= 1. + (.015 + .035 * close) * meadow * sin(dot(p.xz, vec2(.82, .46)) * 3.4 - u_time * .8 + soft.r * 11.) * smoothstep(.35, .65, mid.b);
 c = mix(mix(vec3(.74, .60, .36), vec3(.5, .41, .27), smoothstep(.012, .0, p.y)), c, smoothstep(.018, .052, p.y + (mid.r - .5) * .03));
 `
 
@@ -281,12 +284,12 @@ if ((here.g & 1u) > 0u && (hexData(k.xy + step1).g & 5u) == 0u) c = mix(c, vec3(
 if ((here.g & 1u) > 0u) c = mix(c, vec3(.92, .97, 1.), .11 * drawn);
 if ((here.g & 64u) > 0u) {
 float near_ = (here.g & 8u) > 0u ? 1. : 0., rim = 1. - smoothstep(.055 + .04 * near_, .055 + .04 * near_ + thin, abs(gap - .085));
-c = mix(c, vec3(1.15, .86, .28), (.2 + .25 * near_ + .06 * sin(u_time * 4.)) * drawn);
+c = mix(c, vec3(1.15, .86, .28), (.2 + .25 * near_ + .03 * sin(u_time * 1.5)) * drawn);
 c = mix(c, mix(vec3(1.3, .9, .12), vec3(1.4, 1.35, 1.1), near_), rim * drawn);
 accent = max(accent, rim);
 }
 if ((here.g & 2u) > 0u) {
-float out_ = abs(length(l) - .58 - .025 * sin(u_time * 4.)), arc = smoothstep(.3, .42, abs(sin(2. * atan(l.y, l.x))));
+float out_ = abs(length(l) - .58 - .012 * sin(u_time * 1.5)), arc = smoothstep(.3, .42, abs(sin(2. * atan(l.y, l.x))));
 float cross_ = max(abs(l.x), abs(l.y)), tick = (1. - smoothstep(.028, .028 + thin, min(abs(l.x), abs(l.y)))) * step(.44, cross_) * step(cross_, .74);
 float target = max((1. - smoothstep(.034, .034 + thin, out_)) * arc, tick);
 c = mix(c, vec3(.75, .08, .05), .14);
@@ -294,7 +297,7 @@ c = mix(c, vec3(.05, .01, .01), (1. - smoothstep(.065, .065 + thin, out_)) * arc
 c = mix(c, vec3(1.15, .05, .03), target);
 accent = max(accent, target);
 }
-if ((here.g & 4u) > 0u) c = mix(c, vec3(1., .9, .6) * 1.15, .85 * step(fract(atan(l.x, l.y) / 6.2832), clamp((u_time - u_mark.z) / .12, 0., 1.)) * (1. - smoothstep(.009, .009 + thin, abs(gap - .075 - .008 * sin(u_time * 3.)))));
+if ((here.g & 4u) > 0u) c = mix(c, vec3(1., .9, .6) * 1.15, .85 * step(fract(atan(l.x, l.y) / 6.2832), clamp((u_time - u_mark.z) / .12, 0., 1.)) * (1. - smoothstep(.009, .009 + thin, abs(gap - .075 - .004 * sin(u_time * 1.4)))));
 if ((here.g & 8u) > 0u) c = c * 1.14 + .02;
 if ((here.g & 16u) > 0u) c = mix(c, vec3(1., .85, .4), .5 * (1. - smoothstep(.1, .1 + thin, length(l))));
 if ((here.g & 128u) > 0u) { c = mix(c, vec3(.14, .08, .01), .7 * (1. - smoothstep(.13, .13 + thin, gap))); c = mix(c, vec3(1.3, .84, .16), 1. - smoothstep(.095, .095 + thin, gap)); }

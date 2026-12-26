@@ -224,19 +224,19 @@ if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height
 ratio = width / Math.max(1, height); boxW = width; boxH = height
 const cx = live.camera.x, cz = live.camera.z
 viewer = eye()
-const jolt = performance.now() - live.shakeAt, shake = live.shakeAt && jolt < 130 ? Math.sin(jolt * .09) * (1 - jolt / 130) * (live.shakeHard ? .04 : .022) : 0
 const f = 1 / Math.tan(.31) * Math.min(1, ratio / .75), low = .3, high = 140
-live.view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look([viewer[0] + shake, viewer[1], viewer[2]], [cx + shake, .15, cz]))
+live.view = multiply(new Float32Array([f / ratio, 0, 0, 0, 0, f, 0, 0, 0, 0, (high + low) / (low - high), -1, 0, 0, 2 * high * low / (low - high), 0]), look(viewer, [cx, .15, cz]))
 shots.clear()
 }
 live.project = (x, y, z) => { const v = live.view, w = v[3] * x + v[7] * y + v[11] * z + v[15]; return [((v[0] * x + v[4] * y + v[8] * z + v[12]) / w + 1) / 2 * boxW, (1 - (v[1] * x + v[5] * y + v[9] * z + v[13]) / w) / 2 * boxH, w] }
-const groundUnder = (px, py) => {
+const groundUnder = (px, py, rough) => {
 const nx = px / boxW * 2 - 1, ny = 1 - py / boxH * 2, from = eye()
 const solve = (level) => {
 const a = live.view[0] - nx * live.view[3], b = live.view[8] - nx * live.view[11], c = live.view[1] - ny * live.view[3], d = live.view[9] - ny * live.view[11]
 const e = nx * (live.view[7] * level + live.view[15]) - live.view[4] * level - live.view[12], g = ny * (live.view[7] * level + live.view[15]) - live.view[5] * level - live.view[13], det = a * d - b * c
 return [(e * d - b * g) / det, (a * g - e * c) / det]
 }
+if (rough) return solve(.15)
 let best = solve(0)
 for (let level = 1.3; level > 0; level -= .06) { const [x, z] = solve(level); if (Math.hypot(x - from[0], z - from[2]) < 90 && heightOf(x, z) >= level - .03) { best = [x, z]; break } }
 return best
@@ -276,10 +276,16 @@ act(k, form)
 }
 }
 const seen = (k, form) => {
-for (const starts of k.starts) for (let b = 0, from = -1; b <= inView.length; b++) {
-const open = b < inView.length && inView[b]
-if (open && from < 0) from = starts[b]
-if (!open && from >= 0) { if (starts[b] > from) draw(k, form, from, starts[b] - from); from = -1 }
+const spare = 24000 / form.vertices
+for (const starts of k.starts) {
+let from = -1, to = 0
+for (let b = 0; b < inView.length; b++) {
+if (!inView[b] || starts[b + 1] === starts[b]) continue
+if (from >= 0 && starts[b] - to > spare) { draw(k, form, from, to - from); from = -1 }
+if (from < 0) from = starts[b]
+to = starts[b + 1]
+}
+if (from >= 0) draw(k, form, from, to - from)
 }
 }
 const act = (k, form) => { if (!k.acting) return; gl.bindBuffer(gl.ARRAY_BUFFER, k.actor); aimSlots(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, form.vertices, k.acting); stats.triangles += form.vertices / 3 * k.acting }
@@ -396,12 +402,13 @@ quick = false
 let moving = false
 for (const k of axes) moving ||= Math.abs(live.goal[k] - live.camera[k]) > .002
 const fast = moving || !!tour || !!live.play || live.clock - live.markedAt < .5, active = now - used < (document.hasFocus() ? restAfter : burst), loading = unlaid.size + bare.size > many
-const gap = fast && active ? fastGap : loading || live.drifting ? frameGap : !active ? idleGap : live.clock - live.stirred < stirFor ? frameGap : calmGap
+const stirred = live.clock - live.stirred < stirFor, quiet = !active && !fast && !stirred && !loading && !live.drifting
+const gap = quiet ? idleGap : fast ? fastGap : loading || stirred || live.drifting ? frameGap : calmGap
 if (live.resting || document.hidden || gl.isContextLost() || now - live.last < gap || (still && !live.awake)) return
 const over = document.querySelector('dialog:modal')
 if (stats.frames && over && over.id !== 'home' && over.offsetWidth >= canvas.clientWidth && over.offsetHeight >= canvas.clientHeight) return
 const passed = Math.min(.1, (now - live.last) / 1000); live.last = now
-live.clock += still ? 0 : passed
+live.clock += still || quiet ? 0 : passed
 let busy = false
 for (const k of axes) { const gap = live.goal[k] - live.camera[k]; if (Math.abs(gap) > .002) { live.camera[k] += gap * (still ? 1 : 1 - Math.exp(-passed * 11)); busy = true } else live.camera[k] = live.goal[k] }
 if (live.drifting && !still) {
@@ -444,7 +451,7 @@ live.glide = (h, away, dx = 0, dy = 0) => { live.goal.x = X[h]; live.goal.z = Z[
 
 return {
 update, recolour, mark, lens, wake: live.wake, stats, hexes, X, Z, near, adjacent, play: show, finish: live.finish, fighting: (h) => h === undefined ? !!live.play?.fights.size : !!live.play?.fights.has(h),
-pick: (px, py) => hexAt(...groundUnder(px, py)),
+pick: (px, py, rough) => hexAt(...groundUnder(px, py, rough)),
 place: (h, up = 0) => {
 const walker = !live.cityAt.has(h) && live.crowd.get(h)?.length === 1 && live.play?.walkers.get(h)
 if (walker) {
@@ -478,7 +485,7 @@ live.wake()
 },
 arrive: (h, away = live.goal.away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); tour = still ? null : performance.now(); live.wake() },
 jump: (h, away) => { live.held = null; live.steered = false; Object.assign(live.goal, { x: X[h], z: Z[h], away }); Object.assign(live.camera, live.goal); live.wake() },
-steered: () => !!live.steered, away: () => live.camera.away,
+steered: () => !!live.steered, release: () => { live.steered = false }, away: () => live.camera.away,
 pan: (dx, dy) => { live.held = null; live.steered ||= !!(dx || dy); slide(dx, dy) },
 zoom: (factor) => { live.held = null; live.steered = true; live.goal.away = clamp(live.goal.away * factor, 4, 45); live.goal.tilt = clamp(.62 + (live.goal.away - 4) * .03, .62, 1.12); live.wake() },
 spin: (angle) => { live.held = null; live.goal.turn += angle; live.wake() },

@@ -1,5 +1,6 @@
 import { lerp } from './kit.js'
 import { track, khaki, shadow } from './figures-beasts.js'
+import { man } from './figures-base.js'
 
 export const machineGun = (m) => {
 for (const [x, z] of [[-.34, .34], [.34, .34], [0, -.4]]) m.paint(0x2c2e30, 'metal').tube([[x, .03, z, .035], [0, .46, .1, .035]], { sides: 6 })
@@ -113,6 +114,20 @@ cab(m, 0xd8d4c4); covered(m, 0xf2efe4)
 for (const x of [-.47, .47]) { m.paint(0xb5322c, 'cloth').box([x, .74, -.3], .02, .12, .38, .004); m.paint(0xb5322c, 'cloth').box([x, .74, -.3], .022, .38, .12, .004) }
 m.paint(0xb5322c, 'cloth').box([0, 1.4, -.42], .5, .02, .15, .004); m.paint(0xb5322c, 'cloth').box([0, 1.402, -.42], .15, .022, .5, .004)
 m.paint(0xffffff, 'owner').box([0, .5, -1.02], .6, .16, .04, .005)
+}
+
+export const stretcher = (m) => {
+for (const [at, ry] of [[.72, Math.PI], [-.72, 0]]) m.at([0, 0, at], { ry }, () => {
+const [x, y, z] = man(m, { feet: [[.17, .24], [-.17, -.16]], hands: [[.26, .9, .28], [-.26, .9, .28]], elbows: [[1, -.6, -.4], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: khaki, trim: 0xf2efe4, trousers: 0x4a4a34, boots: 0x1f1a14, sleeves: 1, hem: .3, sandals: false, face: { beard: 0 } }).head
+m.paint(0xf2efe4, 'metal').ball([x, y + .07, z], .15, .1, .16)
+m.paint(0xb5322c, 'cloth').box([x, y + .17, z], .14, .012, .045, .004).box([x, y + .172, z], .045, .012, .14, .004)
+m.paint(0xffffff, 'owner').box([0, 1.26, -.19], .26, .26, .04, .01)
+})
+for (const s of [-.26, .26]) m.paint(0x6e4e32, 'wood').tube([[s, .9, -.5, .03], [s, .9, .5, .03]], { sides: 6 })
+m.paint(0xd8ccae, 'cloth').box([0, .91, 0], .5, .05, .86, .015)
+m.paint(0x8a3a30, 'cloth').box([0, .99, -.08], .42, .13, .56, .05)
+m.paint(0xc8966e, 'leather').ball([0, 1.01, .3], .1, .1, .1)
+m.paint(0xf2efe4, 'cloth').ball([0, 1.07, .3], .105, .06, .105)
 }
 
 export const samTruck = (m) => {

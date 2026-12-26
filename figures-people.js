@@ -105,7 +105,7 @@ sash(m, body.hips)
 const trot = [[[.05, .55], [.05, 0]], [[.1, .6], [.06, .12]], [[-.1, .56], [-.12, .04]], [[.04, .56], [.08, 0]]]
 export const mounted = (m, { coat, mane, hands, spec, seat }) => {
 m.pivot = 1.12 * scale
-m.wrist('still', horseLegs(m), () => horse(m, m.stance ? { coat: 0x8f877c, mane: 0x34302c, legs: trot, head: .12, neck: -.06 } : { coat, mane, legs: trot }))
+m.wrist('still', horseLegs(m), () => horse(m, m.stance ? { coat: 0x4a3020, mane: 0x17100c, legs: trot, head: .12, neck: -.06 } : { coat, mane, legs: trot }))
 const dress = m.dress
 m.at([0, -.35, 0], { s: 1.22 }, () => {
 rider(m, { hands, stout: 1.2, skin: 0xa86c4a, face: { hair: 0x5a3a20, skin: 0xa86c4a, beard: .3 }, ...spec, ...dress && { skin: dress.skin, face: { hair: dress.hair, skin: dress.skin, beard: .3 } }, ...dress?.tunic && { tunic: dress.tunic, trim: dress.trim } })
@@ -144,8 +144,7 @@ m.wrist('strike', [], () => spear(m, [-.34, .7, -.36], [-.32, 2.34, 1.0], { head
 bowlHelmet(m, head, { colour: palette.steel, peak: .07 })
 m.paint(0xffffff, 'owner').tube([[head[0], head[1] + .2, head[2], .03], [head[0], head[1] + .3, head[2] - .05, .06], [head[0], head[1] + .24, head[2] - .24, .012]], { sides: 8 })
 board(m, [.38, 1.16, .2], { wide: .52, high: .78, round: .6, field: 0xffffff, rim: palette.steel, boss: palette.steel, ry: 1.2, curve: .1 })
-m.paint(0xffffff, 'owner').sheet((u, v) => { const a = lerp(-2.3, 2.3, u), z = lerp(-.82, -.2, v), r = .315; return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08, z] }, 30, 10)
-riderCloak(m, shoulders, 7)
+m.paint(0xffffff, 'owner').sheet((u, v) => { const a = lerp(-1.75, 1.75, u), z = lerp(-.58, -.24, v), r = .315; return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08, z] }, 30, 10)
 },
 })
 

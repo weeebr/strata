@@ -13,21 +13,37 @@ $('labels').prepend(labels.get(`natural ${name}`).el)
 }
 }
 
+let judged = 0, later
+
 export const tuckNaturals = () => {
 const plates = [...labels].filter(([key, item]) => key.startsWith('natural ') && item.el.style.display !== 'none')
+clearTimeout(later)
 if (!plates.length) return
+const wait = judged + 150 - performance.now()
+if (wait > 0) {
+for (const [, item] of plates) if (item.tucked) item.el.style.display = 'none'
+later = setTimeout(() => {
+for (const [, item] of plates) item.el.style.display = ''
+tuckNaturals()
+}, wait)
+return
+}
+judged = performance.now()
 const { near } = game.world
 const solid = [...labels].filter(([key, item]) => !key.startsWith('natural ') && item.at && item.el.style.display !== 'none')
 for (const [, item] of plates) {
 const [x, y] = game.world.place(item.hex), next = near[item.hex].find((h) => h >= 0), [nx, ny] = game.world.place(next)
 item.el.classList.toggle('far', Math.hypot(nx - x, ny - y) < 64)
+}
+const boxes = new Map(solid.map(([, other]) => [other, other.el.getBoundingClientRect()]))
+const tucked = plates.filter(([, item]) => {
 const box = item.el.getBoundingClientRect()
 const covers = solid.some(([, other]) => {
 if (Math.abs(other.at[0] - item.at[0]) > 220 || Math.abs(other.at[1] - item.at[1]) > 100) return false
-const b = other.el.getBoundingClientRect()
+const b = boxes.get(other)
 return box.left < b.right && box.right > b.left && box.top < b.bottom && box.bottom > b.top
 })
-const free = [box.left + 2, (box.left + box.right) / 2, box.right - 2].every((px) => $('map').contains(document.elementFromPoint(px, (box.top + box.bottom) / 2)))
-if (covers || !free) item.el.style.display = 'none'
-}
+return covers || ![box.left + 2, (box.left + box.right) / 2, box.right - 2].every((px) => $('map').contains(document.elementFromPoint(px, (box.top + box.bottom) / 2)))
+})
+for (const plate of plates) if ((plate[1].tucked = tucked.includes(plate))) plate[1].el.style.display = 'none'
 }

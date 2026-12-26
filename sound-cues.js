@@ -65,7 +65,7 @@ reed: `r:${first + 2} @.9 ${last}`,
 : name === 'space won' ? (() => {
 const beat = Math.min(.8, 18 / (tune + 8))
 const [floor, pad] = harmony(n, tune)
-return { length: (tune + 8) * beat, weight: 1, beat, full: true, lines: {
+return { length: (tune + 8) * beat, weight: .8, beat, full: true, lines: {
 flute: `@.6 ${n.motif} @.7 D6:8`,
 violins: `r:${tune} @.75 D5+F#5:2 E5+A5:2 F#5+D6:4^`,
 choir: `@.3 ${pad} @.65 D3+A3+E4:4^ D3+A3+F#4+D5:4`,

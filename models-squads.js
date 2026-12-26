@@ -30,7 +30,7 @@ export const models = { ...modelsBoats, ...modelsWild, ...modelsTown, ...modelsW
 
 export const squads = {
 Slinger: [['slinger', .085, .11, 1.65], ['slinger', .085, -.11, 1.65], ['slinger', -.17, 0, 1.65]], 'Heavy Chariot': [['chariot', .06, -.06, 1.15], ['spearman', -.2, .2, 1.45]], 'Military Engineer': [['mason', .12, .14, 1.6], ['timberCart', -.08, -.08, 1.15]],
-Medic: [['ambulance', 0, 0, 1.35]], 'Supply Convoy': [['supplyTruck', .08, .13, 1.15], ['supplyTruck', -.12, -.15, 1.15]], 'Anti-Air Gun': [['aaGun', .04, .08, 1.45], ['infantry', -.16, -.12, 1.5]], 'Mobile SAM': [['samTruck', 0, 0, 1.4]],
+Medic: [['ambulance', .12, -.14, 1.15], ['stretcher', -.12, .12, 1.6]], 'Supply Convoy': [['supplyTruck', .08, .13, 1.15], ['supplyTruck', -.12, -.15, 1.15]], 'Anti-Air Gun': [['aaGun', .04, .08, 1.45], ['infantry', -.16, -.12, 1.5]], 'Mobile SAM': [['samTruck', 0, 0, 1.4]],
 'Observation Balloon': [['balloon', 0, 0, 1.75], ['crew', -.2, .18, 1.45]], Drone: [['drone', .04, 0, 1.55], ['infantry', -.18, .14, 1.45]],
 'Great General': [['general', .02, 0, 1.6]], 'Great Engineer': [['engineer', .08, .02, 2.05], ['mason', -.2, -.12, 1.55]], 'Great Merchant': [['camel', .17, -.17, 1.25], ['merchant', -.04, .08, 2.05]], 'Great Scientist': [['scientist', 0, 0, 2.05]], 'Great Writer': [['writer', 0, 0, 2.05]], 'Great Artist': [['artist', 0, 0, 2.05]], 'Great Musician': [['musician', 0, 0, 2.05]],
 Apostle: [['prophet', .05, -.02, 2.0], ['preacher', -.12, .1, 1.85]], Inquisitor: [['inquisitor', 0, 0, 2.05]], Guru: [['guru', -.03, -.04, 2.0], ['listener', .17, .2, 1.6]],

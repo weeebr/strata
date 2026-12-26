@@ -14,7 +14,8 @@ import { drawHint, drawNews, waitingAsk } from './panels.js'
 import { choose, nextIdle, note, refuse, select, claim } from './play.js'
 import { drawLeader, openLeader } from './leader.js'
 import { drawRoll, openRoll } from './roll.js'
-import { chart, confirmThen, drawNations, drawSim, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner, pulse, simulate, stopSim } from './screens.js'
+import { chart, confirmThen, drawNations, drawSwitches, load, openEnd, openHome, openLog, openNations, openNew, openSaves, pairAsk, partner } from './screens.js'
+import { drawSim, pauseSim, pulse, simulate, stopSim } from './sim-watch.js'
 import { nextStep } from './steps.js'
 import { dealWords, drawDeal } from './deal.js'
 import './find.js'
@@ -59,9 +60,9 @@ watch: ({ b }) => simulate({ do: 'view', seat: +b }),
 pace: ({ b }) => {
 localStorage.simPace = b
 drawSim()
-clearTimeout(game.sim.timer)
 pulse()
 },
+simpause: () => pauseSim(),
 allnews: () => {
 game.allNews = !game.allNews
 drawNews()

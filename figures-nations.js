@@ -34,7 +34,7 @@ m.paint(0x6a3a22, 'cloth').loft([[x, y + .085, z - .011, .11, .121], [x, y + .10
 }
 
 export const mandekalu = (m) => mounted(m, {
-coat: 0xcbb99a, mane: 0x4a3a28, hands: [[.16, 1.12, .34], [-.33, 1.22, .2]], spec: { tunic: 0xe4dac0, trim: 0x2f4a6e, trousers: 0x2f4a6e, sleeves: .95, boots: 0x7a3b2a, stout: 1.34, skin: 0x5c3521, face: { skin: 0x5c3521, hair: 0x120c08, beard: .5 }, grips: [[0, 1, 0], [0, .8, .6]] },
+coat: 0x7c4a28, mane: 0x22160e, hands: [[.16, 1.12, .34], [-.33, 1.22, .2]], spec: { tunic: 0xe4dac0, trim: 0x2f4a6e, trousers: 0x2f4a6e, sleeves: .95, boots: 0x7a3b2a, stout: 1.34, skin: 0x5c3521, face: { skin: 0x5c3521, hair: 0x120c08, beard: .5 }, grips: [[0, 1, 0], [0, .8, .6]] },
 seat: (m, head, shoulders) => {
 const [x, y, z] = head
 m.wrist('strike', [], () => spear(m, [-.34, .72, -.34], [-.32, 2.36, .98], { head: .3, metal: palette.iron }))
@@ -42,8 +42,7 @@ m.paint(0xece6d4, 'cloth').loft([[x, y + .05, z - .006, .116, .128], [x, y + .11
 m.paint(0xffffff, 'owner').loft([[x, y + .07, z - .007, .124, .135], [x, y + .1, z - .009, .132, .141]], { sides: 20, caps: false })
 m.paint(0xece6d4, 'cloth').tube([[x - .09, y + .06, z - .05, .03], [x - .1, y - .14, z - .1, .04], [x - .07, y - .32, z - .14, .012]], { sides: 8 })
 roundShield(m, [.37, 1.12, .18], { ry: 1.25, r: .3, face: 0x7a4a26, field: 0xffffff, rim: 0x3a2616 })
-m.paint(0xffffff, 'owner').sheet((u, v) => { const a = lerp(-2.3, 2.3, u), far = lerp(-.8, -.16, v), r = .32; return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08 - .04 * Math.sin(v * Math.PI), far] }, 30, 10)
-riderCloak(m, shoulders, 11)
+m.paint(0xffffff, 'owner').sheet((u, v) => { const a = lerp(-1.75, 1.75, u), far = lerp(-.56, -.24, v), r = .32; return [Math.sin(a) * r, .55 + Math.cos(a) * r * 1.08 - .04 * Math.sin(v * Math.PI), far] }, 30, 10)
 },
 })
 

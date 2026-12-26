@@ -1,3 +1,4 @@
+import { pauseSim } from './sim-watch.js';
 import { openPedia } from './pedia.js'
 import { aimable, aimAt, aimStep, dragEnd, dragOn, dragStart } from './aim.js'
 import './edge.js'
@@ -274,6 +275,10 @@ addEventListener("keydown", (e) => {
 if (!game.world || e.ctrlKey || e.metaKey || e.altKey) return;
 const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 const open = document.querySelector("dialog[open], #menu:popover-open");
+if (game.sim && key === " " && !open) {
+e.preventDefault();
+return e.repeat || pauseSim();
+}
 const screen = {
 t: () => openResearch(),
 c: culture() && (() => openResearch("civics")),

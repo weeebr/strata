@@ -132,7 +132,7 @@ if (gift) gift[3] = [gift[3], ...boosts.map(([, , , text]) => text.replace(/^.*:
 const needless = /^(An unknown nation (was|is close to being) first with |You have \d+ gold\. It can finish )/
 game.news.push(...fresh.filter((entry) => !boosts.includes(entry) && !needless.test(entry[3]) && !(before?.rev === state.rev && game.news.some((line) => line[3] === entry[3]))).filter(([kind, hex, , text]) => game.sim || text && (state.turn > 1 || hex >= 0 || ![15, 17].includes(kind)) && (before?.run === state.run ? !text.startsWith('Your scholars learned ') : !game.log.some(([, , told]) => told === text))))
 const struck = before?.run === state.run && fresh.find(([, hex, , , cue, , other]) => hex >= 0 && other === 0 && (cue === 'hit' || cue === 'nuke'))
-if (struck && !(game.sim && game.world.steered())) {
+if (struck && !game.sim) {
 game.world.focus(struck[1])
 game.struck = true
 }

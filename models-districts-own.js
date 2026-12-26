@@ -32,9 +32,13 @@ for (const [x, z, turn] of [[-.02, .34, .1], [.25, .33, 1.4]]) p.at(x, 0, z, tur
 parkWater: shape((p) => {
 p.lean()
 deck(p, 0xd9cdb0); jetty(p, .2, .02, .5, .07)
-p.paint(0xd9cdb0, 'stone'); p.box(.26, -.08, -.24, .34, .11, .3); p.box(.14, -.08, .2, .36, .11, .24)
-for (const [x, z, w, d] of [[.28, -.24, .24, .18], [.15, .22, .26, .15]]) { p.paint(0xf1ece0, 'stone'); p.box(x, .03, z, w + .03, .01, d + .03); p.paint(0x3fa9d4, 'glow'); p.box(x, .032, z, w, .01, d) }
-for (const [x, z, c] of [[.22, -.26, 0xe05a3a], [.33, -.19, 0xf2b233], [.1, .2, 0xf2b233], [.21, .25, 0x5f9a44]]) { p.paint(c); p.tube(Array.from({ length: 9 }, (_, i) => [x + Math.cos(i * Math.PI / 4) * .022, .047, z + Math.sin(i * Math.PI / 4) * .022, .006]), 4); p.paint(0xd6a67f); p.ball(x, .056, z, .01, .011, .01, 5, 3) }
+p.paint(0xd9cdb0, 'stone'); p.cone(.26, -.08, -.22, .22, .22, .11, 9); p.cone(.17, -.08, .2, .2, .2, .11, 9)
+const lagoon = [[.2, -.22, .12], [.32, -.25, .1], [.12, .2, .1], [.22, .24, .09], [.27, .14, .06]]
+for (const [colour, tone, grow, y] of [[0xe8d49a, 'stone', .045, .026], [0xbfe6e8, 'glow', .012, .03], [0x3fa9d4, 'glow', 0, .032]]) if (p.step || grow !== .012) { p.paint(colour, tone); for (const [x, z, r] of lagoon) p.cone(x, y, z, r + grow, r + grow, .006, 9) }
+for (const [x, z, c] of [[.22, -.26, 0xe05a3a], [.33, -.19, 0xf2b233], [.1, .2, 0xf2b233], [.21, .25, 0x5f9a44]]) if (p.step) { p.paint(c); p.tube(Array.from({ length: 9 }, (_, i) => [x + Math.cos(i * Math.PI / 4) * .022, .05, z + Math.sin(i * Math.PI / 4) * .022, .007]), 4); p.paint(0xd6a67f); p.ball(x, .059, z, .01, .011, .01, 5, 3) }
+p.paint(0xf1ece0, 'stone'); for (const x of [.4, .46]) for (const z of [-.12, -.06]) p.cone(x, .02, z, .008, .008, .2, 5); p.box(.43, .22, -.09, .09, .012, .09); p.paint(0xb5483a); p.cone(.43, .29, -.09, .065, 0, .05, 4); p.paint(timber); for (const x of [.395, .465]) p.box(x, .23, -.09, .006, .065, .006)
+p.paint(0xf2b233); p.tube([[.41, .22, -.11, .016], [.34, .19, -.1, .018], [.29, .14, -.15, .018], [.33, .09, -.2, .018], [.27, .045, -.2, .016]], p.step ? 7 : 4)
+p.paint(0xe05a3a); p.tube([[.43, .22, -.05, .016], [.44, .17, .04, .018], [.37, .12, .09, .018], [.3, .08, .14, .018], [.25, .045, .17, .016]], p.step ? 7 : 4)
 for (let i = 0; i < 5; i++) { const x = -.4 + i * .1, c = i % 2 ? 0x3f7fb0 : 0xb5483a; p.paint(0xefe6d2, 'stone'); p.box(x, .03, -.4, .07, .06, .06); p.paint(c); p.cone(x, .09, -.4, .056, 0, .048, 4); p.paint(dark); p.pane(x, .03, -.369, .024, .042, 0, 1) }
 for (const [x, z, c] of [[-.32, .2, 0xd9a33a], [-.22, .32, 0xb5483a], [.4, -.04, 0x3f7fb0], [-.1, -.02, 0x8a55b5]]) { p.paint(timber); p.box(x, .03, z, .006, .07, .006); p.paint(c); p.cone(x, .09, z, .05, 0, .028, 8); p.paint(0xf4efe0); p.box(x + .028, .03, z + .01, .024, .012, .045) }
 for (const [x, z] of [[-.43, -.2], [.44, -.38], [-.41, .34], [.33, .3]]) { p.paint(0x8a6a48); p.tube([[x, .02, z, .008], [x + .012, .09, z, .007], [x + .008, .16, z, .005]], 5); p.paint(0x5f8a40, 'leaf'); for (let i = 0; i < 6; i++) { const a = i * 1.047; p.vane([x + .008, .16, z], [x + Math.cos(a) * .058, .145, z + Math.sin(a) * .058], [x + Math.cos(a + .5) * .026, .183, z + Math.sin(a + .5) * .026]) } }

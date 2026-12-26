@@ -3,13 +3,14 @@ import standIns from './pictures.js'
 import { endTurns } from './story.js'
 import { words } from './nation-words.js'
 import { draw } from './hud.js'
-import { adopt, receive, request } from './link.js'
+import { adopt, request } from './link.js'
 import { soundOn } from './moments.js'
 import { agree, $, css, fill, fixedColours, game, inTurns, keep, levelNames, logged, narrow, article, nationName, nationStyle, ownCities, ownUnits, paint, raiderColour, sound, still, turnsFor, leaderOf } from './page.js'
 import { whyNoWar } from './leader.js'
-import { drawNews, drawWaits, meter } from './panels.js'
+import { drawWaits, meter } from './panels.js'
 import { drawMain, gap } from './play.js'
 import { fillNewForm, keptSetup } from './new-setup.js'
+import { stopSim } from './sim-watch.js'
 
 export const otherName = () => game.rules.nations[game.pair.nations[1 - game.pair.me]]?.name ?? 'the other player'
 
@@ -411,8 +412,23 @@ $('home').classList.toggle('over-splash', !!$('splash'))
 $('splash')?.classList.add('under')
 $('home').showModal()
 sound.bed('menu')
+drawUpdated()
 await drawHome()
 ;[$('home-together'), $('home-continue'), $('home-new')].find((button) => !button.hidden).focus()
+}
+
+const drawUpdated = async () => {
+if (!navigator.onLine) return
+const { at, last, changes } = await fetch('deployed.json', { cache: 'no-store' }).then((reply) => reply.json()).catch(() => ({}))
+const box = $('home-updated'), [when, line, tip] = box.children, [heading, list] = tip.children
+const rows = changes?.length ? changes : last ? [last] : []
+box.hidden = !at
+when.textContent = `Last updated ${new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+line.textContent = last ?? ''
+heading.textContent = changes?.length ? 'New in the last 24 hours' : ''
+list.replaceChildren(...rows.slice(0, 17).map((text) => Object.assign(document.createElement('li'), { textContent: text })))
+tip.hidden = !rows.length
+box.tabIndex = rows.length ? 0 : -1
 }
 
 $('home').addEventListener('close', () => {
@@ -431,66 +447,4 @@ $('home-continue').textContent = own ? `Continue: ${own.nation}, turn ${own.turn
 $('home-continue').classList.toggle('act', !paired)
 $('home-new').classList.toggle('act', !!fresh && !paired)
 $('home-new').parentElement.querySelector('p').textContent = s.older && s.idle ? 'The game was updated. Games saved in an older version cannot be continued.' : 'You against the computer.'
-}
-
-export const simulate = async (body) => {
-const sim = game.sim
-if (!sim) return
-if (sim.busy) {
-if (body.do === 'view') sim.pending = body
-return
-}
-sim.busy = true
-clearTimeout(sim.timer)
-try {
-const state = await request('/sim', body)
-if (game.sim !== sim) return
-if (body.do === 'step') {
-game.news = []
-receive(state)
-draw()
-} else {
-await adopt(state)
-}
-if (game.sim !== sim) return
-drawSim()
-if (state.ending) {
-openEnd()
-sim.timer = setTimeout(() => simulate({ do: 'start' }), 8000)
-} else sim.timer = setTimeout(pulse, localStorage.simPace === 'slow' ? 2500 : 600)
-} catch (error) {
-if (game.sim !== sim) return
-game.error = error.message
-drawNews()
-sim.timer = setTimeout(() => simulate({ do: 'start' }), 5000)
-} finally {
-sim.busy = false
-if (game.sim === sim && sim.pending) {
-const pending = sim.pending
-sim.pending = null
-simulate(pending)
-}
-}
-}
-
-export const pulse = () => {
-if (!game.sim) return
-if (document.hidden || document.querySelector('dialog[open], #menu:popover-open')) game.sim.timer = setTimeout(pulse, 500)
-else simulate({ do: 'step' })
-}
-
-export const drawSim = () => {
-const { view, nations } = game.state.watch
-paint($('sim-nations'), nations.map(([type, alive], i) => fill(alive ? 'sim-nation' : 'sim-gone', { i, on: i === view, nation: fill('nation', { colour: css(game.colours[i] ?? fixedColours[game.rules.nations[type].name]) }), name: game.rules.nations[type].name })).join(''))
-for (const button of $('sim-pace').children) button.setAttribute('aria-pressed', button.dataset.b === (localStorage.simPace ?? 'fast'))
-$('simbar').hidden = false
-}
-
-export const stopSim = () => {
-if (!game.sim) return false
-clearTimeout(game.sim.timer)
-game.sim = null
-$('simbar').hidden = true
-document.body.classList.remove('sim')
-return true
 }

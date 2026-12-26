@@ -1,4 +1,4 @@
-import { era as age, lift, pattern } from './sound-eras.js'
+import { lift, setting } from './sound-eras.js'
 import { nations, orchestra, scenes, theme, war } from './sound-score.js'
 
 export const beats = (line) => line.split(' ').reduce((sum, word) => sum + +(word.split(':')[1] ?? 1), 0)
@@ -38,7 +38,7 @@ const bar = total / n.chords.length
 return [0, 1].map((voice) => n.chords.map((chord) => `${chord.split(' ')[voice]}:${bar}`).join(' '))
 }
 
-export const compose = (kind, { n, count, weights, era, theirs, racing }) => {
+export const compose = (kind, { n, count, weights, era, theirs, racing, tune }) => {
 const scene = scenes[kind.slice(4)]
 if (kind.startsWith('bed ') && scene) return { beat: scene.beat, lines: [scene.lines, ...scene.else ?? []][count % (1 + (scene.else?.length ?? 0))] }
 if (kind === 'theme') return theme
@@ -56,10 +56,7 @@ return { beat: war.beat, lines: {
 ...weights.war > .8 && count % 4 > 1 && { choir: '@.26 D3+A3:8^ C3+G3:8^ D3+F3:8^ C#3+E3:8' },
 } }
 }
-const form = count % 4, tier = Math.floor(era / 3)
-const phrase = [n.motif, wander(n, count), n.answer, `${n.motif} ${n.answer}`][form]
-const total = beats(phrase), bar = total / n.chords.length
-const [floor, pad] = harmony(n, total)
+const [floor, pad] = harmony(n, beats(n.motif))
 if (kind === 'after') return { beat: 2, lines: { basses: `@.18 ${floor}`, cellos: `@.22 ${pad}` } }
 if (kind === 'relief') {
 const low = Math.min(...n.motif.match(/\d(?=[:+ ]|$)/g))
@@ -83,62 +80,6 @@ horns: `r:${mine} @.4 ${theirs.motif}`,
 timpani: Array.from({ length: Math.floor(long / 8) }, () => '@.22 D2:8').join(' '),
 } }
 }
-const beat = n.beat * (kind === 'opening' ? 1.15 : 1)
-const harp = n.chords.map((chord) => {
-const [low, high] = chord.split(' ')
-const tones = [low.replace(/\d/, (o) => +o + 1), ...high.split('+')]
-return Array.from({ length: Math.round(bar * 2) }, (_, i) => `${tones[[0, 1, 2, 1][i % 4] % tones.length]}:.5`).join(' ')
-}).join(' ')
-const rhythm = { [`${n.pulse || 'leather'}.7`]: pattern(n.rhythm.split(' ').map((long, i) => `@${i ? .2 : .34} x:${long}`).join(' '), total, 4) }
-if (form === 0) return { beat, lines: {
-[n.lead]: `@.6 ${phrase}`,
-'cellos.5': `@.26 ${floor}`,
-...rhythm,
-...tier > 0 && { harp: `@.36 ${harp}` },
-...tier > 1 && { 'horns.5': `@.22 ${pad}`, 'basses.5': `@.3 ${floor}` },
-} }
-if (form === 2) return { beat: beat * 1.15, lines: {
-[n.second]: `@.4 ${phrase}`,
-'basses.5': `@.24 ${floor}`,
-...tier > 0 && { 'cellos.5': `@.22 ${pad}` },
-...tier > 1 && { 'violins.5': `@.18 ${lift(pad, 1)}`, harp: `r:${total - 3} %.33 @.3 D4 A4 D5 F#5:2` },
-} }
-const lead = form === 3 || tier > 1 ? n.lead : n.second
-const piece = age(era, { floor, pad, phrase, lead, second: n.second, harp, run: harp.replace(/:\.5/g, ':.25'), total, bar, pulse: n.pulse && { [n.pulse]: Array(Math.floor(total / 2)).fill('@.3 x @.18 x:.5 x:.5').join(' ') }, beat })
-const under = {
-...rhythm,
-'cellos.5': `@.34 ${pad}`,
-...!piece.lines.basses && { 'basses.5': `@.3 ${floor}` },
-...tier > 0 && { 'horns.5': `r:${bar} @.24 ${pad.split(' ').slice(1).join(' ')}` },
-}
-const whole = form === 1 ? { ...under, [`${n.lead}.7`]: `r:${bar} @.24 ${phrase}` } : {
-...under,
-[n.lead]: `@.6 ${phrase}`,
-harp: `@.3 ${harp}`,
-[`${tier > 0 ? 'violins' : 'oboe'}.6`]: `r:${bar} @.3 ${lift(wander(n, count + 7), tier > 0 ? 1 : 0)}`,
-...tier > 0 && { 'violins.5': `@.26 ${lift(pad, 1)}`, timpani: `@.3 ${pattern('D2 r:3 A1 r:3', total, 8)}` },
-...tier > 1 && { choir: `@.34 ${pad}`, 'trumpets.5': `r:${total / 2} @.28 ${n.answer}` },
-}
-return { beat: piece.beat, lines: { ...whole, ...piece.lines } }
-}
-
-export const wander = (n, seed) => {
-const height = (pitch) => 12 * +pitch.slice(-1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[pitch[0]] + (pitch[1] === '#' ? 1 : 0)
-const pool = [...new Set(`${n.motif} ${n.answer}`.match(/[A-G]#?\d/g))].sort((a, b) => height(a) - height(b))
-const roll = (sides) => (seed = seed * 48271 % 2147483647) % sides
-const bar = beats(n.motif) / n.chords.length
-let at = pool.indexOf(n.motif.match(/[A-G]#?\d/)[0])
-seed = seed * 7919 + 1
-return n.chords.flatMap((chord, i) => {
-const held = chord.split(/[ +]/).map((tone) => tone.slice(0, -1)), words = []
-for (let left = bar; left > 0;) {
-const long = Math.min(left, i === n.chords.length - 1 && left <= 2 ? left : [.5, 1, 1, 1.5, 2][roll(5)])
-const near = pool.map((pitch, index) => index).filter((index) => held.includes(pool[index].slice(0, -1))).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))
-at = left === bar && near.length ? near[roll(Math.min(2, near.length))] : Math.max(0, Math.min(pool.length - 1, at + [-2, -1, -1, 1, 1, 2][roll(6)]))
-if (i === n.chords.length - 1 && long === left) at = pool.findIndex((pitch) => pitch.startsWith('D') && pitch[1] !== '#')
-words.push(`${pool[Math.max(0, at)]}:${long}`)
-left -= long
-}
-return words
-}).join(' ')
+const asked = kind.match(/^tune (\d+)/)
+return setting({ tune: asked ? +asked[1] : tune ?? 10, n, era, take: count })
 }

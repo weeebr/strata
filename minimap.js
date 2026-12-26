@@ -63,7 +63,7 @@ const map = $('minimap'), ratio = devicePixelRatio
 if (!game.chart) return
 const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => {
 for (let reach = 1; reach > 0; reach -= .1) {
-const hex = game.world.pick(innerWidth * (.5 + (x - .5) * reach), innerHeight * (.5 + (y - .5) * reach))
+const hex = game.world.pick(innerWidth * (.5 + (x - .5) * reach), innerHeight * (.5 + (y - .5) * reach), true)
 if (hex >= 0) return spot(hex).map(Math.round)
 }
 }).filter(Boolean)

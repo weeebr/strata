@@ -4,7 +4,7 @@ import { sculpted } from './models-shapes.js'
 
 const gilt = 0xf2c14e, white = 0xf1ead8, saffron = 0xd98a2b, grey = 0xd9d4c8
 
-const robe = (m, cloth, waist = .98) => m.paint(cloth, 'cloth').loft([[0, .04, 0, .33, .3], [0, .45, 0, .26, .22], [0, waist, 0, .152, .12]], { sides: 30, caps: false })
+const robe = (m, cloth, waist = .98, low = .46) => m.paint(cloth, 'cloth').loft([[0, low, -.01, .24, .19], [0, (low + waist) / 2, -.005, .185, .15], [0, waist, 0, .152, .12]], { sides: 30, caps: false, mod: (a) => 1 + .09 * Math.sin(a * 9) })
 
 const staff = (m, x, z, top) => m.paint(palette.wood, 'wood').tube([[x, .03, z, .026], [x, top, z, .022]], { sides: 8 })
 
@@ -36,12 +36,12 @@ m.paint(paper, 'cloth').tube([[-.36, 1.34, .42, .055], [-.06, 1.34, .42, .055]],
 }
 
 const guru = (m) => {
-const body = man(m, { ...walk, feet: [[.14, .14], [-.14, -.08]], hands: [[.26, 1.38, .34], [-.34, 1.3, .14]], elbows: [[1, -.6, -.4], [-1, -.6, -.3]], tunic: saffron, trim: 0x8c2a24, hem: .5, trousers: 0xe8dcc0, sandals: true, face: { beard: .9, hair: 0xe8e4da } })
+const body = man(m, { ...walk, feet: [[.22, .24], [-.2, -.16]], hands: [[.26, 1.38, .34], [-.44, 1.3, .14]], elbows: [[1, -.6, -.4], [-1, -.6, -.3]], tunic: saffron, trim: 0x8c2a24, hem: .5, trousers: 0x7a3020, sandals: true, face: { beard: .9, hair: 0xe8e4da } })
 const [x, y, z] = body.head
 m.paint(white, 'cloth').loft([[x + .03, y - .42, z + .14, .012, .02], [x, y - .24, z + .15, .09, .05], [x, y - .08, z + .12, .09, .06]], { sides: 12 })
-staff(m, -.34, .14, 2.62)
-m.paint(0xffffff, 'owner').loft([[-.34, 2.46, .14, .72, .72], [-.34, 2.58, .14, .5, .5], [-.34, 2.72, .14, .04, .04]], { sides: 12 })
-m.paint(gilt, 'metal').loft([[-.34, 2.42, .14, .74, .74], [-.34, 2.47, .14, .73, .73]], { sides: 12, caps: false }).ball([-.34, 2.78, .14], .06, .08, .06)
+staff(m, -.44, .14, 2.6)
+m.paint(0xffffff, 'owner').loft([[-.44, 2.56, .14, .42, .42], [-.44, 2.66, .14, .3, .3], [-.44, 2.78, .14, .03, .03]], { sides: 12 })
+m.paint(gilt, 'metal').loft([[-.44, 2.52, .14, .44, .44], [-.44, 2.57, .14, .43, .43]], { sides: 12, caps: false }).ball([-.44, 2.83, .14], .05, .07, .05)
 m.paint(0x7a4f2a, 'wood').ball([.28, 1.38, .38], .11, .09, .11)
 }
 
@@ -57,29 +57,28 @@ m.paint(gilt, 'metal').tube([[.3, 2.7, .08, .06], [.3, 2.84, .08, .004]], { side
 }
 
 const prophet = (m) => {
-m.paint(0x8f887c, 'stone').loft([[0, 0, 0, .5, .46], [.03, .12, -.02, .46, .36], [0, .2, 0, .34, .36]], { sides: 7 })
-const body = man(m, { ...relaxed, feet: [[.14, .1], [-.09, -.03]], hips: [-.045, 1.14, -.01], chest: [-.012, 1.51, 0], hands: [[.04, 2.34, -.42], [.16, 1.4, .36]], elbows: [[.4, -.2, -1], [-1, -.5, -.2]], arms: ['still', 'still'], tunic: white, trim: gilt, hem: .3, sleeves: 1, face: { long: .6 } })
-robe(m, white, 1.18)
+const body = man(m, { ...relaxed, feet: [[.24, .26], [-.2, -.2]], hands: [[.3, 2.2, -.1], [-.36, 1.36, .3]], elbows: [[.4, -.2, -1], [-1, -.5, -.2]], arms: ['still', 'still'], tunic: white, trim: gilt, hem: .42, sleeves: 1, trousers: 0x6e4a30, boots: 0x3a2614, face: { long: .6 } })
+robe(m, white, .96, .52)
+sash(m, body.hips)
 const [x, y, z] = body.head
-cloak(m, { left: add(body.shoulders[1], -.1), right: add(body.shoulders[0], -.1), fall: 1.28, wide: .42, back: .36, seed: 3 })
+cloak(m, { left: add(body.shoulders[1], -.1), right: add(body.shoulders[0], -.1), fall: .74, wide: .26, back: .34, colour: 0x8c2a24, seed: 3 })
 m.paint(grey, 'cloth').loft([[x + .09, y - .26, z, .012, .02], [x + .09, y - .13, z, .05, .075], [x + .06, y - .04, z, .06, .09]], { sides: 14 })
-ring(m, x - .1, y + .06, z, .25, .026)
-staff(m, .18, .38, 2.22)
-m.paint(palette.wood, 'wood').tube([[.18, 2.22, .38, .024], [.14, 2.38, .34, .022], [.2, 2.44, .26, .019], [.24, 2.34, .24, .015]], { sides: 8 })
+staff(m, -.38, .32, 2.5)
+m.paint(palette.wood, 'wood').tube([[-.38, 2.5, .32, .024], [-.42, 2.68, .3, .022], [-.34, 2.76, .26, .019], [-.28, 2.66, .26, .015]], { sides: 8 })
+m.paint(0x8a8f96, 'stone'); for (const z of [-.19, .03]) m.box([.33, 2.3, z], .07, .26, .19, .05)
 }
 
 const listener = (m) => {
-const body = man(m, { feet: [[.3, .12], [-.2, -.12]], hips: [-.06, .5, 0], chest: [.03, .86, 0], hands: [[.34, .92, .04], [.34, .92, -.04]], elbows: [[0, -1, .5], [0, -1, -.5]], arms: ['still', 'still'], tunic: 0x9a7a55, trim: 0x6e5838, hem: .2, sleeves: 1 })
-robe(m, 0x9a7a55, .52)
+const body = man(m, { feet: [[.2, .2], [-.19, -.14]], hands: [[.16, 1.6, .34], [-.16, 1.6, .34]], elbows: [[1, -.8, -.2], [-1, -.8, -.2]], arms: ['still', 'still'], tunic: 0x9a7a55, trim: 0x6e5838, hem: .5, sleeves: 1, trousers: 0x4a3a2a, boots: 0x33241a })
 sash(m, body.hips)
 }
 
 const paper = 0xf4eedc
 
 const scholar = (m, cloth, hands, beard) => {
-const body = man(m, { ...relaxed, hands, elbows: [[1, -.6, -.5], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: cloth, trim: gilt, hem: .34, sleeves: 1, face: { beard } })
-robe(m, cloth)
-cloak(m, { left: add(body.shoulders[1], -.08), right: add(body.shoulders[0], -.08), fall: 1.0, wide: .3, back: .3, seed: 5 })
+const body = man(m, { feet: [[.24, .26], [-.2, -.2]], hands, elbows: [[1, -.6, -.5], [-1, -.6, -.3]], arms: ['still', 'still'], tunic: cloth, trim: gilt, hem: .44, sleeves: 1, trousers: 0x2f2a26, boots: 0x6e4a2c, face: { beard } })
+robe(m, cloth, .98, .56)
+cloak(m, { left: add(body.shoulders[1], -.08), right: add(body.shoulders[0], -.08), fall: .66, wide: .2, back: .28, seed: 5 })
 return body
 }
 

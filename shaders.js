@@ -7,7 +7,7 @@ vec3 leafUv(int code) { int c = code - 116; return code < 116 || code > 131 ? ve
 vec3 animate(out vec3 n) {
 vec3 p = a_pos.xyz, place = i_place.xyz; n = a_norm.xyz;
 int part = int(a_norm.w * 127. + .5), mode = int(i_act.z + .001);
-float lever = a_pos.w, ph = i_act.y, r = i_act.w, t = u_time + ph * 61., turn = i_place.w, go = 0., wind = sin(u_time * 1.3 + place.x * .9 + place.z * .6) * .6 + sin(u_time * 2.7 + place.x * 2.1 + ph * 6.) * .4;
+float lever = a_pos.w, ph = i_act.y, r = i_act.w, t = u_time + ph * 61., turn = i_place.w, go = 0., wind = sin(u_time * .8 + place.x * .9 + place.z * .6) * .6 + sin(u_time * 1.4 + place.x * 2.1 + ph * 6.) * .4;
 float since = u_time - i_from.w, lasts = fract(i_act.z) * 4., mounted = mod(r, 2.), tip = 0., shown = 1.;
 dull = 0.; flash = 0.; swing = 0.;
 if (mode >= 12 && mode <= 15) turn += (floor(r / 8.) / 255. - .5) * 6.2832 * step(.5, floor(r / 8.)) * (1. - clamp(since / .07, 0., 1.));
@@ -93,7 +93,7 @@ if (r < .5) { place.y -= c * c * .34; if (since >= lasts) shown = 0.; }
 else if (r < 1.5) { place.y -= (1. - c) * (1. - c) * .34; if (since < 0.) shown = 0.; }
 else { shown = since < 0. || since > lasts ? 0. : 1. + .4 * sin(c * 3.1416); flash = sin(c * 3.1416) * .5; }
 }
-else if (mode == 8) { place.y += sin(t * 1.7) * .006; p.y += p.x * sin(t * 1.3) * .05 + p.z * sin(t * 1.9) * .09; }
+else if (mode == 8) { place.y += sin(t * 1.7) * .006; p.y += p.x * sin(t * .9) * .025 + p.z * sin(t * 1.2) * .04; }
 else if (mode == 19) { float walk = mod(u_time * .55, ph * 2.), q = min(abs(walk - ph), ph - .001); shown = floor(q) == r ? 1. : 0.; vec2 way = i_from.zw - i_from.xy; place.xz = i_from.xy + way * (q - r); turn = atan(-way.y, way.x) + step(walk, ph) * 3.14159; }
 else if (mode == 1) { float w = t * .22, q = w + sin(w); go = .5 + .5 * cos(w); vec2 move = r * vec2(cos(q), sin(q * 2.) * .5); place.xz += move; place.y += dot(i_from.xy, move); turn = atan(-cos(q * 2.), -sin(q)); }
 else if (mode == 3) { float q = t * .13; vec2 move = r * vec2(cos(q), sin(q)); place.xz += move; turn = atan(-cos(q), -sin(q)); place.y += sin(t * 1.4) * .008; p.y += p.x * sin(t * 1.1) * .06; }
@@ -104,11 +104,11 @@ if (mode >= 11 && mode <= 15 && i_tint.a < .999 && since >= i_tint.a * 2.55) sho
 p.xy = vec2(p.x * cos(tip) + p.y * sin(tip), p.y * cos(tip) - p.x * sin(tip)); p *= shown;
 float step2 = mode >= 11 ? 30. : 9.;
 if (part == 10 && swing != 0.) { float c = cos(swing), s = sin(swing); vec2 q = vec2(p.x, p.y - lever); p.xy = vec2(q.x * c - q.y * s, q.x * s + q.y * c + lever); n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
-if (part == 1) p.xz += vec2(.8, .45) * wind * min(lever * .3, .035);
+if (part == 1) p.xz += vec2(.8, .45) * wind * min(lever * .18, .02);
 else if (part == 2) { p.x += sin(t * step2) * lever * .34 * go; p.y += max(cos(t * step2), 0.) * lever * .18 * go; }
 else if (part == 3) { p.x -= sin(t * step2) * lever * .34 * go; p.y += max(-cos(t * step2), 0.) * lever * .18 * go; }
 else if (part == 4) p.y -= mode == 1 ? lever * 1.15 * smoothstep(.45, .08, go) * (.8 + .2 * sin(t * 2.3)) : 0.;
-else if (part == 5) { p.z += sin(u_time * 5. - lever * 30. + ph * 6.) * lever * .24; float grow = 1. + .9 * smoothstep(12., 26., distance(u_eye, i_place.xyz)); p.xy = vec2(p.x * grow, .34 + (p.y - .34) * grow); }
+else if (part == 5) { p.z += sin(u_time * 2.2 - lever * 30. + ph * 6.) * lever * .13; float grow = 1. + .9 * smoothstep(12., 26., distance(u_eye, i_place.xyz)); p.xy = vec2(p.x * grow, .34 + (p.y - .34) * grow); }
 else if (part == 6) { float a = t * .9, c = cos(a), s = sin(a); p.yz = vec2((p.y - lever) * c - p.z * s + lever, (p.y - lever) * s + p.z * c); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
 else if (part == 7) p.y += sin(t * 9.) * lever * .7 * smoothstep(-.4, .5, sin(t * .5));
 else if (part == 9 && fract(ph * 13.7) > .34) p = a_pos.xyz * 0.;
@@ -170,7 +170,7 @@ if (v_kind == 4) c += colour * vec3(.5, .55, .1) * pow(max(dot(normalize(v_pos -
 float rim = pow(1. - abs(dot(n, normalize(u_eye - v_pos))), 3.);
 c += vec3(.10, .13, .18) * rim * (.3 + colour.g);
 c += vec3(.22, .24, .27) * pow(1. - abs(dot(n, normalize(u_eye - v_pos))), 2.) * v_unit * .4;
-if (v_kind == 6) c = v_colour * (1.55 + .3 * sin(u_time * 2.3 + v_pos.x * 31. + v_pos.z * 17.));
+if (v_kind == 6) c = v_colour * (1.55 + .14 * sin(u_time * 1.1 + v_pos.x * 31. + v_pos.z * 17.));
 if (v_kind == 17) c = v_colour * mix(vec3(1.15, .6, .3), vec3(1.9, 1.75, 1.4), smoothstep(.38, .66, fray));
 o = vec4(finish(c, v_seen, away, v_kind == 1 || v_kind == 2 || v_kind == 6 || v_kind == 17 ? .72 : .5), cover);
 if (cover < .02) discard;

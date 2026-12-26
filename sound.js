@@ -4,10 +4,12 @@ import { cueFor } from './sound-cues.js'
 import { createBank } from './sound-bank.js'
 import { orchestra, nations, scenes } from './sound-score.js'
 import { written, compose } from './sound-write.js'
+import { pick } from './sound-eras.js'
+import { choose, stream } from './sound-files.js'
 
 export const createSound = () => {
 let ctx = null, out = null, convolver = null, ready = null, hall = null, music = null, stage = null, land = null, piece = null, timer = 0, offline = false
-const parts = { music: 2.7, moments: .7, land: 1 }, share = { music: 1, moments: 1, land: 1 }
+const parts = { music: 2.2, moments: .7, land: 1 }, share = { music: 1, moments: 1, land: 1 }
 let mix = null, level = .8, rounds = {}, muted = false, asked = false, seed = 0, nation = 0, era = 0, turn = 0, form = 0, told = false, quiet = false, warred = false
 let queue = [], musicAt = 0, bigAt = 0, noticeAt = 0, ending = null, live = [], foe = null, racing = 0, held = null
 const weights = { river: 0, sea: 0, forest: 0, desert: 0, cold: 0, city: 0, height: 0, war: 0, rival: 0, race: 0, settled: 0 }
@@ -143,12 +145,37 @@ if (piece) {
 const old = piece
 for (const event of queue) if (event[0] < at) note(event, old)
 fade(old, 0, kind === 'relief' ? at - 3 : at, 1.6)
-setTimeout(() => [old.dry, old.wet].forEach((g) => g.disconnect()), (at - ctx.currentTime + 10) * 1000)
+setTimeout(() => {
+old.file?.stop()
+old.dry.disconnect()
+old.wet.disconnect()
+}, (at - ctx.currentTime + 10) * 1000)
 }
 if (kind === 'relief') warred = false
 if (kind !== 'race') racing = 0
-const { beat, lines } = compose(kind, { n: nations[nation], count: kind === 'opening' || kind === 'growth' ? form++ : turn++, weights, era, theirs: rival(), racing: kind === 'race' ? racing++ : 0 })
-const loudness = .63 * ({ opening: 1.6, war: .7 }[kind] ?? 1), changed = !!piece
+const file = !offline && choose(kind, era)
+if (file) {
+piece = bus(music, 1)
+piece.kind = kind
+piece.dry.gain.value = 0
+piece.dry.gain.setValueAtTime(0, at)
+piece.dry.gain.linearRampToValueAtTime(.8, at + 3)
+piece.file = stream(ctx, piece.dry, file.number, Math.max(0, at - ctx.currentTime))
+const mine = piece
+piece.file.failed(() => piece === mine && (musicAt = ctx.currentTime + 2))
+queue = []
+musicAt = at + file.seconds + (kind === 'war' ? 2 : 20 + Math.random() * 40)
+return
+}
+const calm = kind === 'opening' || kind === 'growth' || kind.startsWith('tune ')
+let tune
+if (calm) {
+const heard = JSON.parse(localStorage.tunes || '[]')
+tune = pick(heard)
+if (!offline) localStorage.tunes = JSON.stringify([...heard, tune].slice(-8))
+}
+const { beat, lines } = compose(kind, { tune, n: nations[nation], count: calm ? form++ : turn++, weights, era, theirs: rival(), racing: kind === 'race' ? racing++ : 0 })
+const loudness = .63 * (calm ? 1.45 : kind === 'war' ? .7 : 1), changed = !!piece
 piece = bus(music, loudness)
 if (changed) for (const g of [piece.dry.gain, piece.wet.gain]) {
 g.value = 0
@@ -158,8 +185,8 @@ g.linearRampToValueAtTime(loudness, at + 4)
 piece.kind = kind
 queue = written(lines, at, beat)
 const tail = queue.reduce((end, [t, , , dur]) => Math.max(end, t + dur), at)
-const calm = kind === 'opening' || kind === 'growth'
-musicAt = tail + (kind.startsWith('bed leader ') ? 0 : kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2, theme: 6 }[kind] ?? (calm && form % 4 ? 0 : 12 + Math.random() * 14))
+const rests = calm || kind === 'theme' || kind === 'bed menu'
+musicAt = tail + (rests ? 20 + Math.random() * 30 : kind.startsWith('bed leader ') ? 0 : kind.startsWith('bed ') ? 1 : { war: 0, race: 0, rivalry: 2, after: 2 }[kind] ?? 12)
 }
 
 const { critters, layer } = createLand({ get ctx() { return ctx }, get land() { return land }, get era() { return era }, weights, running, buffers, note })
@@ -211,7 +238,10 @@ else requestIdleCallback(() => into.buffer = buffer, { timeout: 2000 })
 
 const prepare = createBank(buffers, (key) => key === 'hall' && reverb())
 
-const rest = () => void ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})
+const rest = () => {
+piece?.file?.hold(document.hidden)
+ctx[document.hidden ? 'suspend' : 'resume']().catch(() => {})
+}
 
 const build = (context) => {
 ctx = context ?? new AudioContext({ latencyHint: 'playback', sampleRate: 32000 })
@@ -254,6 +284,7 @@ rest()
 const release = () => {
 if (!ctx) return
 clearInterval(timer)
+piece?.file?.stop()
 const old = ctx
 if (!offline) {
 for (const type of ['visibilitychange', 'pointerup', 'keydown']) document.removeEventListener(type, rest, true)

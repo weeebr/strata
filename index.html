@@ -28,7 +28,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 <link rel="stylesheet" data-href="./pictures-2.css" /><link rel="stylesheet" data-href="./pictures-signs.css" />
 <link rel="stylesheet" href="./sheets-4.css" />
 <link rel="stylesheet" href="./style-31-naturals.css" /><link rel="stylesheet" href="./sheets-5.css" />
-<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./sheets-6.css" />
+<link rel="stylesheet" href="./style-33-story.css" /><link rel="stylesheet" href="./style-34-tree-card.css" /><link rel="stylesheet" href="./style-35-adviser.css" /><link rel="stylesheet" href="./style-36-log.css" /><link rel="stylesheet" href="./style-37-meet.css" /><link rel="stylesheet" href="./style-38-states.css" /><link rel="stylesheet" href="./style-39-city.css" /><link rel="stylesheet" href="./style-40-frame.css" /><link rel="stylesheet" href="./style-41-hint.css" /><link rel="stylesheet" href="./style-41-banner.css" /><link rel="stylesheet" href="./style-42-intro.css" /><link rel="stylesheet" href="./style-43-ribbon.css" /><link rel="stylesheet" href="./style-44-spend.css" /><link rel="stylesheet" href="./style-45-stack.css" /><link rel="stylesheet" href="./style-46-meet.css" /><link rel="stylesheet" href="./style-47-study.css" /><link rel="stylesheet" href="./style-48-options.css" /><link rel="stylesheet" href="./style-48-signs.css" /><link rel="stylesheet" href="./style-49-crowd.css" /><link rel="stylesheet" href="./style-50-decide.css" /><link rel="stylesheet" href="./style-scene.css" /><link rel="stylesheet" href="./style-51-bar.css" /><link rel="stylesheet" href="./style-52-menu.css" /><link rel="stylesheet" href="./style-53-windows.css" /><link rel="stylesheet" href="./sheets-6.css" />
 <link rel="preload" as="image" href="bg-menu.webp" />
 <link rel="modulepreload" href="./game.js" />
 <link rel="modulepreload" href="./tips.js" />
@@ -161,6 +161,7 @@ content="Lead a nation from its first city to the stars: found cities, research,
 </div>
 <div id="simbar" class="panel" hidden>
 <div id="sim-nations" role="group" aria-label="Watch as"></div>
+<button id="sim-hold" data-act="simpause"><svg class="icon"><use href="#i-pause" /></svg></button>
 <div id="sim-pace" role="group" aria-label="Speed">
 <button data-act="pace" data-b="fast">Fast</button
 ><button data-act="pace" data-b="slow">Slow</button>
@@ -208,7 +209,7 @@ them.
 </section>
 </div>
 <div class="loud"><button class="quiet square" data-act="sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="icon"><use href="#i-sound" /></svg></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
-</div>
+</div><footer id="home-updated" hidden><small></small><small></small><div role="tooltip"><b></b><ul></ul></div></footer>
 </dialog>
 <dialog id="new">
 <form id="new-form">

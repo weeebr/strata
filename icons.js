@@ -234,6 +234,8 @@ d="M3.500 9h4L13 4.500v15L7.500 15h-4z"
 <symbol id="i-down" viewBox="0 0 24 24">
 <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24">
 <path d="M6 6l12 12M18 6L6 18" />
 </symbol>

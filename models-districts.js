@@ -293,6 +293,8 @@ walls(p, .12, h, .1, { wall, x, z }); p.at(x, 0, z, 0, 1, () => roof(p, h, .125,
 for (const dx of [-.03, .03]) for (let y = .035; y < h - .02; y += .045) opening(p, x + dx, y, z + .051, .022, .024, 0, 1, { sill: null })
 chimney(p, x + .03, h + .02, z - .02, { h: .035 })
 }
+p.paint(0xb5785a, 'stone'); p.box(-.02, -.02, -.26, .11, .26, .1); p.paint(0x7d7a78, 'stone'); p.box(-.02, .24, -.26, .125, .014, .115); p.paint(wood); p.cone(.005, .254, -.28, .024, .024, .04, 8); p.paint(timber); p.cone(.005, .294, -.28, .03, 0, .022, 8); for (let y = .04; y < .22; y += .05) for (const dx of [-.03, .03]) opening(p, -.02 + dx, y, -.209, .022, .026, 0, 1, { sill: null })
+p.paint(0xd9cdb0, 'stone'); p.box(.04, -.02, .29, .055, .24, .055); p.paint(0x9a5a48); p.cone(.04, .22, .29, .05, 0, .12, 4)
 for (const [x, z, turn, wall, top] of [[-.46, -.1, 1.57, 0xd9cdb0, tile], [-.44, .06, 1.57, 0xc9d0cc, slate], [.46, -.06, 1.57, 0xb5785a, straw], [.44, .08, 1.57, 0xd9cdb0, tile], [0, -.38, 0, 0xc9d0cc, slate], [0, .4, 0, 0xd9cdb0, straw]]) p.at(x, 0, z, turn, 1, () => { walls(p, .095, .065, .075, { wall }); roof(p, .065, .1, .08, { rise: .038, colour: top, wall, courses: false }); door(p, 0, .038, .026, .044) })
 for (const [x, z] of [[-.3, -.06], [.28, .06]]) { p.paint(0x6f9a46, 'leaf'); p.box(x, .006, z, .13, .012, .1); p.paint(0x4f7a34, 'leaf'); for (let i = 0; i < 4; i++) p.cone(x - .045 + i * .03, .018, z, .012, 0, .032, 6); p.paint(timber); for (const k of [-.056, .056]) p.box(x, .006, z + k, .14, .028, .006) }
 for (const [x, z, c] of [[-.16, .07, 0xb5483a], [.14, -.08, 0x3f7fb0]]) { p.paint(timber); p.box(x, 0, z, .07, .035, .045); p.paint(c); p.box(x, .075, z, .09, .012, .065, .6); p.paint(timber); for (const dx of [-.032, .032]) p.box(x + dx, 0, z - .018, .006, .08, .006) }
@@ -336,8 +338,14 @@ dome(p, .34, .05, .2, .09, 0xeef1f3); p.paint(0xd5d8da, 'stone'); p.box(-.3, 0, 
 })),
 govCourt: shape((p) => court(p, 0xc4b496, 0xe4d8bc, () => {
 folk(p, [[-.08, .2, 0x8a2f44], [.0, .24, 0xe6dcc4], [.09, .19, 0x4a5f8a], [-.3, .16, 0x8a2f44], [.3, .14, 0xe6dcc4], [.04, .4, 0x6f6a5c]]); cart(p, -.2, .34, .5, 0xcbb78a); if (p.step) for (const x of [-.34, -.2, .2, .34]) { p.paint(0x4f7a34, 'leaf'); p.cone(x, .008, .06, .026, 0, .095, 7) }
-p.paint(marble, 'stone'); p.box(0, -.02, -.14, .46, .07, .3); gable(p, 0, -.17, .36, .2, .17, marble); columns(p, -.04, -.17, .068, 6, .05, .13); dome(p, 0, .29, -.17, .11, 0x6a9a8a)
-for (const x of [-.3, .3]) { p.paint(marble, 'stone'); p.box(x, -.02, -.18, .1, .32, .1); p.paint(0x6a9a8a); p.cone(x, .3, -.18, .075, 0, .11, 4) }
+p.paint(0xcfc6b0, 'stone'); p.box(0, -.02, -.14, .56, .045, .36); p.box(0, .025, -.16, .5, .025, .3)
+p.paint(marble, 'stone'); p.box(0, .05, -.18, .26, .13, .2); if (p.step) columns(p, -.055, -.105, .042, 6, .05, .12); if (p.step) portico(p, -.07, .25, .17, .025, 4, .06, .05)
+for (const x of [-.21, .21]) { gable(p, x, -.18, .14, .17, .12, marble); if (p.step) windows(p, x, -.092, .11, .09, 3) }
+p.paint(marble, 'stone'); p.cone(0, .18, -.19, .118, .118, .035, 10); p.cone(0, .215, -.19, .09, .09, .09, 10); if (p.step) for (let i = 0; i < 12; i++) p.cone(Math.cos(i * Math.PI / 6) * .105, .215, -.19 + Math.sin(i * Math.PI / 6) * .105, .01, .009, .08, 5)
+p.cone(0, .295, -.19, .12, .12, .018, 10); dome(p, 0, .312, -.19, .11, 0x6a9a8a)
+p.paint(gold, 'glow'); if (p.step) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; p.tube(Array.from({ length: 5 }, (_, k) => [Math.cos(a) * .112 * Math.cos(k * .37), .312 + .096 * Math.sin(k * .37), -.19 + Math.sin(a) * .112 * Math.cos(k * .37), .005]), 4) }
+p.paint(marble, 'stone'); p.cone(0, .398, -.19, .03, .03, .045, 8); p.paint(gold, 'glow'); p.cone(0, .443, -.19, .034, 0, .04, 8); p.ball(0, .488, -.19, .013, .016, .013, 6, 4)
+for (const x of [-.36, .36]) { p.paint(marble, 'stone'); p.box(x, -.02, -.12, .08, .22, .08); p.paint(0x6a9a8a); p.cone(x, .2, -.12, .062, 0, .09, 4) }
 for (const x of [-.16, .16]) { p.paint(timber); p.box(x, 0, .36, .012, .34, .012); p.paint(0xffffff, 'owner'); p.box(x + .06, .24, .36, .11, .09, .005) }
 })),
 envoyCourt: shape((p) => court(p, 0x8f9aa0, 0xc6ccce, () => {

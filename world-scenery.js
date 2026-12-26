@@ -13,7 +13,7 @@ const age = (city) => [0, 1, 2, 2, 3, 4][city.period]
 const grade = (city) => city.people < 3 ? 0 : city.people < 7 ? 1 : city.people < 13 ? 2 : 3
 
 const scenery = new Array(hexes).fill(null), dirty = new Set()
-live.troops = new Map(), live.cityAt = new Map(), live.crowd = new Map(), live.army = [], live.play = null, live.drifting = null, live.markedAt = -9, live.markedKey = '', live.markedHex = 0, live.held = null, live.shakeAt = 0
+live.troops = new Map(), live.cityAt = new Map(), live.crowd = new Map(), live.army = [], live.play = null, live.drifting = null, live.markedAt = -9, live.markedKey = '', live.markedHex = 0, live.held = null
 const flying = new Set(), busy = new Set()
 const mounts = new Set(['fighter', 'mustang', 'hetairoi', 'blackArmy', 'propBomber', 'biplane', 'jetFighter', 'jetBomber', 'sakaArcher', 'mamluk', 'mandekalu', 'roughRider', 'mountie', 'wingedHussar', 'huszar', 'malonRaider', 'warElephant', 'domrey', 'batteringRam', 'siegeTower', 'hwacha', 'cossack', 'warCart', 'supplyTruck', 'ambulance', 'aaGun', 'samTruck', 'balloon', 'drone', 'horseman', 'knight', 'cavalry', 'horseArcher', 'wagon', 'chariot', 'catapult', 'cannon', 'tank', 'mainTank', 'galley', 'courser', 'cuirassier', 'llanero', 'trebuchet', 'bombard', 'machineGun', 'howitzer', 'helicopter', 'carrier', 'rocketTruck', 'bomber', 'robot', 'caravel', 'steamer'])
 const flat = new Set(['shade', 'plume', 'grain', 'crop', 'ditch', 'dike', 'scorch', 'net', 'fire', 'pile', 'smack', 'boat', 'whale', 'tulipsYellow', 'tulipsRed', 'tulipsPink', 'lily', 'ruin', 'fissure', 'airstrip', 'fence', 'logs'])
@@ -27,7 +27,7 @@ if (!t) return out
 const cast = (item) => { if (!out.has('shade')) out.set('shade', []); out.get('shade').push(item) }
 const rough = !t.district && !live.cityAt.has(h) && t.improvement < 0 && [h, ...near[h]].some((n) => n >= 0 && (tiles[n]?.hills || tiles[n]?.cliff))
 const put = (kind, x, z, scale = 1, turn = 0, { tint = white, mode = 0, range = t.district ? 2 : live.cityAt.has(h) ? 1 : 0, y = heightOf(x, z), phase = chance(h, Math.round(x * 97), Math.round(z * 89)), from = [0, 0, 0, 0] } = {}) => {
-if (rough && kind !== 'plume' && kind !== 'shade' && Math.hypot(heightOf(x + .07, z) - heightOf(x - .07, z), heightOf(x, z + .07) - heightOf(x, z - .07)) > (mode === 1 ? .06 : .11)) return
+if (rough && y > .02 && kind !== 'plume' && kind !== 'shade' && Math.hypot(heightOf(x + .07, z) - heightOf(x - .07, z), heightOf(x, z + .07) - heightOf(x, z - .07)) > (mode === 1 ? .06 : .11)) return
 if (!out.has(kind)) out.set(kind, [])
 out.get(kind).push([x, y, z, turn, scale, phase, mode, range, tint, ...from])
 for (const [cx, cy, cz, share] of chimneys[kind] ?? []) if (chance(h, Math.round(z * 131), Math.round(x * 71)) < share) {
@@ -261,8 +261,9 @@ if (resource === 'Dyes') put('dyeCloths', X[h] - .24, Z[h] - .12, 2, .25)
 if (resource === 'Stone') for (let i = 0; i < 3; i++) { const a = i * 2.1 + heading, x = X[h] + Math.cos(a) * .36, z = Z[h] + Math.sin(a) * .36; if (stream(h, x, z) > .14) put('ashlar', x, z, 1.05, roll(i, 59) * 6) }
 if (ores[resource]) for (let i = 0; i < 5; i++) { const [x, z] = spot(i, 60, .65); if (stream(h, x, z) > .14) put(ores[resource], x, z, 1.35, roll(i, 61) * 6) }
 if (resource === 'Furs') for (let i = 0; i < 2; i++) { const a = heading + 1 + i * 2.6, x = X[h] + Math.cos(a) * .42, z = Z[h] + Math.sin(a) * .42; if (stream(h, x, z) > .14) put('pelts', x, z, 1.4, -a) }
+if (t.cliff) near[h].forEach((n, d) => { if (n < 0 || !tiles[n] || tiles[n].terrain > lake) return; for (let i = 0; i < 3; i++) { const a = Math.atan2(Z[n] - Z[h], X[n] - X[h]) + (i - 1) * .3 + (roll(d * 3 + i, 81) - .5) * .2, far = 1.02 + roll(d * 3 + i, 82) * .13; put('rock', X[h] + Math.cos(a) * far, Z[h] + Math.sin(a) * far, 1 + roll(d * 3 + i, 83) * 1.3, roll(d * 3 + i, 84) * 6, { y: .004 }) } })
 if (work || t.site || (t.feature && t.feature !== 5)) return out
-if (t.hills) for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 78, .6); if (stream(h, x, z) > .15) put(i < 2 ? 'rock' : 'stones', x, z, i < 2 ? 1.2 + roll(i, 79) * .8 : 1.7, roll(i, 80) * 6) }
+if (t.hills) for (let i = 0; i < 4; i++) { const [x, z] = spot(i, 78, .42); if (stream(h, x, z) > .15) put(i < 2 ? 'rock' : 'stones', x, z, i < 2 ? 1.2 + roll(i, 79) * .8 : 1.7, roll(i, 80) * 6) }
 if (t.terrain === desert) { for (let i = 0; i < 8; i++) { const [x, z] = spot(i, 62); if (stream(h, x, z) > .15) put(i < 2 ? (roll(i, 63) < .55 ? 'cactus' : 'rock') : i < 5 ? 'stones' : 'tuft', x, z, .9 + roll(i, 64) * .4, roll(i, 65) * 6) } if (roll(0, 66) < .13) for (let i = 0; i < 2; i++) roam('camel', X[h] + i * .2, Z[h], .82, .3) }
 else if (t.terrain === snow) trees(['rock', 'snowFir', 'drift', 'stones', 'drift', 'snowSpruce'], 9, .85, .7)
 else {
