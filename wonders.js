@@ -40,11 +40,14 @@ for (const h of hexes) groups.set(h, g)
 const flat = (g, x, z, y, reach, floor) => { const w = near01((reach - Math.hypot(x - g.x, z - g.z)) / .3); return y * (1 - w) + w * floor }
 const forms = {
 'Mount Everest': (g, x, z, y) => {
-const w = near01((1.35 - nearest(g, x, z)) / .4), jag = (noise(x * 7.5, z * 7.5) - .5) * .09 - Math.abs(noise(x * 4.2 + 5, z * 4.2) - .5) * .16
-const horn = (cx, cz, wide, high, turn) => high * near01(1 - Math.max(...[0, 1, 2].map((i) => (x - cx) * Math.cos(turn + i * 2.0944) + (z - cz) * Math.sin(turn + i * 2.0944))) / wide) ** 1.15
-const side = g.hexes.filter((h) => h !== g.summit).map((h, i) => horn(X[h], Z[h], .48, 1.05 - .12 * i, .5 + 1.8 * i))
-const rock = Math.max(horn(X[g.summit], Z[g.summit], .64, 1.55, 1.4), ...side)
-return y * (1 - w) + w * (.14 + rock + jag * near01(rock * 3))
+const w = near01((1.35 - nearest(g, x, z)) / .4), ridge = (f, o) => 1 - Math.abs(2 * noise(x * f + o, z * f) - 1)
+const u = x + (noise(x * 3.3 + 2, z * 3.3) - .5) * .24, v = z + (noise(x * 3.3, z * 3.3 + 8) - .5) * .24
+const horn = (cx, cz, wide, high, turn) => high * near01(1 - Math.max(...[0, 1, 2].map((i) => (u - cx) * Math.cos(turn + i * 2.0944) + (v - cz) * Math.sin(turn + i * 2.0944))) / wide) ** 1.1
+const side = g.hexes.filter((h) => h !== g.summit).map((h, i) => horn(X[h], Z[h], .54, 1.08 - .14 * i, .5 + 1.8 * i))
+const rock = Math.max(horn(X[g.summit], Z[g.summit], .7, 1.56, 1.4), ...side), slope = near01(rock * 2.4) * (1 - .7 * near01((rock - 1.2) / .36))
+const dx = u - X[g.summit], dz = v - Z[g.summit], spur = Math.abs(Math.sin(Math.atan2(dz, dx) * 2.5 + 1.6 * noise(x * 1.7, z * 1.7))), sharp = (f, o) => near01((ridge(f, o) - .5) * 2.4) - .5
+const carve = (spur - .6) * .42 * near01((Math.hypot(dx, dz) - .08) / .25) + sharp(2.6, 5) * .26
+return y * (1 - w) + w * (.14 + rock + carve * slope)
 },
 'Tsingy de Bemaraha': (g, x, z, y) => {
 const w = near01((1.3 - Math.hypot(x - g.x, z - g.z)) / .28), sharp = 1 - Math.abs(2 * noise(x * 6.3, z * 6.3) - 1), crest = .16 + .08 * cone(x - g.x, z - g.z, .9) + .08 * sharp * sharp

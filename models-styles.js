@@ -1,4 +1,5 @@
 import { lot, windows, columns, timber, dark, thatch, wood } from './models-shapes.js'
+import { izba, haveli, shikhara } from './models-homes.js'
 
 const own = 0xffffff, gold = 0xd9a93a, base = 0x9d917c
 
@@ -213,7 +214,7 @@ if (tier === 2) windows(p, [[-.05, .03, .061, 0, 1], [.05, .03, .061, 0, 1]], .0
 for (const x of [-.13, .13]) flag(p, x, -.02, .08, .14)
 })
 const onion = (tier) => lot((p) => {
-const wall = [0x8a6540, 0xe9e4d8, 0xf2ede2][tier], caps = [0x5d5a3c, 0x2f8a5c, gold][tier]
+const wall = [0x8a6540, 0xe9e4d8, 0xf2ede2][tier], caps = [0x2f7a55, 0x2f6fb0, gold][tier]
 p.raise(1.15); foot(p, .28, .22)
 p.paint(wall, 'stone'); p.box(0, -.02, 0, .22, .11, .15)
 p.paint(0x7a3c30, 'roof'); p.gable(0, .09, 0, .235, .05, .17)
@@ -270,7 +271,7 @@ flag(p, 0, .19, -.03, .11)
 })
 
 const chateau = (tier, v) => lot((p) => {
-const wall = [0xcfc0a0, 0xe6dcc2, 0xf0e8d4][tier], roof = [0x74684c, 0x4f5f78, 0x46597a][tier], eave = .07 + tier * .016
+const wall = [0xdfd3b6, 0xe9dfc6, 0xf4eddb][tier], roof = [0x4a638c, 0x435b86, 0x3b5584][tier], eave = .07 + tier * .016
 foot(p, .12, .1)
 slab(p, 0, 0, .11, eave, .09, wall, 0xb0a080); hip(p, eave, .122, .102, .085, roof)
 p.paint(wall, 'stone'); p.box(v ? -.025 : .025, eave + .012, .036, .03, .034, .026); front(p, eave + .046, .036, .038, .024, .032, roof, v ? -.025 : .025)
@@ -279,7 +280,7 @@ door(p, .046, .048, .028, -.012); windows(p, [[-.036, .032 + tier * .006, .047, 
 p.paint(own, 'owner'); p.box(v ? -.025 : .025, eave - .004, .048, .024, .012, .004)
 })
 const castle = (tier) => lot((p) => {
-const wall = [0xc4b596, 0xe2d8be, 0xeee6d2][tier], roof = [0x6a6048, 0x4f5f78, 0x3f5578][tier]
+const wall = [0xd8ccae, 0xe6ddc4, 0xf1ead8][tier], roof = [0x45608a, 0x41598a, 0x35508a][tier]
 p.raise(1.2); foot(p, .28, .22)
 slab(p, 0, -.02, .22, .12 + tier * .015, .11, wall, 0xb0a080); hip(p, .12 + tier * .015, .232, .122, .11, roof)
 for (const x of [-.13, .13]) { p.paint(wall, 'stone'); p.cone(x, -.02, .035, .042, .04, .19 + tier * .025, 11); p.paint(roof, 'roof'); p.cone(x, .17 + tier * .025, .035, .054, 0, .12, 11); flag(p, x, .28 + tier * .025, .035, .06) }
@@ -334,6 +335,6 @@ door(p, .026, .078, .036, 0); windows(p, [[-.095, .05, .026, 0, 1], [.095, .05, 
 flag(p, .105, .13, -.03, .11)
 })
 
-const families = { tudor: [tudor, manor], chateau: [chateau, castle], burgher: [burgher, belfry], colonial: [colonial, capitolHall], nile: [sand, pylon], sand: [sand, palace], marble: [marble, temple], east: [east, pagoda], lotus: [lotus, prasat], sun: [sun, stepped], earth: [earth, kraal], sahel: [sahel, mosque], steppe: [steppe, horde], plains: [plains, camp], north: [north, stave], rus: [north, onion], isle: [isle, marae] }
+const families = { tudor: [tudor, manor], chateau: [chateau, castle], burgher: [burgher, belfry], colonial: [colonial, capitolHall], nile: [sand, pylon], sand: [sand, palace], marble: [marble, temple], east: [east, pagoda], lotus: [lotus, prasat], sun: [sun, stepped], earth: [earth, kraal], sahel: [sahel, mosque], steppe: [steppe, horde], plains: [plains, camp], north: [north, stave], rus: [izba, onion], indus: [haveli, shikhara], isle: [isle, marae] }
 
 export const modelsStyles = Object.fromEntries(Object.entries(families).flatMap(([name, [home, seat]]) => [0, 1, 2].flatMap((tier) => [[`${name}${tier}a`, home(tier, 0)], [`${name}${tier}b`, home(tier, 1)], [`${name}Seat${tier}`, seat(tier)]])))

@@ -8,8 +8,9 @@ import { hatted } from './figures-dress.js'
 export const warrior = (m) => {
 const body = man(m, { hands: [[.33, 1.0, .22], [-.28, 1.36, .27]], elbows: [[1, -.3, -.6], [-1, -1, -.1]], tunic: 0x4e3524, trim: 0x2e2014, boots: 0x6e4a2c, hem: .56, sleeves: .25, grips: [[0, 1, .15], [-.1, .73, -.68]], face: { beard: .8, long: .6, hair: 0x6e4624 } }), { hips } = body
 m.wrist('strike', [], () => {
-m.paint(0xd1a46a, 'wood').tube([[-.265, 1.25, .37, .034], [-.28, 1.36, .27, .034], [-.3, 1.54, .1, .052], [-.325, 1.7, -.05, .095], [-.345, 1.82, -.16, .15], [-.355, 1.89, -.22, .09]], { sides: 12, mod: (a, t) => 1 + .2 * noise(a * 3, t * 9) })
-m.paint(palette.bronze, 'metal').tube([[-.335, 1.76, -.105, .102], [-.34, 1.79, -.135, .108]], { sides: 12, caps: false })
+m.paint(0x94602f, 'wood').tube([[-.265, 1.25, .37, .036], [-.28, 1.36, .27, .036], [-.33, 1.56, .12, .045], [-.4, 1.76, .02, .075], [-.47, 1.96, -.05, .12], [-.5, 2.08, -.08, .075]], { sides: 12, mod: (a, t) => 1 + .14 * noise(a * 3, t * 9) })
+for (let k = 0; k < 6; k++) { const a = k * 2.1, y = 1.92 + (k % 2) * .09, x = -.46 - (y - 1.92) * .35; m.paint(palette.bronze, 'metal').tube([[x + Math.cos(a) * .09, y, -.05 + Math.sin(a) * .09, .028], [x + Math.cos(a) * .17, y + .02, -.05 + Math.sin(a) * .17, .004]], { sides: 5 }) }
+m.paint(palette.bronze, 'metal').tube([[-.425, 1.82, -.005, .098], [-.44, 1.86, -.018, .106]], { sides: 12, caps: false })
 for (const t of [0, 1]) m.paint(palette.darkLeather, 'leather').tube([[-.287 - t * .013, 1.43 + t * .11, .2 - t * .1, .031 + t * .004], [-.291 - t * .013, 1.47 + t * .11, .165 - t * .1, .031 + t * .004]], { sides: 10, caps: false })
 })
 m.wrist('left', [], () => board(m, [.37, .98, .29], { wide: .78, high: .78, round: 1, field: 0xffffff, rim: 0xc8ae7c, boss: palette.bronze, ry: .16, curve: .11 }))

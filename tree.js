@@ -9,7 +9,7 @@ const r = game.rules, mine = r.nations[game.state.nations[0].type].name
 const units = r.units.filter((u) => u.tech === name && (!u.nation || u.nation === mine) && !r.units.some((o) => o.nation === mine && o.replaces === u.name))
 return [
 ...units.map((u) => u.name),
-...r.buildings.filter((b) => b.tech === name && (!b.nation || b.nation === mine)).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
+...r.buildings.filter((b) => b.tech === name && !b.repairs && (!b.nation || b.nation === mine)).map((b) => b.name + (b.wonder ? ' (wonder)' : '')),
 ...r.improvements.filter((i) => i.tech === name && (!i.nation || i.nation === mine)).map((i) => i.name),
 ...r.improvements.filter((i) => i.upgrades?.some((u) => (u.tech ?? u.civic) === name) && (!i.nation || i.nation === mine)).map((i) => 'better ' + i.name.toLowerCase()),
 ...r.resources.filter((x) => x.revealedBy === name).map((x) => `reveals ${x.name}`),

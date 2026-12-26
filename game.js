@@ -88,6 +88,7 @@ fine: () => fine.matches,
 );
 await begin(state);
 setTimeout(async () => {
+for (const sheet of document.querySelectorAll("link[data-href]")) sheet.href = sheet.dataset.href;
 const made = (await import("./sound.js")).createSound();
 bindSound(made);
 if (localStorage.audio !== "off") made.warm();

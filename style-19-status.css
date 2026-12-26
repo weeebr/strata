@@ -439,9 +439,37 @@ min-width: 44px;
 #status #stats > *,
 #status #open-research {
 padding-inline: 6px;
+gap: 4px;
+font-size: var(--t2);
+}
+#status #stats b {
+font-size: var(--t2);
 }
 }
 
 #side#side .head h2 .renamer { display: inline-block; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; color: inherit; background: none; border: 0; box-shadow: none; min-height: 0; padding: 0; cursor: text; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 #side#side .head h2 .renamer:hover { text-decoration: underline dotted; }
 #side#side .head h2 .renaming { font: inherit; color: inherit; width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid; border-radius: 0; padding: 0; }
+@media (min-width: 701px) and (max-width: 860px) {
+#status.panel {
+max-width: calc(100% - 171px);
+}
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+#status.panel {
+max-width: calc(100% - 236px);
+}
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+#stats,
+#stats > button.y4,
+#status #open-research {
+min-width: 0;
+}
+#stats > button.y4,
+#status #open-research > span:last-child {
+white-space: normal;
+text-align: left;
+line-height: 1.15;
+}
+}
