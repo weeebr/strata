@@ -1,6 +1,0 @@
-import './input-panels.js'
-import './input-map.js'
-import './sheet.js'
-import './flags.js'
-export { leaveSim, joinByLink, card } from './input-panels.js'
-export { pointers, drag, beyond, shut, leaving } from './input-map.js'
